@@ -548,12 +548,20 @@
 
     /* ── 배차표 ─────────────────────────────── */
     .dispatch-table { table-layout: fixed; }
-    .dispatch-table th:nth-child(1) { width: 16%; }
+    .dispatch-table th:nth-child(1) { width: 17%; }
     .dispatch-table th:nth-child(2) { width: 15%; }
-    .dispatch-table th:nth-child(3) { width: 26%; }
+    .dispatch-table th:nth-child(3) { width: 25%; }
     .dispatch-table th:nth-child(4) { width: 14%; }
     .dispatch-table th:nth-child(5) { width: 29%; }
+    .dispatch-table th {
+      white-space: normal;
+      word-break: normal;
+      font-size: 11px;
+      line-height: 1.25;
+      padding: 8px 5px;
+    }
     .dispatch-table th, .dispatch-table td { padding-left: 7px; padding-right: 5px; }
+    .dispatch-table th { padding-left: 5px; }
     .dispatch-table th:nth-child(4), .dispatch-table td:nth-child(4) { padding-left: 4px; }
 
     .dispatch-table tr.grp-alt td { background: var(--row-alt); }
@@ -563,7 +571,7 @@
     .trip-no { font-size: 10.5px; font-weight: 700; color: var(--sub); }
 
     .dispatch-table .num { font-weight: 700; white-space: nowrap; }
-    .dispatch-table .origin { word-break: keep-all; font-weight: 600; }
+    .dispatch-table .origin { word-break: normal; overflow-wrap: break-word; font-weight: 600; }
     .dispatch-table .time { font-weight: 800; white-space: nowrap; }
 
     .driver-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-weight: 700; }
