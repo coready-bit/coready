@@ -2482,14 +2482,16 @@
     /* ══ 최하단 상세 설명(계산 기준·출처) 숨김 ══ */
     .footnote, .tt-method { display: none !important; }
 
-    /* ══ 메인 메뉴 6타일 3×2 ══ */
-    .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    .menu-card { min-height: 64px; padding: 10px 4px 9px; border-radius: 16px; }
+    /* ══ 메인 메뉴 6타일 3×2 + 하단 2열(날씨·근무 달력) ══ */
+    .menu-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+    .menu-card { grid-column: span 2; min-height: 64px; padding: 10px 4px 9px; border-radius: 16px; }
     .menu-card .menu-icon { width: 28px; height: 28px; font-size: 15px; border-radius: 9px; }
     .menu-card .menu-label { font-size: 12.5px; }
     .menu-card[data-accent="sky"] { --accent: #0284c7; --accent-soft: #e0f2fe; }
+    .menu-card[data-accent="rose"] { --accent: #e11d48; --accent-soft: #ffe4e6; }
     @media (prefers-color-scheme: dark) {
       .menu-card[data-accent="sky"] { --accent: #7dd3fc; --accent-soft: rgba(56, 189, 248, .16); }
+      .menu-card[data-accent="rose"] { --accent: #fda4af; --accent-soft: rgba(251, 113, 133, .16); }
     }
 
     /* ══ 홈: 내 다음 배차 ══ */
@@ -2783,7 +2785,7 @@
     }
     .menu-card.menu-card-wide {
       position: relative;
-      grid-column: 1 / -1;
+      grid-column: span 3;
       flex-direction: row;
       gap: 8px;
       min-height: 48px;
@@ -2903,6 +2905,146 @@
       .wx-temp-min { color: #7dd3fc; }
       .wx-temp-max { color: #fca5a5; }
     }
+
+    /* ══ 근무 달력 탭 ══ */
+    .wc-month-bar {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+      align-items: center; gap: 6px; margin-bottom: 10px;
+    }
+    .wc-month-nav { width: 42px; height: 42px; }
+    .wc-month-label {
+      text-align: center; font-size: 18.5px; font-weight: 800;
+      letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .wc-today-btn {
+      -webkit-appearance: none; appearance: none; height: 42px; padding: 0 12px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+      color: var(--accent); font-family: inherit; font-size: 12px; font-weight: 800;
+      box-shadow: var(--shadow-sm); cursor: pointer; white-space: nowrap;
+    }
+    .wc-today-btn:active { transform: scale(.95); }
+    .wc-summary {
+      padding: 14px 14px 12px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .wc-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .wc-metric {
+      min-width: 0; padding: 9px 4px 8px; border-radius: 14px; text-align: center;
+      background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .wc-metric.is-key { background: var(--accent-soft); border-color: var(--accent); }
+    .wc-m-label {
+      display: block; font-size: 10.5px; font-weight: 800; color: var(--sub);
+      white-space: nowrap; letter-spacing: -0.02em;
+    }
+    .wc-metric.is-key .wc-m-label { color: var(--accent); }
+    .wc-m-val {
+      display: block; margin-top: 3px; font-size: 20px; font-weight: 800;
+      line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .wc-m-val small { font-size: 11px; font-weight: 700; color: var(--sub); margin-left: 1px; }
+    .wc-m-sub {
+      display: block; margin-top: 2px; font-size: 9.5px; font-weight: 700; color: var(--sub);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wc-progress {
+      height: 8px; border-radius: 999px; background: var(--row-alt);
+      border: 1px solid var(--line); overflow: hidden;
+    }
+    .wc-progress-fill {
+      display: block; height: 100%; border-radius: 999px;
+      background: var(--accent); transition: width .25s ease;
+    }
+    .wc-progress-note {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 11px; font-weight: 700; color: var(--sub);
+    }
+    .wc-progress-note b { color: var(--text); }
+    .wc-status { padding: 7px 10px; border-radius: 11px; font-size: 12px; font-weight: 800; line-height: 1.35; }
+    .wc-status.is-ok { background: #ecfdf5; color: #047857; }
+    .wc-status.is-warn { background: var(--warn-soft); color: var(--warn); }
+    .wc-status.is-done { background: var(--accent-soft); color: var(--accent); }
+    @media (prefers-color-scheme: dark) {
+      .wc-status.is-ok { background: rgba(52, 211, 153, .16); color: #6ee7b7; }
+    }
+    .wc-cal-card { padding: 10px 8px 8px; margin-bottom: 10px; }
+    .wc-weekdays, .wc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .wc-weekdays { margin-bottom: 4px; }
+    .wc-weekday { text-align: center; font-size: 10.5px; font-weight: 800; color: var(--sub); padding: 2px 0; }
+    .wc-weekday.is-sun { color: #dc2626; }
+    .wc-weekday.is-sat { color: #2563eb; }
+    .wc-cell {
+      position: relative; display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-start; gap: 2px; min-height: 52px; padding: 4px 1px 3px;
+      border-radius: 11px; border: 1.5px solid transparent; background: var(--row-alt);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800;
+      line-height: 1.15; cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: transform .1s ease;
+    }
+    .wc-cell:active { transform: scale(.96); }
+    .wc-cell.is-empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+    .wc-cell.is-sun .wc-daynum { color: #dc2626; }
+    .wc-cell.is-sat .wc-daynum { color: #2563eb; }
+    .wc-daynum {
+      min-width: 20px; padding: 0 2px; text-align: center;
+      font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums;
+    }
+    .wc-cell.is-worked { background: var(--accent-soft); border-color: var(--accent); }
+    .wc-cell.is-scheduled { background: var(--card); border: 1.5px dashed var(--accent); }
+    .wc-cell.is-off { background: transparent; border: 1.5px dashed var(--line); color: var(--sub); }
+    .wc-cell.is-off .wc-daynum { text-decoration: line-through; opacity: .65; }
+    .wc-cell.is-today { box-shadow: 0 0 0 2px #f59e0b; }
+    .wc-cell.is-today .wc-daynum { background: #f59e0b; color: #fff !important; border-radius: 999px; padding: 0 5px; }
+    .wc-cell.is-selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .wc-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+    .wc-badge {
+      display: inline-block; padding: 1px 4px; border-radius: 5px;
+      background: var(--accent); color: #fff; font-size: 9px; font-weight: 800;
+      line-height: 1.35; letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .wc-badge.is-sched { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .wc-badge.is-manual { background: #059669; }
+    .wc-off-tag { font-size: 8.5px; font-weight: 800; color: var(--sub); line-height: 1.3; }
+    @media (prefers-color-scheme: dark) {
+      .wc-weekday.is-sun, .wc-cell.is-sun .wc-daynum { color: #f87171; }
+      .wc-weekday.is-sat, .wc-cell.is-sat .wc-daynum { color: #93c5fd; }
+    }
+    .wc-legend {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 5px 12px;
+      margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line);
+      font-size: 10px; font-weight: 700; color: var(--sub);
+    }
+    .wc-leg { display: inline-flex; align-items: center; gap: 4px; }
+    .wc-leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+    .wc-leg-dot.is-worked { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+    .wc-leg-dot.is-scheduled { background: var(--card); border: 1.5px dashed var(--accent); }
+    .wc-leg-dot.is-off { background: transparent; border: 1.5px dashed var(--sub); }
+    .wc-detail { padding: 14px 15px 13px; display: flex; flex-direction: column; gap: 8px; }
+    .wc-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .wc-detail-date { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .wc-detail-date small { font-size: 12px; font-weight: 800; color: var(--sub); margin-left: 3px; }
+    .wc-detail-note { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+    .wc-detail-note b { color: var(--text); font-weight: 800; }
+    .wc-detail-rows { display: flex; flex-direction: column; gap: 5px; }
+    .wc-detail-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
+      padding: 8px 10px; border-radius: 12px; background: var(--row-alt);
+      border: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--sub);
+    }
+    .wc-detail-row b { color: var(--text); font-weight: 800; }
+    .wc-row-route { font-size: 13px; font-weight: 800; color: var(--accent); }
+    .wc-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .wc-act {
+      -webkit-appearance: none; appearance: none; padding: 8px 13px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .wc-act:active { transform: scale(.96); }
+    .wc-act.is-primary { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .wc-act.is-off-on { border-color: var(--sub); background: var(--row-alt); color: var(--sub); }
+    .wc-pill-worked { background: var(--accent); color: #fff; }
+    .wc-pill-sched { background: transparent; border: 1px dashed var(--accent); color: var(--accent); }
+    .wc-pill-off { background: var(--row-alt); border: 1px solid var(--line); color: var(--sub); }
   </style>
 </head>
 <body>
@@ -2936,21 +3078,25 @@
           <span class="menu-icon" aria-hidden="true">📍</span>
           <span class="menu-label">실시간 위치</span>
         </a>
-        <a class="menu-card" data-accent="orange" href="#meal">
-          <span class="menu-icon" aria-hidden="true">🍱</span>
-          <span class="menu-label">식단표</span>
+        <a class="menu-card" data-accent="violet" href="#daemu">
+          <span class="menu-icon" aria-hidden="true">📋</span>
+          <span class="menu-label">대무누적</span>
         </a>
         <a class="menu-card" data-accent="emerald" href="#records">
           <span class="menu-icon" aria-hidden="true">📒</span>
           <span class="menu-label">운행일지</span>
         </a>
-        <a class="menu-card" data-accent="violet" href="#daemu">
-          <span class="menu-icon" aria-hidden="true">📋</span>
-          <span class="menu-label">대무누적</span>
+        <a class="menu-card" data-accent="orange" href="#meal">
+          <span class="menu-icon" aria-hidden="true">🍱</span>
+          <span class="menu-label">식단표</span>
         </a>
         <a class="menu-card menu-card-wide" data-accent="gold" href="#weather">
           <span class="menu-icon" aria-hidden="true">🌤️</span>
           <span class="menu-label">날씨</span>
+        </a>
+        <a class="menu-card menu-card-wide" data-accent="rose" href="#calendar">
+          <span class="menu-icon" aria-hidden="true">📅</span>
+          <span class="menu-label">근무 달력</span>
         </a>
       </nav>
 
@@ -3205,6 +3351,44 @@
       <div id="wxContent"></div>
     </section>
 
+    <!-- 근무 달력 -->
+    <section class="view" id="calendar" data-title="근무 달력" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">📅 근무 달력</h2>
+        <span aria-hidden="true"></span>
+      </div>
+
+      <div class="wc-month-bar" aria-label="달력 월 이동">
+        <button type="button" class="date-nav wc-month-nav" id="wcPrev" aria-label="이전 달">‹</button>
+        <div class="wc-month-label" id="wcMonthLabel">2026년 12월</div>
+        <button type="button" class="wc-today-btn" id="wcTodayBtn">오늘</button>
+        <button type="button" class="date-nav wc-month-nav" id="wcNext" aria-label="다음 달">›</button>
+      </div>
+
+      <div class="card wc-summary" id="wcSummary" aria-label="이번 달 근무 요약"></div>
+
+      <div class="card wc-cal-card">
+        <div class="wc-weekdays" aria-hidden="true">
+          <span class="wc-weekday is-sun">일</span>
+          <span class="wc-weekday">월</span>
+          <span class="wc-weekday">화</span>
+          <span class="wc-weekday">수</span>
+          <span class="wc-weekday">목</span>
+          <span class="wc-weekday">금</span>
+          <span class="wc-weekday is-sat">토</span>
+        </div>
+        <div class="wc-grid" id="wcGrid" aria-label="근무 달력 날짜"></div>
+        <div class="wc-legend" aria-hidden="true">
+          <span class="wc-leg"><i class="wc-leg-dot is-worked"></i>근무</span>
+          <span class="wc-leg"><i class="wc-leg-dot is-scheduled"></i>배정 예정</span>
+          <span class="wc-leg"><i class="wc-leg-dot is-off"></i>휴무</span>
+        </div>
+      </div>
+
+      <div class="card wc-detail" id="wcDetail" aria-live="polite"></div>
+    </section>
+
     <!-- 식단표 -->
     <section class="view" id="meal" data-title="식단표" hidden>
       <div class="view-bar">
@@ -3300,6 +3484,7 @@
         }
         if (id === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
+        if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'home' && typeof refreshHomeBis === 'function' && bisGetKey() && findSelfRows().length) refreshHomeBis();
         window.scrollTo(0, 0);
       }
@@ -6441,6 +6626,300 @@
         }
       }
 
+      /* =========================================================
+         근무 달력: 근무한 날짜 표시 + 이번 달 예상근무 가능 일수
+         ========================================================= */
+      var WC_FULL_DAYS = 12;
+      var WC_STORE_KEY = 'mysim_workcal_v1';
+      var wcState = { month: '', selected: '', open: false };
+
+      function wcPad(n) { return (n < 10 ? '0' : '') + n; }
+      function wcIsoOf(y, m, d) { return y + '-' + wcPad(m) + '-' + wcPad(d); }
+      function wcTodayIso() {
+        var n = new Date();
+        return wcIsoOf(n.getFullYear(), n.getMonth() + 1, n.getDate());
+      }
+      function wcLoadStore() {
+        var s = { off: {}, work: {} };
+        try {
+          var raw = JSON.parse(localStorage.getItem(WC_STORE_KEY) || 'null');
+          if (raw && typeof raw === 'object') {
+            if (raw.off && typeof raw.off === 'object') s.off = raw.off;
+            if (raw.work && typeof raw.work === 'object') s.work = raw.work;
+          }
+        } catch (e) {}
+        return s;
+      }
+      var wcStore = wcLoadStore();
+      function wcSaveStore() {
+        try { localStorage.setItem(WC_STORE_KEY, JSON.stringify(wcStore)); } catch (e) {}
+      }
+
+      var wcMapsCache = null;
+      function wcMaps() {
+        if (wcMapsCache) return wcMapsCache;
+        var hist = {}, recs = {};
+        RECORDS.days.forEach(function (d) { if (d && d.date) recs[d.date] = d; });
+        HISTORY.dates.forEach(function (entry) {
+          var mine = dMapRows(entry.rows || []).filter(function (r) { return r.driver === SELF_NAME; });
+          if (mine.length) hist[entry.date] = mine;
+        });
+        wcMapsCache = { hist: hist, recs: recs };
+        return wcMapsCache;
+      }
+      function wcAutoInfo(iso) {
+        var maps = wcMaps();
+        var rec = maps.recs[iso] || null;
+        var rows = maps.hist[iso] || [];
+        return { rec: rec, rows: rows, hasAuto: !!(rec || rows.length) };
+      }
+      function wcDayKind(iso, today) {
+        var a = wcAutoInfo(iso);
+        var manual = !!wcStore.work[iso];
+        var off = !!wcStore.off[iso];
+        if (iso > today) return a.hasAuto ? 'scheduled' : (off ? 'off' : 'none');
+        if (a.hasAuto || manual) return 'worked';
+        return off ? 'off' : 'none';
+      }
+      function wcRoutesFor(iso) {
+        var a = wcAutoInfo(iso), out = [];
+        a.rows.forEach(function (r) {
+          var rt = String(r.route || '');
+          if (rt && out.indexOf(rt) < 0) out.push(rt);
+        });
+        if (a.rec && a.rec.route != null) {
+          var rr = String(a.rec.route);
+          if (rr && out.indexOf(rr) < 0) out.push(rr);
+        }
+        return out;
+      }
+      function wcMonthSummary(ym, today) {
+        var p = ym.split('-'), y = Number(p[0]), m = Number(p[1]);
+        var lastDay = new Date(y, m, 0).getDate();
+        var curYm = today.slice(0, 7);
+        var worked = 0, scheduled = 0, remainTotal = 0, offInRemain = 0, avail = 0;
+        for (var d = 1; d <= lastDay; d++) {
+          var iso = wcIsoOf(y, m, d);
+          var a = wcAutoInfo(iso);
+          var manual = !!wcStore.work[iso];
+          var off = !!wcStore.off[iso];
+          if (iso <= today) {
+            if (a.hasAuto || manual) worked++;
+          } else if (a.hasAuto) {
+            scheduled++;
+          }
+          if (ym > curYm) {
+            remainTotal++;
+            if (off && !a.hasAuto) { offInRemain++; continue; }
+          } else if (ym === curYm && iso >= today) {
+            if (iso <= today && (a.hasAuto || manual)) continue;
+            remainTotal++;
+            if (off) { offInRemain++; continue; }
+          } else {
+            continue;
+          }
+          if (!off) avail++;
+        }
+        return { ym: ym, worked: worked, scheduled: scheduled, remainTotal: remainTotal, offInRemain: offInRemain, avail: avail };
+      }
+      function renderWorkCalSummary(s, today) {
+        var box = $('wcSummary');
+        if (!box) return;
+        var curYm = today.slice(0, 7);
+        var need = Math.max(0, WC_FULL_DAYS - s.worked);
+        var pct = Math.min(100, Math.round(s.worked / WC_FULL_DAYS * 100));
+        var workedLabel = s.ym === curYm ? '이번 달 근무' : (s.ym < curYm ? '근무' : '근무 예정');
+        var workedSub = s.ym === curYm ? '기록 기준' : (s.ym < curYm ? '실제 근무' : '배정 전');
+        var needVal = need > 0 ? need + '<small>일</small>' : '달성';
+        var needSub = need > 0 ? '만근 ' + WC_FULL_DAYS + '일' : '만근 ' + WC_FULL_DAYS + '일 🏆';
+        var availVal = '—', availSub = '지난달';
+        if (s.ym >= curYm) {
+          availVal = s.avail + '<small>일</small>';
+          availSub = '남은 ' + s.remainTotal + '일' + (s.offInRemain ? ' · 휴무 ' + s.offInRemain : '');
+        }
+        var status = '', statusCls = 'is-ok';
+        if (s.ym < curYm) {
+          status = s.worked >= WC_FULL_DAYS ? '🏆 지난달 만근 달성 (' + s.worked + '일)' : '지난달 근무 ' + s.worked + '일 · 만근까지 ' + need + '일 부족';
+          statusCls = s.worked >= WC_FULL_DAYS ? 'is-done' : 'is-warn';
+        } else if (s.ym === curYm) {
+          if (s.worked >= WC_FULL_DAYS) status = '🏆 이번 달 만근 달성! (' + s.worked + '일 근무)';
+          else if (s.avail >= need) status = '✅ 만근 가능 · ' + need + '일 더 일하면 만근 달성';
+          else { status = '⚠️ 만근까지 ' + need + '일 · 남은 가능일 ' + s.avail + '일'; statusCls = 'is-warn'; }
+        } else {
+          status = '다음 달 예정 배정 ' + s.scheduled + '일 · 가능 ' + s.avail + '일';
+          statusCls = 'is-done';
+        }
+        var schedText = s.scheduled ? '확정 예정 ' + s.scheduled + '일' : '확정 예정 없음';
+        box.innerHTML =
+          '<div class="wc-metrics">' +
+            '<div class="wc-metric is-key"><span class="wc-m-label">' + workedLabel + '</span><b class="wc-m-val">' + s.worked + '<small>일</small></b><span class="wc-m-sub">' + esc(workedSub) + '</span></div>' +
+            '<div class="wc-metric"><span class="wc-m-label">만근까지</span><b class="wc-m-val">' + needVal + '</b><span class="wc-m-sub">' + needSub + '</span></div>' +
+            '<div class="wc-metric"><span class="wc-m-label">예상근무 가능</span><b class="wc-m-val">' + availVal + '</b><span class="wc-m-sub">' + esc(availSub) + '</span></div>' +
+          '</div>' +
+          '<div class="wc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + WC_FULL_DAYS + '" aria-valuenow="' + Math.min(s.worked, WC_FULL_DAYS) + '" aria-label="만근 ' + WC_FULL_DAYS + '일 진행"><span class="wc-progress-fill" style="width:' + pct + '%"></span></div>' +
+          '<div class="wc-progress-note"><span>만근 <b>' + WC_FULL_DAYS + '일</b> 중 <b>' + s.worked + '일</b> (' + pct + '%)</span><span>' + esc(schedText) + '</span></div>' +
+          '<div class="wc-status ' + statusCls + '">' + esc(status) + '</div>';
+      }
+      function wcCellHtml(iso, dayNum, today, selected) {
+        var dt = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+        var wd = dt.getDay();
+        var kind = wcDayKind(iso, today);
+        var cls = ['wc-cell'];
+        if (wd === 0) cls.push('is-sun');
+        if (wd === 6) cls.push('is-sat');
+        if (kind !== 'none') cls.push('is-' + kind);
+        if (iso === today) cls.push('is-today');
+        if (iso === selected) cls.push('is-selected');
+        var badges = '';
+        if (kind === 'worked' || kind === 'scheduled') {
+          var routes = wcRoutesFor(iso);
+          if (routes.length) {
+            badges = '<span class="wc-badges">' + routes.map(function (rt) {
+              return '<span class="wc-badge' + (kind === 'scheduled' ? ' is-sched' : '') + '">' + esc(rt) + '</span>';
+            }).join('') + '</span>';
+          } else if (kind === 'worked') {
+            badges = '<span class="wc-badges"><span class="wc-badge is-manual">근무</span></span>';
+          }
+        } else if (kind === 'off') {
+          badges = '<span class="wc-off-tag">휴무</span>';
+        }
+        var kindKo = kind === 'worked' ? '근무' : kind === 'scheduled' ? '배정 예정' : kind === 'off' ? '휴무' : '기록 없음';
+        return '<button type="button" class="' + cls.join(' ') + '" data-wc-date="' + iso + '" aria-label="' + esc(mdLabel(iso) + ' ' + kindKo) + '"' + (iso === selected ? ' aria-pressed="true"' : '') + '>' +
+          '<span class="wc-daynum">' + dayNum + '</span>' + badges + '</button>';
+      }
+      function wcMonthGridHtml(ym, today, selected) {
+        var p = ym.split('-'), y = Number(p[0]), m = Number(p[1]);
+        var first = new Date(y, m - 1, 1).getDay();
+        var lastDay = new Date(y, m, 0).getDate();
+        var html = '';
+        for (var i = 0; i < first; i++) html += '<span class="wc-cell is-empty" aria-hidden="true"></span>';
+        for (var d = 1; d <= lastDay; d++) html += wcCellHtml(wcIsoOf(y, m, d), d, today, selected);
+        return html;
+      }
+      function wcDetailRowHtml(r) {
+        return '<div class="wc-detail-row">' +
+          '<span class="wc-row-route">' + esc(r.route) + '번 ' + esc(r.trip) + '편</span>' +
+          '<b>차량 ' + esc(r.car) + '</b>' +
+          '<span>' + esc(r.origin) + '</span>' +
+          '<b>' + esc(r.time) + ' 출발</b>' +
+        '</div>';
+      }
+      function wcDetailHtml(iso, today) {
+        if (!iso) return '<p class="wc-detail-note">날짜를 누르면 그날 배차·운행 기록이 여기에 표시됩니다.</p>';
+        var a = wcAutoInfo(iso);
+        var kind = wcDayKind(iso, today);
+        var dt = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+        var dateLbl = Number(iso.slice(5, 7)) + '월 ' + Number(iso.slice(8, 10)) + '일 <small>' + WD_KO[dt.getDay()] + '요일</small>';
+        var pill;
+        if (kind === 'worked') pill = '<span class="pill wc-pill-worked">근무 완료</span>';
+        else if (kind === 'scheduled') pill = '<span class="pill wc-pill-sched">배정 예정</span>';
+        else if (kind === 'off') pill = '<span class="pill wc-pill-off">휴무</span>';
+        else pill = '<span class="pill pill-trip">기록 없음</span>';
+        var html = '<div class="wc-detail-head"><span class="wc-detail-date">' + dateLbl + '</span>' + pill + '</div>';
+
+        if (a.rec) {
+          var d = a.rec;
+          html += '<div class="day-grid">' +
+            '<div class="day-cell"><span class="day-cell-label">노선·편수</span><span class="day-cell-value">' + esc(d.route) + '번 ' + esc(d.trips) + '<small>편</small></span><span class="day-cell-sub">운행일지 기록</span></div>' +
+            '<div class="day-cell"><span class="day-cell-label">차량번호</span><span class="day-cell-value">' + esc(recCarShort(d.car)) + '</span><span class="day-cell-sub">' + esc(d.car) + '</span></div>' +
+            '<div class="day-cell"><span class="day-cell-label">운행시간</span><span class="day-cell-value">' + esc(hmFromMin(d.driveMin)) + '</span><span class="day-cell-sub">출근 ' + esc(d.start || '—') + ' → 퇴근 ' + esc(d.end || '—') + '</span></div>' +
+            '<div class="day-cell"><span class="day-cell-label">주행거리</span><span class="day-cell-value">' + fmtInt(d.km) + '<small>km</small></span><span class="day-cell-sub">편도 ' + esc(d.legs) + '회 · 카드 ' + (d.card != null ? fmtInt(d.card) + '건' : '—') + '</span></div>' +
+          '</div>';
+          if (a.rows.length) html += '<div class="wc-detail-rows">' + a.rows.map(wcDetailRowHtml).join('') + '</div>';
+          if (d.note) html += '<p class="wc-detail-note"><b>특이사항</b> · ' + esc(d.note) + '</p>';
+          return html;
+        }
+        if (a.rows.length) {
+          html += '<div class="wc-detail-rows">' + a.rows.map(wcDetailRowHtml).join('') + '</div>';
+          if (kind === 'scheduled') html += '<p class="wc-detail-note">배차표 기준 확정 배정입니다. 운행 후 기록이 들어오면 근무일로 바뀝니다.</p>';
+          return html;
+        }
+        if (kind === 'worked') {
+          html += '<p class="wc-detail-note">수동 근무 체크한 날입니다. (배차·운행일지 기록 없음)</p>' +
+            '<div class="wc-detail-actions"><button type="button" class="wc-act is-primary" data-wc-action="work" data-wc-date="' + iso + '">근무 체크 해제</button></div>';
+          return html;
+        }
+        if (kind === 'off') {
+          html += '<p class="wc-detail-note">휴무로 표시한 날입니다. 예상근무 가능 일수에서 빠집니다.</p>' +
+            '<div class="wc-detail-actions"><button type="button" class="wc-act is-off-on" data-wc-action="off" data-wc-date="' + iso + '">휴무 해제</button></div>';
+          return html;
+        }
+        var note;
+        if (iso > today) note = '예정된 배차가 없습니다. 이 날을 쉬는 날로 표시하면 예상근무 가능 일수에서 빠집니다.';
+        else if (iso === today) note = '오늘 배차·운행 기록이 없습니다. 근무했다면 근무 체크할 수 있어요.';
+        else note = '이 날은 배차·운행 기록이 없습니다.';
+        html += '<p class="wc-detail-note">' + esc(note) + '</p>';
+        var acts = [];
+        if (iso <= today) acts.push('<button type="button" class="wc-act is-primary" data-wc-action="work" data-wc-date="' + iso + '">근무 체크</button>');
+        if (iso >= today) acts.push('<button type="button" class="wc-act" data-wc-action="off" data-wc-date="' + iso + '">휴무로 표시</button>');
+        if (acts.length) html += '<div class="wc-detail-actions">' + acts.join('') + '</div>';
+        return html;
+      }
+      function renderWorkCal() {
+        var today = wcTodayIso();
+        var curYm = today.slice(0, 7);
+        if (!wcState.month) wcState.month = curYm;
+        if (!wcState.selected) wcState.selected = wcState.month === curYm ? today : '';
+        var label = $('wcMonthLabel');
+        if (label) label.textContent = ymLabel(wcState.month);
+        var s = wcMonthSummary(wcState.month, today);
+        renderWorkCalSummary(s, today);
+        var grid = $('wcGrid');
+        if (grid) grid.innerHTML = wcMonthGridHtml(wcState.month, today, wcState.selected);
+        var detail = $('wcDetail');
+        if (detail) detail.innerHTML = wcDetailHtml(wcState.selected, today);
+      }
+      function wcShiftMonth(delta) {
+        var p = wcState.month.split('-'), y = Number(p[0]), m = Number(p[1]);
+        var d = new Date(y, m - 1 + delta, 1);
+        wcState.month = d.getFullYear() + '-' + wcPad(d.getMonth() + 1);
+        var today = wcTodayIso();
+        wcState.selected = wcState.month === today.slice(0, 7) ? today : '';
+        renderWorkCal();
+      }
+      function initWorkCal() {
+        var today = wcTodayIso();
+        wcState.month = today.slice(0, 7);
+        wcState.selected = today;
+        var prev = $('wcPrev'), next = $('wcNext'), todayBtn = $('wcTodayBtn');
+        if (prev) prev.addEventListener('click', function () { wcShiftMonth(-1); });
+        if (next) next.addEventListener('click', function () { wcShiftMonth(1); });
+        if (todayBtn) todayBtn.addEventListener('click', function () {
+          var t = wcTodayIso();
+          wcState.month = t.slice(0, 7);
+          wcState.selected = t;
+          renderWorkCal();
+        });
+        var grid = $('wcGrid');
+        if (grid) grid.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('[data-wc-date]') : null;
+          if (!btn) return;
+          wcState.selected = btn.getAttribute('data-wc-date');
+          renderWorkCal();
+        });
+        var detail = $('wcDetail');
+        if (detail) detail.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('[data-wc-action]') : null;
+          if (!btn) return;
+          var iso = btn.getAttribute('data-wc-date');
+          var act = btn.getAttribute('data-wc-action');
+          if (!iso) return;
+          var t = wcTodayIso();
+          if (act === 'off') {
+            if (wcStore.off[iso]) delete wcStore.off[iso];
+            else { wcStore.off[iso] = true; if (wcStore.work[iso]) delete wcStore.work[iso]; }
+            wcSaveStore();
+            renderWorkCal();
+          } else if (act === 'work') {
+            if (iso > t) return;
+            if (wcStore.work[iso]) delete wcStore.work[iso];
+            else { wcStore.work[iso] = true; if (wcStore.off[iso]) delete wcStore.off[iso]; }
+            wcSaveStore();
+            renderWorkCal();
+          }
+        });
+      }
+
       function renderBrandSummary() {
         var el = $('brandSummary');
         if (!el) return;
@@ -6465,6 +6944,7 @@
       initRecords();
       initLive();
       initWeather();
+      initWorkCal();
       renderView();
     })();
   </script>
