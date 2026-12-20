@@ -2435,6 +2435,59 @@
     .next-box { display: block; text-decoration: none; color: inherit; }
     .next-box:active { transform: scale(.99); }
 
+    /* ══ 홈: 내 편수 전체 시간표·진행률 ══ */
+    .my-sched {
+      margin-top: 10px; padding: 12px 12px 10px;
+      border-radius: 16px; border: 1px solid var(--line); background: var(--card);
+    }
+    .my-sched-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+    .my-sched-title { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .my-sched-sub { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .sch-prog {
+      margin-top: 8px; padding: 9px 10px 8px;
+      border-radius: 12px; background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .sch-prog.is-live { border-color: var(--accent); background: var(--accent-soft); }
+    .sch-prog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .sch-prog-title { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: .01em; }
+    .sch-prog-pct { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--text); }
+    .sch-prog-pct small { font-size: 11px; font-weight: 800; color: var(--sub); margin-left: 1px; }
+    .sch-prog.is-live .sch-prog-pct { color: var(--accent); }
+    .sch-track { height: 8px; margin-top: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .sch-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s ease; }
+    .sch-prog-meta {
+      margin-top: 5px; font-size: 11px; font-weight: 700; color: var(--sub);
+      line-height: 1.4; word-break: keep-all; font-variant-numeric: tabular-nums;
+    }
+    .sch-prog.is-live .sch-prog-meta { color: var(--text); }
+    .sch-range {
+      margin-top: 8px; font-size: 11.5px; font-weight: 800; color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .sch-rounds { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .sch-round {
+      display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 5px;
+      padding: 7px 0; border-bottom: 1px dashed var(--line);
+    }
+    .sch-round:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .sch-round.is-now { background: var(--accent-soft); border-radius: 10px; padding-left: 5px; padding-right: 5px; margin: 0 -5px; }
+    .sch-round-no {
+      font-size: 12px; font-weight: 800; color: var(--accent);
+      font-variant-numeric: tabular-nums; line-height: 1.35; white-space: nowrap;
+    }
+    .sch-round-no small { font-size: 9.5px; font-weight: 800; margin-left: 1px; }
+    .sch-round-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .sch-leg {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+      font-size: 11.5px; font-weight: 700; line-height: 1.4;
+      font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sch-leg-main { min-width: 0; }
+    .sch-terminal { font-weight: 800; color: var(--text); }
+    .sch-dep { font-weight: 800; color: var(--accent); }
+    .sch-arr { font-weight: 800; color: var(--text); }
+    .sch-rest { font-size: 10.5px; font-weight: 800; color: var(--warn); white-space: nowrap; }
+
     /* ══ BIS 인증키 카드 ══ */
     .bis-key-card {
       margin-bottom: 12px; padding: 13px 14px;
@@ -4688,6 +4741,191 @@
         return null;
       }
 
+      /* ── 내 편수 전체 회차 시간표 + BIS 진행률 ── */
+      function schTmin(s) {
+        var m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      }
+      function schFmtDur(hm) {
+        var t = schTmin(hm);
+        if (t == null || t <= 0) return '';
+        var h = Math.floor(t / 60), mm = t % 60;
+        return (h > 0 ? h + '시간 ' : '') + (mm > 0 ? mm + '분' : '');
+      }
+      function schDayType(dateIso) {
+        var p = String(dateIso || '').split('-');
+        if (p.length < 3) return 'weekday';
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var w = d.getDay();
+        return (w === 0 || w === 6) ? 'holiday' : 'weekday';
+      }
+      function schCarFor(route, trip, dayType) {
+        var tt = TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        if (!info || !info.cars || !info.cars.length) return null;
+        var want = String(trip), i, m;
+        for (i = 0; i < info.cars.length; i++) {
+          m = /^(\d+)/.exec(String(info.cars[i].l || ''));
+          if (m && m[1] === want) return info.cars[i];
+        }
+        var idx = Number(trip) - 1;
+        return (idx >= 0 && idx < info.cars.length) ? info.cars[idx] : null;
+      }
+      function schNormRows(car) {
+        var rows = car.r || [];
+        var out = [];
+        for (var i = 0; i < rows.length; i++) {
+          var v = (rows[i].v || []).slice();
+          /* 도착시간 = 다음 출발시간 − 휴게시간 (도착이 비어 있을 때 계산) */
+          for (var dir = 0; dir < 2; dir++) {
+            if (!v[dir] && v[2 + dir] && v[4 + dir]) {
+              var tm = schTmin(v[2 + dir]) - schTmin(v[4 + dir]);
+              if (tm != null && tm >= 0) {
+                var hh = Math.floor(tm / 60), mmm = tm % 60;
+                v[dir] = (hh < 10 ? '0' : '') + hh + ':' + (mmm < 10 ? '0' : '') + mmm;
+              }
+            }
+          }
+          out.push({ r: String(rows[i].r), v: v });
+        }
+        return out;
+      }
+      function schLegs(car) {
+        var d = car.d || ['기점', '종점'];
+        var rows = schNormRows(car);
+        var legs = [];
+        for (var i = 0; i < rows.length; i++) {
+          var v = rows[i].v;
+          for (var dir = 0; dir < 2; dir++) {
+            var dep = v[2 + dir];
+            if (!dep) continue;
+            var arr = '', brk = '';
+            if (dir === 0) {
+              if (v[1]) { arr = v[1]; brk = v[5] || ''; }
+              else {
+                for (var j = i + 1; j < rows.length; j++) {
+                  var vv = rows[j].v;
+                  if (vv[1]) { arr = vv[1]; brk = vv[5] || ''; break; }
+                  if (vv[2] || vv[3]) break;
+                }
+              }
+            } else {
+              for (var k = i + 1; k < rows.length; k++) {
+                var v2 = rows[k].v;
+                if (v2[0]) { arr = v2[0]; brk = v2[4] || ''; break; }
+                if (v2[2] || v2[3]) break;
+              }
+            }
+            legs.push({ round: rows[i].r, dir: dir, from: d[dir], to: d[1 - dir], dep: dep, arr: arr, brk: brk });
+          }
+        }
+        return legs;
+      }
+      function schNowState(legs, nowMin) {
+        for (var i = 0; i < legs.length; i++) {
+          var dp = schTmin(legs[i].dep), ar = schTmin(legs[i].arr);
+          if (dp == null || ar == null) continue;
+          var rno = /^\d+$/.test(legs[i].round) ? legs[i].round + '회차' : legs[i].round;
+          if (nowMin >= dp && nowMin <= ar) return { kind: 'run', idx: i, text: rno + ' 운행 중' };
+          if (nowMin > ar && nowMin < dp && i === 0) continue;
+          if (nowMin > ar) {
+            var next = legs[i + 1];
+            if (!next) return { kind: 'end', idx: i, text: '운행 종료' };
+            if (nowMin < schTmin(next.dep)) return { kind: 'break', idx: i, text: rno + ' 휴게 중 · ' + next.dep + ' 출발' };
+          }
+        }
+        return null;
+      }
+      function myScheduleHtml(route, trip, dateIso, carNo, isToday) {
+        var dayType = schDayType(dateIso);
+        var car = schCarFor(route, trip, dayType);
+        if (!car) return '';
+        var legs = schLegs(car);
+        if (!legs.length) return '';
+
+        var firstDepT = null, lastArrT = null;
+        legs.forEach(function (lg) {
+          var a = schTmin(lg.dep), b = schTmin(lg.arr);
+          if (a != null && (firstDepT == null || a < firstDepT)) firstDepT = a;
+          if (b != null && (lastArrT == null || b > lastArrT)) lastArrT = b;
+        });
+        var firstDep = '', lastArr = '';
+        legs.forEach(function (lg) {
+          if (schTmin(lg.dep) === firstDepT && !firstDep) firstDep = lg.dep;
+          if (schTmin(lg.arr) === lastArrT) lastArr = lg.arr;
+        });
+
+        var todayIso = homeTodayIso();
+        var isTodayNow = !!isToday && dateIso === todayIso;
+        var nowMin = nowMinutes();
+        var nowState = isTodayNow ? schNowState(legs, nowMin) : null;
+        var pct = 0, meta = '', live = false;
+        if (isTodayNow) {
+          var cache = bisState.routeCache[route];
+          var bus = cache ? bisFindBus(cache.buses, carNo) : null;
+          if (bus) {
+            pct = bus.pct;
+            live = true;
+            meta = '실시간 위치 기준 · 현재 ' + bus.stopName + ' (' + bus.stopNum + '/' + bus.total + ' 정류장)' + (nowState && nowState.kind !== 'end' ? ' · ' + nowState.text : '');
+          } else if (nowState && nowState.kind === 'run') {
+            meta = '위치 미수신 · ' + nowState.text;
+          } else if (nowState && nowState.kind === 'break') {
+            meta = '위치 미수신 · ' + nowState.text;
+          } else if (lastArrT != null && nowMin > lastArrT) {
+            meta = '운행 종료 · 막차 ' + lastArr + ' 도착';
+          } else {
+            meta = '운행 전 · 첫차 ' + firstDep + ' → 막차 ' + lastArr;
+          }
+        } else {
+          meta = '운행 전 · 첫차 ' + firstDep + ' → 막차 ' + lastArr;
+        }
+
+        var rounds = [], cur = null, gi = 0;
+        legs.forEach(function (lg) {
+          if (!cur || cur.round !== lg.round) { cur = { round: lg.round, legs: [] }; rounds.push(cur); }
+          lg._i = gi++;
+          cur.legs.push(lg);
+        });
+        var nowIdx = (nowState && nowState.kind !== 'end') ? nowState.idx : -1;
+        var roundsHtml = rounds.map(function (rd) {
+          var rno = /^\d+$/.test(rd.round) ? rd.round + '<small>회차</small>' : esc(rd.round);
+          var isNow = rd.legs.some(function (l) { return l._i === nowIdx; });
+          var legsHtml = rd.legs.map(function (lg) {
+            var brk = schFmtDur(lg.brk);
+            return '<span class="sch-leg">' +
+              '<span class="sch-leg-main"><b class="sch-terminal">' + esc(lg.from) + '</b> <span class="sch-dep">' + esc(lg.dep) + '</span> → <b class="sch-terminal">' + esc(lg.to) + '</b> <span class="sch-arr">' + esc(lg.arr || '—') + '</span></span>' +
+              (brk ? '<span class="sch-rest">휴게 ' + esc(brk) + '</span>' : '') +
+              '</span>';
+          }).join('');
+          return '<li class="sch-round' + (isNow ? ' is-now' : '') + '">' +
+            '<span class="sch-round-no">' + rno + '</span>' +
+            '<span class="sch-round-body">' + legsHtml + '</span>' +
+            '</li>';
+        }).join('');
+
+        var tripText = route + '번 ' + trip + '편';
+        var dayText = dayType === 'holiday' ? '공휴일' : '평일';
+        var dateText = isTodayNow ? '오늘' : kDateShort(dateIso);
+        return '<section class="my-sched" aria-label="' + esc(tripText + ' ' + dayText + ' 시간표') + '">' +
+          '<div class="my-sched-head">' +
+            '<span class="my-sched-title">내 편수 전체 시간표</span>' +
+            '<span class="my-sched-sub">' + esc(tripText + ' · ' + dayText + ' · ' + dateText) + '</span>' +
+          '</div>' +
+          '<div class="sch-prog' + (live ? ' is-live' : '') + '">' +
+            '<div class="sch-prog-head">' +
+              '<span class="sch-prog-title">운행 진행률</span>' +
+              '<span class="sch-prog-pct">' + pct + '<small>%</small></span>' +
+            '</div>' +
+            '<div class="sch-track" role="progressbar" aria-label="운행 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+              '<div class="sch-fill" style="width:' + pct + '%"></div>' +
+            '</div>' +
+            '<div class="sch-prog-meta">' + esc(meta) + '</div>' +
+          '</div>' +
+          '<div class="sch-range">첫차 ' + esc(firstDep) + ' → 막차 ' + esc(lastArr) + ' · 총 ' + legs.length + '편도</div>' +
+          '<ol class="sch-rounds">' + roundsHtml + '</ol>' +
+          '</section>';
+      }
+
       function renderTodayCard() {
         var card = $('todayCard');
         var mine = findSelfRows().slice().sort(function (a, b) {
@@ -4750,6 +4988,7 @@
             });
             html += '</div>';
           }
+          html += myScheduleHtml(nx.route, nx.trip, DISPATCH.date, nx.car, true);
         } else {
           card.classList.add('is-off');
           html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(DISPATCH.team) + ') 배정된 노선 없음</p>';
@@ -4771,6 +5010,7 @@
               '<div class="next-veh">차량정보 · ' + vehicleHtml(ur.car) + '</div>' +
               (latest ? '<div class="next-ref">최근 배차 · ' + esc(kDateShort(latest.date)) + ' ' + esc(latest.row.route) + '번 ' + esc(latest.row.trip) + '편</div>' : '') +
               '</a>';
+            html += myScheduleHtml(ur.route, ur.trip, upcoming.date, ur.car, false);
           } else {
             html += '<div class="next-box">' +
               '<div class="next-kicker">내 다음 배차<span>' + esc(dateShort) + ' · ' + esc(DISPATCH.team) + '</span></div>' +
@@ -4928,7 +5168,7 @@
           });
         })).then(function () {
           bisState.lastUpdate = new Date();
-          if (currentId() === 'home') renderNeighbors();
+          if (currentId() === 'home') { renderNeighbors(); renderTodayCard(); }
         });
       }
 
