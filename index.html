@@ -2943,14 +2943,14 @@
         </div>
 
         <div class="chip-wrap dm-int-sort" id="dmIntSort" role="group" aria-label="기사별 힘든 순위 정렬 기준">
-          <button type="button" class="chip is-active" data-int-sort="total">🏆 누적 총점순</button>
-          <button type="button" class="chip" data-int-sort="avg">📊 평균 강도순</button>
+          <button type="button" class="chip is-active" data-int-sort="avg">📊 평균 강도순</button>
+          <button type="button" class="chip" data-int-sort="total">🏆 누적 총점순</button>
         </div>
 
         <div class="card dm-int-head">
           <div class="dm-summary-top">
-            <span class="sheet-kicker" id="dmIntKicker">🔥 기사별 힘든 순위 · 누적 총점</span>
-            <span class="dm-range" id="dmIntRange">누적 총점순</span>
+            <span class="sheet-kicker" id="dmIntKicker">🔥 기사별 힘든 순위 · 평균 강도순</span>
+            <span class="dm-range" id="dmIntRange">평균 강도순</span>
           </div>
           <div class="seg" id="dmIntDay" role="tablist" aria-label="평일 또는 공휴일" hidden>
             <button type="button" class="seg-btn is-active" data-int-day="weekday" role="tab" aria-selected="true">평일</button>
@@ -3740,7 +3740,7 @@
       /* =========================================================
          대무누적 (힘든 순위 · 기사별 상세)
          ========================================================= */
-      var dmState = { tab: 'intensity', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver', intSort: 'total' };
+      var dmState = { tab: 'intensity', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver', intSort: 'avg' };
 
       function dmRouteCmp(a, b) {
         var na = parseFloat(a), nb = parseFloat(b);
