@@ -3049,6 +3049,175 @@
     .wc-pill-worked { background: var(--accent); color: #fff; }
     .wc-pill-sched { background: transparent; border: 1px dashed var(--accent); color: var(--accent); }
     .wc-pill-off { background: var(--row-alt); border: 1px solid var(--line); color: var(--sub); }
+
+    /* ══ 일지출력 (친절·안전 운행 일지) ══ */
+    .menu-card[data-accent="slate"] { --accent: #475569; --accent-soft: #e2e8f0; }
+    @media (prefers-color-scheme: dark) {
+      .menu-card[data-accent="slate"] { --accent: #cbd5e1; --accent-soft: rgba(148, 163, 184, .18); }
+    }
+    .lp-controls {
+      display: flex; flex-direction: column; gap: 9px;
+      margin-bottom: 12px; padding: 12px 12px 13px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lp-ctl-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .lp-ctl-label { font-size: 12px; font-weight: 800; color: var(--sub); letter-spacing: -0.02em; }
+    .lp-ctl-body { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .lp-input {
+      height: 38px; padding: 0 9px; min-width: 0; flex: 1 1 100px;
+      background: var(--row-alt); color: var(--text);
+      border: 1px solid var(--line); border-radius: 11px;
+      font: inherit; font-size: 14px; font-weight: 700;
+    }
+    .lp-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .lp-date { flex: 0 1 138px; }
+    .lp-sel { flex: 1 1 74px; }
+    .lp-quick { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .lp-chip {
+      height: 34px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .lp-chip.is-on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .lp-daytype { font-size: 11.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+    .lp-switch-row { padding-top: 1px; }
+    .lp-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .lp-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .lp-auto-note { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
+    .lp-print-btn {
+      height: 48px; border: 0; border-radius: 14px; cursor: pointer;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+      font: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
+    }
+    .lp-print-btn:active { transform: scale(.985); }
+    @media (prefers-color-scheme: dark) { .lp-print-btn { background: linear-gradient(135deg, #3b82f6, #2563eb); } }
+
+    .lp-stage { position: relative; overflow: hidden; width: 100%; }
+    .lp-sheet {
+      width: 748px; transform-origin: top left;
+      margin: 0; padding: 0;
+      background: #fff; color: #000;
+      font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 10px; line-height: 1.15; letter-spacing: -0.02em;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, .18);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .lp-sheet * { box-sizing: border-box; }
+    .lp-titlebox { border: 2px solid #000; text-align: center; }
+    .lp-title { padding: 3px 0 2px; font-size: 25px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+    .lp-subtitle { border-top: 1px solid #000; padding: 2px 0 3px; font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .lp-block { display: flex; border: 1.6px solid #000; margin-top: 3px; }
+    .lp-block.lp-attach { margin-top: 0; border-top: 0; }
+    .lp-v { flex: 0 0 17px; border-right: 1px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .lp-v b { font-weight: 500; font-size: 9px; line-height: 1.35; letter-spacing: 0; }
+    .lp-c { flex: 1 1 auto; min-width: 0; }
+    table.lp-t { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.lp-t th, table.lp-t td {
+      padding: 1px 3px; text-align: center; vertical-align: middle;
+      font-weight: 500; font-size: 9.5px; line-height: 1.18;
+      border-right: 1px solid #000; border-bottom: 1px solid #000;
+      overflow: hidden; word-break: keep-all;
+    }
+    table.lp-t tr > :last-child { border-right: 0; }
+    table.lp-t tr:last-child > td, table.lp-t tr:last-child > th { border-bottom: 0; }
+    .lp-basic-x { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; }
+    .lp-basic-x table.lp-t:first-child tr:last-child > td { border-bottom: 1px solid #000; }
+    table.lp-t th.lp-th { font-size: 8.5px; font-weight: 600; height: 13px; padding: 0 2px; }
+    .lp-date-val { display: inline-block; font-size: 11.5px; font-weight: 600; white-space: nowrap; padding: 3px 0 2px; }
+    .lp-date-val i { font-style: normal; font-size: 13px; font-weight: 700; margin: 0 1px; }
+    .lp-route-val { font-size: 15px; font-weight: 800; padding: 3px 0 2px; }
+    .lp-car-val { font-size: 11.5px; font-weight: 600; white-space: nowrap; padding: 3px 0 2px; }
+    .lp-car-val i { font-style: normal; font-size: 14px; font-weight: 800; margin: 0 2px; }
+    table.lp-basic-bot td { height: 18px; }
+    table.lp-basic-bot td.lp-oam { font-size: 9.5px; }
+    table.lp-basic-bot td.lp-name { font-size: 12px; font-weight: 700; }
+    table.lp-basic-bot td.lp-time { text-align: left; padding-left: 14%; font-size: 10px; white-space: nowrap; }
+    .lp-boxl { border-left: 1.6px solid #000; }
+    table.lp-basic-bot td.lp-jd { text-align: left; padding-left: 6px; font-size: 9.5px; vertical-align: bottom; }
+
+    .lp-banner { display: flex; align-items: stretch; border: 1.6px solid #000; margin-top: 3px; }
+    .lp-banner-text { flex: 0 0 47%; display: flex; align-items: center; justify-content: center; padding: 4px 4px; font-size: 14px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+    .lp-kmrow { flex: 1 1 auto; display: flex; border-left: 1.6px solid #000; align-items: stretch; }
+    .lp-kmrow > div { display: flex; align-items: center; justify-content: center; border-right: 1px solid #000; padding: 3px 3px; font-size: 10px; font-weight: 600; }
+    .lp-kmrow > div:last-child { border-right: 0; }
+    .lp-kmrow .lp-km-l { flex: 0 0 47%; }
+    .lp-kmrow .lp-km-in { flex: 1 1 auto; }
+    .lp-kmrow .lp-km-u { flex: 0 0 11%; }
+
+    table.lp-tt th.lp-tt-h { font-size: 8px; font-weight: 600; height: 22px; line-height: 1.12; padding: 1px 1px; }
+    table.lp-tt td { height: 20px; padding: 0 2px; }
+    table.lp-tt td.lp-tt-round { font-size: 10px; font-weight: 500; }
+    table.lp-tt td.lp-tt-dep { font-size: 11px; font-weight: 800; letter-spacing: 0; }
+    table.lp-tt td.lp-tt-mark { font-size: 10px; font-weight: 400; color: #555; }
+
+    .lp-inrow { margin-top: 0; border-top: 0; align-items: stretch; }
+    .lp-inrow .lp-inspacer { flex: 1 1 auto; }
+    .lp-inrow .lp-kmrow { flex: 0 0 47%; border-left: 1.6px solid #000; }
+
+    table.lp-as th, table.lp-as td { height: 18px; padding: 0 3px; }
+    table.lp-as td.lp-as-c { font-size: 8.8px; font-weight: 500; }
+    table.lp-as td.lp-as-phone { font-size: 9.2px; font-weight: 600; letter-spacing: 0; }
+    table.lp-as td.lp-as-mu { font-size: 9px; font-weight: 600; }
+    table.lp-as td.lp-as-pay { font-size: 8.8px; line-height: 1.15; }
+    .lp-deal { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 3px; font-size: 9px; font-weight: 600; white-space: nowrap; }
+
+    table.lp-bp th, table.lp-bp td { height: 17px; font-size: 9px; font-weight: 600; }
+    table.lp-bp td.lp-bp-empty { height: 17px; }
+
+    .lp-jg-x { flex: 1 1 auto; min-width: 0; }
+    table.lp-jg { width: 100%; border-collapse: collapse; table-layout: fixed; height: 100%; }
+    table.lp-jg th, table.lp-jg td {
+      padding: 0 2px; text-align: center; vertical-align: middle; font-size: 7.8px; font-weight: 600; line-height: 1.12;
+      border-right: 1px solid #000; border-bottom: 1px solid #000;
+      overflow: hidden; word-break: keep-all;
+    }
+    table.lp-jg tr:last-child > th, table.lp-jg tr:last-child > td { border-bottom: 0; }
+    table.lp-jg tr > :last-child { border-right: 0; }
+    table.lp-jg th.lp-jg-h { height: 42px; font-weight: 600; }
+    table.lp-jg td.lp-jg-r { height: 18px; font-size: 9px; }
+    table.lp-jg td.lp-jg-mark { color: #555; font-size: 9.5px; }
+
+    table.lp-gt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.lp-gt td { height: 38px; vertical-align: middle; border-right: 1px solid #000; font-size: 9px; font-weight: 600; line-height: 1.25; }
+    table.lp-gt td:last-child { border-right: 0; }
+    table.lp-gt td.lp-gt-l { width: 16.5%; text-align: left; padding-left: 6px; }
+
+    .lp-ttbottom { margin-top: 3px; border: 1.6px solid #000; display: flex; }
+    .lp-ttbottom .lp-v { flex: 0 0 34px; border-right: 1.6px solid #000; }
+    .lp-ttbottom .lp-v b { font-size: 10.5px; font-weight: 700; line-height: 1.3; }
+    .lp-ttb-x { flex: 1 1 auto; min-width: 0; }
+    .lp-ttb-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 5px 2px; }
+    .lp-ttb-title { font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .lp-ttb-note { font-size: 7.5px; font-weight: 500; color: #333; white-space: nowrap; }
+    table.lp-ttb { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.lp-ttb th, table.lp-ttb td { border-top: 1px solid #000; border-right: 1px solid #000; text-align: center; vertical-align: middle; padding: 1px 1px; font-size: 8px; font-weight: 600; line-height: 1.1; }
+    table.lp-ttb tr > :last-child { border-right: 0; }
+    table.lp-ttb th.lp-b-h { height: 13px; font-size: 8px; }
+    table.lp-ttb th.lp-b-sub { font-weight: 500; font-size: 7.5px; height: 12px; }
+    table.lp-ttb td.lp-b-r { font-size: 9px; font-weight: 600; height: 25px; }
+    .lp-b-dep { display: block; font-size: 9.5px; font-weight: 800; line-height: 1.15; }
+    .lp-b-arr { display: block; font-size: 7.5px; font-weight: 600; color: #2f5fc4; line-height: 1.15; }
+    .lp-b-none { font-size: 8px; font-weight: 500; color: #555; }
+    table.lp-ttb .is-cur-h { background: #dbe7fb; font-weight: 800; }
+    table.lp-ttb .is-cur { background: #e6eefc; }
+    .lp-footer { text-align: center; padding: 8px 0 2px; font-size: 23px; font-weight: 800; letter-spacing: .18em; word-spacing: .55em; white-space: nowrap; }
+
+    /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
+    @page { size: A4 portrait; margin: 6mm; }
+    @media print {
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .app-header, #bisToast, .no-print { display: none !important; }
+      .app-main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+      .view[hidden] { display: none !important; }
+      .lp-stage { overflow: visible !important; height: auto !important; width: auto !important; }
+      .lp-sheet {
+        width: 100% !important; transform: none !important;
+        margin: 0 !important; box-shadow: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3090,15 +3259,19 @@
           <span class="menu-icon" aria-hidden="true">📒</span>
           <span class="menu-label">운행일지</span>
         </a>
+        <a class="menu-card" data-accent="slate" href="#logprint">
+          <span class="menu-icon" aria-hidden="true">🖨️</span>
+          <span class="menu-label">일지출력</span>
+        </a>
         <a class="menu-card" data-accent="orange" href="#meal">
           <span class="menu-icon" aria-hidden="true">🍱</span>
           <span class="menu-label">식단표</span>
         </a>
-        <a class="menu-card menu-card-wide" data-accent="gold" href="#weather">
+        <a class="menu-card" data-accent="gold" href="#weather">
           <span class="menu-icon" aria-hidden="true">🌤️</span>
           <span class="menu-label">날씨</span>
         </a>
-        <a class="menu-card menu-card-wide" data-accent="rose" href="#calendar">
+        <a class="menu-card" data-accent="rose" href="#calendar">
           <span class="menu-icon" aria-hidden="true">📅</span>
           <span class="menu-label">근무 달력</span>
         </a>
@@ -3404,6 +3577,55 @@
         <p class="view-placeholder">준비 중</p>
       </div>
     </section>
+
+    <!-- 일지출력 (친절·안전 운행 일지) -->
+    <section class="view" id="logprint" data-title="일지출력" hidden>
+      <div class="view-bar no-print">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">🖨️ 일지출력</h2>
+        <span aria-hidden="true"></span>
+      </div>
+
+      <div class="lp-controls no-print" aria-label="운행일지 설정">
+        <div class="lp-ctl-row">
+          <label class="lp-ctl-label" for="lpDate">운행일자</label>
+          <div class="lp-ctl-body">
+            <input type="date" id="lpDate" class="lp-input lp-date" aria-label="운행일자">
+            <div class="lp-quick">
+              <button type="button" class="lp-chip" id="lpToday">오늘</button>
+              <button type="button" class="lp-chip" id="lpTomorrow">내일</button>
+              <span class="lp-daytype" id="lpDayType">평일 시간표</span>
+            </div>
+          </div>
+        </div>
+        <div class="lp-ctl-row">
+          <label class="lp-ctl-label" for="lpRoute">노선 · 편수</label>
+          <div class="lp-ctl-body">
+            <select id="lpRoute" class="lp-input lp-sel" aria-label="노선 선택"></select>
+            <select id="lpTrip" class="lp-input lp-sel" aria-label="편수 선택"></select>
+          </div>
+        </div>
+        <div class="lp-ctl-row">
+          <label class="lp-ctl-label" for="lpCar">차량 · 운전원</label>
+          <div class="lp-ctl-body">
+            <input type="text" id="lpCar" class="lp-input" inputmode="numeric" maxlength="8" placeholder="차량번호" aria-label="차량번호">
+            <input type="text" id="lpName" class="lp-input" maxlength="12" placeholder="운전원 성명" aria-label="운전원 성명">
+          </div>
+        </div>
+        <div class="lp-ctl-row lp-switch-row">
+          <span class="lp-ctl-label">시간표</span>
+          <div class="lp-ctl-body">
+            <label class="lp-switch"><input type="checkbox" id="lpWithTt" checked><span>하단 노선 시간표 포함</span></label>
+          </div>
+        </div>
+        <div class="lp-auto-note" id="lpAutoNote"></div>
+        <button type="button" class="lp-print-btn" id="lpPrint">🖨️ 인쇄 / PDF 저장</button>
+      </div>
+
+      <div class="lp-stage" id="lpStage">
+        <div class="lp-sheet" id="lpSheet"></div>
+      </div>
+    </section>
   </main>
 
   <div id="bisToast" class="bis-toast" hidden role="status" aria-live="polite"></div>
@@ -3489,6 +3711,7 @@
         if (id === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
+        if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (id === 'home' && typeof refreshHomeBis === 'function' && bisGetKey() && findSelfRows().length) refreshHomeBis();
         window.scrollTo(0, 0);
       }
@@ -6985,6 +7208,418 @@
         el.textContent = '오늘 ' + dateLbl + ' · ' + DISPATCH.team + ' · ' + what;
       }
 
+
+      /* =========================================================
+         일지출력 (친절·안전 운행 일지)
+         ========================================================= */
+      var lpInited = false;
+      var lpState = null;
+
+      function lpPad2(n) { return (n < 10 ? '0' : '') + n; }
+      function lpIsoOf(dt) { return dt.getFullYear() + '-' + lpPad2(dt.getMonth() + 1) + '-' + lpPad2(dt.getDate()); }
+      function lpRealToday() { return lpIsoOf(new Date()); }
+      function lpAddDays(iso, delta) {
+        var p = String(iso).split('-');
+        return lpIsoOf(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta));
+      }
+      function lpFindSelf(iso) {
+        var e = findHistoryEntry(iso);
+        if (!e) return null;
+        var rows = (e.rows || []).filter(function (r) { return String(r.driver || '').replace(/#$/, '') === SELF_NAME; });
+        if (!rows.length) return null;
+        rows.sort(function (a, b) {
+          if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+          return Number(a.trip) - Number(b.trip);
+        });
+        return { entry: e, row: rows[0], rows: rows };
+      }
+      function lpRoutes() {
+        var out = [];
+        ['weekday', 'holiday'].forEach(function (day) {
+          var tt = TIMETABLE[day];
+          if (!tt) return;
+          var order = tt.order || [];
+          order.forEach(function (rt) {
+            rt = String(rt);
+            if (out.indexOf(rt) < 0 && tt.routes && tt.routes[rt]) out.push(rt);
+          });
+          if (tt.routes) Object.keys(tt.routes).forEach(function (rt) { if (out.indexOf(rt) < 0) out.push(rt); });
+        });
+        return out;
+      }
+      function lpDayText(dayType) { return dayType === 'holiday' ? '공휴일' : '평일'; }
+      function lpTripNo(car, idx) {
+        var m = /^(\d+)/.exec(String((car && car.l) || ''));
+        return m ? Number(m[1]) : idx + 1;
+      }
+      function lpCarsFor(route, dateIso) {
+        var dayType = schDayType(dateIso);
+        var tt = TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        var cars = (info && info.cars) || [];
+        if (!cars.length) {
+          var wd = TIMETABLE.weekday && TIMETABLE.weekday.routes ? TIMETABLE.weekday.routes[String(route)] : null;
+          cars = (wd && wd.cars) || [];
+        }
+        return { dayType: dayType, info: info, cars: cars };
+      }
+      function lpTripList(route, dateIso) {
+        return lpCarsFor(route, dateIso).cars.map(function (c, i) { return lpTripNo(c, i); });
+      }
+      function lpVlabel(parts) {
+        var arr = (typeof parts === 'string') ? parts.split('') : parts;
+        return '<div class="lp-v"><b>' + arr.map(function (c) { return esc(c); }).join('<br>') + '</b></div>';
+      }
+
+      function lpSheetHtml(st) {
+        var dateIso = st.date || lpRealToday();
+        var dp = dateIso.split('-');
+        var ddt = new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]));
+        var dayType = schDayType(dateIso);
+        var route = String(st.route || '');
+        var trip = Number(st.trip) || 1;
+        var ttDay = TIMETABLE[dayType];
+        var info = ttDay && ttDay.routes ? ttDay.routes[route] : null;
+        var car = info ? schCarFor(route, trip, dayType) : null;
+        var dnames = (car && car.d) || (info && info.cars && info.cars[0] && info.cars[0].d) || ['기점', '종점'];
+        var t0 = dnames[0] || '기점', t1 = dnames[1] || '종점';
+        var carNo = String(st.car || '').trim();
+
+        var dateVal = '<span class="lp-date-val"><i>' + esc(String(dp[0]).slice(2)) + '</i> 년 <i>' + Number(dp[1]) + '</i> 월 <i>' + Number(dp[2]) + '</i> 일 <i>' + esc(WD_KO[ddt.getDay()]) + '</i> 요일</span>';
+        var carVal = '광주 77바( <i>' + (carNo ? esc(carNo) : '&nbsp;&nbsp;&nbsp;') + '</i> )호( <i>' + esc(String(trip)) + '</i> )편수';
+
+        var legs = car ? schLegs(car) : [];
+        var roundMap = {};
+        legs.forEach(function (lg) { if (!roundMap[lg.no]) roundMap[lg.no] = {}; roundMap[lg.no][lg.dir] = lg; });
+        var ttRows = '';
+        for (var r = 1; r <= 7; r++) {
+          var rd = roundMap[r];
+          var rowCells = '<td class="lp-tt-round">' + r + '</td>';
+          for (var dir = 0; dir < 2; dir++) {
+            var leg = rd ? rd[dir] : null;
+            var depCell;
+            if (leg) depCell = '<td class="lp-tt-dep">' + esc(leg.dep) + '</td>';
+            else if (rd) depCell = '<td class="lp-tt-mark">—</td>';
+            else depCell = '<td class="lp-tt-mark">:</td>';
+            rowCells += depCell +
+              '<td class="lp-tt-mark">:</td>' +
+              '<td class="lp-tt-mark">:</td>' +
+              '<td class="lp-tt-dur"></td>';
+          }
+          ttRows += '<tr>' + rowCells + '</tr>';
+        }
+
+        /* 하단 노선 시간표 */
+        var bottomHtml = '';
+        if (st.withTt && info && info.cars && info.cars.length) {
+          var cars = info.cars;
+          var n = cars.length;
+          var data = cars.map(function (c, i) {
+            var lg = schLegs(c);
+            var rm = {};
+            lg.forEach(function (x) { if (!rm[x.no]) rm[x.no] = {}; rm[x.no][x.dir] = x; });
+            return { no: lpTripNo(c, i), d: c.d || dnames, rm: rm, legs: lg };
+          });
+          var maxNo = 0;
+          data.forEach(function (x) { x.legs.forEach(function (lg) { if (lg.no > maxNo) maxNo = lg.no; }); });
+          var curNo = null;
+          data.forEach(function (x) { if (x.no === trip) curNo = x.no; });
+          if (curNo == null) curNo = data[0].no;
+          if (maxNo > 0) {
+            var wRound = 5.2, wCell = (100 - wRound) / (n * 2);
+            var cg = '<colgroup><col style="width:' + wRound + '%">';
+            for (var ci = 0; ci < n * 2; ci++) cg += '<col style="width:' + wCell.toFixed(3) + '%">';
+            cg += '</colgroup>';
+            var h1 = '<tr><th rowspan="2" class="lp-b-h">회차</th>';
+            data.forEach(function (x) {
+              h1 += '<th colspan="2" class="lp-b-h' + (x.no === curNo ? ' is-cur-h' : '') + '">' + esc(String(x.no)) + '편' + (x.no === curNo ? ' (현 운행)' : '') + '</th>';
+            });
+            h1 += '</tr>';
+            var h2 = '<tr>';
+            data.forEach(function (x) {
+              h2 += '<th class="lp-b-sub">' + esc(x.d[0] || t0) + '</th><th class="lp-b-sub">' + esc(x.d[1] || t1) + '</th>';
+            });
+            h2 += '</tr>';
+            var body = '';
+            for (var rr = 1; rr <= maxNo; rr++) {
+              var tr = '<td class="lp-b-r">' + rr + '</td>';
+              data.forEach(function (x) {
+                var curCls = x.no === curNo ? ' is-cur' : '';
+                for (var dd = 0; dd < 2; dd++) {
+                  var lg2 = x.rm[rr] ? x.rm[rr][dd] : null;
+                  if (lg2) {
+                    tr += '<td class="lp-b-c' + curCls + '"><span class="lp-b-dep">' + esc(lg2.dep) + '</span>' +
+                      '<span class="lp-b-arr">' + esc(lg2.arr || '') + '</span></td>';
+                  } else {
+                    tr += '<td class="lp-b-c' + curCls + '"><span class="lp-b-none">—</span></td>';
+                  }
+                }
+              });
+              body += '<tr>' + tr + '</tr>';
+            }
+            bottomHtml = '<div class="lp-ttbottom">' +
+              lpVlabel([String(route), '번', '시', '간', '표']) +
+              '<div class="lp-ttb-x">' +
+                '<div class="lp-ttb-head"><span class="lp-ttb-title">' + esc(route) + '번 ' + lpDayText(dayType) + ' 운행시간표 (1~' + n + '편)</span>' +
+                '<span class="lp-ttb-note">위: 출발  아래: 도착(예상) · 음영 = ' + esc(String(curNo)) + '편(현 운행)</span></div>' +
+                '<table class="lp-ttb">' + cg + h1 + h2 + body + '</table>' +
+              '</div></div>';
+          }
+        }
+
+        /* A/S접수 연락처 */
+        var asRows = [
+          ['단말기/안내방송', '010-5755-3660'],
+          ['내부광고모니터', '062-682-3007'],
+          ['전면LED행선판', '062-681-8100'],
+          ['CCTV수리', '010-8539-7559'],
+          ['사고접수(안전팀)', '010-2620-3936'],
+          ['차량고장접수(정비팀)', '010-7746-1458']
+        ];
+        var asHtml = '<table class="lp-t lp-as"><colgroup>' +
+          '<col style="width:22%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:22.5%"><col style="width:22.5%"></colgroup>';
+        asRows.forEach(function (rw, i) {
+          asHtml += '<tr><td class="lp-as-c">' + esc(rw[0]) + '</td><td class="lp-as-phone">' + esc(rw[1]) + '</td>';
+          if (i === 0) {
+            asHtml += '<td class="lp-as-mu" rowspan="2">무임승차인원</td>' +
+              '<td class="lp-as-pay lp-boxl" colspan="2" rowspan="2">고장 조치 후 담당 영업팀<br>직원에게 보고</td>';
+          } else if (i === 2) {
+            asHtml += '<td class="lp-as-mu" rowspan="2"><div class="lp-deal"><span>학생:(</span><span>)명</span></div></td>' +
+              '<td class="lp-as-pay lp-boxl" rowspan="2">미전송내역<br>(조회1번)</td>' +
+              '<td class="lp-as-pay"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td>';
+          } else if (i === 3) {
+            asHtml += '<td class="lp-as-pay"><div class="lp-deal"><span>현금거래:(</span><span>)건</span></div></td>';
+          } else if (i === 4) {
+            asHtml += '<td class="lp-as-mu" rowspan="2"><div class="lp-deal"><span>일반:(</span><span>)명</span></div></td>' +
+              '<td class="lp-as-pay lp-boxl" rowspan="2">당일거래내역<br>(조회2번)</td>' +
+              '<td class="lp-as-pay"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td>';
+          } else if (i === 5) {
+            asHtml += '<td class="lp-as-pay"><div class="lp-deal"><span>현금거래:(</span><span>)건</span></div></td>';
+          }
+          asHtml += '</tr>';
+        });
+        asHtml += '</table>';
+
+        var bpHtml = '<table class="lp-t lp-bp"><colgroup><col style="width:27%"><col style="width:23%"><col style="width:27%"><col style="width:23%"></colgroup>' +
+          '<tr><td>비품(기기)</td><td>파손유무(O/X)</td><td>비품(기기)</td><td>파손유무(O/X)</td></tr>' +
+          '<tr><td colspan="2">계좌이체안내문</td><td>소화기</td><td></td></tr>' +
+          '<tr><td colspan="2">단말기</td><td>CCTV</td><td></td></tr>' +
+          '</table>';
+
+        var jgCols = ['구분', '점검시간', '신분증<br>및<br>면허증', '복장<br>및<br>용모', '건강<br>상태', '엔진<br>오일<br>냉각수', '타이어', '등화<br>장치', '차체<br>외부<br>상태', '행선판<br>안내도', '내부<br>청소', '비상<br>장치', '기타', '확인'];
+        var jgcg = '<colgroup><col style="width:5.6%"><col style="width:6.2%">';
+        for (var jc = 0; jc < 12; jc++) jgcg += '<col style="width:' + (88.2 / 12).toFixed(3) + '%">';
+        jgcg += '</colgroup>';
+        var jgHtml = '<table class="lp-jg">' + jgcg +
+          '<tr>' + jgCols.map(function (h) { return '<th class="lp-jg-h">' + h + '</th>'; }).join('') + '</tr>' +
+          '<tr>' + jgCols.map(function (h, i) { return '<td class="lp-jg-r">' + (i === 0 ? '오전' : '') + '</td>'; }).join('') + '</tr>' +
+          '<tr>' + jgCols.map(function (h, i) { return '<td class="lp-jg-r' + (i === 1 ? ' lp-jg-mark' : '') + '">' + (i === 0 ? '오후' : (i === 1 ? ':' : '')) + '</td>'; }).join('') + '</tr>' +
+          '</table>';
+
+        var gtHtml = '<table class="lp-gt"><colgroup><col style="width:16.5%"><col style="width:83.5%"></colgroup>' +
+          '<tr><td class="lp-gt-l" style="border-right:1px solid #000">사고,<br>운송지연<br>및 기타사항</td><td></td></tr></table>';
+
+        var html = '';
+        html += '<div class="lp-titlebox"><div class="lp-title">친절·안전 운행 일지</div>' +
+          '<div class="lp-subtitle">출발 전 ① 앞,뒷문 닫힘 ② 노약자 및 승객 착석 ③ 좌우백미러 이상 확인</div></div>';
+
+        html += '<div class="lp-block">' + lpVlabel('운행기초정보') + '<div class="lp-basic-x">' +
+          '<table class="lp-t lp-basic-top">' +
+            '<colgroup><col style="width:33.2%"><col style="width:13.6%"><col style="width:53.2%"></colgroup>' +
+            '<tr><th class="lp-th">운행일자</th><th class="lp-th">운행노선번호</th><th class="lp-th">차량번호</th></tr>' +
+            '<tr><td>' + dateVal + '</td><td class="lp-route-val">' + esc(route) + '</td><td class="lp-car-val">' + carVal + '</td></tr>' +
+          '</table>' +
+          '<table class="lp-t lp-basic-bot">' +
+            '<colgroup><col style="width:4.6%"><col style="width:28.6%"><col style="width:33.6%"><col style="width:33.2%"></colgroup>' +
+            '<tr><th class="lp-th">구분</th><th class="lp-th">운전원 성명</th><th class="lp-th">승무시간</th><th class="lp-th lp-boxl">교대시간</th></tr>' +
+            '<tr><td class="lp-oam">오전</td><td class="lp-name">' + esc(st.name || '') + '</td><td class="lp-time">개시:&nbsp;&nbsp;&nbsp;시&nbsp;&nbsp;&nbsp;&nbsp;분</td><td class="lp-boxl"></td></tr>' +
+            '<tr><td class="lp-oam">오후</td><td></td><td class="lp-time">종료:&nbsp;&nbsp;&nbsp;시&nbsp;&nbsp;&nbsp;&nbsp;분</td><td class="lp-jd lp-boxl">교대지점</td></tr>' +
+          '</table>' +
+        '</div></div>';
+
+        html += '<div class="lp-banner">' +
+          '<div class="lp-banner-text">승객이 착석 후 출발할 수 있도록 합니다.</div>' +
+          '<div class="lp-kmrow"><div class="lp-km-l">출고시 거리 계기판</div><div class="lp-km-in"></div><div class="lp-km-u">km</div></div>' +
+        '</div>';
+
+        html += '<div class="lp-block lp-ttblock">' + lpVlabel('운행시간표') +
+          '<div class="lp-c"><table class="lp-t lp-tt">' +
+            '<colgroup><col style="width:5%"><col style="width:17.5%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:17.5%"><col style="width:10%"><col style="width:10%"><col style="width:10%"></colgroup>' +
+            '<tr>' +
+              '<th class="lp-tt-h">회차</th>' +
+              '<th class="lp-tt-h">(' + esc(t0) + ')출발</th>' +
+              '<th class="lp-tt-h">(' + esc(t1) + ')도착</th>' +
+              '<th class="lp-tt-h">실제출발<br>시간</th>' +
+              '<th class="lp-tt-h">소요시간</th>' +
+              '<th class="lp-tt-h">(' + esc(t1) + ')출발</th>' +
+              '<th class="lp-tt-h">(' + esc(t0) + ')도착</th>' +
+              '<th class="lp-tt-h">실제출발<br>시간</th>' +
+              '<th class="lp-tt-h">소요시간</th>' +
+            '</tr>' + ttRows +
+          '</table></div></div>';
+
+        html += '<div class="lp-block lp-inrow"><div class="lp-inspacer"></div>' +
+          '<div class="lp-kmrow"><div class="lp-km-l">입고시 거리 계기판</div><div class="lp-km-in"></div><div class="lp-km-u">km</div></div>' +
+        '</div>';
+
+        html += '<div class="lp-block">' + lpVlabel(['A', '/', 'S', '접', '수']) + '<div class="lp-c">' + asHtml + '</div></div>';
+        html += '<div class="lp-block">' + lpVlabel('비품') + '<div class="lp-c">' + bpHtml + '</div></div>';
+        html += '<div class="lp-block">' + lpVlabel('운행전점검') + '<div class="lp-jg-x">' + jgHtml + '</div></div>';
+        html += '<div class="lp-block">' + lpVlabel('기타') + '<div class="lp-c">' + gtHtml + '</div></div>';
+        if (bottomHtml) html += bottomHtml;
+        html += '<div class="lp-footer">합 자 회 사&nbsp;&nbsp;&nbsp;&nbsp;을 로 운 수</div>';
+        return html;
+      }
+
+      function lpFit() {
+        var stage = $('lpStage'), sheet = $('lpSheet');
+        if (!stage || !sheet) return;
+        sheet.style.transform = 'none';
+        var w = sheet.offsetWidth || 748;
+        var h = sheet.offsetHeight || 0;
+        var avail = stage.clientWidth || w;
+        var s = avail >= w ? 1 : avail / w;
+        sheet.style.transform = s === 1 ? 'none' : 'scale(' + s + ')';
+        stage.style.height = Math.ceil(h * s) + 'px';
+      }
+
+      function lpRenderSheet() {
+        var sheet = $('lpSheet');
+        if (!sheet || !lpState) return;
+        sheet.innerHTML = lpSheetHtml(lpState);
+        lpFit();
+      }
+
+      function lpRenderControls() {
+        if (!lpState) return;
+        var dateEl = $('lpDate');
+        if (dateEl) dateEl.value = lpState.date;
+        var dayType = schDayType(lpState.date);
+        var dtLabel = $('lpDayType');
+        if (dtLabel) dtLabel.textContent = lpDayText(dayType) + ' 시간표';
+
+        var routes = lpRoutes();
+        if (routes.indexOf(lpState.route) < 0) lpState.route = routes[0] || '';
+        var sel = $('lpRoute');
+        if (sel) {
+          sel.innerHTML = routes.map(function (rt) {
+            return '<option value="' + esc(rt) + '">' + esc(rt) + '번</option>';
+          }).join('');
+          sel.value = lpState.route;
+        }
+        var trips = lpTripList(lpState.route, lpState.date);
+        if (!trips.length) trips = [1];
+        if (trips.indexOf(Number(lpState.trip)) < 0) lpState.trip = trips[0];
+        var tripSel = $('lpTrip');
+        if (tripSel) {
+          tripSel.innerHTML = trips.map(function (no) {
+            return '<option value="' + no + '">' + no + '편</option>';
+          }).join('');
+          tripSel.value = String(lpState.trip);
+        }
+        var carEl = $('lpCar');
+        if (carEl) carEl.value = lpState.car || '';
+        var nameEl = $('lpName');
+        if (nameEl) nameEl.value = lpState.name || '';
+        var withEl = $('lpWithTt');
+        if (withEl) withEl.checked = !!lpState.withTt;
+
+        var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
+        var bToday = $('lpToday'), bTom = $('lpTomorrow');
+        if (bToday) bToday.classList.toggle('is-on', lpState.date === today);
+        if (bTom) bTom.classList.toggle('is-on', lpState.date === tomorrow);
+
+        var note = $('lpAutoNote');
+        if (note) {
+          var self = lpFindSelf(lpState.date);
+          note.textContent = self
+            ? kDateShort(lpState.date) + ' 배차에서 자동 채움 · ' + self.row.route + '번 ' + self.row.trip + '편 · 차량 ' + (self.row.car || '미확인')
+            : kDateShort(lpState.date) + ' 배차에 ' + SELF_NAME + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
+        }
+      }
+
+      function lpSyncFromHistory(iso, clearCarWhenNone) {
+        var self = lpFindSelf(iso);
+        if (self) {
+          var r = self.row;
+          var routes = lpRoutes();
+          if (routes.indexOf(String(r.route)) >= 0) lpState.route = String(r.route);
+          lpState.trip = Number(r.trip) || 1;
+          lpState.car = String(r.car || '');
+          lpState.name = SELF_NAME;
+        } else if (clearCarWhenNone) {
+          lpState.car = '';
+        }
+        return self;
+      }
+
+      function lpSetDate(iso) {
+        if (!iso) return;
+        lpState.date = iso;
+        lpSyncFromHistory(iso, true);
+        var routes = lpRoutes();
+        if (routes.indexOf(lpState.route) < 0) lpState.route = routes[0] || '';
+        lpRenderControls();
+        lpRenderSheet();
+      }
+
+      function renderLogPrint() {
+        if (!lpInited) initLogPrint();
+        if (!lpState) return;
+        lpRenderControls();
+        lpRenderSheet();
+      }
+
+      function initLogPrint() {
+        if (lpInited) return;
+        lpInited = true;
+        var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
+        var routes = lpRoutes();
+        var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: SELF_NAME, withTt: true };
+        lpSyncFromHistory(startIso, true);
+
+        var dateEl = $('lpDate');
+        if (dateEl) dateEl.addEventListener('change', function () { lpSetDate(dateEl.value || lpRealToday()); });
+        var bToday = $('lpToday');
+        if (bToday) bToday.addEventListener('click', function () { lpSetDate(lpRealToday()); });
+        var bTom = $('lpTomorrow');
+        if (bTom) bTom.addEventListener('click', function () { lpSetDate(lpAddDays(lpRealToday(), 1)); });
+        var routeEl = $('lpRoute');
+        if (routeEl) routeEl.addEventListener('change', function () {
+          lpState.route = routeEl.value;
+          var trips = lpTripList(lpState.route, lpState.date);
+          if (trips.indexOf(Number(lpState.trip)) < 0) lpState.trip = trips[0] || 1;
+          lpRenderControls();
+          lpRenderSheet();
+        });
+        var tripEl = $('lpTrip');
+        if (tripEl) tripEl.addEventListener('change', function () {
+          lpState.trip = Number(tripEl.value) || 1;
+          lpRenderSheet();
+        });
+        var carEl = $('lpCar');
+        if (carEl) carEl.addEventListener('input', function () {
+          lpState.car = carEl.value.replace(/[^0-9A-Za-z가-힣]/g, '').trim();
+          lpRenderSheet();
+        });
+        var nameEl = $('lpName');
+        if (nameEl) nameEl.addEventListener('input', function () {
+          lpState.name = nameEl.value.trim();
+          lpRenderSheet();
+        });
+        var withEl = $('lpWithTt');
+        if (withEl) withEl.addEventListener('change', function () {
+          lpState.withTt = !!withEl.checked;
+          lpRenderSheet();
+        });
+        var printBtn = $('lpPrint');
+        if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+        window.addEventListener('resize', function () {
+          if (currentId() === 'logprint') lpFit();
+        });
+      }
+
       /* ── 초기화 ─────────────────────────── */
       initDispatch();
       renderTodayCard();
@@ -6999,6 +7634,7 @@
       initLive();
       initWeather();
       initWorkCal();
+      initLogPrint();
       renderView();
     })();
   </script>
