@@ -2605,6 +2605,9 @@
     }
     .log-sum b { color: var(--text); font-weight: 800; }
     .log-sum .log-sum-item { white-space: nowrap; }
+    .log-veh { margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+    .log-veh b { color: var(--text); font-weight: 800; }
+    .log-veh .veh-tag { font-size: 10px; padding: 1px 6px; }
     .log-detail-btn {
       display: inline-flex; align-items: center; gap: 3px;
       padding: 5px 11px; border-radius: 999px;
@@ -4113,6 +4116,15 @@
         return m ? m[1] + '호' : String(car || '—');
       }
 
+      /* 운행일지 차량정보: 홈·실시간 위치의 vehicleInfo/vehicleHtml(BUS_FLEET) 재사용,
+         BUS_FLEET에 없는 차량은 일지에 적힌 carType으로 표시 */
+      function recVehicleHtml(car, carType) {
+        var vi = vehicleInfo(car);
+        if (vi.hasYear || vi.fuel) return vehicleHtml(car);
+        if (carType) return '<b>' + esc(carType) + '</b> · 연식 미확인';
+        return '연식 미확인';
+      }
+
       function recDayCardHtml(d) {
         var detailId = 'logDetail' + String(d.date || '').replace(/[^0-9]/g, '');
         var condHtml = d.cond != null
@@ -4132,9 +4144,10 @@
             '<span class="log-sum-item">운행 <b>' + esc(hmFromMin(d.driveMin)) + '</b></span>' +
             '<span class="log-sum-item">주행 <b>' + fmtInt(d.km) + 'km</b></span>' +
           '</div>' +
+          '<div class="log-veh">차량정보 · ' + recVehicleHtml(d.car, d.carType) + '</div>' +
           '<div class="log-detail" id="' + esc(detailId) + '" hidden>' +
             '<div class="log-detail-head">' + condHtml + '</div>' +
-            '<div class="day-car">차량 <b>' + esc(d.car) + '</b> · ' + esc(d.carType || '—') + '</div>' +
+            '<div class="day-car">차량 <b>' + esc(d.car) + '</b> · ' + recVehicleHtml(d.car, d.carType) + '</div>' +
             '<div class="day-grid">' +
               '<div class="day-cell"><span class="day-cell-label">운행시간</span><span class="day-cell-value">' + esc(hmFromMin(d.driveMin)) + '</span><span class="day-cell-sub">출근 ' + esc(d.start || '—') + ' → 퇴근 ' + esc(d.end || '—') + '</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">주행거리</span><span class="day-cell-value">' + fmtInt(d.km) + '<small>km</small></span><span class="day-cell-sub">' + fmtInt(d.outKm) + ' → ' + fmtInt(d.inKm) + ' km</span></div>' +
