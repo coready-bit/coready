@@ -2842,35 +2842,12 @@
       </div>
 
       <div class="seg seg-lg dm-tabs" id="dmTabs" role="tablist" aria-label="대무누적 화면 전환">
-        <button type="button" class="seg-btn is-active" data-dmtab="driver" role="tab" aria-selected="true">👤 기사별 상세</button>
-        <button type="button" class="seg-btn" data-dmtab="intensity" role="tab" aria-selected="false">🔥 힘든 순위</button>
+        <button type="button" class="seg-btn is-active" data-dmtab="intensity" role="tab" aria-selected="true">🔥 힘든 순위</button>
+        <button type="button" class="seg-btn" data-dmtab="driver" role="tab" aria-selected="false">👤 기사별 상세</button>
       </div>
 
-      <!-- 1. 기사별 상세 -->
-      <div class="dm-pane" id="dmPaneDriver" role="tabpanel" aria-label="기사별 상세">
-        <div class="card dm-summary" id="dmDriverSummary"></div>
-
-        <div class="filter-panel dm-filter">
-          <div class="search-row">
-            <div class="search-box">
-              <span class="search-icon" aria-hidden="true">🔍</span>
-              <input type="search" id="dmSearch" placeholder="기사 이름 검색 (예: 이대연)" autocomplete="off" enterkeyhint="search" aria-label="기사 이름 검색">
-            </div>
-            <button type="button" class="quick-btn" id="dmSelfBtn">이대연</button>
-          </div>
-          <div class="seg" id="dmGroup" role="group" aria-label="조 필터">
-            <button type="button" class="seg-btn is-active" data-group="all">전체</button>
-            <button type="button" class="seg-btn" data-group="A">A조</button>
-            <button type="button" class="seg-btn" data-group="B">B조</button>
-          </div>
-          <div class="chip-wrap dm-driver-chips" id="dmDriverChips" role="group" aria-label="기사 선택"></div>
-        </div>
-
-        <div id="dmDriverDetail"></div>
-      </div>
-
-      <!-- 2. 힘든 순위 -->
-      <div class="dm-pane" id="dmPaneIntensity" role="tabpanel" aria-label="힘든 순위" hidden>
+      <!-- 1. 힘든 순위 -->
+      <div class="dm-pane" id="dmPaneIntensity" role="tabpanel" aria-label="힘든 순위">
         <div class="chip-wrap dm-int-mode" id="dmIntMode" role="group" aria-label="힘든 순위 기준">
           <button type="button" class="chip is-active" data-int-mode="driver">👤 기사별 힘든 순위</button>
           <button type="button" class="chip" data-int-mode="all">🚌 전체 편수 강도</button>
@@ -2895,6 +2872,29 @@
         </div>
 
         <div class="dm-int-list" id="dmIntList"></div>
+      </div>
+
+      <!-- 2. 기사별 상세 -->
+      <div class="dm-pane" id="dmPaneDriver" role="tabpanel" aria-label="기사별 상세" hidden>
+        <div class="card dm-summary" id="dmDriverSummary"></div>
+
+        <div class="filter-panel dm-filter">
+          <div class="search-row">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input type="search" id="dmSearch" placeholder="기사 이름 검색 (예: 이대연)" autocomplete="off" enterkeyhint="search" aria-label="기사 이름 검색">
+            </div>
+            <button type="button" class="quick-btn" id="dmSelfBtn">이대연</button>
+          </div>
+          <div class="seg" id="dmGroup" role="group" aria-label="조 필터">
+            <button type="button" class="seg-btn is-active" data-group="all">전체</button>
+            <button type="button" class="seg-btn" data-group="A">A조</button>
+            <button type="button" class="seg-btn" data-group="B">B조</button>
+          </div>
+          <div class="chip-wrap dm-driver-chips" id="dmDriverChips" role="group" aria-label="기사 선택"></div>
+        </div>
+
+        <div id="dmDriverDetail"></div>
       </div>
     </section>
 
@@ -3656,9 +3656,9 @@
       });
 
       /* =========================================================
-         대무누적 (기사별 상세 · 힘든 순위)
+         대무누적 (힘든 순위 · 기사별 상세)
          ========================================================= */
-      var dmState = { tab: 'driver', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver' };
+      var dmState = { tab: 'intensity', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver' };
 
       function dmRouteCmp(a, b) {
         var na = parseFloat(a), nb = parseFloat(b);
