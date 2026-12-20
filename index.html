@@ -2202,7 +2202,7 @@
         hRows.forEach(function (r) { if (hRoutes.indexOf(r.route) < 0) hRoutes.push(r.route); });
 
         $('dispDate').value = entry.date;
-        $('dispatchTitle').textContent = HISTORY.title || '노선별 근무 배차 현황';
+        $('dispatchTitle').textContent = '노선별 근무 배차 현황';
         $('dispatchDate').textContent = fullDateLabel(entry.date);
 
         var teamEl = $('dispatchTeam');
@@ -2621,6 +2621,16 @@
         return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       }
 
+      function fmtCond(v) {
+        if (v == null || v === '') return '—';
+        return (typeof v === 'number') ? v.toFixed(1) : String(v);
+      }
+
+      function fmtDec1(v) {
+        if (v == null || v === '') return '—';
+        return (typeof v === 'number') ? v.toFixed(1) : String(v);
+      }
+
       function hmFromMin(m) {
         if (m == null) return '—';
         var t = Math.round(m);
@@ -2652,7 +2662,7 @@
               '<div class="month-cell"><span>주행거리</span><b>' + fmtInt(m.km) + '<small>km</small></b></div>' +
               '<div class="month-cell"><span>카드거래</span><b>' + fmtInt(m.card) + '<small>건</small></b></div>' +
               '<div class="month-cell"><span>총 승무시간</span><b>' + esc(m.driveHm) + '</b></div>' +
-              '<div class="month-cell"><span>평균 컨디션</span><b>' + esc(m.cond) + '</b></div>' +
+              '<div class="month-cell"><span>평균 컨디션</span><b>' + esc(fmtCond(m.cond)) + '</b></div>' +
             '</div>' +
             '<p class="month-memo">일평균 주행 ' + esc(m.avgKm) + ' km · 비고: ' + esc(m.memo || '—') + '</p>' +
             '</div>';
@@ -2672,7 +2682,7 @@
           '<span class="month-label is-wide">' + esc(t.label) + '</span>' +
           '<span class="month-period">1월~12월</span>' +
           '<span class="month-status">' + fmtInt(t.days) + '일 · ' + fmtInt(t.trips) + '편 · ' + fmtInt(t.km) + ' km · ' +
-            fmtInt(t.card) + '건 · ' + esc(t.driveHm) + ' · 평균 컨디션 ' + esc(t.cond) + ' · 일평균 주행 ' + esc(t.avgKm) + ' km</span>' +
+            fmtInt(t.card) + '건 · ' + esc(t.driveHm) + ' · 평균 컨디션 ' + esc(fmtCond(t.cond)) + ' · 일평균 주행 ' + esc(t.avgKm) + ' km</span>' +
           '</div>';
         $('recMonths').innerHTML = html;
 
@@ -2724,7 +2734,7 @@
         var html = '';
         R.routes.forEach(function (rt) {
           if (!rt.hasData) return;
-          var condTxt = rt.cond == null ? '—' : Number(rt.cond).toFixed(1);
+          var condTxt = fmtCond(rt.cond);
           html += '<article class="route-card">' +
             '<div class="route-head">' +
               '<span class="route-no-lg">' + esc(rt.route) + '<small>번</small></span>' +
@@ -2733,7 +2743,7 @@
             '</div>' +
             '<div class="route-grid">' +
               '<div class="day-cell"><span class="day-cell-label">운행일수</span><span class="day-cell-value">' + esc(rt.days) + '<small>일</small></span><span class="day-cell-sub">편도 ' + esc(rt.legs) + '편도</span></div>' +
-              '<div class="day-cell"><span class="day-cell-label">총 주행거리</span><span class="day-cell-value">' + fmtInt(rt.km) + '<small>km</small></span><span class="day-cell-sub">편당 ' + esc(rt.kmPerTrip) + ' · 일평균 ' + esc(rt.kmPerDay) + ' km</span></div>' +
+              '<div class="day-cell"><span class="day-cell-label">총 주행거리</span><span class="day-cell-value">' + fmtInt(rt.km) + '<small>km</small></span><span class="day-cell-sub">편당 ' + esc(fmtDec1(rt.kmPerTrip)) + ' · 일평균 ' + esc(fmtDec1(rt.kmPerDay)) + ' km</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">총 카드거래</span><span class="day-cell-value">' + fmtInt(rt.card) + '<small>건</small></span><span class="day-cell-sub">' + (rt.card > 0 ? '결제 건수' : '카드거래 미기록') + '</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">총 승무시간</span><span class="day-cell-value">' + esc(rt.driveHm) + '</span><span class="day-cell-sub">시간:분</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">평균 컨디션</span><span class="day-cell-value">' + esc(condTxt) + '</span><span class="day-cell-sub">기록한 날 기준</span></div>' +
@@ -2753,7 +2763,7 @@
         $('recRouteTotal').innerHTML =
           '<div><b>합계</b> · ' + esc(t.days) + '일 · ' + esc(t.trips) + '편 · 편도 ' + esc(t.legs) + '</div>' +
           '<div>주행 ' + fmtInt(t.km) + ' km · 카드 ' + fmtInt(t.card) + '건 · 승무 ' + esc(t.driveHm) + '</div>' +
-          '<div>평균 컨디션 ' + (t.cond == null ? '—' : Number(t.cond).toFixed(1)) + ' · 회차 평균 ' + esc(t.tripAvgMin) + '분</div>';
+          '<div>평균 컨디션 ' + esc(fmtCond(t.cond)) + ' · 회차 평균 ' + esc(t.tripAvgMin) + '분</div>';
 
         var vh = '';
         R.vehicles.forEach(function (v) {
@@ -2768,7 +2778,7 @@
               '<div class="veh-cell"><span>총 편수</span><b>' + esc(v.trips) + '편</b></div>' +
               '<div class="veh-cell"><span>주행거리</span><b>' + fmtInt(v.km) + ' km</b></div>' +
               '<div class="veh-cell"><span>카드</span><b>' + (v.cardRecorded ? fmtInt(v.card) + '건' : '미기록') + '</b></div>' +
-              '<div class="veh-cell"><span>평균 컨디션</span><b>' + (v.cond == null ? '—' : Number(v.cond).toFixed(1)) + '</b></div>' +
+              '<div class="veh-cell"><span>평균 컨디션</span><b>' + esc(fmtCond(v.cond)) + '</b></div>' +
               '<div class="veh-cell"><span>운행일</span><b>' + (v.date ? esc(mdLabel(v.date)) : '—') + '</b></div>' +
             '</div>' +
             '</article>';
@@ -2885,7 +2895,7 @@
           { l: '총 주행거리', v: fmtInt(k.km), u: 'km' },
           { l: '총 카드거래', v: fmtInt(k.card), u: '건' },
           { l: '총 승무시간', v: k.driveHm, u: '시간:분' },
-          { l: '평균 컨디션', v: (k.cond == null ? '—' : Number(k.cond).toFixed(1)), u: '/ 5' }
+          { l: '평균 컨디션', v: fmtCond(k.cond), u: '/ 5' }
         ].map(function (s) {
           return '<div class="stat-card"><div class="stat-label">' + esc(s.l) + '</div><div class="stat-value">' +
             esc(s.v) + (s.u ? '<small>' + esc(s.u) + '</small>' : '') + '</div></div>';
