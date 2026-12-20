@@ -2571,6 +2571,45 @@
     .bus-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
     .bus-match { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
     .bus-match b { color: var(--text); font-weight: 800; }
+    /* 실시간 위치: 기사·편수 배지 + 시간표 현재 회차 */
+    .bus-assign { display: flex; align-items: center; gap: 4px 5px; flex-wrap: wrap; margin-top: 7px; }
+    .bus-driver-badge {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      background: var(--accent); color: var(--card);
+      font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap;
+    }
+    .bus-driver-badge::before { content: '👤'; margin-right: 4px; font-size: 11px; font-weight: 400; }
+    .bus-driver-badge.is-hist { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+    .bus-trip-badge {
+      display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .bus-trip-badge.is-hist { background: var(--card); color: var(--sub); border: 1px solid var(--line); }
+    .bus-self-badge {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--accent); color: var(--accent);
+      font-size: 10.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+    }
+    .bus-spare-badge {
+      display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px;
+      background: var(--row-alt); border: 1px dashed var(--sub); color: var(--sub);
+      font-size: 11.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+    }
+    .bus-assign .badge-daemu { padding: 3px 7px; border-radius: 999px; font-size: 11px; }
+    .bus-assign-sub { margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .bus-tt {
+      margin-top: 6px; padding: 7px 9px; border-radius: 11px;
+      background: var(--card); border: 1px solid var(--line);
+    }
+    .bus-tt.is-run { border-color: var(--accent); }
+    .bus-tt-main { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.45; font-variant-numeric: tabular-nums; word-break: keep-all; }
+    .bus-tt-tag {
+      display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 999px; vertical-align: 1px;
+      background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800;
+    }
+    .bus-tt-sub { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--sub); line-height: 1.35; }
     .bus-stop { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 7px; font-size: 13px; font-weight: 800; }
     .bus-stop span:last-child { font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .bus-prog { margin-top: 6px; }
@@ -4585,6 +4624,111 @@
         }
         return null;
       }
+
+      /* ── 실시간 위치: 배차·기사·시간표 대조 ── */
+      function liveRouteMatch(lineName, route) {
+        var rn = String(route || '');
+        return String(lineName) === rn || String(lineName).indexOf(rn + '(') === 0;
+      }
+      function liveRouteKey(lineName) {
+        var nm = String(lineName || '');
+        for (var i = 0; i < EUL_LINES.length; i++) {
+          if (liveRouteMatch(nm, EUL_LINES[i].route)) return EUL_LINES[i].route;
+        }
+        return nm.split('(')[0];
+      }
+      /* 기준 날짜의 배차: 오늘(데이터 기준) → DISPATCH → 최근 과거 이력 */
+      function liveRefDispatch() {
+        var iso = homeTodayIso();
+        var dates = (HISTORY && HISTORY.dates) ? HISTORY.dates : [];
+        var i;
+        for (i = 0; i < dates.length; i++) {
+          if (dates[i].date === iso && dates[i].rows && dates[i].rows.length) {
+            return { date: iso, rows: dMapRows(dates[i].rows), today: true };
+          }
+        }
+        if (DISPATCH && DISPATCH.rows && DISPATCH.rows.length && DISPATCH.date) {
+          return { date: DISPATCH.date, rows: dRows, today: DISPATCH.date === iso };
+        }
+        var past = dates.filter(function (x) { return x.date <= iso; })
+          .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+        for (i = 0; i < past.length; i++) {
+          if (past[i].rows && past[i].rows.length) return { date: past[i].date, rows: dMapRows(past[i].rows), today: false };
+        }
+        return { date: iso, rows: [], today: true };
+      }
+      function liveTodayDispRow(lineName, car4, ref) {
+        var rows = (ref && ref.rows) ? ref.rows : [];
+        var other = null;
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (car4Of(r.car) !== car4) continue;
+          if (liveRouteMatch(lineName, r.route)) return { row: r, sameRoute: true };
+          if (!other) other = { row: r, sameRoute: false };
+        }
+        return other;
+      }
+      function liveHistoryDispRow(lineName, car4, maxIso) {
+        var dates = (HISTORY && HISTORY.dates) ? HISTORY.dates.slice() : [];
+        dates.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+        var other = null;
+        for (var i = 0; i < dates.length; i++) {
+          var d = dates[i];
+          if (maxIso && d.date > maxIso) continue;
+          if (!d.rows || !d.rows.length) continue;
+          var rows = dMapRows(d.rows);
+          for (var j = 0; j < rows.length; j++) {
+            var r = rows[j];
+            if (car4Of(r.car) !== car4) continue;
+            if (liveRouteMatch(lineName, r.route)) return { date: d.date, row: r, sameRoute: true };
+            if (!other) other = { date: d.date, row: r, sameRoute: false };
+          }
+        }
+        return other;
+      }
+      function liveTimetableSlot(route, trip, dateIso, nowMin) {
+        if (!route || trip == null || trip === '') return null;
+        var dayType = schDayType(dateIso);
+        var car = schCarFor(route, trip, dayType);
+        if (!car) return null;
+        var legs = schLegs(car);
+        if (!legs.length) return null;
+        var cur = null, next = null, prev = null;
+        for (var i = 0; i < legs.length; i++) {
+          var lg = legs[i];
+          var dp = schTmin(lg.dep);
+          if (dp == null) continue;
+          var ar = schTmin(lg.arr);
+          if (ar == null) ar = dp;
+          if (nowMin >= dp && nowMin <= ar) { cur = lg; break; }
+          if (dp > nowMin && !next) next = lg;
+          if (ar < nowMin) prev = lg;
+        }
+        var leg = cur || next || prev || legs[legs.length - 1];
+        var kind = cur ? 'run'
+          : next ? (prev ? (String(prev.round) === String(next.round) ? 'rest' : 'wait') : 'before')
+          : 'end';
+        return {
+          kind: kind, dayLabel: dayType === 'holiday' ? '공휴일' : '평일',
+          round: leg.round, dep: leg.dep || '', arr: leg.arr || '', from: leg.from || '', to: leg.to || ''
+        };
+      }
+      function liveTtHtml(slot) {
+        if (!slot) return '';
+        var rno = /^\d+$/.test(String(slot.round)) ? slot.round + '회차' : String(slot.round);
+        var dep = slot.dep || '—', arr = slot.arr || '—';
+        var main;
+        if (slot.kind === 'run') main = '현재 ' + rno + ' · ' + dep + ' 출발 → ' + arr + ' 도착';
+        else if (slot.kind === 'rest') main = '현재 ' + rno + ' 휴게 · ' + dep + ' 출발 → ' + arr + ' 도착';
+        else if (slot.kind === 'wait') main = '다음 ' + rno + ' · ' + dep + ' 출발 → ' + arr + ' 도착';
+        else if (slot.kind === 'before') main = '운행 전 · 첫 ' + rno + ' ' + dep + ' 출발 → ' + arr + ' 도착';
+        else main = '운행 종료 · 막차 ' + arr + ' 도착';
+        var dir = (slot.from && slot.to) ? (' · ' + slot.from + ' → ' + slot.to) : '';
+        return '<div class="bus-tt' + (slot.kind === 'run' ? ' is-run' : '') + '">' +
+          '<div class="bus-tt-main"><span class="bus-tt-tag">시간표</span>' + esc(main) + '</div>' +
+          '<div class="bus-tt-sub">' + esc(slot.dayLabel + ' 시간표' + dir) + '</div>' +
+          '</div>';
+      }
       function renderLiveContent() {
         var box = $('liveContent');
         if (!box) return;
@@ -4628,23 +4772,69 @@
           return;
         }
         html += '<div class="live-buses">';
+        var ref = liveRefDispatch();
+        var todayIso = homeTodayIso();
+        var refToday = !!(ref.today && ref.date === todayIso);
+        var refWord = refToday ? '오늘 배차' : (kDateShort(ref.date) + ' 배차');
+        var nowMin = nowMinutes();
+        var lineIsEul = isEulLineName(ln.LINE_NAME);
+        var routeKey = liveRouteKey(ln.LINE_NAME);
         buses.forEach(function (b) {
-          var dRow = liveMatchDispatch(ln.LINE_NAME, b.car4);
+          var hit = liveTodayDispRow(ln.LINE_NAME, b.car4, ref);
+          var dRow = (hit && hit.sameRoute) ? hit.row : null;
           var isMine = !!(dRow && dRow.driver === SELF_NAME);
           var vi = vehicleInfo(b.car4);
           var tags = '';
           if (b.low) tags += '<span class="bis-tag is-low">저상</span>';
           else tags += '<span class="bis-tag">일반</span>';
           if (vi.fuel) tags += '<span class="bis-tag' + (vi.fuel === '전기' ? ' is-ev' : '') + '">' + esc(vi.fuel) + '</span>';
+
+          var assign = '';
+          if (!lineIsEul) {
+            assign = '<div class="bus-assign"><span class="bus-spare-badge">타사 노선</span></div>' +
+              '<div class="bus-assign-sub">을로운수 배차표·시간표 대상 노선이 아닙니다</div>';
+          } else if (dRow) {
+            var slot = refToday ? liveTimetableSlot(routeKey, dRow.trip, ref.date, nowMin) : null;
+            assign = '<div class="bus-assign">' +
+                '<span class="bus-driver-badge">' + esc(dRow.driver) + '</span>' +
+                (dRow.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+                '<span class="bus-trip-badge">' + esc(dRow.route) + '번 ' + esc(dRow.trip) + '편</span>' +
+                (isMine ? '<span class="bus-self-badge">내 차량</span>' : '') +
+              '</div>' +
+              '<div class="bus-assign-sub">' + esc(refWord) + ' · ' + esc(dRow.time) + ' ' + esc(dRow.origin) + ' 출발</div>' +
+              liveTtHtml(slot);
+          } else if (hit) {
+            var orow = hit.row;
+            assign = '<div class="bus-assign">' +
+                '<span class="bus-driver-badge is-hist">' + esc(orow.driver) + '</span>' +
+                (orow.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+                '<span class="bus-trip-badge is-hist">' + esc(orow.route) + '번 ' + esc(orow.trip) + '편</span>' +
+                '<span class="bus-spare-badge">다른 노선 배정</span>' +
+              '</div>' +
+              '<div class="bus-assign-sub">' + esc(refWord) + '는 ' + esc(orow.route) + '번 ' + esc(orow.trip) + '편 · ' + esc(orow.time) + ' ' + esc(orow.origin) + ' 출발 (지금 ' + esc(routeKey) + '번 운행)</div>';
+          } else {
+            var hist = liveHistoryDispRow(ln.LINE_NAME, b.car4, ref.date);
+            if (hist) {
+              var hr = hist.row;
+              assign = '<div class="bus-assign">' +
+                  '<span class="bus-driver-badge is-hist">' + esc(hr.driver) + '</span>' +
+                  (hr.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+                  '<span class="bus-trip-badge is-hist">' + esc(hr.route) + '번 ' + esc(hr.trip) + '편</span>' +
+                  '<span class="bus-spare-badge">예비차량</span>' +
+                '</div>' +
+                '<div class="bus-assign-sub">오늘 배차표에 없음 · 최근 배차 ' + esc(kDateShort(hist.date)) + ' · ' + esc(hr.time) + ' ' + esc(hr.origin) + ' 출발' + (hist.sameRoute ? '' : ' (다른 노선)') + '</div>';
+            } else {
+              assign = '<div class="bus-assign"><span class="bus-spare-badge">예비/미배정</span></div>' +
+                '<div class="bus-assign-sub">오늘 배차표에 없는 차량 · 최근 배차 이력 없음</div>';
+            }
+          }
+
           html += '<article class="bus-card' + (isMine ? ' is-self-car' : '') + '">' +
             '<div class="bus-head">' +
               '<span class="bus-carno">' + esc(b.carno || b.car4 + '호') + '<small>' + esc(b.car4) + '호</small></span>' +
               '<span class="bus-tags">' + tags + '</span>' +
             '</div>' +
-            (dRow
-              ? '<div class="bus-match">오늘 배차 <b>' + esc(dRow.route) + '번 ' + esc(dRow.trip) + '편 · ' + esc(dRow.driver) + '</b>' +
-                  (dRow.daemu ? ' <span class="badge-daemu">대무</span>' : '') + ' · ' + esc(dRow.time) + ' ' + esc(dRow.origin) + (isMine ? ' · 내 차량' : '') + '</div>'
-              : '<div class="bus-match">오늘 배차표에 없는 차량 (예비 · 다른 편수 가능)</div>') +
+            assign +
             '<div class="bus-stop">' +
               '<span>📍 ' + esc(b.stopName) + '</span>' +
               '<span>' + b.stopNum + ' / ' + b.total + ' 정류장 · ' + b.pct + '%</span>' +
