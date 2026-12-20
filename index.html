@@ -1178,9 +1178,10 @@
     /* ── 대무누적 ───────────────────────────── */
     .dm-tabs { margin-bottom: 10px; }
     .dm-tabs .seg-btn {
-      font-size: 12.5px;
-      padding: 10px 2px;
-      letter-spacing: -0.04em;
+      font-size: 11.5px;
+      padding: 10px 1px;
+      letter-spacing: -0.05em;
+      line-height: 1.25;
     }
 
     .dm-summary { padding: 12px 15px; }
@@ -1505,26 +1506,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2px;
+      gap: 1px;
       margin: 8px 1px 0;
-      padding: 0 2px;
-      font-size: 10px;
+      padding: 0 1px;
+      font-size: 9.5px;
       font-weight: 800;
       color: var(--sub);
-      letter-spacing: -0.03em;
+      letter-spacing: -0.045em;
       white-space: nowrap;
       overflow: hidden;
     }
     .dm-legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       white-space: nowrap;
     }
     .dm-legend-item i {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 2px;
       flex: 0 0 auto;
     }
@@ -3534,10 +3535,22 @@
         return (ch === '토' || ch === '일') ? 'holiday' : 'weekday';
       }
 
+      function dmTripNo(label) {
+        var m = /(\d+)\s*편/.exec(label || '');
+        return m ? m[1] : String(label || '');
+      }
+      function dmLabelDir(label) {
+        var m = /\(([^)]+)\)\s*$/.exec(label || '');
+        return m ? m[1] : '';
+      }
+      function dmLabelShort(label) {
+        return String(label || '').replace(/\s*\([^)]*\)\s*$/, '');
+      }
+
       var DM_SCORE = { weekday: {}, holiday: {} };
       ['weekday', 'holiday'].forEach(function (day) {
         TIMETABLE_RANK[day].items.forEach(function (it) {
-          DM_SCORE[day][it.route + '|' + it.label.replace('편', '')] = it.hard.total;
+          DM_SCORE[day][it.route + '|' + dmTripNo(it.label)] = it.hard.total;
         });
       });
 
@@ -3617,7 +3630,7 @@
           '<div class="dm-summary-line">대무 <b>' + DAEMU.total + '</b>편 · 기사 <b>' + DAEMU.drivers.length + '</b>명 · 노선 <b>' + DAEMU.routeCount + '</b>개</div>';
         $('dmTotalSummary').innerHTML =
           '<div class="dm-summary-top"><span class="sheet-kicker">📋 기사별 총 횟수</span><span class="dm-range">' + esc(rangeTxt) + '</span></div>' +
-          '<div class="dm-summary-line">대무 기사 <b>' + DAEMU.drivers.length + '</b>명이 받은 총 대무 배차 <b>' + DAEMU.total + '</b>회 · 운행 노선 <b>' + DAEMU.routeCount + '</b>개</div>';
+          '<div class="dm-summary-line">기사 <b>' + DAEMU.drivers.length + '</b>명 · 총 대무 배차 <b>' + DAEMU.total + '</b>회 · 노선 <b>' + DAEMU.routeCount + '</b>개</div>';
       }
 
       function renderDmDriverChips() {
@@ -3777,18 +3790,19 @@
           var rank = idx + 1;
           var score = it.hard.total;
           var band = dmBand(score);
-          var dmCount = DM_ASSIGN[it.route + '|' + it.label.replace('편', '')] || 0;
+          var dmCount = DM_ASSIGN[it.route + '|' + dmTripNo(it.label)] || 0;
+          var dirTxt = dmLabelDir(it.label);
           var pct = Math.max(2, Math.min(100, score));
           var scoreColor = band.color === '#eab308' ? '#a16207' : band.color;
           html += '<article class="dm-int-card">' +
             '<span class="dm-int-rank' + (rank <= 3 ? ' r' + rank : '') + '">' + rank + '</span>' +
             '<div class="dm-int-main">' +
               '<div class="dm-int-top">' +
-                '<span class="dm-int-name">' + esc(it.route) + '번 · ' + esc(it.label) + '</span>' +
+                '<span class="dm-int-name">' + esc(it.route) + '번 · ' + esc(dmLabelShort(it.label)) + '</span>' +
                 '<span class="dm-daemu-count' + (dmCount > 0 ? ' has' : '') + '">대무 ' + dmCount + '회</span>' +
                 '<span class="dm-int-score" style="color:' + scoreColor + '">' + score.toFixed(1) + '점</span>' +
               '</div>' +
-              '<div class="dm-int-info">총 구속 ' + esc(fmtDur(it.span)) + ' · 막차 ' + esc(fmtClock(it.last)) + ' · 운행 ' + esc(fmtDur(it.drive)) + '</div>' +
+              '<div class="dm-int-info">' + (dirTxt ? esc(dirTxt) + ' · ' : '') + '총 구속 ' + esc(fmtDur(it.span)) + ' · 막차 ' + esc(fmtClock(it.last)) + ' · 운행 ' + esc(fmtDur(it.drive)) + '</div>' +
               '<div class="dm-int-bar" aria-hidden="true"><i style="width:' + pct.toFixed(1) + '%;background:' + band.color + '"></i></div>' +
             '</div>' +
           '</article>';
@@ -3797,7 +3811,7 @@
         $('dmIntSummary').innerHTML = '<b>' + items.length + '</b>편 · ' + esc(dayLabel) + ' 전체';
         var top = items[0];
         $('dmIntSummaryRight').innerHTML = top
-          ? '1위 <b>' + esc(top.route) + '번 ' + esc(top.label) + ' ' + top.hard.total.toFixed(1) + '점</b>'
+          ? '1위 <b>' + esc(top.route) + '번 ' + esc(dmLabelShort(top.label)) + ' ' + top.hard.total.toFixed(1) + '점</b>'
           : '';
         renderDmLegend();
       }
