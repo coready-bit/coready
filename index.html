@@ -12,6 +12,13 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <title>마이심복</title>
+  <script>
+    try {
+      if ((localStorage.getItem('mysim_driver_name') || '').replace(/#/g, '').trim()) {
+        document.documentElement.classList.add('has-driver');
+      }
+    } catch (e) {}
+  </script>
   <style>
     :root {
       --bg-top: #e8f1ff;
@@ -151,6 +158,30 @@
       white-space: nowrap;
     }
 
+    .header-bar { position: relative; max-width: 480px; margin: 0 auto; }
+
+    .driver-change-btn {
+      position: absolute;
+      right: 91px;
+      bottom: 11px;
+      z-index: 2;
+      padding: 4px 9px;
+      border: 1px solid rgba(31, 90, 51, .32);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      color: #1f5a33;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .driver-change-btn:active { transform: scale(.95); }
+
     .brand-summary {
       margin-top: 3px;
       font-size: 11.5px;
@@ -161,6 +192,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      padding-right: 44px;
     }
 
     .brand-bus {
@@ -176,6 +208,134 @@
       .app-header .home-link {
         box-shadow: 0 5px 18px rgba(0, 0, 0, .4);
       }
+      .driver-change-btn {
+        background: rgba(15, 23, 42, .55);
+        color: #bbf7d0;
+        border-color: rgba(187, 247, 208, .35);
+      }
+    }
+
+    /* ── 운전원 이름 로그인 화면 ───────────── */
+    html:not(.has-driver) body, html.gate-open body { overflow: hidden; }
+    #loginGate {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding:
+        calc(24px + env(safe-area-inset-top))
+        20px
+        calc(24px + env(safe-area-inset-bottom))
+        20px;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 70%);
+      overflow-y: auto;
+    }
+    html:not(.has-driver) #loginGate, html.gate-open #loginGate { display: flex; }
+    .login-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 24px 22px 20px;
+      border-radius: 26px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+    .login-bus { width: 128px; height: auto; display: block; margin-bottom: 4px; }
+    .login-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      color: #1f5a33;
+      line-height: 1.15;
+    }
+    .login-sub { font-size: 12.5px; font-weight: 700; color: var(--sub); }
+    .login-form { display: flex; flex-direction: column; text-align: left; gap: 8px; }
+    .login-label {
+      padding-left: 2px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--sub);
+    }
+    .login-input {
+      width: 100%;
+      padding: 14px 14px;
+      border-radius: 16px;
+      border: 1.6px solid var(--line);
+      background: var(--row-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .login-input:focus {
+      border-color: var(--accent);
+      background: var(--card);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .login-input::placeholder { color: var(--sub); font-weight: 600; opacity: .65; }
+    .login-suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+    .login-suggest[hidden] { display: none; }
+    .login-suggest button {
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .login-suggest button:active { transform: scale(.96); }
+    .login-err { margin: 0; font-size: 12px; font-weight: 700; color: #dc2626; }
+    .login-err[hidden] { display: none; }
+    .login-start {
+      width: 100%;
+      margin-top: 4px;
+      padding: 15px 16px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #2f8f55, #1f6f40);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(31, 111, 64, .25);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .login-start:active { transform: scale(.985); }
+    .login-cancel {
+      width: 100%;
+      padding: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .login-cancel[hidden] { display: none; }
+    @media (prefers-color-scheme: dark) {
+      .login-title { color: #86efac; }
+      .login-card { border-color: rgba(255, 255, 255, .12); }
     }
 
     /* ── 본문 ───────────────────────────────── */
@@ -1514,8 +1674,6 @@
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
-    .dm-int-mode { margin-bottom: 10px; }
-    .dm-int-mode .chip { padding: 7px 12px; font-size: 12.5px; }
     .dm-hard-card.is-self {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
@@ -2891,18 +3049,40 @@
   </style>
 </head>
 <body>
+  <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="login-brand">
+        <img class="login-bus" src="bus-banner.png" alt="94번 마이심복 버스">
+        <div class="login-title" id="loginTitle">마이심복</div>
+        <div class="login-sub">을로운수 운전원 이름으로 시작합니다</div>
+      </div>
+      <form class="login-form" id="loginForm" autocomplete="off">
+        <label class="login-label" for="loginName">운전원 이름</label>
+        <input type="text" id="loginName" class="login-input" list="driverNames" placeholder="이름 입력 (예: 이대연)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="20">
+        <datalist id="driverNames"></datalist>
+        <div class="login-suggest" id="loginSuggest" hidden></div>
+        <p class="login-err" id="loginErr" hidden>운전원 이름을 입력해 주세요.</p>
+        <button type="submit" class="login-start" id="loginStart">시작</button>
+        <button type="button" class="login-cancel" id="loginCancel" hidden>닫기</button>
+      </form>
+    </div>
+  </div>
+
   <header class="app-header">
-    <a class="home-link" href="#home" aria-label="마이심복 홈">
-      <span class="brand-left">
-        <span class="brand-company-row">
-          <img class="brand-logo" src="eulrowon-logo.png" alt="">
-          <span class="brand-company">을로운수</span>
+    <div class="header-bar">
+      <a class="home-link" href="#home" aria-label="마이심복 홈">
+        <span class="brand-left">
+          <span class="brand-company-row">
+            <img class="brand-logo" src="eulrowon-logo.png" alt="">
+            <span class="brand-company">을로운수</span>
+          </span>
+          <span class="brand-title" id="brandTitle">마이심복</span>
+          <span class="brand-summary" id="brandSummary">오늘 · A조 · 배차 없음</span>
         </span>
-        <span class="brand-title">마이심복 이대연</span>
-        <span class="brand-summary" id="brandSummary">오늘 · A조 · 배차 없음</span>
-      </span>
-      <img class="brand-bus" src="bus-banner.png" alt="94번 마이심복 버스">
-    </a>
+        <img class="brand-bus" src="bus-banner.png" alt="94번 마이심복 버스">
+      </a>
+      <button type="button" class="driver-change-btn" id="driverChangeBtn" aria-label="운전원 변경">변경</button>
+    </div>
   </header>
 
   <main class="app-main">
@@ -2947,7 +3127,7 @@
         </a>
       </nav>
 
-      <article class="today-card" id="todayCard" aria-label="오늘의 이대연 배차"></article>
+      <article class="today-card" id="todayCard" aria-label="오늘의 내 배차"></article>
       <section class="lead-card" id="leadCard" aria-label="조장 · 당직 정보"></section>
       <div id="schedCard"></div>
       <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
@@ -3062,19 +3242,10 @@
 
       <!-- 1. 힘든 순위 -->
       <div class="dm-pane" id="dmPaneIntensity" role="tabpanel" aria-label="힘든 순위">
-        <div class="chip-wrap dm-int-mode" id="dmIntMode" role="group" aria-label="힘든 순위 기준">
-          <button type="button" class="chip is-active" data-int-mode="driver">👤 기사별 힘든 순위</button>
-          <button type="button" class="chip" data-int-mode="all">🚌 전체 편수 강도</button>
-        </div>
-
         <div class="card dm-int-head">
           <div class="dm-summary-top">
             <span class="sheet-kicker" id="dmIntKicker">🔥 기사별 힘든 순위 · 평균 강도순</span>
             <span class="dm-range" id="dmIntRange">평균 강도순</span>
-          </div>
-          <div class="seg" id="dmIntDay" role="tablist" aria-label="평일 또는 공휴일" hidden>
-            <button type="button" class="seg-btn is-active" data-int-day="weekday" role="tab" aria-selected="true">평일</button>
-            <button type="button" class="seg-btn" data-int-day="holiday" role="tab" aria-selected="false">공휴일</button>
           </div>
         </div>
 
@@ -3323,6 +3494,23 @@
           .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
       function norm(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+
+      /* ── 운전원(이름 로그인) ─────────────── */
+      var DRIVER_STORAGE_KEY = 'mysim_driver_name';
+      function normDriverName(v) {
+        return String(v == null ? '' : v).replace(/#/g, '').replace(/\s+/g, ' ').trim();
+      }
+      function getStoredDriver() {
+        try { return normDriverName(localStorage.getItem(DRIVER_STORAGE_KEY) || ''); } catch (e) { return ''; }
+      }
+      function setStoredDriver(name) {
+        try {
+          if (name) localStorage.setItem(DRIVER_STORAGE_KEY, name);
+          else localStorage.removeItem(DRIVER_STORAGE_KEY);
+        } catch (e) {}
+      }
+      var SELF_NAME = getStoredDriver();
+
       function fmtIso(iso) {
         if (!iso) return '';
         return iso.slice(0, 4) + '.' + Number(iso.slice(5, 7)) + '.' + Number(iso.slice(8, 10));
@@ -3343,6 +3531,7 @@
       }
       function currentId() { return parseHash().view; }
       function renderView() {
+        if (!appInited) return;
         var h = parseHash();
         var id = h.view;
         for (var i = 0; i < views.length; i++) views[i].hidden = views[i].id !== id;
@@ -3379,8 +3568,8 @@
 
       function dMapRows(rows) {
         return rows.map(function (r) {
-          var daemu = /#$/.test(r.driver);
-          var name = r.driver.replace(/#$/, '');
+          var daemu = /#\s*$/.test(r.driver);
+          var name = normDriverName(r.driver);
           return {
             route: r.route, trip: r.trip, car: r.car, origin: r.origin, time: r.time,
             note: r.note || '',
@@ -3484,6 +3673,21 @@
         renderDispatch();
       }
 
+      function renderRosterTable() {
+        var roster = HISTORY.rosterA || DISPATCH.rosterA, cols = 5, html = '<tbody>';
+        for (var i = 0; i < roster.length; i += cols) {
+          html += '<tr>';
+          for (var j = 0; j < cols; j++) {
+            var nm = roster[i + j];
+            if (nm == null) { html += '<td></td>'; continue; }
+            html += '<td class="roster-cell' + (normDriverName(nm) === SELF_NAME ? ' is-self' : '') + '" data-name="' + esc(nm) + '">' + esc(nm) + '</td>';
+          }
+          html += '</tr>';
+        }
+        html += '</tbody>';
+        $('rosterTable').innerHTML = html;
+      }
+
       function initDispatch() {
         $('dispDate').innerHTML = HISTORY.dates.map(function (e) {
           var tag = e.full ? '전 노선' : '대무 발췌';
@@ -3491,18 +3695,7 @@
           return '<option value="' + e.date + '">' + esc(e.label + ' · ' + tag + todayTag) + '</option>';
         }).join('');
 
-        var roster = HISTORY.rosterA || DISPATCH.rosterA, cols = 5, html = '<tbody>';
-        for (var i = 0; i < roster.length; i += cols) {
-          html += '<tr>';
-          for (var j = 0; j < cols; j++) {
-            var nm = roster[i + j];
-            if (nm == null) { html += '<td></td>'; continue; }
-            html += '<td class="roster-cell' + (nm === '이대연' ? ' is-self' : '') + '" data-name="' + esc(nm) + '">' + esc(nm) + '</td>';
-          }
-          html += '</tr>';
-        }
-        html += '</tbody>';
-        $('rosterTable').innerHTML = html;
+        renderRosterTable();
 
         $('rosterSub').textContent = '';
         applyDispatchDate(HISTORY.defaultDate);
@@ -3676,7 +3869,7 @@
       /* =========================================================
          대무누적 (힘든 순위 · 기사별 상세)
          ========================================================= */
-      var dmState = { tab: 'intensity', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver' };
+      var dmState = { tab: 'intensity', driver: '', group: 'all', q: '' };
 
       function dmRouteCmp(a, b) {
         var na = parseFloat(a), nb = parseFloat(b);
@@ -3696,13 +3889,6 @@
         var m = /(\d+)\s*편/.exec(label || '');
         return m ? m[1] : String(label || '');
       }
-      function dmLabelDir(label) {
-        var m = /\(([^)]+)\)\s*$/.exec(label || '');
-        return m ? m[1] : '';
-      }
-      function dmLabelShort(label) {
-        return String(label || '').replace(/\s*\([^)]*\)\s*$/, '');
-      }
       function dmScoreSum(v) {
         var parts = v.toFixed(1).split('.');
         return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + parts[1];
@@ -3713,16 +3899,6 @@
         TIMETABLE_RANK[day].items.forEach(function (it) {
           var key = it.route + '|' + dmTripNo(it.label);
           DM_SCORE[day][key] = it.hard.total;
-        });
-      });
-
-      var DM_ASSIGN = {};
-      DAEMU.drivers.forEach(function (d) {
-        d.routes.forEach(function (rt) {
-          rt.tps.forEach(function (tp) {
-            var key = rt.r + '|' + tp.t;
-            DM_ASSIGN[key] = (DM_ASSIGN[key] || 0) + tp.c;
-          });
         });
       });
 
@@ -3932,7 +4108,7 @@
             '<div class="dm-driver-id">' +
               '<span class="dm-driver-name">' + esc(d.n) + '</span>' +
               '<span class="tag tag-team">' + esc(d.g) + '</span>' +
-              (isSelf ? '<span class="dm-self-tag">나</span><span class="tag-mini">12/13~ A조</span>' : '') +
+              (isSelf ? '<span class="dm-self-tag">나</span>' + (d.n === '이대연' ? '<span class="tag-mini">12/13~ A조</span>' : '') : '') +
             '</div>' +
             '<div class="dm-driver-total"><b>' + d.total + '</b>회</div>' +
           '</div>' +
@@ -3985,14 +4161,8 @@
         renderDmDriverChips();
       }
 
-      function renderDmLegend(mode) {
-        var items = mode === 'all' ? [
-          { color: DM_BANDS[0].color, text: '하위20% 검정' },
-          { color: DM_BANDS[1].color, text: '20~40% 회색' },
-          { color: DM_BANDS[2].color, text: '40~60% 녹색' },
-          { color: DM_BANDS[3].color, text: '60~80% 노랑' },
-          { color: DM_BANDS[4].color, text: '상위20% 빨강' }
-        ] : [
+      function renderDmLegend() {
+        var items = [
           { color: DM_BANDS[0].color, text: '하위20% 검정' },
           { color: DM_BANDS[1].color, text: '10~12위 회색' },
           { color: DM_BANDS[2].color, text: '7~9위 녹색' },
@@ -4008,111 +4178,47 @@
       }
 
       function renderDmIntensity() {
-        var mode = dmState.intMode === 'all' ? 'all' : 'driver';
-        dmState.intMode = mode;
-
-        var mb = $('dmIntMode').querySelectorAll('.chip');
-        for (var m = 0; m < mb.length; m++) {
-          mb[m].classList.toggle('is-active', mb[m].getAttribute('data-int-mode') === mode);
-        }
-        $('dmIntDay').hidden = mode !== 'all';
-        $('dmIntKicker').textContent = mode === 'driver'
-          ? '🔥 기사별 힘든 순위 · 평균 강도순'
-          : '🚌 전체 편수 강도 · 순위 20% 5색';
-        $('dmIntRange').textContent = mode === 'driver'
-          ? '평균 강도순'
-          : '시간표 기준';
-
         var html = '';
-        renderDmLegend(mode);
+        renderDmLegend();
 
-        if (mode === 'driver') {
-          var stats = dmDriverHardStats();
-          var N = stats.length;
-          stats.forEach(function (st, idx) {
-            var rank = idx + 1;
-            var d = st.d;
-            var isSelf = d.n === SELF_NAME;
-            var avg = st.avg;
-            var pct = avg == null ? 0 : dmRankPct(rank, N);
-            var band = avg == null ? null : dmBand(pct);
-            var scoreColor = dmTierTextColor(band);
-            var mainScore = avg == null ? '—' : '평균 ' + avg.toFixed(1) + '점';
-            var info;
-            if (avg == null) {
-              info = '대무 운행 기록 없음 · 총 0편' + (d.note ? ' (' + esc(d.note) + ')' : '');
-            } else {
-              info = '누적 총 ' + dmScoreSum(st.total) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
-            }
-            html += '<article class="dm-int-card dm-hard-card' + (isSelf ? ' is-self' : '') + (avg == null ? ' is-empty' : '') + '">' +
-              '<span class="dm-int-rank' + (rank <= 3 ? ' r' + rank : '') + '">' + rank + '</span>' +
-              '<div class="dm-int-main">' +
-                '<div class="dm-int-top">' +
-                  '<span class="dm-int-name">' + esc(d.n) +
-                    ' <span class="tag-mini">' + esc(d.g.replace(' 대무', '')) + '</span>' +
-                    (isSelf ? ' <span class="tag-mini tag-self">나</span>' : '') +
-                  '</span>' +
-                  '<span class="dm-int-score" style="color:' + scoreColor + '">' + mainScore + '</span>' +
-                '</div>' +
-                '<div class="dm-int-info">' + info + '</div>' +
-                dmSegBarHtml(pct) +
-              '</div>' +
-            '</article>';
-          });
-          $('dmIntList').innerHTML = html;
-          $('dmIntSummary').innerHTML = '<b>' + stats.length + '</b>명 · 평균 강도순';
-          var topSt = null;
-          for (var t = 0; t < stats.length; t++) { if (stats[t].avg != null) { topSt = stats[t]; break; } }
-          $('dmIntSummaryRight').innerHTML = topSt
-            ? '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.avg.toFixed(1) + '점</b>'
-            : '';
-          return;
-        }
-
-        var day = dmState.day === 'holiday' ? 'holiday' : 'weekday';
-        dmState.day = day;
-        var dayLabel = day === 'weekday' ? '평일' : '공휴일';
-        var items = TIMETABLE_RANK[day].items.slice().sort(function (a, b) {
-          var diff = b.hard.total - a.hard.total;
-          if (diff) return diff;
-          if (a.route !== b.route) return dmRouteCmp(a.route, b.route);
-          return a.carIndex - b.carIndex;
-        });
-
-        var dayBtns = $('dmIntDay').querySelectorAll('.seg-btn');
-        for (var i = 0; i < dayBtns.length; i++) {
-          var on = dayBtns[i].getAttribute('data-int-day') === day;
-          dayBtns[i].classList.toggle('is-active', on);
-          dayBtns[i].setAttribute('aria-selected', on ? 'true' : 'false');
-        }
-
-        var iN = items.length;
-        items.forEach(function (it, idx) {
+        var stats = dmDriverHardStats();
+        var N = stats.length;
+        stats.forEach(function (st, idx) {
           var rank = idx + 1;
-          var score = it.hard.total;
-          var pct = dmRankPct(rank, iN);
-          var band = dmBand(pct);
-          var dmCount = DM_ASSIGN[it.route + '|' + dmTripNo(it.label)] || 0;
-          var dirTxt = dmLabelDir(it.label);
+          var d = st.d;
+          var isSelf = d.n === SELF_NAME;
+          var avg = st.avg;
+          var pct = avg == null ? 0 : dmRankPct(rank, N);
+          var band = avg == null ? null : dmBand(pct);
           var scoreColor = dmTierTextColor(band);
-          html += '<article class="dm-int-card">' +
+          var mainScore = avg == null ? '—' : '평균 ' + avg.toFixed(1) + '점';
+          var info;
+          if (avg == null) {
+            info = '대무 운행 기록 없음 · 총 0편' + (d.note ? ' (' + esc(d.note) + ')' : '');
+          } else {
+            info = '누적 총 ' + dmScoreSum(st.total) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
+          }
+          html += '<article class="dm-int-card dm-hard-card' + (isSelf ? ' is-self' : '') + (avg == null ? ' is-empty' : '') + '">' +
             '<span class="dm-int-rank' + (rank <= 3 ? ' r' + rank : '') + '">' + rank + '</span>' +
             '<div class="dm-int-main">' +
               '<div class="dm-int-top">' +
-                '<span class="dm-int-name">' + esc(it.route) + '번 · ' + esc(dmLabelShort(it.label)) + '</span>' +
-                '<span class="dm-daemu-count' + (dmCount > 0 ? ' has' : '') + '">대무 ' + dmCount + '회</span>' +
-                '<span class="dm-int-score" style="color:' + scoreColor + '">' + score.toFixed(1) + '점</span>' +
+                '<span class="dm-int-name">' + esc(d.n) +
+                  ' <span class="tag-mini">' + esc(d.g.replace(' 대무', '')) + '</span>' +
+                  (isSelf ? ' <span class="tag-mini tag-self">나</span>' : '') +
+                '</span>' +
+                '<span class="dm-int-score" style="color:' + scoreColor + '">' + mainScore + '</span>' +
               '</div>' +
-              '<div class="dm-int-info">' + (dirTxt ? esc(dirTxt) + ' · ' : '') + '총 구속 ' + esc(fmtDur(it.span)) + ' · 막차 ' + esc(fmtClock(it.last)) + ' · 운행 ' + esc(fmtDur(it.drive)) + '</div>' +
+              '<div class="dm-int-info">' + info + '</div>' +
               dmSegBarHtml(pct) +
             '</div>' +
           '</article>';
         });
         $('dmIntList').innerHTML = html;
-        $('dmIntSummary').innerHTML = '<b>' + items.length + '</b>편 · ' + esc(dayLabel) + ' 전체';
-        var top = items[0];
-        $('dmIntSummaryRight').innerHTML = top
-          ? '1위 <b>' + esc(top.route) + '번 ' + esc(dmLabelShort(top.label)) + ' ' + top.hard.total.toFixed(1) + '점</b>'
+        $('dmIntSummary').innerHTML = '<b>' + stats.length + '</b>명 · 평균 강도순';
+        var topSt = null;
+        for (var t = 0; t < stats.length; t++) { if (stats[t].avg != null) { topSt = stats[t]; break; } }
+        $('dmIntSummaryRight').innerHTML = topSt
+          ? '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.avg.toFixed(1) + '점</b>'
           : '';
       }
 
@@ -4143,7 +4249,21 @@
         renderDmDriverDetail();
       }
 
+      function dmSelfDaemuName() {
+        if (dmDriverByName(SELF_NAME)) return SELF_NAME;
+        if (dmDriverByName('이대연')) return '이대연';
+        return DAEMU.drivers.length ? DAEMU.drivers[0].n : '';
+      }
+      function updateDmSelfBtn() {
+        var b = $('dmSelfBtn');
+        if (!b) return;
+        var ok = !!dmDriverByName(SELF_NAME);
+        b.hidden = !ok;
+        if (ok) b.textContent = SELF_NAME;
+      }
       function initDaemu() {
+        dmState.driver = dmSelfDaemuName();
+        updateDmSelfBtn();
         renderDmSummaries();
         renderDmDriverChips();
         renderDmDriverDetail();
@@ -4167,6 +4287,7 @@
       });
 
       $('dmSelfBtn').addEventListener('click', function () {
+        if (!dmDriverByName(SELF_NAME)) return;
         $('dmSearch').value = '';
         dmState.q = '';
         dmState.group = 'all';
@@ -4201,21 +4322,6 @@
         var btn = e.target.closest('button[data-dm-driver]');
         if (!btn) return;
         selectDmDriver(btn.getAttribute('data-dm-driver'));
-      });
-
-      $('dmIntMode').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-int-mode]');
-        if (!btn) return;
-        dmState.intMode = btn.getAttribute('data-int-mode');
-        renderDmIntensity();
-        window.scrollTo(0, 0);
-      });
-
-      $('dmIntDay').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-int-day]');
-        if (!btn) return;
-        dmState.day = btn.getAttribute('data-int-day');
-        renderDmIntensity();
       });
 
       /* =========================================================
@@ -4256,13 +4362,65 @@
           return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
         });
       }
-      function recMonths() {
+      function recMonthsOf(days) {
         var seen = {}, out = [];
-        recDaysAsc().forEach(function (d) {
+        days.forEach(function (d) {
           var ym = String(d.date || '').slice(0, 7);
           if (ym && !seen[ym]) { seen[ym] = true; out.push(ym); }
         });
         return out;
+      }
+      /* 다른 기사 운행일지: dispatch-history.json의 해당 기사 배정 이력만 */
+      function recHistDays(name) {
+        var out = [];
+        if (!name) return out;
+        var ds = HISTORY.dates.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        ds.forEach(function (entry) {
+          var rows = dMapRows(entry.rows || []).filter(function (r) { return r.driver === name; });
+          if (!rows.length) return;
+          rows.sort(function (a, b) {
+            if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+            return Number(a.trip) - Number(b.trip);
+          });
+          var wd = entry.wd || '';
+          if (!wd) {
+            var p = String(entry.date).split('-');
+            wd = WD_KO[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()];
+          }
+          out.push({ date: entry.date, wd: wd, rows: rows });
+        });
+        return out;
+      }
+      function recHistDayCardHtml(d) {
+        var detailId = 'logDetail' + String(d.date || '').replace(/[^0-9]/g, '');
+        var first = d.rows[0];
+        var extra = d.rows.length - 1;
+        return '<article class="day-card log-card" data-log-day="' + esc(d.date) + '">' +
+          '<div class="log-card-top">' +
+            '<span class="day-date">' + esc(mdLabel(d.date)) + ' <small>' + esc(d.wd) + '</small></span>' +
+            '<span class="pill pill-route">' + esc(first.route) + '번</span>' +
+            '<span class="pill pill-trip">' + esc(first.trip) + '편' + (extra > 0 ? ' +' + extra : '') + '</span>' +
+            (first.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+            '<button type="button" class="log-detail-btn" data-log-toggle="' + esc(detailId) + '" aria-expanded="false" aria-controls="' + esc(detailId) + '">상세</button>' +
+          '</div>' +
+          '<div class="log-sum">' +
+            '<span class="log-sum-item">차량 <b>' + esc(recCarShort(first.car)) + '</b></span>' +
+            '<span class="log-sum-item">출발 <b>' + esc(first.time) + '</b></span>' +
+            '<span class="log-sum-item">' + esc(first.origin) + '</span>' +
+          '</div>' +
+          '<div class="log-veh">차량정보 · ' + vehicleHtml(first.car) + '</div>' +
+          '<div class="log-detail" id="' + esc(detailId) + '" hidden>' +
+            '<div class="wc-detail-rows">' + d.rows.map(function (r) {
+              return '<div class="wc-detail-row">' +
+                '<span class="wc-row-route">' + esc(r.route) + '번 ' + esc(r.trip) + '편</span>' +
+                '<b>차량 ' + esc(r.car) + '</b>' +
+                '<span>' + esc(r.origin) + '</span>' +
+                '<b>' + esc(r.time) + ' 출발</b>' +
+                (r.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+              '</div>';
+            }).join('') + '</div>' +
+          '</div>' +
+        '</article>';
       }
       function ymLabel(ym) {
         var p = String(ym || '').split('-');
@@ -4323,26 +4481,28 @@
       }
 
       function renderRecJournal() {
-        var months = recMonths();
         var chipsBox = $('logMonthChips');
         var listBox = $('recDayList');
         if (!chipsBox || !listBox) return;
+        var isMine = SELF_NAME === '이대연';
+        var allDays = isMine ? recDaysAsc() : recHistDays(SELF_NAME);
+        var months = recMonthsOf(allDays);
 
         if (!months.length) {
           chipsBox.innerHTML = '';
-          listBox.innerHTML = '<div class="log-empty">운행일지 기록이 없습니다.</div>';
+          listBox.innerHTML = '<div class="log-empty">' + (isMine ? '운행일지 기록이 없습니다.' : esc(SELF_NAME || '운전원') + ' 님의 배차 이력이 없습니다.') + '</div>';
           return;
         }
         if (!rState.month || months.indexOf(rState.month) < 0) rState.month = months[months.length - 1];
 
         chipsBox.innerHTML = months.map(function (ym) {
-          var cnt = recDaysAsc().filter(function (d) { return String(d.date).slice(0, 7) === ym; }).length;
+          var cnt = allDays.filter(function (d) { return String(d.date).slice(0, 7) === ym; }).length;
           return '<button type="button" class="chip' + (ym === rState.month ? ' is-active' : '') + '" role="tab" aria-selected="' + (ym === rState.month ? 'true' : 'false') + '" data-log-month="' + esc(ym) + '">' +
             esc(ymLabel(ym)) + ' <small>' + cnt + '일</small></button>';
         }).join('');
 
-        var days = recDaysAsc().filter(function (d) { return String(d.date).slice(0, 7) === rState.month; });
-        listBox.innerHTML = days.map(recDayCardHtml).join('') || '<div class="log-empty">이 달의 운행일지 기록이 없습니다.</div>';
+        var days = allDays.filter(function (d) { return String(d.date).slice(0, 7) === rState.month; });
+        listBox.innerHTML = days.map(isMine ? recDayCardHtml : recHistDayCardHtml).join('') || '<div class="log-empty">이 달의 운행일지 기록이 없습니다.</div>';
       }
 
       function toggleRecDayDetail(btn) {
@@ -5059,9 +5219,8 @@
       }
 
       /* =========================================================
-         홈: 오늘의 이대연 배차 + 앞차·뒷차 순서 (BIS 연동)
+         홈: 오늘의 내 배차 + 앞차·뒷차 순서 (BIS 연동)
          ========================================================= */
-      var SELF_NAME = '이대연';
       var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
       function kDateShort(iso) {
@@ -5348,6 +5507,7 @@
       }
       function renderTodayCard() {
         var card = $('todayCard');
+        if (card) card.setAttribute('aria-label', '오늘의 ' + (SELF_NAME || '내') + ' 배차');
         var mine = findSelfRows().slice().sort(function (a, b) {
           if (a.time !== b.time) return a.time < b.time ? -1 : 1;
           return a.trip - b.trip;
@@ -6214,10 +6374,15 @@
         var n = new Date();
         return wcIsoOf(n.getFullYear(), n.getMonth() + 1, n.getDate());
       }
+      /* 이대연은 기존 저장소를 그대로 쓰고, 다른 기사는 이름별로 분리 저장 */
+      function wcStoreKey() {
+        if (!SELF_NAME || SELF_NAME === '이대연') return WC_STORE_KEY;
+        return WC_STORE_KEY + '_' + SELF_NAME;
+      }
       function wcLoadStore() {
         var s = { off: {}, work: {} };
         try {
-          var raw = JSON.parse(localStorage.getItem(WC_STORE_KEY) || 'null');
+          var raw = JSON.parse(localStorage.getItem(wcStoreKey()) || 'null');
           if (raw && typeof raw === 'object') {
             if (raw.off && typeof raw.off === 'object') s.off = raw.off;
             if (raw.work && typeof raw.work === 'object') s.work = raw.work;
@@ -6227,14 +6392,16 @@
       }
       var wcStore = wcLoadStore();
       function wcSaveStore() {
-        try { localStorage.setItem(WC_STORE_KEY, JSON.stringify(wcStore)); } catch (e) {}
+        try { localStorage.setItem(wcStoreKey(), JSON.stringify(wcStore)); } catch (e) {}
       }
 
       var wcMapsCache = null;
       function wcMaps() {
         if (wcMapsCache) return wcMapsCache;
         var hist = {}, recs = {};
-        RECORDS.days.forEach(function (d) { if (d && d.date) recs[d.date] = d; });
+        if (SELF_NAME === '이대연') {
+          RECORDS.days.forEach(function (d) { if (d && d.date) recs[d.date] = d; });
+        }
         HISTORY.dates.forEach(function (entry) {
           var mine = dMapRows(entry.rows || []).filter(function (r) { return r.driver === SELF_NAME; });
           if (mine.length) hist[entry.date] = mine;
@@ -6573,7 +6740,7 @@
       function lpFindSelf(iso) {
         var e = findHistoryEntry(iso);
         if (!e) return null;
-        var rows = (e.rows || []).filter(function (r) { return String(r.driver || '').replace(/#$/, '') === SELF_NAME; });
+        var rows = (e.rows || []).filter(function (r) { return normDriverName(r.driver) === SELF_NAME; });
         if (!rows.length) return null;
         rows.sort(function (a, b) {
           if (a.time !== b.time) return a.time < b.time ? -1 : 1;
@@ -6915,6 +7082,15 @@
         lpRenderSheet();
       }
 
+      function lpResetForDriver() {
+        var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
+        var routes = lpRoutes();
+        var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: SELF_NAME, withTt: false };
+        lpSyncFromHistory(startIso, true);
+        if (currentId() === 'logprint') { lpRenderControls(); lpRenderSheet(); }
+      }
+
       function renderLogPrint() {
         if (!lpInited) initLogPrint();
         if (!lpState) return;
@@ -6972,21 +7148,191 @@
         });
       }
 
+      /* ── 상단 간판 이름 ─────────────────── */
+      function renderBrandTitle() {
+        var el = $('brandTitle');
+        if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
+      }
+
+      /* =========================================================
+         운전원 이름 로그인 · 기사 전환
+         ========================================================= */
+      var appInited = false;
+      function allDriverNames() {
+        var seen = {}, out = [];
+        function add(n) {
+          n = normDriverName(n);
+          if (!n || seen[n]) return;
+          seen[n] = true;
+          out.push(n);
+        }
+        (HISTORY.dates || []).forEach(function (e) {
+          (e.rows || []).forEach(function (r) { add(r.driver); });
+        });
+        (DISPATCH.rows || []).forEach(function (r) { add(r.driver); });
+        ((HISTORY.rosterA || []).concat(DISPATCH.rosterA || [])).forEach(function (n) { add(n); });
+        (DAEMU.drivers || []).forEach(function (d) { add(d.n); });
+        if (RECORDS && RECORDS.driver) add(RECORDS.driver);
+        out.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+        return out;
+      }
+      var DRIVER_NAMES = allDriverNames();
+      function buildDriverDatalist() {
+        var dl = $('driverNames');
+        if (!dl) return;
+        dl.innerHTML = DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+      }
+      function showLoginGate(prefill) {
+        var inp = $('loginName');
+        var err = $('loginErr');
+        var sug = $('loginSuggest');
+        var cancel = $('loginCancel');
+        document.documentElement.classList.add('gate-open');
+        if (inp) inp.value = prefill || '';
+        if (err) err.hidden = true;
+        if (sug) { sug.hidden = true; sug.innerHTML = ''; }
+        if (cancel) cancel.hidden = !SELF_NAME;
+        setTimeout(function () {
+          if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
+        }, 30);
+      }
+      function hideLoginGate() {
+        document.documentElement.classList.remove('gate-open');
+        var inp = $('loginName');
+        if (inp) { try { inp.blur(); } catch (e) {} }
+      }
+      function submitLoginName(raw) {
+        var name = normDriverName(raw);
+        var err = $('loginErr');
+        var inp = $('loginName');
+        if (!name) {
+          if (err) { err.hidden = false; err.textContent = '운전원 이름을 입력해 주세요.'; }
+          return;
+        }
+        if (inp) inp.value = name;
+        var changed = name !== SELF_NAME;
+        SELF_NAME = name;
+        setStoredDriver(name);
+        document.documentElement.classList.add('has-driver');
+        hideLoginGate();
+        if (!appInited) startApp();
+        else if (changed) applyDriver();
+      }
+      function initLoginGate() {
+        buildDriverDatalist();
+        var form = $('loginForm');
+        var inp = $('loginName');
+        var sug = $('loginSuggest');
+        var cancel = $('loginCancel');
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            submitLoginName(inp ? inp.value : '');
+          });
+        }
+        if (cancel) {
+          cancel.addEventListener('click', function () { hideLoginGate(); });
+        }
+        if (inp && sug) {
+          inp.addEventListener('input', function () {
+            var q = normDriverName(inp.value);
+            var err = $('loginErr');
+            if (err) err.hidden = true;
+            if (!q) { sug.hidden = true; sug.innerHTML = ''; return; }
+            var starts = [], has = [];
+            for (var i = 0; i < DRIVER_NAMES.length; i++) {
+              var n = DRIVER_NAMES[i];
+              if (n === q) continue;
+              if (n.indexOf(q) === 0) starts.push(n);
+              else if (n.indexOf(q) >= 0) has.push(n);
+            }
+            var list = starts.concat(has).slice(0, 8);
+            if (!list.length) { sug.hidden = true; sug.innerHTML = ''; return; }
+            sug.innerHTML = list.map(function (n) {
+              return '<button type="button" data-login-pick="' + esc(n) + '">' + esc(n) + '</button>';
+            }).join('');
+            sug.hidden = false;
+          });
+          sug.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-login-pick]') : null;
+            if (!btn) return;
+            inp.value = btn.getAttribute('data-login-pick') || '';
+            sug.hidden = true;
+            sug.innerHTML = '';
+            try { inp.focus(); } catch (err) {}
+          });
+        }
+        var chg = $('driverChangeBtn');
+        if (chg) {
+          chg.addEventListener('click', function () {
+            showLoginGate(SELF_NAME || '');
+          });
+        }
+      }
+
+      function startApp() {
+        if (appInited) return;
+        appInited = true;
+        wcStore = wcLoadStore();
+        wcMapsCache = null;
+        renderBrandTitle();
+        initDispatch();
+        renderTodayCard();
+        renderLeadsCard();
+        renderNeighbors();
+        renderBrandSummary();
+        renderTtRouteChips();
+        renderTimetable();
+        initDaemu();
+        initRecords();
+        initLive();
+        initWeather();
+        initWorkCal();
+        initLogPrint();
+        renderView();
+      }
+
+      function applyDriver() {
+        renderBrandTitle();
+        wcStore = wcLoadStore();
+        wcMapsCache = null;
+        wcState.month = '';
+        wcState.selected = '';
+        rState.month = null;
+        dmState.q = '';
+        dmState.group = 'all';
+        dmState.driver = dmSelfDaemuName();
+        if ($('dmSearch')) $('dmSearch').value = '';
+        var gb = $('dmGroup') ? $('dmGroup').querySelectorAll('.seg-btn') : [];
+        for (var i = 0; i < gb.length; i++) {
+          gb[i].classList.toggle('is-active', gb[i].getAttribute('data-group') === 'all');
+        }
+        renderRosterTable();
+        renderDispatch();
+        renderTodayCard();
+        renderNeighbors();
+        renderBrandSummary();
+        updateDmSelfBtn();
+        renderDmDriverChips();
+        renderDmDriverDetail();
+        renderDmIntensity();
+        renderRecJournal();
+        renderWorkCal();
+        if (lpInited) lpResetForDriver();
+        if (currentId() === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
+        if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
+        if (currentId() === 'home' && typeof refreshHomeBis === 'function' && bisGetKey() && findSelfRows().length) refreshHomeBis();
+      }
+
       /* ── 초기화 ─────────────────────────── */
-      initDispatch();
-      renderTodayCard();
-      renderLeadsCard();
-      renderNeighbors();
-      renderBrandSummary();
-      renderTtRouteChips();
-      renderTimetable();
-      initDaemu();
-      initRecords();
-      initLive();
-      initWeather();
-      initWorkCal();
-      initLogPrint();
-      renderView();
+      initLoginGate();
+      if (SELF_NAME) {
+        document.documentElement.classList.add('has-driver');
+        hideLoginGate();
+        startApp();
+      } else {
+        showLoginGate('');
+      }
     })();
   </script>
 </body>
