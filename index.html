@@ -5136,6 +5136,37 @@
           '</section>';
       }
 
+      function minToHmText(min) {
+        if (min == null) return '';
+        var h = Math.floor(min / 60), m = min % 60;
+        return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+      }
+      /* 오늘 배정 편수 전체 중 가장 늦은 막차 도착시각(운행 종료 시각, 분). 시간표에서 찾지 못하면 null */
+      function selfTodayEndMin(rows) {
+        var list = rows || findSelfRows();
+        if (!list.length) return null;
+        var dayType = schDayType(DISPATCH.date);
+        var endMin = null;
+        list.forEach(function (r) {
+          var car = schCarFor(r.route, r.trip, dayType);
+          if (!car) return;
+          var legs = schLegs(car);
+          legs.forEach(function (lg) {
+            var ar = schTmin(lg.arr);
+            if (ar != null && (endMin == null || ar > endMin)) endMin = ar;
+          });
+        });
+        return endMin;
+      }
+      /* 오늘 배정이 운행 중(운행 전·운행 중)인지: 배정이 있고 현재 시각 <= 막차 도착시각이면 true.
+         막차 도착시각을 찾을 수 없는 예외 경우에만 당일 종료(자정)까지 운행 중으로 본다. */
+      function selfTodayRunning() {
+        var mine = findSelfRows();
+        if (!mine.length) return false;
+        var endMin = selfTodayEndMin(mine);
+        if (endMin == null) return true;
+        return nowMinutes() <= endMin;
+      }
       function renderTodayCard() {
         var card = $('todayCard');
         var mine = findSelfRows().slice().sort(function (a, b) {
@@ -5143,6 +5174,8 @@
           return a.trip - b.trip;
         });
         var dateShort = kDateShort(DISPATCH.date);
+        var todayEndMin = mine.length ? selfTodayEndMin(mine) : null;
+        var todayRunning = mine.length > 0 && (todayEndMin == null || nowMinutes() <= todayEndMin);
         var html = '';
 
         html += '<div class="today-top">' +
@@ -5156,7 +5189,7 @@
           (mine.length ? '<span class="today-count"><b>' + mine.length + '</b>편</span>' : '') +
           '</div>';
 
-        if (mine.length) {
+        if (todayRunning) {
           card.classList.remove('is-off');
           var now = nowMinutes();
           var nextIdx = -1;
@@ -5201,7 +5234,13 @@
           html += myScheduleHtml(nx.route, nx.trip, DISPATCH.date, nx.car, true);
         } else {
           card.classList.add('is-off');
-          html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(DISPATCH.team) + ') 배정된 노선 없음</p>';
+          if (mine.length) {
+            /* 오늘 막차 도착시각이 지나 운행이 끝났으면 다음 미래 날짜 배정으로 넘어간다 */
+            html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(DISPATCH.team) + ') 운행 종료' +
+              (todayEndMin != null ? ' · 막차 ' + esc(minToHmText(todayEndMin)) + ' 도착' : '') + '</p>';
+          } else {
+            html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(DISPATCH.team) + ') 배정된 노선 없음</p>';
+          }
           var todayIso = homeTodayIso();
           var upcoming = findNextSelfHistory(todayIso);
           var latest = findLatestSelfHistory(todayIso);
@@ -5224,7 +5263,7 @@
           } else {
             html += '<div class="next-box">' +
               '<div class="next-kicker">내 다음 배차<span>' + esc(dateShort) + ' · ' + esc(DISPATCH.team) + '</span></div>' +
-              '<div class="next-main"><span class="next-empty">오늘 배정 없음</span></div>';
+              '<div class="next-main"><span class="next-empty">' + (mine.length ? '다음 배정 없음' : '오늘 배정 없음') + '</span></div>';
             if (latest) {
               var lr = latest.row;
               html += '<div class="next-ref">최근 배차 · ' + esc(kDateShort(latest.date)) + '</div>' +
@@ -5273,7 +5312,8 @@
 
       function renderNeighbors() {
         var box = $('nbCard');
-        var mine = findSelfRows();
+        /* 오늘 배정이 운행 중일 때만 오늘 배정 기준으로 앞차·뒷차를 표시한다 (운행 종료 후에는 숨김) */
+        var mine = selfTodayRunning() ? findSelfRows() : [];
         var hasKey = !!bisGetKey();
 
         if (!mine.length) {
@@ -5366,7 +5406,7 @@
 
       function refreshHomeBis() {
         var mine = findSelfRows();
-        if (!mine.length || !bisGetKey()) { renderNeighbors(); return; }
+        if (!mine.length || !selfTodayRunning() || !bisGetKey()) { renderNeighbors(); return; }
         var routes = [];
         mine.forEach(function (m) { if (routes.indexOf(m.route) < 0) routes.push(m.route); });
         bisState.error = '';
@@ -5512,7 +5552,7 @@
           if (v === 'live') {
             if (liveState.lineKey && !liveState.loadingLine) loadLiveLine(liveState.lineKey);
           } else if (v === 'home') {
-            if (findSelfRows().length) refreshHomeBis();
+            if (selfTodayRunning()) refreshHomeBis();
           }
         }, BIS_AUTO_SEC * 1000);
       }
