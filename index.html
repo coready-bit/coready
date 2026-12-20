@@ -1577,31 +1577,6 @@
     .dm-int-mode .chip { padding: 7px 12px; font-size: 12.5px; }
     .dm-int-sort { margin: -4px 0 10px; }
     .dm-int-sort .chip { padding: 6px 10px; font-size: 12px; letter-spacing: -0.02em; }
-    .dm-streak-row { margin-top: 4px; }
-    .dm-streak-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fee2e2;
-      border: 1px solid rgba(220, 38, 38, .18);
-      color: #991b1b;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.5;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dm-streak-badge.is-zero {
-      background: var(--row-alt);
-      border-color: var(--line);
-      color: var(--sub);
-      font-weight: 700;
-    }
     .dm-hard-card.is-self {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
@@ -2968,13 +2943,13 @@
         </div>
 
         <div class="chip-wrap dm-int-sort" id="dmIntSort" role="group" aria-label="기사별 힘든 순위 정렬 기준">
-          <button type="button" class="chip is-active" data-int-sort="total">🏆 누적 총점순(보정 포함)</button>
+          <button type="button" class="chip is-active" data-int-sort="total">🏆 누적 총점순</button>
           <button type="button" class="chip" data-int-sort="avg">📊 평균 강도순</button>
         </div>
 
         <div class="card dm-int-head">
           <div class="dm-summary-top">
-            <span class="sheet-kicker" id="dmIntKicker">🔥 기사별 힘든 순위 · 누적 총점(보정 포함)</span>
+            <span class="sheet-kicker" id="dmIntKicker">🔥 기사별 힘든 순위 · 누적 총점</span>
             <span class="dm-range" id="dmIntRange">누적 총점순</span>
           </div>
           <div class="seg" id="dmIntDay" role="tablist" aria-label="평일 또는 공휴일" hidden>
@@ -3798,17 +3773,10 @@
       }
 
       var DM_SCORE = { weekday: {}, holiday: {} };
-      var DM_HARD = { weekday: {}, holiday: {} };
       ['weekday', 'holiday'].forEach(function (day) {
         TIMETABLE_RANK[day].items.forEach(function (it) {
           var key = it.route + '|' + dmTripNo(it.label);
           DM_SCORE[day][key] = it.hard.total;
-          var tags = (it.badges && it.badges.hard ? it.badges.hard : []).map(function (b) { return b[0]; });
-          var topBadge = tags.some(function (t) { return t.indexOf('구속 ') === 0 || t.indexOf('막차 ') === 0; });
-          DM_HARD[day][key] = {
-            total: it.hard.total,
-            high: it.hard.total >= 60 || topBadge
-          };
         });
       });
 
@@ -3906,23 +3874,11 @@
         });
       }
 
-      /* ── 연속 고강도 보정 (dispatch-history.json 날짜 오름차순) ──
-         · 고강도 판정: 운행강도 60점 이상(노랑·빨강 구간) 또는 힘든 운행 1~2순위 배지(일찍 시작 늦게 끝남 / 막차)
-         · 직전 대무 배정과 날짜 차이 2일 이내로 고강도가 이어지면 연속 2회차 +10점, 3회차부터 +15점 */
-      function dmHardMapEntry(route, trip, day) {
-        var m = DM_HARD[day];
-        if (!m) return null;
-        return m[route + '|' + String(trip)] || null;
-      }
+      /* ── 누적 강도 합계 (dispatch-history.json 날짜 오름차순) ── */
       function dmIsoUtc(iso) {
         var p = String(iso || '').split('-');
         if (p.length < 3) return NaN;
         return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-      }
-      function dmDaysBetween(a, b) {
-        var ta = dmIsoUtc(a), tb = dmIsoUtc(b);
-        if (isNaN(ta) || isNaN(tb)) return 999;
-        return Math.round((tb - ta) / 86400000);
       }
       function dmDayTypeFromIso(iso) {
         var t = dmIsoUtc(iso);
@@ -3970,41 +3926,25 @@
         var list = DAEMU.drivers.map(function (d) {
           var rows = byDriver[d.n] || [];
           var sum = 0, n = 0, fb = 0;
-          var bonus = 0, streak = 0, prevHigh = false, prevDate = '';
-          var maxStreak = 0, highCount = 0;
           rows.forEach(function (a) {
-            var e = dmHardMapEntry(a.route, a.trip, a.day);
-            if (!e) {
-              e = dmHardMapEntry(a.route, a.trip, 'weekday');
-              if (e) fb += 1;
+            var sc = dmScore(a.route, a.trip, a.day);
+            if (sc == null) {
+              sc = dmScore(a.route, a.trip, 'weekday');
+              if (sc != null) fb += 1;
             }
-            if (!e) { prevHigh = false; streak = 0; prevDate = a.date; return; }
-            sum += e.total; n += 1;
-            var gap = prevDate ? dmDaysBetween(prevDate, a.date) : 999;
-            if (e.high) {
-              highCount += 1;
-              streak = (prevHigh && gap <= 2) ? streak + 1 : 1;
-              if (streak === 2) bonus += 10;
-              else if (streak >= 3) bonus += 15;
-              if (streak > maxStreak) maxStreak = streak;
-            } else {
-              streak = 0;
-            }
-            prevHigh = e.high;
-            prevDate = a.date;
+            if (sc == null) return;
+            sum += sc; n += 1;
           });
           sum = Math.round(sum * 10) / 10;
           // dispatch-history에 없는 이전 초기 누적(daemu.json에만 있는 배정)은 기존 기본 점수로 유지
           var legacy = dmDaemuOnlyStats(d);
           if (legacy.n > n) {
-            sum = Math.round((sum + (legacy.sum - sum)) * 10) / 10;
+            sum = Math.round(legacy.sum * 10) / 10;
             n = legacy.n;
           }
-          var total = Math.round((sum + bonus) * 10) / 10;
           return {
-            d: d, sum: sum, bonus: bonus, total: total, n: n,
-            avg: n ? sum / n : null, fb: fb,
-            highCount: highCount, maxStreak: maxStreak
+            d: d, sum: sum, total: sum, n: n,
+            avg: n ? sum / n : null, fb: fb
           };
         });
         list.sort(function (a, b) {
@@ -4156,7 +4096,7 @@
           sb[s].setAttribute('aria-pressed', sOn ? 'true' : 'false');
         }
         $('dmIntKicker').textContent = mode === 'driver'
-          ? (sortMode === 'avg' ? '🔥 기사별 힘든 순위 · 평균 강도순' : '🔥 기사별 힘든 순위 · 누적 총점(보정 포함)')
+          ? (sortMode === 'avg' ? '🔥 기사별 힘든 순위 · 평균 강도순' : '🔥 기사별 힘든 순위 · 누적 총점')
           : '🚌 전체 편수 강도 · 순위 20% 5색';
         $('dmIntRange').textContent = mode === 'driver'
           ? (sortMode === 'avg' ? '평균 강도순' : '누적 총점순')
@@ -4182,15 +4122,9 @@
             if (avg == null) {
               info = '대무 운행 기록 없음 · 총 0편' + (d.note ? ' (' + esc(d.note) + ')' : '');
             } else if (sortMode === 'avg') {
-              info = '누적 총 ' + dmScoreSum(st.total) + '점 · 총 ' + st.n + '편 · 보정 +' + st.bonus + '점' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
+              info = '누적 총 ' + dmScoreSum(st.total) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
             } else {
-              info = '평균 강도 ' + avg.toFixed(1) + '점 · 총 ' + st.n + '편 · 고강도 ' + st.highCount + '회' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
-            }
-            var streakBadge = '';
-            if (avg != null) {
-              streakBadge = st.bonus > 0
-                ? '<div class="dm-streak-row"><span class="dm-streak-badge" title="운행강도 60점 이상(노랑·빨강 구간) 또는 힘든 운행 1~2순위(일찍 시작 늦게 끝남·막차) 배정이 1~2일 간격으로 이어지면 연속 2회차 +10점, 3회차부터 +15점 가산">🔥 연속 고강도 최고 ' + st.maxStreak + '회 · 보정 +' + st.bonus + '점</span></div>'
-                : '<div class="dm-streak-row"><span class="dm-streak-badge is-zero">연속 고강도 보정 없음</span></div>';
+              info = '평균 강도 ' + avg.toFixed(1) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
             }
             html += '<article class="dm-int-card dm-hard-card' + (isSelf ? ' is-self' : '') + (avg == null ? ' is-empty' : '') + '">' +
               '<span class="dm-int-rank' + (rank <= 3 ? ' r' + rank : '') + '">' + rank + '</span>' +
@@ -4203,13 +4137,12 @@
                   '<span class="dm-int-score" style="color:' + scoreColor + '">' + mainScore + '</span>' +
                 '</div>' +
                 '<div class="dm-int-info">' + info + '</div>' +
-                streakBadge +
                 dmSegBarHtml(pct) +
               '</div>' +
             '</article>';
           });
           $('dmIntList').innerHTML = html;
-          $('dmIntSummary').innerHTML = '<b>' + stats.length + '</b>명 · ' + (sortMode === 'avg' ? '평균 강도순' : '누적 총점순(보정 포함)');
+          $('dmIntSummary').innerHTML = '<b>' + stats.length + '</b>명 · ' + (sortMode === 'avg' ? '평균 강도순' : '누적 총점순');
           var topSt = null;
           for (var t = 0; t < stats.length; t++) { if (stats[t].avg != null) { topSt = stats[t]; break; } }
           $('dmIntSummaryRight').innerHTML = topSt
