@@ -1575,8 +1575,6 @@
     }
     .dm-int-mode { margin-bottom: 10px; }
     .dm-int-mode .chip { padding: 7px 12px; font-size: 12.5px; }
-    .dm-int-sort { margin: -4px 0 10px; }
-    .dm-int-sort .chip { padding: 6px 10px; font-size: 12px; letter-spacing: -0.02em; }
     .dm-hard-card.is-self {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
@@ -2942,11 +2940,6 @@
           <button type="button" class="chip" data-int-mode="all">🚌 전체 편수 강도</button>
         </div>
 
-        <div class="chip-wrap dm-int-sort" id="dmIntSort" role="group" aria-label="기사별 힘든 순위 정렬 기준">
-          <button type="button" class="chip is-active" data-int-sort="avg">📊 평균 강도순</button>
-          <button type="button" class="chip" data-int-sort="total">🏆 누적 총점순</button>
-        </div>
-
         <div class="card dm-int-head">
           <div class="dm-summary-top">
             <span class="sheet-kicker" id="dmIntKicker">🔥 기사별 힘든 순위 · 평균 강도순</span>
@@ -3740,7 +3733,7 @@
       /* =========================================================
          대무누적 (힘든 순위 · 기사별 상세)
          ========================================================= */
-      var dmState = { tab: 'intensity', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver', intSort: 'avg' };
+      var dmState = { tab: 'intensity', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver' };
 
       function dmRouteCmp(a, b) {
         var na = parseFloat(a), nb = parseFloat(b);
@@ -3920,8 +3913,7 @@
         return { sum: Math.round(sum * 10) / 10, n: n };
       }
 
-      function dmDriverHardStats(sortMode) {
-        sortMode = sortMode === 'avg' ? 'avg' : 'total';
+      function dmDriverHardStats() {
         var byDriver = dmHistoryDaemuByDriver();
         var list = DAEMU.drivers.map(function (d) {
           var rows = byDriver[d.n] || [];
@@ -3951,13 +3943,8 @@
           if (a.avg == null && b.avg == null) return Number(a.d.no) - Number(b.d.no);
           if (a.avg == null) return 1;
           if (b.avg == null) return -1;
-          if (sortMode === 'avg') {
-            if (b.avg !== a.avg) return b.avg - a.avg;
-            if (b.total !== a.total) return b.total - a.total;
-          } else {
-            if (b.total !== a.total) return b.total - a.total;
-            if (b.avg !== a.avg) return b.avg - a.avg;
-          }
+          if (b.avg !== a.avg) return b.avg - a.avg;
+          if (b.total !== a.total) return b.total - a.total;
           if (b.d.total !== a.d.total) return b.d.total - a.d.total;
           return Number(a.d.no) - Number(b.d.no);
         });
@@ -4080,33 +4067,24 @@
       function renderDmIntensity() {
         var mode = dmState.intMode === 'all' ? 'all' : 'driver';
         dmState.intMode = mode;
-        var sortMode = dmState.intSort === 'avg' ? 'avg' : 'total';
-        dmState.intSort = sortMode;
 
         var mb = $('dmIntMode').querySelectorAll('.chip');
         for (var m = 0; m < mb.length; m++) {
           mb[m].classList.toggle('is-active', mb[m].getAttribute('data-int-mode') === mode);
         }
         $('dmIntDay').hidden = mode !== 'all';
-        $('dmIntSort').hidden = mode !== 'driver';
-        var sb = $('dmIntSort').querySelectorAll('.chip');
-        for (var s = 0; s < sb.length; s++) {
-          var sOn = sb[s].getAttribute('data-int-sort') === sortMode;
-          sb[s].classList.toggle('is-active', sOn);
-          sb[s].setAttribute('aria-pressed', sOn ? 'true' : 'false');
-        }
         $('dmIntKicker').textContent = mode === 'driver'
-          ? (sortMode === 'avg' ? '🔥 기사별 힘든 순위 · 평균 강도순' : '🔥 기사별 힘든 순위 · 누적 총점')
+          ? '🔥 기사별 힘든 순위 · 평균 강도순'
           : '🚌 전체 편수 강도 · 순위 20% 5색';
         $('dmIntRange').textContent = mode === 'driver'
-          ? (sortMode === 'avg' ? '평균 강도순' : '누적 총점순')
+          ? '평균 강도순'
           : '시간표 기준';
 
         var html = '';
         renderDmLegend(mode);
 
         if (mode === 'driver') {
-          var stats = dmDriverHardStats(sortMode);
+          var stats = dmDriverHardStats();
           var N = stats.length;
           stats.forEach(function (st, idx) {
             var rank = idx + 1;
@@ -4116,15 +4094,12 @@
             var pct = avg == null ? 0 : dmRankPct(rank, N);
             var band = avg == null ? null : dmBand(pct);
             var scoreColor = dmTierTextColor(band);
-            var mainScore = avg == null ? '—'
-              : (sortMode === 'avg' ? '평균 ' + avg.toFixed(1) + '점' : '총 ' + dmScoreSum(st.total) + '점');
+            var mainScore = avg == null ? '—' : '평균 ' + avg.toFixed(1) + '점';
             var info;
             if (avg == null) {
               info = '대무 운행 기록 없음 · 총 0편' + (d.note ? ' (' + esc(d.note) + ')' : '');
-            } else if (sortMode === 'avg') {
-              info = '누적 총 ' + dmScoreSum(st.total) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
             } else {
-              info = '평균 강도 ' + avg.toFixed(1) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
+              info = '누적 총 ' + dmScoreSum(st.total) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
             }
             html += '<article class="dm-int-card dm-hard-card' + (isSelf ? ' is-self' : '') + (avg == null ? ' is-empty' : '') + '">' +
               '<span class="dm-int-rank' + (rank <= 3 ? ' r' + rank : '') + '">' + rank + '</span>' +
@@ -4142,11 +4117,11 @@
             '</article>';
           });
           $('dmIntList').innerHTML = html;
-          $('dmIntSummary').innerHTML = '<b>' + stats.length + '</b>명 · ' + (sortMode === 'avg' ? '평균 강도순' : '누적 총점순');
+          $('dmIntSummary').innerHTML = '<b>' + stats.length + '</b>명 · 평균 강도순';
           var topSt = null;
           for (var t = 0; t < stats.length; t++) { if (stats[t].avg != null) { topSt = stats[t]; break; } }
           $('dmIntSummaryRight').innerHTML = topSt
-            ? '1위 <b>' + esc(topSt.d.n) + ' ' + (sortMode === 'avg' ? topSt.avg.toFixed(1) + '점' : dmScoreSum(topSt.total) + '점') + '</b>'
+            ? '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.avg.toFixed(1) + '점</b>'
             : '';
           return;
         }
@@ -4297,13 +4272,6 @@
         var btn = e.target.closest('button[data-int-day]');
         if (!btn) return;
         dmState.day = btn.getAttribute('data-int-day');
-        renderDmIntensity();
-      });
-
-      $('dmIntSort').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-int-sort]');
-        if (!btn) return;
-        dmState.intSort = btn.getAttribute('data-int-sort');
         renderDmIntensity();
       });
 
