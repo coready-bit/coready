@@ -173,6 +173,477 @@
       .menu-card:hover { transform: translateY(-2px); }
     }
 
+    /* ── 메인: 오늘의 배차 카드 ─────────────── */
+    .today-card {
+      position: relative;
+      margin-bottom: 14px;
+      padding: 16px 18px 15px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .today-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+    }
+
+    .today-card.is-off::before {
+      background: linear-gradient(90deg, #94a3b8, #cbd5e1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .today-card::before { background: linear-gradient(90deg, var(--accent), #93c5fd); }
+      .today-card.is-off::before { background: linear-gradient(90deg, #475569, #64748b); }
+    }
+
+    .today-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      flex-wrap: wrap;
+    }
+
+    .today-kicker {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: .02em;
+      line-height: 1.3;
+    }
+
+    .today-card.is-off .today-kicker { color: var(--sub); }
+
+    .today-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .today-who {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
+
+    .today-name {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .today-count {
+      margin-left: auto;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sub);
+      white-space: nowrap;
+    }
+
+    .today-count b {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 1px;
+    }
+
+    .today-status {
+      margin: 9px 0 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .today-note {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .today-trips {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .today-trip {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 9px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--row-alt);
+      border: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+
+    .today-trip:active { transform: scale(.98); }
+
+    @media (hover: hover) {
+      .today-trip:hover { border-color: var(--accent); }
+    }
+
+    .today-trip .route-cell { align-items: flex-start; }
+
+    .today-trip-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .today-trip-line {
+      display: flex;
+      align-items: baseline;
+      gap: 2px 7px;
+      flex-wrap: wrap;
+      line-height: 1.3;
+    }
+
+    .today-trip-time {
+      font-size: 14.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .today-trip-origin {
+      font-size: 12.5px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .today-trip-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+      line-height: 1.35;
+    }
+
+    .today-trip-sub b { color: var(--text); font-weight: 800; }
+
+    .today-trip-go {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--sub);
+    }
+
+    .today-daemu {
+      margin-top: 12px;
+      padding: 11px 12px 10px;
+      border-radius: 16px;
+      background: var(--daemu-soft);
+      border: 1px solid var(--line);
+    }
+
+    .today-daemu-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+      flex-wrap: wrap;
+    }
+
+    .today-daemu-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--daemu);
+      letter-spacing: .01em;
+    }
+
+    .today-daemu-range {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+
+    .today-daemu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .today-daemu-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .today-daemu-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+
+    .today-daemu-value {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .today-daemu-value small {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-left: 1px;
+    }
+
+    .today-daemu-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .today-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .today-btn {
+      flex: 1 1 128px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 10px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.25;
+      transition: transform .12s ease;
+    }
+
+    .today-btn:active { transform: scale(.97); }
+
+    .today-btn.is-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── 메인: 앞차·뒷차 순서 카드 ─────────── */
+    .nb-card {
+      margin-bottom: 16px;
+      padding: 14px 16px 13px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nb-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .nb-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: .01em;
+      line-height: 1.3;
+    }
+
+    .nb-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+
+    .nb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nb-group + .nb-group { margin-top: 4px; }
+
+    .nb-group-title {
+      margin: 0 2px 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--sub);
+    }
+
+    .nb-group-title b { color: var(--text); }
+
+    .nb-group .nb-row + .nb-row { margin-top: 6px; }
+
+    .nb-row {
+      display: grid;
+      grid-template-columns: 50px minmax(0, 1fr);
+      align-items: center;
+      column-gap: 9px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: var(--row-alt);
+      border: 1px solid var(--line);
+    }
+
+    .nb-row.is-self {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .nb-row.is-empty { background: transparent; }
+
+    .nb-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sub);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .nb-row.is-self .nb-label {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .nb-row.is-empty .nb-label { opacity: .6; }
+
+    .nb-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nb-top {
+      display: flex;
+      align-items: baseline;
+      gap: 2px 7px;
+      flex-wrap: wrap;
+      line-height: 1.25;
+    }
+
+    .nb-trip {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .nb-row.is-self .nb-trip { color: var(--text); }
+
+    .nb-time {
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .nb-origin {
+      font-size: 12px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
+    .nb-bottom {
+      display: flex;
+      align-items: center;
+      gap: 2px 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+      line-height: 1.35;
+    }
+
+    .nb-car {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nb-driver {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      color: var(--text);
+    }
+
+    .nb-row.is-self .nb-driver {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .nb-empty {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      opacity: .8;
+    }
+
+    .nb-empty-msg {
+      margin: 0;
+      padding: 12px 12px 13px;
+      border-radius: 14px;
+      background: var(--row-alt);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+      line-height: 1.6;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .nb-empty-msg b { color: var(--text); font-weight: 800; }
+
     /* ── 메뉴 화면 공통 ─────────────────────── */
     .view { animation: view-in .18s ease-out both; }
 
@@ -565,6 +1036,8 @@
     .dispatch-table th:nth-child(4), .dispatch-table td:nth-child(4) { padding-left: 4px; }
 
     .dispatch-table tr.grp-alt td { background: var(--row-alt); }
+    .dispatch-table tr.is-self td { background: var(--accent-soft); }
+    .dispatch-table tr.is-self .driver-name { color: var(--accent); font-weight: 800; }
 
     .route-cell { display: flex; flex-direction: column; line-height: 1.2; }
     .route-no { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
@@ -791,6 +1264,9 @@
   <main class="app-main">
     <!-- 홈: 메인 메뉴 -->
     <section class="view" id="home" data-view="home" aria-label="메인 메뉴">
+      <article class="today-card" id="todayCard" aria-label="오늘의 이대연 배차"></article>
+      <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
+
       <nav class="menu-grid" aria-label="주요 메뉴">
         <a class="menu-card" data-accent="blue" href="#dispatch">
           <span class="menu-icon" aria-hidden="true">🚏</span>
@@ -1062,7 +1538,7 @@
         var lastRoute = null, alt = false, out = '';
         list.forEach(function (r) {
           if (r.route !== lastRoute) { alt = !alt; lastRoute = r.route; }
-          out += '<tr class="' + (alt ? 'grp-alt' : '') + '">' +
+          out += '<tr class="' + (alt ? 'grp-alt' : '') + (r.driver === SELF_NAME ? ' is-self' : '') + '">' +
             '<td><div class="route-cell"><span class="route-no">' + esc(r.route) + '</span><span class="trip-no">' + esc(r.trip) + '편</span></div></td>' +
             '<td class="num">' + esc(r.car) + '</td>' +
             '<td class="origin">' + esc(r.origin) + '</td>' +
@@ -1382,9 +1858,237 @@
         renderDaemu();
       });
 
+      /* =========================================================
+         홈: 오늘의 이대연 배차 + 앞차·뒷차 순서
+         ========================================================= */
+      var SELF_NAME = '이대연';
+      var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+      function kDateShort(iso) {
+        if (!iso) return '';
+        var p = iso.split('-');
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        return Number(p[1]) + '/' + Number(p[2]) + '(' + WD_KO[d.getDay()] + ')';
+      }
+
+      function kDateDot(iso) {
+        if (!iso) return '';
+        var p = iso.split('-');
+        return p[0] + '.' + Number(p[1]) + '.' + Number(p[2]);
+      }
+
+      function findSelfDaemu() {
+        for (var i = 0; i < DAEMU.drivers.length; i++) {
+          if (DAEMU.drivers[i].n === SELF_NAME) return DAEMU.drivers[i];
+        }
+        return null;
+      }
+
+      function findSelfRows() {
+        return dRows.filter(function (r) { return r.driver === SELF_NAME; });
+      }
+
+      function latestDaemuTrip(driver) {
+        var latest = null;
+        if (!driver) return null;
+        driver.routes.forEach(function (rt) {
+          rt.tps.forEach(function (tp) {
+            if (!latest || tp.r > latest.iso) {
+              latest = { iso: tp.r, route: rt.r, trip: tp.t };
+            }
+          });
+        });
+        return latest;
+      }
+
+      function renderTodayCard() {
+        var card = $('todayCard');
+        var mine = findSelfRows();
+        var dateShort = kDateShort(DISPATCH.date);
+        var html = '';
+
+        html += '<div class="today-top">' +
+          '<h2 class="today-kicker">오늘의 배차</h2>' +
+          '<span class="today-meta">' + esc(dateShort) + ' · ' + esc(DISPATCH.team) + '</span>' +
+          '</div>';
+
+        html += '<div class="today-who">' +
+          '<span class="today-name">' + esc(SELF_NAME) + '</span>' +
+          '<span class="tag tag-team">' + esc(DISPATCH.team) + '</span>' +
+          (mine.length ? '<span class="today-count"><b>' + mine.length + '</b>편</span>' : '') +
+          '</div>';
+
+        if (mine.length) {
+          card.classList.remove('is-off');
+          html += '<div class="today-trips">';
+          mine.forEach(function (r) {
+            html += '<a class="today-trip" href="#dispatch" data-route="' + esc(r.route) +
+              '" aria-label="' + esc(r.route + '번 ' + r.trip + '편 배차표에서 보기') + '">' +
+              '<span class="route-cell"><span class="route-no">' + esc(r.route) + '</span><span class="trip-no">' + esc(r.trip) + '편</span></span>' +
+              '<span class="today-trip-main">' +
+                '<span class="today-trip-line">' +
+                  '<span class="today-trip-time">' + esc(r.time) + '</span>' +
+                  '<span class="today-trip-origin">' + esc(r.origin) + '</span>' +
+                  (r.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+                '</span>' +
+                '<span class="today-trip-sub">차량 <b>' + esc(r.car) + '</b>' + (r.daemu ? ' · 대무 배차' : ' · 고정 배차') + '</span>' +
+              '</span>' +
+              '<span class="today-trip-go" aria-hidden="true">›</span>' +
+            '</a>';
+          });
+          html += '</div>';
+        } else {
+          card.classList.add('is-off');
+          html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(DISPATCH.team) + ') 배정된 노선 없음</p>';
+          html += '<p class="today-note">오늘 배차표에 고정 · 대무 배정이 없습니다.' +
+            (DISPATCH.rosterA.indexOf(SELF_NAME) >= 0 ? ' ' + esc(DISPATCH.team) + ' 명단에 포함되어 있습니다.' : '') + '</p>';
+
+          var drv = findSelfDaemu();
+          if (drv) {
+            var last = latestDaemuTrip(drv);
+            var recentText = last ? kDateShort(last.iso) : (drv.recent ? kDateShort(drv.recent) : '—');
+            var recentSub = last ? (last.route + '번 ' + last.trip + '편') : (drv.note || '기록 없음');
+            html += '<div class="today-daemu">' +
+              '<div class="today-daemu-head">' +
+                '<span class="today-daemu-title">대무누적</span>' +
+                '<span class="today-daemu-range">' + esc(kDateDot(DAEMU.range[0])) + ' ~ ' + esc(kDateDot(DAEMU.range[1])) + ' 기준</span>' +
+              '</div>' +
+              '<div class="today-daemu-grid">' +
+                '<div class="today-daemu-cell">' +
+                  '<span class="today-daemu-label">최근 배차일</span>' +
+                  '<span class="today-daemu-value">' + esc(recentText) + '</span>' +
+                  '<span class="today-daemu-sub">' + esc(recentSub) + '</span>' +
+                '</div>' +
+                '<div class="today-daemu-cell">' +
+                  '<span class="today-daemu-label">누적 편수</span>' +
+                  '<span class="today-daemu-value">' + drv.total + '<small>편</small></span>' +
+                  '<span class="today-daemu-sub">' + drv.routes.length + '개 노선</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }
+        }
+
+        html += '<div class="today-actions">' +
+          '<a class="today-btn is-primary" href="#dispatch">배차표 전체 보기 →</a>' +
+          '<a class="today-btn" href="#daemu" data-home-action="daemu-self">대무누적 내역 →</a>' +
+          '</div>';
+
+        card.innerHTML = html;
+      }
+
+      function renderNeighbors() {
+        var box = $('nbCard');
+        var mine = findSelfRows();
+        var html = '<div class="nb-head">' +
+          '<h2 class="nb-title">앞차 · 뒷차</h2>' +
+          '<span class="nb-sub">' + (mine.length === 1
+            ? esc(mine[0].route) + '번 노선 · ' + esc(mine[0].trip) + '편 기준'
+            : '같은 노선 배차 순서') + '</span>' +
+          '</div>';
+
+        if (!mine.length) {
+          html += '<p class="nb-empty-msg">오늘은 <b>' + esc(SELF_NAME) + '</b> 배정이 없어<br>' +
+            '앞앞차 · 앞차 · 내정보 · 뒷차 · 뒷뒷차 정보를 표시할 수 없습니다.<br>' +
+            '배차가 있는 날에는 같은 노선의 앞뒤 배차가 여기에 표시됩니다.</p>';
+          box.innerHTML = html;
+          return;
+        }
+
+        var slots = [
+          { label: '앞앞차', offset: -2 },
+          { label: '앞차', offset: -1 },
+          { label: '내정보', offset: 0 },
+          { label: '뒷차', offset: 1 },
+          { label: '뒷뒷차', offset: 2 }
+        ];
+
+        html += '<div class="nb-list">';
+        mine.forEach(function (me) {
+          var routeList = dRows.filter(function (r) { return r.route === me.route; }).sort(function (a, b) {
+            if (a.trip !== b.trip) return a.trip - b.trip;
+            return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+          });
+          var pos = -1;
+          for (var i = 0; i < routeList.length; i++) {
+            if (routeList[i].trip === me.trip && routeList[i].car === me.car) { pos = i; break; }
+          }
+          if (pos < 0) pos = 0;
+
+          var group = '';
+          if (mine.length > 1) {
+            group += '<div class="nb-group-title"><b>' + esc(me.route) + '</b>번 노선 · ' + esc(me.trip) + '편 기준</div>';
+          }
+          slots.forEach(function (slot) {
+            var target = routeList[pos + slot.offset];
+            if (!target) {
+              group += '<div class="nb-row is-empty">' +
+                '<span class="nb-label">' + slot.label + '</span>' +
+                '<span class="nb-empty">없음</span>' +
+                '</div>';
+              return;
+            }
+            var isMe = slot.offset === 0;
+            group += '<div class="nb-row' + (isMe ? ' is-self' : '') + '"' + (isMe ? ' aria-current="true"' : '') + '>' +
+              '<span class="nb-label">' + slot.label + '</span>' +
+              '<div class="nb-main">' +
+                '<div class="nb-top">' +
+                  '<span class="nb-trip">' + esc(target.trip) + '편</span>' +
+                  '<span class="nb-time">' + esc(target.time) + '</span>' +
+                  '<span class="nb-origin">' + esc(target.origin) + '</span>' +
+                '</div>' +
+                '<div class="nb-bottom">' +
+                  '<span class="nb-car">차량 ' + esc(target.car) + '</span>' +
+                  '<span class="nb-driver">' + esc(target.driver) + (target.daemu ? '<span class="badge-daemu">대무</span>' : '') + '</span>' +
+                '</div>' +
+              '</div>' +
+              '</div>';
+          });
+          html += '<div class="nb-group">' + group + '</div>';
+        });
+        html += '</div>';
+        box.innerHTML = html;
+      }
+
+      function openDispatchRoute(route) {
+        dState.route = route || 'all';
+        dState.duty = 'all';
+        dState.q = '';
+        $('dispatchSearch').value = '';
+        var chips = $('dispatchRouteChips').querySelectorAll('.chip');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle('is-active', chips[i].getAttribute('data-route') === dState.route);
+        }
+        var dutyBtns = $('dispatchDuty').querySelectorAll('.seg-btn');
+        for (var j = 0; j < dutyBtns.length; j++) {
+          dutyBtns[j].classList.toggle('is-active', dutyBtns[j].getAttribute('data-duty') === 'all');
+        }
+        renderDispatch();
+      }
+
+      function focusSelfDaemu() {
+        $('dmSelfBtn').click();
+        setTimeout(function () {
+          var card = $('dmRankList').querySelector('[data-driver="' + SELF_NAME + '"]');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      }
+
+      $('todayCard').addEventListener('click', function (e) {
+        var trip = e.target.closest('.today-trip[data-route]');
+        if (trip) {
+          openDispatchRoute(trip.getAttribute('data-route'));
+          return;
+        }
+        var dmLink = e.target.closest('[data-home-action="daemu-self"]');
+        if (dmLink) focusSelfDaemu();
+      });
+
       /* ── 초기화 ─────────────────────────── */
       initDispatch();
       renderDispatch();
+      renderTodayCard();
+      renderNeighbors();
       renderTtRouteChips();
       renderTimetable();
       initDaemu();
