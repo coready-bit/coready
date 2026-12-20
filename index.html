@@ -2238,7 +2238,7 @@
         $('dispDate').innerHTML = HISTORY.dates.map(function (e) {
           var tag = e.full ? '전 노선' : '대무 발췌';
           var todayTag = e.date === HISTORY.defaultDate ? ' · 오늘' : '';
-          return '<option value="' + e.date + '">' + esc(e.label + ' · ' + tag + ' ' + e.rowCount + '편' + todayTag) + '</option>';
+          return '<option value="' + e.date + '">' + esc(e.label + ' · ' + tag + todayTag) + '</option>';
         }).join('');
 
         var roster = HISTORY.rosterA || DISPATCH.rosterA, cols = 5, html = '<tbody>';
@@ -2709,7 +2709,7 @@
             '<div class="day-car">차량 <b>' + esc(d.car) + '</b> · ' + esc(d.carType) + '</div>' +
             '<div class="day-grid">' +
               '<div class="day-cell"><span class="day-cell-label">승무시간</span><span class="day-cell-value">' + esc(hmFromMin(d.driveMin)) + '</span><span class="day-cell-sub">' + esc(d.start) + ' → ' + esc(d.end) + '</span></div>' +
-              '<div class="day-cell"><span class="day-cell-label">주행거리</span><span class="day-cell-value">' + fmtInt(d.km) + '<small>km</small></span><span class="day-cell-sub">' + fmtInt(d.outKm) + ' → ' + fmtInt(d.inKm) + ' km</span></div>' +
+              '<div class="day-cell"><span class="day-cell-label">주행거리</span><span class="day-cell-value">' + fmtInt(d.km) + '<small>km</small></span><span class="day-cell-sub">' + fmtInt(d.outKm) + '→' + fmtInt(d.inKm) + ' km</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">카드거래</span><span class="day-cell-value">' + cardVal + '</span><span class="day-cell-sub">' + esc(cardSub) + '</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">편도수</span><span class="day-cell-value">' + esc(d.legs) + '<small>편도</small></span><span class="day-cell-sub">편수 × 2 (왕복)</span></div>' +
             '</div>' +
@@ -2741,7 +2741,7 @@
             '</div>' +
             '<div class="route-grid">' +
               '<div class="day-cell"><span class="day-cell-label">운행일수</span><span class="day-cell-value">' + esc(rt.days) + '<small>일</small></span><span class="day-cell-sub">편도 ' + esc(rt.legs) + '편도</span></div>' +
-              '<div class="day-cell"><span class="day-cell-label">총 주행거리</span><span class="day-cell-value">' + fmtInt(rt.km) + '<small>km</small></span><span class="day-cell-sub">편당 ' + esc(fmtDec1(rt.kmPerTrip)) + ' · 일평균 ' + esc(fmtDec1(rt.kmPerDay)) + ' km</span></div>' +
+              '<div class="day-cell"><span class="day-cell-label">총 주행거리</span><span class="day-cell-value">' + fmtInt(rt.km) + '<small>km</small></span><span class="day-cell-sub">편당 ' + esc(fmtDec1(rt.kmPerTrip)) + ' · 일평균 ' + esc(fmtDec1(rt.kmPerDay)) + '</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">총 카드거래</span><span class="day-cell-value">' + fmtInt(rt.card) + '<small>건</small></span><span class="day-cell-sub">' + (rt.card > 0 ? '결제 건수' : '카드거래 미기록') + '</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">총 승무시간</span><span class="day-cell-value">' + esc(rt.driveHm) + '</span><span class="day-cell-sub">시간:분</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">평균 컨디션</span><span class="day-cell-value">' + esc(condTxt) + '</span><span class="day-cell-sub">기록한 날 기준</span></div>' +
