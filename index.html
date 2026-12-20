@@ -2843,6 +2843,37 @@
     table.lp-ttb .is-cur { background: #e6eefc; }
     .lp-footer { text-align: center; padding: 8px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: .18em; word-spacing: .55em; white-space: nowrap; }
 
+    /* ══ 일지출력: A4 세로 꽉 채움 (하단 노선 시간표 없음 = 기본) ══
+       실물 양식(사진) 비율에 맞춰 각 칸을 키워 인쇄 영역 285mm 끝까지 채운다. */
+    .lp-sheet.no-tt .lp-basic-top th.lp-th { height: 30px; font-size: 11.5px; }
+    .lp-sheet.no-tt .lp-basic-top td { height: 31px; }
+    .lp-sheet.no-tt .lp-basic-bot th.lp-th { height: 22px; font-size: 11px; }
+    .lp-sheet.no-tt .lp-basic-bot td { height: 31px; }
+    .lp-sheet.no-tt .lp-basic-bot td.lp-oam { font-size: 11.5px; }
+    .lp-sheet.no-tt .lp-basic-bot td.lp-name { font-size: 14px; }
+    .lp-sheet.no-tt .lp-basic-bot td.lp-time { font-size: 12px; }
+    .lp-sheet.no-tt .lp-basic-bot td.lp-jd { font-size: 11.5px; }
+    .lp-sheet.no-tt .lp-banner { height: 46px; }
+    .lp-sheet.no-tt .lp-banner-text { font-size: 16.5px; }
+    .lp-sheet.no-tt .lp-kmrow > div { font-size: 12px; }
+    .lp-sheet.no-tt table.lp-tt th.lp-tt-h { height: 34px; font-size: 9.5px; }
+    .lp-sheet.no-tt table.lp-tt td { height: 34px; }
+    .lp-sheet.no-tt table.lp-tt td.lp-tt-round { font-size: 12.5px; }
+    .lp-sheet.no-tt table.lp-tt td.lp-tt-dep { font-size: 14px; }
+    .lp-sheet.no-tt table.lp-tt td.lp-tt-mark { font-size: 12.5px; }
+    .lp-sheet.no-tt .lp-inrow { height: 35px; }
+    .lp-sheet.no-tt table.lp-as th, .lp-sheet.no-tt table.lp-as td { height: 26px; }
+    .lp-sheet.no-tt table.lp-as td.lp-as-c { font-size: 11px; }
+    .lp-sheet.no-tt table.lp-as td.lp-as-phone { font-size: 11.5px; }
+    .lp-sheet.no-tt table.lp-as td.lp-as-mu { font-size: 11.5px; }
+    .lp-sheet.no-tt table.lp-as td.lp-as-pay { font-size: 10.5px; }
+    .lp-sheet.no-tt .lp-deal { font-size: 10.5px; }
+    .lp-sheet.no-tt table.lp-bp th, .lp-sheet.no-tt table.lp-bp td, .lp-sheet.no-tt table.lp-bp td.lp-bp-empty { height: 31px; font-size: 11.5px; }
+    .lp-sheet.no-tt table.lp-jg th.lp-jg-h { height: 41px; font-size: 9.5px; }
+    .lp-sheet.no-tt table.lp-jg td.lp-jg-r { height: 31px; font-size: 11.5px; }
+    .lp-sheet.no-tt table.lp-gt td { height: 67px; font-size: 11.5px; }
+    .lp-sheet.no-tt .lp-footer { padding: 13px 0 5px; font-size: 28px; }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -3238,7 +3269,7 @@
       </div>
 
       <div class="lp-stage" id="lpStage">
-        <div class="lp-sheet" id="lpSheet"></div>
+        <div class="lp-sheet no-tt" id="lpSheet"></div>
       </div>
     </section>
   </main>
@@ -6804,6 +6835,10 @@
         var sheet = $('lpSheet');
         if (!sheet || !lpState) return;
         sheet.innerHTML = lpSheetHtml(lpState);
+        /* 하단 노선 시간표 포함 여부에 따라 A4 꽉 채움 비율을 따로 적용 */
+        var hasTt = !!sheet.querySelector('.lp-ttbottom');
+        sheet.classList.toggle('with-tt', hasTt);
+        sheet.classList.toggle('no-tt', !hasTt);
         lpFit();
       }
 
