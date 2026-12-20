@@ -3615,7 +3615,7 @@
         <div class="lp-ctl-row lp-switch-row">
           <span class="lp-ctl-label">시간표</span>
           <div class="lp-ctl-body">
-            <label class="lp-switch"><input type="checkbox" id="lpWithTt" checked><span>하단 노선 시간표 포함</span></label>
+            <label class="lp-switch"><input type="checkbox" id="lpWithTt"><span>하단 노선 시간표 포함</span></label>
           </div>
         </div>
         <div class="lp-auto-note" id="lpAutoNote"></div>
@@ -7576,7 +7576,7 @@
         var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
         var routes = lpRoutes();
         var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
-        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: SELF_NAME, withTt: true };
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: SELF_NAME, withTt: false };
         lpSyncFromHistory(startIso, true);
 
         var dateEl = $('lpDate');
