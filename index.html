@@ -92,11 +92,30 @@
       margin: 0 auto;
       display: flex;
       align-items: center;
-      gap: 8px;
       font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.25;
+    }
+
+    .app-header .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      margin: -6px -8px;
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: opacity .12s ease, transform .12s ease;
+    }
+
+    .app-header .home-link:active {
+      opacity: .55;
+      transform: scale(.97);
     }
 
     .app-header .logo { font-size: 24px; line-height: 1; }
@@ -1261,7 +1280,7 @@
 </head>
 <body>
   <header class="app-header">
-    <h1><span class="logo" aria-hidden="true">🚌</span> 올뉴심복</h1>
+    <h1><a class="home-link" href="#home"><span class="logo" aria-hidden="true">🚌</span> 올뉴심복</a></h1>
   </header>
 
   <main class="app-main">
@@ -1482,6 +1501,20 @@
         window.scrollTo(0, 0);
       }
       window.addEventListener('hashchange', renderView);
+
+      /* 상단 타이틀 클릭: 하위 화면에선 홈으로, 이미 홈이면 최상단으로 */
+      var homeLink = document.querySelector('.app-header .home-link');
+      if (homeLink) {
+        homeLink.addEventListener('click', function (e) {
+          if (currentId() === 'home') {
+            e.preventDefault();
+            if (window.scrollTo && typeof window.scrollTo === 'function') {
+              try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+              catch (err) { window.scrollTo(0, 0); }
+            }
+          }
+        });
+      }
 
       /* =========================================================
          배차표
