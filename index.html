@@ -1138,29 +1138,19 @@
     .tt-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
     .tt-sub { font-size: 13px; font-weight: 600; color: var(--sub); }
 
-    .tt-table { table-layout: fixed; }
-    .tt-table th { text-align: center; padding: 9px 4px; }
-    .tt-col-round { width: 44px; }
-    .tt-col-kind { width: 46px; }
-    .tt-table td { text-align: center; padding: 8px 4px; }
-    .tt-table tr.block-start td { border-top: 2px solid var(--line); }
-    .tt-table tr:first-child td { border-top: 0; }
-
-    .tt-roundcell {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent);
-      background: var(--row-alt);
-      border-right: 1px solid var(--line);
-      vertical-align: middle !important;
-    }
-
-    .tt-kind { font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
-    .tt-kind.k1 { color: var(--accent); }
-    .tt-val { font-size: 13.5px; font-weight: 700; }
-    .tt-val.is-depart { font-weight: 800; font-size: 14px; }
-    .tt-val.is-empty { color: var(--sub); opacity: .45; font-weight: 600; }
     .tt-card { margin-top: 10px; }
+    .tt-dir-head {
+      display: flex; align-items: center; justify-content: center; gap: 5px 7px; flex-wrap: wrap;
+      padding: 9px 10px; background: var(--table-head); border-bottom: 1px solid var(--line);
+      font-size: 12px; font-weight: 800; color: var(--text); letter-spacing: -0.01em;
+      text-align: center; word-break: keep-all;
+    }
+    .tt-dir-sep { color: var(--accent); font-weight: 800; }
+    .tt-rounds { list-style: none; margin: 0; padding: 2px 11px 6px; }
+    .tt-rounds .sch-round { padding: 8px 0; }
+    .tt-rounds .sch-leg { font-size: 12px; }
+    .tt-rounds .sch-round-no { font-size: 12.5px; }
+    .tt-empty { margin: 0; padding: 22px 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--sub); }
 
     /* ── 통계 · 순위 카드 (운행기록 · 시간표 순위 공용) ── */
     .stat-grid {
@@ -2606,7 +2596,9 @@
     .sch-leg-main { min-width: 0; }
     .sch-terminal { font-weight: 800; color: var(--text); }
     .sch-dep { font-weight: 800; color: var(--accent); }
-    .sch-arr { font-weight: 800; color: var(--text); }
+    .sch-arr { font-weight: 800; color: var(--text); background: var(--accent-soft); border-radius: 4px; padding: 0 2px; }
+    .sch-word { font-size: 9.5px; font-weight: 800; color: var(--sub); letter-spacing: -0.01em; }
+    .sch-arrow { font-weight: 800; color: var(--sub); }
     .sch-rest { font-size: 10.5px; font-weight: 800; color: var(--warn); white-space: nowrap; }
 
     /* ══ BIS 인증키 카드 ══ */
@@ -2925,12 +2917,12 @@
         <div class="chip-wrap" id="ttCarChips" role="group" aria-label="차량 선택"></div>
 
         <div class="table-card tt-card">
-          <table class="data-table tt-table">
-            <thead>
-              <tr><th class="tt-col-round">회차</th><th class="tt-col-kind">구분</th><th id="ttDir0"></th><th id="ttDir1"></th></tr>
-            </thead>
-            <tbody id="ttBody"></tbody>
-          </table>
+          <div class="tt-dir-head" role="group" aria-label="운행 구간">
+            <span id="ttDir0"></span>
+            <span class="tt-dir-sep" aria-hidden="true">↔</span>
+            <span id="ttDir1"></span>
+          </div>
+          <ol class="tt-rounds" id="ttBody" aria-label="회차별 출발·도착 시간"></ol>
         </div>
       </div>
 
@@ -3466,21 +3458,11 @@
         $('ttDir0').textContent = car.d[0] || '';
         $('ttDir1').textContent = car.d[1] || '';
 
-        var kinds = ['도착', '출발', '휴게'];
-        var rows = '';
-        car.r.forEach(function (rd) {
-          var v = rd.v;
-          for (var k = 0; k < 3; k++) {
-            var c0 = v[k * 2], c1 = v[k * 2 + 1];
-            rows += '<tr class="tt-block' + (k === 0 ? ' block-start' : '') + ' kind-' + k + '">';
-            if (k === 0) rows += '<td class="tt-roundcell" rowspan="3">' + esc(rd.r) + '</td>';
-            rows += '<td class="tt-kind k' + k + '">' + kinds[k] + '</td>' +
-              '<td class="tt-val' + (k === 1 ? ' is-depart' : '') + (c0 ? '' : ' is-empty') + '">' + (c0 ? esc(c0) : '·') + '</td>' +
-              '<td class="tt-val' + (k === 1 ? ' is-depart' : '') + (c1 ? '' : ' is-empty') + '">' + (c1 ? esc(c1) : '·') + '</td>' +
-              '</tr>';
-          }
-        });
-        $('ttBody').innerHTML = rows;
+        /* 회차별 편도 운행: 출발 HH:MM → 도착 HH:MM (도착 = 다음 출발 − 휴게, 막차는 엑셀 막차 행 도착시각) */
+        var legs = schLegs(car);
+        $('ttBody').innerHTML = legs.length
+          ? schRoundsHtml(legs, null)
+          : '<li class="tt-empty">시간표 자료가 없습니다.</li>';
       }
 
       $('ttModeTabs').addEventListener('click', function (e) {
@@ -5382,28 +5364,9 @@
           meta = '운행 전 · 첫차 ' + firstDep + ' → 막차 ' + lastArr;
         }
 
-        var rounds = [], cur = null, gi = 0;
-        legs.forEach(function (lg) {
-          if (!cur || cur.round !== lg.no) { cur = { round: lg.no, legs: [] }; rounds.push(cur); }
-          lg._i = gi++;
-          cur.legs.push(lg);
-        });
         var nowIdx = (nowState && nowState.kind !== 'end') ? nowState.idx : -1;
-        var roundsHtml = rounds.map(function (rd) {
-          var rno = rd.round + '<small>회차</small>';
-          var isNow = rd.legs.some(function (l) { return l._i === nowIdx; });
-          var legsHtml = rd.legs.map(function (lg) {
-            var brk = schFmtDur(lg.brk);
-            return '<span class="sch-leg">' +
-              '<span class="sch-leg-main"><b class="sch-terminal">' + esc(lg.from) + '</b> <span class="sch-dep">' + esc(lg.dep) + '</span> → <b class="sch-terminal">' + esc(lg.to) + '</b> <span class="sch-arr">' + esc(lg.arr || '—') + '</span></span>' +
-              (brk ? '<span class="sch-rest">휴게 ' + esc(brk) + '</span>' : '') +
-              '</span>';
-          }).join('');
-          return '<li class="sch-round' + (isNow ? ' is-now' : '') + '">' +
-            '<span class="sch-round-no">' + rno + '</span>' +
-            '<span class="sch-round-body">' + legsHtml + '</span>' +
-            '</li>';
-        }).join('');
+        var nowLeg = nowIdx >= 0 ? legs[nowIdx] : null;
+        var roundsHtml = schRoundsHtml(legs, nowLeg);
 
         var tripText = route + '번 ' + trip + '편';
         var dayText = dayType === 'holiday' ? '공휴일' : '평일';
@@ -5426,6 +5389,30 @@
           '<div class="sch-range">첫차 ' + esc(firstDep) + ' → 막차 ' + esc(lastArr) + ' · 총 ' + legs.length + '편도</div>' +
           '<ol class="sch-rounds">' + roundsHtml + '</ol>' +
           '</section>';
+      }
+
+      /* 편도 1줄: 출발지역 출발 HH:MM → 도착지역 도착 HH:MM (휴게 N분) */
+      function schLegHtml(lg) {
+        var brk = schFmtDur(lg.brk);
+        return '<span class="sch-leg">' +
+          '<span class="sch-leg-main"><b class="sch-terminal">' + esc(lg.from) + '</b> <span class="sch-dep">' + esc(lg.dep) + '</span> <span class="sch-word">출발</span> <span class="sch-arrow" aria-hidden="true">→</span> <b class="sch-terminal">' + esc(lg.to) + '</b> <span class="sch-arr">' + esc(lg.arr || '—') + '</span> <span class="sch-word">도착</span></span>' +
+          (brk ? '<span class="sch-rest">휴게 ' + esc(brk) + '</span>' : '') +
+          '</span>';
+      }
+      /* schLegs 결과를 회차(no)별로 묶어 시간표 목록 HTML로 */
+      function schRoundsHtml(legs, nowLeg) {
+        var rounds = [], cur = null;
+        legs.forEach(function (lg) {
+          if (!cur || cur.round !== lg.no) { cur = { round: lg.no, legs: [] }; rounds.push(cur); }
+          cur.legs.push(lg);
+        });
+        return rounds.map(function (rd) {
+          var isNow = !!nowLeg && rd.legs.indexOf(nowLeg) >= 0;
+          return '<li class="sch-round' + (isNow ? ' is-now' : '') + '">' +
+            '<span class="sch-round-no">' + esc(rd.round) + '<small>회차</small></span>' +
+            '<span class="sch-round-body">' + rd.legs.map(schLegHtml).join('') + '</span>' +
+            '</li>';
+        }).join('');
       }
 
       function minToHmText(min) {
