@@ -112,11 +112,12 @@
         calc(16px + env(safe-area-inset-left));
     }
 
-    /* ── 메인 메뉴 (2x2 카드) ────────────────── */
+    /* ── 메인 메뉴 (4열 슬림 타일) ───────────── */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
     }
 
     .menu-card {
@@ -124,14 +125,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      min-height: 142px;
-      padding: 22px 10px;
+      gap: 4px;
+      min-height: 54px;
+      padding: 8px 4px 7px;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
       text-decoration: none;
       transition: transform .14s ease, box-shadow .14s ease;
     }
@@ -140,19 +141,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 62px;
-      height: 62px;
-      border-radius: 19px;
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       background: var(--accent-soft);
-      font-size: 33px;
+      font-size: 15px;
       line-height: 1;
     }
 
     .menu-card .menu-label {
-      font-size: 21px;
+      font-size: 12.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
+      white-space: nowrap;
     }
 
     .menu-card[data-accent="blue"]   { --accent: #2563eb; --accent-soft: #dbeafe; }
@@ -1264,9 +1267,6 @@
   <main class="app-main">
     <!-- 홈: 메인 메뉴 -->
     <section class="view" id="home" data-view="home" aria-label="메인 메뉴">
-      <article class="today-card" id="todayCard" aria-label="오늘의 이대연 배차"></article>
-      <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
-
       <nav class="menu-grid" aria-label="주요 메뉴">
         <a class="menu-card" data-accent="blue" href="#dispatch">
           <span class="menu-icon" aria-hidden="true">🚏</span>
@@ -1285,6 +1285,9 @@
           <span class="menu-label">식단표</span>
         </a>
       </nav>
+
+      <article class="today-card" id="todayCard" aria-label="오늘의 이대연 배차"></article>
+      <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
     </section>
 
     <!-- 배차표 -->
