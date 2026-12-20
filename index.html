@@ -637,6 +637,23 @@
       opacity: .8;
     }
 
+    .nb-gap {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1px 8px;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+    .nb-gap-main { color: var(--accent); white-space: nowrap; }
+    .nb-row.is-self .nb-gap-main { color: var(--text); }
+    .nb-gap-adj { color: var(--sub); font-weight: 700; }
+    .nb-bis-missing { color: var(--sub); font-weight: 700; }
+
     /* ── 메뉴 화면 공통 ─────────────────────── */
     .view { animation: view-in .18s ease-out both; }
 
@@ -2742,17 +2759,17 @@
           <span class="menu-icon" aria-hidden="true">📍</span>
           <span class="menu-label">실시간 위치</span>
         </a>
-        <a class="menu-card" data-accent="violet" href="#daemu">
-          <span class="menu-icon" aria-hidden="true">📋</span>
-          <span class="menu-label">대무누적</span>
+        <a class="menu-card" data-accent="orange" href="#meal">
+          <span class="menu-icon" aria-hidden="true">🍱</span>
+          <span class="menu-label">식단표</span>
         </a>
         <a class="menu-card" data-accent="emerald" href="#records">
           <span class="menu-icon" aria-hidden="true">📒</span>
           <span class="menu-label">운행일지</span>
         </a>
-        <a class="menu-card" data-accent="orange" href="#meal">
-          <span class="menu-icon" aria-hidden="true">🍱</span>
-          <span class="menu-label">식단표</span>
+        <a class="menu-card" data-accent="violet" href="#daemu">
+          <span class="menu-icon" aria-hidden="true">📋</span>
+          <span class="menu-label">대무누적</span>
         </a>
       </nav>
 
@@ -4761,7 +4778,7 @@
         var lb = $('liveKeyBox');
         if (lb) lb.innerHTML = bisKeyCardHtml('liveBisKeyInput');
         var nb = $('nbCard');
-        if (nb && !findSelfRows().length) renderNeighbors();
+        if (nb) renderNeighbors();
       }
 
       function bisTimeText(d) {
@@ -5504,75 +5521,160 @@
         card.innerHTML = html;
       }
 
-      function neighborBisHtml(slot, target, bus, meBus, cache) {
-        if (!cache) return '<div class="nb-bis"><div class="bis-missing">실시간 위치 불러오는 중…</div></div>';
-        if (!bus) return '<div class="nb-bis"><div class="bis-missing">실시간 위치 미수신 (운행 중 아님)</div></div>';
-        var dist = '';
+      function neighborBisHtml(slot, target, bus, meBus, ctx) {
+        if (!bus) {
+          var st = (ctx && ctx.isToday) ? nbScheduleState(target.route, target.trip, ctx.date) : 'before';
+          return '<div class="nb-bis">' +
+            '<div class="nb-bis-top">' +
+              '<span class="nb-bis-missing">' + esc(nbMissingText(st)) + '</span>' +
+              '<span class="nb-bis-pos">0%</span>' +
+            '</div>' +
+            '<div class="bis-track"><div class="bis-fill" style="width:0%"></div></div>' +
+            '</div>';
+        }
+        var meta = '';
         if (slot.offset === 0) {
-          dist = '<span class="nb-bis-dist">내 차량</span>';
+          meta = '<span class="nb-bis-dist">내 차량</span>';
         } else if (meBus) {
           var diff = bus.stopNum - meBus.stopNum;
           var dir = diff < 0 ? Math.abs(diff) + '정거장 앞' : diff > 0 ? diff + '정거장 뒤' : '같은 정류장';
-          dist = '<span class="nb-bis-dist">' + esc(slot.label) + ' · ' + esc(dir) + '</span>';
+          var eta = '';
+          if (diff !== 0 && ctx) {
+            var pace = nbEstMinPerStop(ctx.route, ctx.date, bus);
+            if (pace != null) eta = ' · 약 ' + Math.max(1, Math.round(Math.abs(diff) * pace)) + '분 차이(예상)';
+          }
+          meta = '<span class="nb-bis-dist">' + esc(slot.label) + ' · ' + esc(dir) + esc(eta) + '</span>';
         } else {
-          dist = '<span class="nb-bis-dist">내차 위치 미수신</span>';
+          meta = '<span class="nb-bis-dist">' + esc(slot.label) + ' · 내차 위치 미수신</span>';
         }
         return '<div class="nb-bis">' +
           '<div class="nb-bis-top">' +
             '<span class="nb-bis-stop">📍 ' + esc(bus.stopName) + '</span>' +
             '<span class="nb-bis-pos">' + bus.stopNum + '/' + bus.total + ' · ' + bus.pct + '%</span>' +
             (bus.low ? '<span class="bis-tag is-low">저상</span>' : '') +
-            dist +
+            meta +
           '</div>' +
           '<div class="bis-track"><div class="bis-fill" style="width:' + bus.pct + '%"></div></div>' +
           '</div>';
       }
 
+      function nbDayRows(dateIso, isToday) {
+        if (isToday) return dRows;
+        var e = findHistoryEntry(dateIso);
+        return e ? dMapRows(e.rows || []) : [];
+      }
+
+      /* 해당 차량이 지금 운행 전/운행 중/운행 종료인지 시간표 기준으로 판단 */
+      function nbScheduleState(route, trip, dateIso) {
+        var dayType = schDayType(dateIso);
+        var car = schCarFor(route, trip, dayType);
+        if (!car) return '';
+        var legs = schLegs(car);
+        if (!legs.length) return '';
+        var first = null, last = null;
+        legs.forEach(function (lg) {
+          var a = schTmin(lg.dep), b = schTmin(lg.arr);
+          if (a != null && (first == null || a < first)) first = a;
+          if (b != null && (last == null || b > last)) last = b;
+        });
+        if (first == null || last == null) return '';
+        var now = nowMinutes();
+        if (now < first) return 'before';
+        if (now > last) return 'end';
+        return 'run';
+      }
+
+      function nbMissingText(state) {
+        if (state === 'run') return '위치 미수신 (운행 중)';
+        if (state === 'end') return '위치 미수신 (운행 종료)';
+        return '위치 미수신 (운행 전)';
+      }
+
+      /* BIS 정거장 수 차이를 예상 시간 간격(분)으로 환산하기 위한 정거장당 평균 소요시간 */
+      function nbEstMinPerStop(route, dateIso, bus) {
+        if (!bus || !bus.total || bus.total < 2) return null;
+        var dayType = schDayType(dateIso);
+        var tt = TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        if (!info || !info.cars || !info.cars.length) return null;
+        var durs = [];
+        for (var i = 0; i < info.cars.length && i < 4; i++) {
+          var legs = schLegs(info.cars[i]);
+          for (var j = 0; j < legs.length; j++) {
+            var a = schTmin(legs[j].dep), b = schTmin(legs[j].arr);
+            if (a != null && b != null && b > a) durs.push(b - a);
+          }
+        }
+        if (!durs.length) return null;
+        durs.sort(function (x, y) { return x - y; });
+        var med = durs[Math.floor(durs.length / 2)];
+        var sts = bus.lineId != null ? bisState.stations[bus.lineId] : null;
+        var loop = false;
+        if (sts && sts.length > 1) {
+          loop = String(sts[0].BUSSTOP_NAME || '') === String(sts[sts.length - 1].BUSSTOP_NAME || '');
+        }
+        var oneWayStops = loop ? Math.max(2, bus.total / 2) : Math.max(2, bus.total);
+        return med / oneWayStops;
+      }
+
       function renderNeighbors() {
         var box = $('nbCard');
-        /* 오늘 배정이 운행 중일 때만 오늘 배정 기준으로 앞차·뒷차를 표시한다 (운행 종료 후에는 숨김) */
-        var mine = selfTodayRunning() ? findSelfRows() : [];
         var hasKey = !!bisGetKey();
+        var todayRunning = selfTodayRunning();
+        var todayIso = homeTodayIso();
+        var basis = null;
 
-        if (!mine.length) {
-          if (!hasKey) {
-            box.hidden = false;
-            box.innerHTML = '<div class="nb-head">' +
-              '<h2 class="nb-title">앞차 · 뒷차 실시간</h2>' +
-              '<span class="nb-sub">BIS 인증키를 저장하면 표시됩니다</span>' +
-              '</div>' + bisKeyCardHtml('nbBisKeyInput');
+        if (todayRunning) {
+          var mineRows = findSelfRows();
+          if (mineRows.length) basis = { date: DISPATCH.date, isToday: true, rows: mineRows };
+        } else {
+          var upcoming = findNextSelfHistory(todayIso);
+          if (upcoming) {
+            basis = { date: upcoming.date, isToday: false, rows: upcoming.rows };
           } else {
-            box.innerHTML = '';
-            box.hidden = true;
+            var latest = findLatestSelfHistory(todayIso);
+            if (latest) basis = { date: latest.date, isToday: latest.date === DISPATCH.date, rows: [latest.row] };
           }
+        }
+
+        if (!basis || !basis.rows.length) {
+          box.hidden = false;
+          box.innerHTML = '<div class="nb-head">' +
+            '<h2 class="nb-title">앞차 · 뒷차</h2>' +
+            '<span class="nb-sub">기준 배차 없음</span>' +
+            '</div>' + (hasKey ? '' : bisKeyCardHtml('nbBisKeyInput'));
           return;
         }
+
+        var dayRows = nbDayRows(basis.date, basis.isToday);
+        var basisDateLbl = kDateShort(basis.date);
+        var subTxt = basis.rows.length === 1
+          ? basisDateLbl + ' · ' + basis.rows[0].route + '번 기준'
+          : basisDateLbl + ' · ' + basis.rows.length + '개 배차 기준';
 
         box.hidden = false;
         var html = '<div class="nb-head">' +
           '<h2 class="nb-title">앞차 · 뒷차</h2>' +
-          '<span class="nb-sub">' + (mine.length === 1
-            ? esc(mine[0].route) + '번 노선 · ' + esc(mine[0].trip) + '편 기준'
-            : '같은 노선 배차 순서') + '</span>' +
+          '<span class="nb-sub">' + esc(subTxt) + '</span>' +
           '</div>';
 
         if (!hasKey) {
           html += bisKeyCardHtml('nbBisKeyInput');
-        } else if (bisState.error) {
+        } else if (basis.isToday && bisState.error) {
           html += '<p class="bis-msg">' + esc(bisState.error) + '</p>';
         }
 
         var slots = [
           { label: '앞앞차', offset: -2 },
           { label: '앞차', offset: -1 },
-          { label: '내정보', offset: 0 },
+          { label: '내차', offset: 0 },
           { label: '뒷차', offset: 1 },
           { label: '뒷뒷차', offset: 2 }
         ];
 
         html += '<div class="nb-list">';
-        mine.forEach(function (me) {
-          var routeList = dRows.filter(function (r) { return r.route === me.route; }).sort(function (a, b) {
+        basis.rows.forEach(function (me) {
+          var routeList = dayRows.filter(function (r) { return r.route === me.route; }).sort(function (a, b) {
             if (a.trip !== b.trip) return a.trip - b.trip;
             return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
           });
@@ -5581,14 +5683,16 @@
             if (routeList[i].trip === me.trip && routeList[i].car === me.car) { pos = i; break; }
           }
           if (pos < 0) pos = 0;
-          var cache = bisState.routeCache[me.route] || null;
-          var meBus = cache ? bisFindBus(cache.buses, me.car) : null;
+          var cache = (basis.isToday && hasKey) ? (bisState.routeCache[me.route] || null) : null;
+          var meRow = routeList[pos] || me;
+          var meBus = cache ? bisFindBus(cache.buses, meRow.car) : null;
+          var myMin = hmToMin(meRow.time);
 
           var group = '';
-          if (mine.length > 1) {
+          if (basis.rows.length > 1) {
             group += '<div class="nb-group-title"><b>' + esc(me.route) + '</b>번 노선 · ' + esc(me.trip) + '편 기준</div>';
           }
-          slots.forEach(function (slot) {
+          slots.forEach(function (slot, sIdx) {
             var target = routeList[pos + slot.offset];
             if (!target) {
               group += '<div class="nb-row is-empty">' +
@@ -5598,7 +5702,23 @@
               return;
             }
             var isMe = slot.offset === 0;
-            var tBus = (hasKey && cache) ? bisFindBus(cache.buses, target.car) : null;
+            var tBus = (cache && hasKey) ? bisFindBus(cache.buses, target.car) : null;
+            var tMin = hmToMin(target.time);
+            var dMin = tMin - myMin;
+            var relTxt;
+            if (isMe) relTxt = '내차 기준';
+            else if (dMin === 0) relTxt = '내차와 같은 시각';
+            else if (dMin < 0) relTxt = '내차보다 ' + Math.abs(dMin) + '분 앞';
+            else relTxt = '내차보다 ' + dMin + '분 뒤';
+            var adj = [];
+            var prevRow = routeList[pos + slot.offset - 1];
+            var nextRow = routeList[pos + slot.offset + 1];
+            if (prevRow) adj.push(slots[sIdx - 1].label + '와 간격 ' + Math.abs(tMin - hmToMin(prevRow.time)) + '분');
+            if (nextRow) adj.push(slots[sIdx + 1].label + '와 간격 ' + Math.abs(hmToMin(nextRow.time) - tMin) + '분');
+            var gapHtml = '<div class="nb-gap">' +
+              '<span class="nb-gap-main">⏱ ' + esc(relTxt) + '</span>' +
+              (adj.length ? '<span class="nb-gap-adj">' + esc(adj.join(' · ')) + '</span>' : '') +
+              '</div>';
             group += '<div class="nb-row' + (isMe ? ' is-self' : '') + '"' + (isMe ? ' aria-current="true"' : '') + '>' +
               '<span class="nb-label">' + slot.label + '</span>' +
               '<div class="nb-main">' +
@@ -5611,14 +5731,15 @@
                   '<span class="nb-car">차량 ' + esc(target.car) + '</span>' +
                   '<span class="nb-driver">' + esc(target.driver) + (target.daemu ? '<span class="badge-daemu">대무</span>' : '') + '</span>' +
                 '</div>' +
-                (hasKey ? neighborBisHtml(slot, target, tBus, isMe ? tBus : meBus, cache) : '') +
+                gapHtml +
+                neighborBisHtml(slot, target, tBus, isMe ? tBus : meBus, { isToday: basis.isToday, date: basis.date, route: me.route }) +
               '</div>' +
               '</div>';
           });
           html += '<div class="nb-group">' + group + '</div>';
         });
         html += '</div>';
-        if (hasKey) html += '<div class="bis-bar nb-bis-bar">' + bisBarHtml() + '</div>';
+        if (hasKey && basis.isToday) html += '<div class="bis-bar nb-bis-bar">' + bisBarHtml() + '</div>';
         box.innerHTML = html;
       }
 
