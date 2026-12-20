@@ -1178,9 +1178,9 @@
     /* ── 대무누적 ───────────────────────────── */
     .dm-tabs { margin-bottom: 10px; }
     .dm-tabs .seg-btn {
-      font-size: 11.5px;
-      padding: 10px 1px;
-      letter-spacing: -0.05em;
+      font-size: 14px;
+      padding: 10px 4px;
+      letter-spacing: -0.03em;
       line-height: 1.25;
     }
 
@@ -1399,106 +1399,6 @@
       font-weight: 700;
     }
 
-    /* 기사별 총 횟수 */
-    .dm-group-tabs { margin-top: 10px; }
-    .dm-total-list { margin-top: 8px; }
-    .dm-total-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 11px 12px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: var(--shadow-sm);
-      font-family: inherit;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      transition: transform .1s ease;
-    }
-    .dm-total-row:active { transform: scale(.99); background: var(--row-alt); }
-    .dm-total-row.is-self {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
-      background: var(--card);
-    }
-    .dm-total-row .rank-no {
-      width: 26px;
-      height: 26px;
-      flex: 0 0 26px;
-      border-radius: 9px;
-      font-size: 12.5px;
-    }
-    .dm-total-main {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .dm-total-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .dm-total-name {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-      min-width: 0;
-      font-size: 14.5px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-    .dm-total-row.is-self .dm-total-name { color: var(--accent); }
-    .dm-total-count {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--sub);
-      white-space: nowrap;
-    }
-    .dm-total-count b {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      margin-right: 1px;
-    }
-    .dm-total-row.is-self .dm-total-count b { color: var(--accent); }
-    .dm-total-bar {
-      display: block;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--row-alt);
-      border: 1px solid var(--line);
-      overflow: hidden;
-    }
-    .dm-total-bar i {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-    }
-    .dm-total-bar.is-a i { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
-    .dm-total-bar.is-b i { background: linear-gradient(90deg, #6d28d9, #a78bfa); }
-    .dm-total-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--sub);
-      line-height: 1.35;
-    }
-    .dm-total-go {
-      flex: 0 0 auto;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--sub);
-      opacity: .6;
-      line-height: 1;
-    }
-
     /* 운행강도 순위 */
     .dm-int-head { padding: 12px 14px; }
     .dm-int-head .seg { margin-top: 9px; }
@@ -1600,14 +1500,23 @@
     }
     .dm-int-info {
       margin-top: 1px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--sub);
       line-height: 1.4;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
+    .dm-int-mode { margin-bottom: 10px; }
+    .dm-int-mode .chip { padding: 7px 12px; font-size: 12.5px; }
+    .dm-hard-card.is-self {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
+    }
+    .dm-hard-card.is-self .dm-int-name { color: var(--accent); }
+    .dm-hard-card.is-empty { opacity: .72; }
+    .dm-int-name .tag-mini { vertical-align: 1px; }
+    .dm-int-name .tag-self { margin-left: 1px; }
     .dm-int-bar {
       height: 9px;
       margin-top: 5px;
@@ -2653,13 +2562,12 @@
       </div>
 
       <div class="seg seg-lg dm-tabs" id="dmTabs" role="tablist" aria-label="대무누적 화면 전환">
-        <button type="button" class="seg-btn is-active" data-dmtab="driver" role="tab" aria-selected="true">👤 기사별 누적</button>
-        <button type="button" class="seg-btn" data-dmtab="total" role="tab" aria-selected="false">📋 기사별 총 횟수</button>
-        <button type="button" class="seg-btn" data-dmtab="intensity" role="tab" aria-selected="false">🔥 운행강도 순위</button>
+        <button type="button" class="seg-btn is-active" data-dmtab="driver" role="tab" aria-selected="true">👤 기사별 상세</button>
+        <button type="button" class="seg-btn" data-dmtab="intensity" role="tab" aria-selected="false">🔥 힘든 순위</button>
       </div>
 
-      <!-- 1. 기사별 누적 -->
-      <div class="dm-pane" id="dmPaneDriver" role="tabpanel" aria-label="기사별 누적">
+      <!-- 1. 기사별 상세 -->
+      <div class="dm-pane" id="dmPaneDriver" role="tabpanel" aria-label="기사별 상세">
         <div class="card dm-summary" id="dmDriverSummary"></div>
 
         <div class="filter-panel dm-filter">
@@ -2681,33 +2589,19 @@
         <div id="dmDriverDetail"></div>
       </div>
 
-      <!-- 2. 기사별 총 횟수 -->
-      <div class="dm-pane" id="dmPaneTotal" role="tabpanel" aria-label="기사별 총 횟수" hidden>
-        <div class="card dm-summary" id="dmTotalSummary"></div>
-
-        <div class="seg dm-group-tabs" id="dmTotalGroup" role="group" aria-label="조 필터">
-          <button type="button" class="seg-btn is-active" data-total-group="all">전체</button>
-          <button type="button" class="seg-btn" data-total-group="A">A조</button>
-          <button type="button" class="seg-btn" data-total-group="B">B조</button>
+      <!-- 2. 힘든 순위 -->
+      <div class="dm-pane" id="dmPaneIntensity" role="tabpanel" aria-label="힘든 순위" hidden>
+        <div class="chip-wrap dm-int-mode" id="dmIntMode" role="group" aria-label="힘든 순위 기준">
+          <button type="button" class="chip is-active" data-int-mode="driver">👤 기사별 힘든 순위</button>
+          <button type="button" class="chip" data-int-mode="all">🚌 전체 편수 강도</button>
         </div>
 
-        <div class="result-meta">
-          <span id="dmTotalMeta"></span>
-          <span>기사를 탭하면 누적 상세로 이동</span>
-        </div>
-
-        <div class="rank-list dm-total-list" id="dmTotalList"></div>
-        <p class="footnote">※ 대무 명단 15명(A조 대무 5명 · B조 대무 10명)이 2026-10-31 ~ 2026-12-20 기간 동안 받은 대무(#) 배차 총 횟수입니다. 12/13 개편부터 이대연은 A조 대무로 이동했습니다. 조 구분은 2026-12-04 기준 지면 명단을 따랐습니다.</p>
-      </div>
-
-      <!-- 3. 운행강도 순위 -->
-      <div class="dm-pane" id="dmPaneIntensity" role="tabpanel" aria-label="운행강도 순위" hidden>
         <div class="card dm-int-head">
           <div class="dm-summary-top">
-            <span class="sheet-kicker">🔥 운행강도 순위 · 100점 만점</span>
-            <span class="dm-range">시간표 기준</span>
+            <span class="sheet-kicker" id="dmIntKicker">🔥 기사별 힘든 순위 · 100점 만점</span>
+            <span class="dm-range" id="dmIntRange">대무 배차 평균</span>
           </div>
-          <div class="seg" id="dmIntDay" role="tablist" aria-label="평일 또는 공휴일">
+          <div class="seg" id="dmIntDay" role="tablist" aria-label="평일 또는 공휴일" hidden>
             <button type="button" class="seg-btn is-active" data-int-day="weekday" role="tab" aria-selected="true">평일</button>
             <button type="button" class="seg-btn" data-int-day="holiday" role="tab" aria-selected="false">공휴일</button>
           </div>
@@ -2721,7 +2615,7 @@
         </div>
 
         <div class="dm-int-list" id="dmIntList"></div>
-        <p class="footnote">※ 운행강도는 <b>시간표 운행 순위</b>의 🔥 힘든 운행 점수(100점 만점, 높을수록 힘듦)입니다. 막대 길이는 100점 기준이며, 색상은 20점 단위 5색(0~20 검정 · 21~40 회색 · 41~60 녹색 · 61~80 노랑 · 81~100 빨강)입니다. <b>대무 N회</b>는 2026-10-31 ~ 2026-12-20 기간 해당 노선·편수가 대무로 배정된 전체 횟수입니다(평일·공휴일 합산).</p>
+        <p class="footnote" id="dmIntFootnote">※ 힘든 순위는 <b>시간표 운행 순위</b>의 🔥 힘든 운행 점수(100점 만점, 높을수록 힘듦)를 기준으로 합니다. <b>기사별 힘든 순위</b>는 각 기사가 대무로 뛴 모든 편수의 점수(해당 날짜의 평일/공휴일 시간표 기준, 미매칭 시 평일 기준)를 평균한 값입니다. 막대 길이는 100점 기준이며, 색상은 20점 단위 5색(0~20 검정 · 21~40 회색 · 41~60 녹색 · 61~80 노랑 · 81~100 빨강)입니다. <b>대무 N회</b>는 2026-10-31 ~ 2026-12-20 기간 해당 노선·편수가 대무로 배정된 전체 횟수입니다(평일·공휴일 합산).</p>
       </div>
     </section>
 
@@ -3517,9 +3411,9 @@
       });
 
       /* =========================================================
-         대무누적 (기사별 누적 · 기사별 총 횟수 · 운행강도 순위)
+         대무누적 (기사별 상세 · 힘든 순위)
          ========================================================= */
-      var dmState = { tab: 'driver', driver: '이대연', group: 'all', q: '', totalGroup: 'all', day: 'weekday' };
+      var dmState = { tab: 'driver', driver: '이대연', group: 'all', q: '', day: 'weekday', intMode: 'driver' };
 
       function dmRouteCmp(a, b) {
         var na = parseFloat(a), nb = parseFloat(b);
@@ -3545,6 +3439,10 @@
       }
       function dmLabelShort(label) {
         return String(label || '').replace(/\s*\([^)]*\)\s*$/, '');
+      }
+      function dmScoreSum(v) {
+        var parts = v.toFixed(1).split('.');
+        return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + parts[1];
       }
 
       var DM_SCORE = { weekday: {}, holiday: {} };
@@ -3623,14 +3521,40 @@
         });
       }
 
+      function dmDriverHardStats() {
+        var list = DAEMU.drivers.map(function (d) {
+          var sum = 0, n = 0, fb = 0;
+          d.routes.forEach(function (rt) {
+            rt.tps.forEach(function (tp) {
+              (tp.l || []).forEach(function (lab) {
+                var dayType = dmDayTypeFromLabel(lab);
+                var sc = dmScore(rt.r, tp.t, dayType);
+                if (sc == null) {
+                  sc = dmScore(rt.r, tp.t, 'weekday');
+                  if (sc != null) fb += 1;
+                }
+                if (sc != null) { sum += sc; n += 1; }
+              });
+            });
+          });
+          return { d: d, sum: sum, n: n, avg: n ? sum / n : null, fb: fb };
+        });
+        list.sort(function (a, b) {
+          if (a.avg == null && b.avg == null) return Number(a.d.no) - Number(b.d.no);
+          if (a.avg == null) return 1;
+          if (b.avg == null) return -1;
+          if (b.avg !== a.avg) return b.avg - a.avg;
+          if (b.d.total !== a.d.total) return b.d.total - a.d.total;
+          return Number(a.d.no) - Number(b.d.no);
+        });
+        return list;
+      }
+
       function renderDmSummaries() {
         var rangeTxt = fmtIso(DAEMU.range[0]) + ' ~ ' + fmtIso(DAEMU.range[1]);
         $('dmDriverSummary').innerHTML =
-          '<div class="dm-summary-top"><span class="sheet-kicker">👤 기사별 대무 누적</span><span class="dm-range">' + esc(rangeTxt) + '</span></div>' +
+          '<div class="dm-summary-top"><span class="sheet-kicker">👤 기사별 상세</span><span class="dm-range">' + esc(rangeTxt) + '</span></div>' +
           '<div class="dm-summary-line">대무 <b>' + DAEMU.total + '</b>편 · 기사 <b>' + DAEMU.drivers.length + '</b>명 · 노선 <b>' + DAEMU.routeCount + '</b>개</div>';
-        $('dmTotalSummary').innerHTML =
-          '<div class="dm-summary-top"><span class="sheet-kicker">📋 기사별 총 횟수</span><span class="dm-range">' + esc(rangeTxt) + '</span></div>' +
-          '<div class="dm-summary-line">기사 <b>' + DAEMU.drivers.length + '</b>명 · 총 대무 배차 <b>' + DAEMU.total + '</b>회 · 노선 <b>' + DAEMU.routeCount + '</b>개</div>';
       }
 
       function renderDmDriverChips() {
@@ -3664,14 +3588,13 @@
             '<div class="dm-driver-id">' +
               '<span class="dm-driver-name">' + esc(d.n) + '</span>' +
               '<span class="tag tag-team">' + esc(d.g) + '</span>' +
-              (isSelf ? '<span class="dm-self-tag">나</span>' : '') +
+              (isSelf ? '<span class="dm-self-tag">나</span><span class="tag-mini">12/13~ A조</span>' : '') +
             '</div>' +
             '<div class="dm-driver-total"><b>' + d.total + '</b>회</div>' +
           '</div>' +
           '<div class="dm-driver-sub">' +
             (d.total > 0
-              ? '노선 <b>' + routes.length + '</b>개 · 최근 <b>' + esc(mdLabel(d.recent)) + '</b> · 15명 중 <b>' + rank + '위</b>' +
-                (d.n === SELF_NAME ? ' · <b>12/13~ A조 대무</b>' : '')
+              ? '노선 <b>' + routes.length + '</b>개 · 최근 <b>' + esc(mdLabel(d.recent)) + '</b> · 15명 중 <b>' + rank + '위</b>'
               : '대무 운행 기록 없음' + (d.note ? ' · ' + esc(d.note) : '')) +
           '</div>' +
         '</section>';
@@ -3718,46 +3641,6 @@
         renderDmDriverChips();
       }
 
-      function renderDmTotal() {
-        var list = DAEMU.drivers.filter(function (d) {
-          if (dmState.totalGroup === 'A' && d.g.indexOf('A조') !== 0) return false;
-          if (dmState.totalGroup === 'B' && d.g.indexOf('B조') !== 0) return false;
-          return true;
-        });
-        list.sort(function (a, b) {
-          if (b.total !== a.total) return b.total - a.total;
-          return Number(a.no) - Number(b.no);
-        });
-        var maxAll = 0;
-        DAEMU.drivers.forEach(function (d) { if (d.total > maxAll) maxAll = d.total; });
-
-        var html = '';
-        list.forEach(function (d, idx) {
-          var rank = idx + 1;
-          var isSelf = d.n === SELF_NAME;
-          var pct = maxAll > 0 ? Math.max(2, Math.round(d.total / maxAll * 1000) / 10) : 0;
-          var isA = d.g.indexOf('A조') === 0;
-          html += '<button type="button" class="dm-total-row' + (isSelf ? ' is-self' : '') + '" data-dm-driver="' + esc(d.n) + '">' +
-            '<span class="rank-no' + (rank <= 3 ? ' medal' : '') + '">' + rank + '</span>' +
-            '<span class="dm-total-main">' +
-              '<span class="dm-total-top">' +
-                '<span class="dm-total-name">' + esc(d.n) +
-                  '<span class="tag-mini">' + esc(d.g.replace(' 대무', '')) + '</span>' +
-                  (isSelf ? '<span class="tag-mini tag-self">나</span>' : '') +
-                '</span>' +
-                '<span class="dm-total-count"><b>' + d.total + '</b>회</span>' +
-              '</span>' +
-              '<span class="dm-total-bar ' + (isA ? 'is-a' : 'is-b') + '"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
-              '<span class="dm-total-sub">노선 ' + d.routes.length + '개' + (d.recent ? ' · 최근 ' + mdLabel(d.recent) : '') + ' · ' + d.total + '편</span>' +
-            '</span>' +
-            '<span class="dm-total-go" aria-hidden="true">›</span>' +
-          '</button>';
-        });
-        $('dmTotalList').innerHTML = html || '<div class="table-card"><p class="empty-msg">해당 조 기사가 없습니다.</p></div>';
-        var sum = list.reduce(function (s, d) { return s + d.total; }, 0);
-        $('dmTotalMeta').innerHTML = '<b>' + list.length + '</b>명 · 합계 <b>' + sum + '</b>회';
-      }
-
       function renderDmLegend() {
         var html = '';
         DM_BANDS.forEach(function (b, i) {
@@ -3768,12 +3651,67 @@
       }
 
       function renderDmIntensity() {
+        var mode = dmState.intMode === 'all' ? 'all' : 'driver';
+        dmState.intMode = mode;
+
+        var mb = $('dmIntMode').querySelectorAll('.chip');
+        for (var m = 0; m < mb.length; m++) {
+          mb[m].classList.toggle('is-active', mb[m].getAttribute('data-int-mode') === mode);
+        }
+        $('dmIntDay').hidden = mode !== 'all';
+        $('dmIntKicker').textContent = mode === 'driver'
+          ? '🔥 기사별 힘든 순위 · 100점 만점'
+          : '🚌 전체 편수 강도 · 100점 만점';
+        $('dmIntRange').textContent = mode === 'driver' ? '대무 배차 평균' : '시간표 기준';
+
+        var html = '';
+        renderDmLegend();
+
+        if (mode === 'driver') {
+          var stats = dmDriverHardStats();
+          stats.forEach(function (st, idx) {
+            var rank = idx + 1;
+            var d = st.d;
+            var isSelf = d.n === SELF_NAME;
+            var avg = st.avg;
+            var band = dmBand(avg);
+            var pct = avg == null ? 0 : Math.max(2, Math.min(100, avg));
+            var color = band ? band.color : '#cbd5e1';
+            var scoreColor = band ? (band.color === '#eab308' ? '#a16207' : band.color) : 'var(--sub)';
+            html += '<article class="dm-int-card dm-hard-card' + (isSelf ? ' is-self' : '') + (avg == null ? ' is-empty' : '') + '">' +
+              '<span class="dm-int-rank' + (rank <= 3 ? ' r' + rank : '') + '">' + rank + '</span>' +
+              '<div class="dm-int-main">' +
+                '<div class="dm-int-top">' +
+                  '<span class="dm-int-name">' + esc(d.n) +
+                    ' <span class="tag-mini">' + esc(d.g.replace(' 대무', '')) + '</span>' +
+                    (isSelf ? ' <span class="tag-mini tag-self">나</span>' : '') +
+                  '</span>' +
+                  '<span class="dm-int-score" style="color:' + scoreColor + '">' + (avg == null ? '—' : avg.toFixed(1) + '점') + '</span>' +
+                '</div>' +
+                '<div class="dm-int-info">' + (avg == null
+                  ? '대무 운행 기록 없음 · 총 0편' + (d.note ? ' (' + esc(d.note) + ')' : '')
+                  : '평균 강도 ' + avg.toFixed(1) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '') +
+                    ' · 누적 강도 합계 ' + dmScoreSum(st.sum) + '점') + '</div>' +
+                '<div class="dm-int-bar" aria-hidden="true"><i style="width:' + pct.toFixed(1) + '%;background:' + color + '"></i></div>' +
+              '</div>' +
+            '</article>';
+          });
+          $('dmIntList').innerHTML = html;
+          $('dmIntSummary').innerHTML = '<b>' + stats.length + '</b>명 · 기사별 힘든 순위';
+          var topSt = null;
+          for (var t = 0; t < stats.length; t++) { if (stats[t].avg != null) { topSt = stats[t]; break; } }
+          $('dmIntSummaryRight').innerHTML = topSt
+            ? '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.avg.toFixed(1) + '점</b>'
+            : '';
+          return;
+        }
+
         var day = dmState.day === 'holiday' ? 'holiday' : 'weekday';
         dmState.day = day;
         var dayLabel = day === 'weekday' ? '평일' : '공휴일';
         var items = TIMETABLE_RANK[day].items.slice().sort(function (a, b) {
-          var d = b.hard.total - a.hard.total;
-          if (d) return d;
+          var diff = b.hard.total - a.hard.total;
+          if (diff) return diff;
           if (a.route !== b.route) return dmRouteCmp(a.route, b.route);
           return a.carIndex - b.carIndex;
         });
@@ -3785,7 +3723,6 @@
           dayBtns[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
 
-        var html = '';
         items.forEach(function (it, idx) {
           var rank = idx + 1;
           var score = it.hard.total;
@@ -3813,11 +3750,10 @@
         $('dmIntSummaryRight').innerHTML = top
           ? '1위 <b>' + esc(top.route) + '번 ' + esc(dmLabelShort(top.label)) + ' ' + top.hard.total.toFixed(1) + '점</b>'
           : '';
-        renderDmLegend();
       }
 
       function applyDmTab(tab) {
-        dmState.tab = (tab === 'total' || tab === 'intensity') ? tab : 'driver';
+        dmState.tab = tab === 'intensity' ? 'intensity' : 'driver';
         var btns = $('dmTabs').querySelectorAll('.seg-btn');
         for (var i = 0; i < btns.length; i++) {
           var on = btns[i].getAttribute('data-dmtab') === dmState.tab;
@@ -3825,16 +3761,13 @@
           btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
         $('dmPaneDriver').hidden = dmState.tab !== 'driver';
-        $('dmPaneTotal').hidden = dmState.tab !== 'total';
         $('dmPaneIntensity').hidden = dmState.tab !== 'intensity';
         if (dmState.tab === 'driver') renderDmDriverDetail();
-        else if (dmState.tab === 'total') renderDmTotal();
         else renderDmIntensity();
       }
 
       function selectDmDriver(name) {
         dmState.driver = name;
-        var q = norm(dmState.q);
         var visible = dmFilteredDrivers().some(function (d) { return d.n === name; });
         if (!visible) {
           $('dmSearch').value = '';
@@ -3850,7 +3783,6 @@
         renderDmSummaries();
         renderDmDriverChips();
         renderDmDriverDetail();
-        renderDmTotal();
         renderDmIntensity();
       }
 
@@ -3907,20 +3839,11 @@
         selectDmDriver(btn.getAttribute('data-dm-driver'));
       });
 
-      $('dmTotalGroup').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-total-group]');
+      $('dmIntMode').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-int-mode]');
         if (!btn) return;
-        dmState.totalGroup = btn.getAttribute('data-total-group');
-        var all = this.querySelectorAll('.seg-btn');
-        for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-active', all[i] === btn);
-        renderDmTotal();
-      });
-
-      $('dmTotalList').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-dm-driver]');
-        if (!btn) return;
-        selectDmDriver(btn.getAttribute('data-dm-driver'));
-        applyDmTab('driver');
+        dmState.intMode = btn.getAttribute('data-int-mode');
+        renderDmIntensity();
         window.scrollTo(0, 0);
       });
 
