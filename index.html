@@ -2872,6 +2872,11 @@
     .wc-pill-worked { background: var(--accent); color: #fff; }
     .wc-pill-sched { background: transparent; border: 1px dashed var(--accent); color: var(--accent); }
     .wc-pill-off { background: var(--row-alt); border: 1px solid var(--line); color: var(--sub); }
+    .wc-foot-note {
+      margin: 12px 4px 2px; text-align: center;
+      font-size: 10.5px; font-weight: 700; color: var(--sub);
+      line-height: 1.4; letter-spacing: -0.02em; word-break: keep-all;
+    }
 
     /* ══ 일지출력 (친절·안전 운행 일지) ══ */
     .menu-card[data-accent="slate"] { --accent: #475569; --accent-soft: #e2e8f0; }
@@ -3410,6 +3415,7 @@
       </div>
 
       <div class="card wc-detail" id="wcDetail" aria-live="polite"></div>
+      <p class="wc-foot-note">배차표 연동이라 실제와 다를 수 있습니다.</p>
     </section>
 
     <!-- 식단표 -->
