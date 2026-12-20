@@ -2812,7 +2812,7 @@
           var infoParts = [
             metric === 'drive' ? '<b>운행 ' + esc(fmtDur(it.drive)) + '</b>' : '운행 ' + esc(fmtDur(it.drive)),
             metric === 'rest' ? '<b>체류 ' + esc(fmtDur(it.rest)) + '</b>' : '체류 ' + esc(fmtDur(it.rest)),
-            metric === 'last' ? '<b>막차 ' + esc(fmtClock(it.last)) + ' 종료</b>' : '막차 ' + esc(fmtClock(it.last)) + ' 종료'
+            metric === 'last' ? '<b>막차 ' + esc(fmtClock(it.last)) + ' 종료</b>' : '막차 ' + esc(fmtClock(it.last))
           ];
           if (metric === 'last') infoParts.push('출발 ' + esc(fmtClock(it.lastDep)));
 
