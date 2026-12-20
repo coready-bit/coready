@@ -6693,6 +6693,42 @@
         }
         return out;
       }
+      // 격일제(연속 이틀 근무 불가) 기준: 그 날이 실제 근무로 고정된 날인지
+      function wcFixedWork(iso, today) {
+        var a = wcAutoInfo(iso);
+        if (iso <= today) return !!(a.hasAuto || wcStore.work[iso]);
+        return !!a.hasAuto;
+      }
+      function wcPrevIso(iso) {
+        var d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)) - 1);
+        return wcIsoOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+      // 남은 기간의 격일제 최대 근무 가능 일수 (1D DP: dp0=그 날 휴무, dp1=그 날 근무)
+      // fixed = 확정 배정·근무 체크(근무 고정), blocked = 휴무 표시·고정 근무일 옆(근무 불가), free = 선택 가능
+      function wcAltMax(states, prevWorked) {
+        for (var i = 0; i < states.length; i++) {
+          if (states[i] !== 'free') continue;
+          var prevFixed = i === 0 ? prevWorked : states[i - 1] === 'fixed';
+          var nextFixed = i + 1 < states.length && states[i + 1] === 'fixed';
+          if (prevFixed || nextFixed) states[i] = 'blocked';
+        }
+        var dp0 = prevWorked ? -Infinity : 0;
+        var dp1 = prevWorked ? 0 : -Infinity;
+        for (var j = 0; j < states.length; j++) {
+          var st = states[j], n0 = -Infinity, n1 = -Infinity;
+          if (st === 'free') {
+            n0 = Math.max(dp0, dp1);
+            n1 = dp0 + 1;
+          } else if (st === 'fixed') {
+            n1 = Math.max(dp0, dp1) + 1;
+          } else {
+            n0 = Math.max(dp0, dp1);
+          }
+          dp0 = n0; dp1 = n1;
+        }
+        var best = Math.max(dp0, dp1);
+        return isFinite(best) ? best : 0;
+      }
       function wcMonthSummary(ym, today) {
         var p = ym.split('-'), y = Number(p[0]), m = Number(p[1]);
         var lastDay = new Date(y, m, 0).getDate();
@@ -6702,23 +6738,36 @@
           var iso = wcIsoOf(y, m, d);
           var a = wcAutoInfo(iso);
           var manual = !!wcStore.work[iso];
-          var off = !!wcStore.off[iso];
           if (iso <= today) {
             if (a.hasAuto || manual) worked++;
           } else if (a.hasAuto) {
             scheduled++;
           }
-          if (ym > curYm) {
+        }
+        if (ym >= curYm) {
+          var states = [], startDay = ym === curYm ? Number(today.slice(8, 10)) : 1;
+          var prevWorked = wcFixedWork(wcPrevIso(wcIsoOf(y, m, startDay)), today);
+          for (var dd = startDay; dd <= lastDay; dd++) {
+            var dIso = wcIsoOf(y, m, dd);
+            var da = wcAutoInfo(dIso);
+            var manualDay = !!wcStore.work[dIso];
+            var offDay = !!wcStore.off[dIso];
+            if (dIso <= today && (da.hasAuto || manualDay)) {
+              // 오늘 이미 근무(배정·근무 체크)면 남은 날에서 빼고, 내일은 격일제상 근무 불가로 이어진다
+              prevWorked = true;
+              continue;
+            }
             remainTotal++;
-            if (off && !a.hasAuto) { offInRemain++; continue; }
-          } else if (ym === curYm && iso >= today) {
-            if (iso <= today && (a.hasAuto || manual)) continue;
-            remainTotal++;
-            if (off) { offInRemain++; continue; }
-          } else {
-            continue;
+            if (da.hasAuto) {
+              states.push('fixed');
+            } else if (offDay) {
+              offInRemain++;
+              states.push('blocked');
+            } else {
+              states.push('free');
+            }
           }
-          if (!off) avail++;
+          avail = wcAltMax(states, prevWorked);
         }
         return { ym: ym, worked: worked, scheduled: scheduled, remainTotal: remainTotal, offInRemain: offInRemain, avail: avail };
       }
@@ -6732,10 +6781,11 @@
         var workedSub = s.ym === curYm ? '기록 기준' : (s.ym < curYm ? '실제 근무' : '배정 전');
         var needVal = need > 0 ? need + '<small>일</small>' : '달성';
         var needSub = need > 0 ? '만근 ' + WC_FULL_DAYS + '일' : '만근 ' + WC_FULL_DAYS + '일 🏆';
+        var total = s.worked + s.avail;
         var availVal = '—', availSub = '지난달';
         if (s.ym >= curYm) {
           availVal = s.avail + '<small>일</small>';
-          availSub = '남은 ' + s.remainTotal + '일' + (s.offInRemain ? ' · 휴무 ' + s.offInRemain : '');
+          availSub = '격일제 · 예상 총 ' + total + '일';
         }
         var status = '', statusCls = 'is-ok';
         if (s.ym < curYm) {
@@ -6743,10 +6793,10 @@
           statusCls = s.worked >= WC_FULL_DAYS ? 'is-done' : 'is-warn';
         } else if (s.ym === curYm) {
           if (s.worked >= WC_FULL_DAYS) status = '🏆 이번 달 만근 달성! (' + s.worked + '일 근무)';
-          else if (s.avail >= need) status = '✅ 만근 가능 · ' + need + '일 더 일하면 만근 달성';
-          else { status = '⚠️ 만근까지 ' + need + '일 · 남은 가능일 ' + s.avail + '일'; statusCls = 'is-warn'; }
+          else if (total >= WC_FULL_DAYS) status = '✅ 격일제 기준 만근 가능 · 예상 총 ' + total + '일 (여유 ' + (total - WC_FULL_DAYS) + '일)';
+          else { status = '⚠️ 격일제 기준 최대 ' + total + '일 · 만근까지 ' + (WC_FULL_DAYS - total) + '일 부족'; statusCls = 'is-warn'; }
         } else {
-          status = '다음 달 예정 배정 ' + s.scheduled + '일 · 가능 ' + s.avail + '일';
+          status = '다음 달 예정 배정 ' + s.scheduled + '일 · 격일제 기준 최대 ' + total + '일';
           statusCls = 'is-done';
         }
         var schedText = s.scheduled ? '확정 예정 ' + s.scheduled + '일' : '확정 예정 없음';
