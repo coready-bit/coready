@@ -5869,8 +5869,8 @@
             var adj = [];
             var prevRow = routeList[pos + slot.offset - 1];
             var nextRow = routeList[pos + slot.offset + 1];
-            if (prevRow) adj.push(slots[sIdx - 1].label + '와 간격 ' + Math.abs(tMin - hmToMin(prevRow.time)) + '분');
-            if (nextRow) adj.push(slots[sIdx + 1].label + '와 간격 ' + Math.abs(hmToMin(nextRow.time) - tMin) + '분');
+            if (prevRow && sIdx > 0) adj.push(slots[sIdx - 1].label + '와 간격 ' + Math.abs(tMin - hmToMin(prevRow.time)) + '분');
+            if (nextRow && sIdx < slots.length - 1) adj.push(slots[sIdx + 1].label + '와 간격 ' + Math.abs(hmToMin(nextRow.time) - tMin) + '분');
             var gapHtml = '<div class="nb-gap">' +
               '<span class="nb-gap-main">⏱ ' + esc(relTxt) + '</span>' +
               (adj.length ? '<span class="nb-gap-adj">' + esc(adj.join(' · ')) + '</span>' : '') +
