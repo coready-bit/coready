@@ -1534,9 +1534,7 @@
       font-weight: 600;
       color: var(--sub);
       line-height: 1.35;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: keep-all;
       font-variant-numeric: tabular-nums;
     }
 
@@ -2739,7 +2737,7 @@
             '<div class="route-head">' +
               '<span class="route-no-lg">' + esc(rt.route) + '<small>번</small></span>' +
               '<span class="pill pill-trip">' + esc(rt.trips) + '편</span>' +
-              (rt.memo ? '<span class="route-memo">비고 · ' + esc(rt.memo) + '</span>' : '') +
+              (rt.memo ? '<span class="route-memo">시트 비고 · ' + esc(rt.memo) + '</span>' : '') +
             '</div>' +
             '<div class="route-grid">' +
               '<div class="day-cell"><span class="day-cell-label">운행일수</span><span class="day-cell-value">' + esc(rt.days) + '<small>일</small></span><span class="day-cell-sub">편도 ' + esc(rt.legs) + '편도</span></div>' +
@@ -2756,7 +2754,7 @@
         var zeros = R.routes.filter(function (x) { return !x.hasData; });
         $('recRouteZero').innerHTML = zeros.map(function (rt) {
           return '<div class="route-zero"><b>' + esc(rt.route) + '번</b><span>운행일수 0일 · 총 편수 0편</span>' +
-            (rt.memo ? '<span class="route-memo">비고 · ' + esc(rt.memo) + '</span>' : '') + '</div>';
+            (rt.memo ? '<span class="route-memo">시트 비고 · ' + esc(rt.memo) + '</span>' : '') + '</div>';
         }).join('') || '<p class="empty-msg">기록 없는 노선이 없습니다.</p>';
 
         var t = R.routeTotal;
