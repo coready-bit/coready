@@ -4706,11 +4706,11 @@
         }
         var leg = cur || next || prev || legs[legs.length - 1];
         var kind = cur ? 'run'
-          : next ? (prev ? (String(prev.round) === String(next.round) ? 'rest' : 'wait') : 'before')
+          : next ? (prev ? (prev.no === next.no ? 'rest' : 'wait') : 'before')
           : 'end';
         return {
           kind: kind, dayLabel: dayType === 'holiday' ? '공휴일' : '평일',
-          round: leg.round, dep: leg.dep || '', arr: leg.arr || '', from: leg.from || '', to: leg.to || ''
+          round: leg.no, dep: leg.dep || '', arr: leg.arr || '', from: leg.from || '', to: leg.to || ''
         };
       }
       function liveTtHtml(slot) {
@@ -4997,8 +4997,10 @@
         var d = car.d || ['기점', '종점'];
         var rows = schNormRows(car);
         var legs = [];
+        var seq = 0;
         for (var i = 0; i < rows.length; i++) {
           var v = rows[i].v;
+          var start = legs.length;
           for (var dir = 0; dir < 2; dir++) {
             var dep = v[2 + dir];
             if (!dep) continue;
@@ -5019,7 +5021,12 @@
                 if (v2[2] || v2[3]) break;
               }
             }
-            legs.push({ round: rows[i].r, dir: dir, from: d[dir], to: d[1 - dir], dep: dep, arr: arr, brk: brk });
+            legs.push({ round: rows[i].r, no: 0, dir: dir, from: d[dir], to: d[1 - dir], dep: dep, arr: arr, brk: brk });
+          }
+          /* 실제 운행이 있는 행만 첫 운행부터 1회차, 2회차… 로 매긴다 (원본 엑셀의 빈 1회차 행·막차 행 라벨과 무관) */
+          if (legs.length > start) {
+            seq++;
+            for (var n = start; n < legs.length; n++) legs[n].no = seq;
           }
         }
         return legs;
@@ -5028,7 +5035,7 @@
         for (var i = 0; i < legs.length; i++) {
           var dp = schTmin(legs[i].dep), ar = schTmin(legs[i].arr);
           if (dp == null || ar == null) continue;
-          var rno = /^\d+$/.test(legs[i].round) ? legs[i].round + '회차' : legs[i].round;
+          var rno = legs[i].no + '회차';
           if (nowMin >= dp && nowMin <= ar) return { kind: 'run', idx: i, text: rno + ' 운행 중' };
           if (nowMin > ar && nowMin < dp && i === 0) continue;
           if (nowMin > ar) {
@@ -5085,13 +5092,13 @@
 
         var rounds = [], cur = null, gi = 0;
         legs.forEach(function (lg) {
-          if (!cur || cur.round !== lg.round) { cur = { round: lg.round, legs: [] }; rounds.push(cur); }
+          if (!cur || cur.round !== lg.no) { cur = { round: lg.no, legs: [] }; rounds.push(cur); }
           lg._i = gi++;
           cur.legs.push(lg);
         });
         var nowIdx = (nowState && nowState.kind !== 'end') ? nowState.idx : -1;
         var roundsHtml = rounds.map(function (rd) {
-          var rno = /^\d+$/.test(rd.round) ? rd.round + '<small>회차</small>' : esc(rd.round);
+          var rno = rd.round + '<small>회차</small>';
           var isNow = rd.legs.some(function (l) { return l._i === nowIdx; });
           var legsHtml = rd.legs.map(function (lg) {
             var brk = schFmtDur(lg.brk);
