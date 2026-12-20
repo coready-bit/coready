@@ -1182,75 +1182,6 @@
     .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; line-height: 1.25; }
     .stat-value small { font-size: 12.5px; font-weight: 700; color: var(--sub); margin-left: 2px; }
 
-    .rank-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .rank-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-
-    .rank-card.is-self {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
-    }
-
-    .rank-head {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 14px;
-      background: transparent;
-      border: 0;
-      font-family: inherit;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .rank-head:active { background: var(--row-alt); }
-
-    .rank-no {
-      width: 28px;
-      height: 28px;
-      flex: 0 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      background: var(--row-alt);
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--sub);
-    }
-
-    .rank-no.medal { background: var(--accent); color: #fff; }
-
-    .rank-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-
-    .rank-name {
-      font-size: 15.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      letter-spacing: -0.01em;
-    }
-
-    .rank-sub { font-size: 12px; font-weight: 600; color: var(--sub); }
-
-    .rank-total { font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
-    .rank-total b { font-size: 19px; font-weight: 800; color: var(--accent); margin-right: 1px; }
-
-    .caret { font-size: 11px; color: var(--sub); transition: transform .15s ease; }
-    .rank-card.open .caret { transform: rotate(180deg); }
-
-    .rank-body { border-top: 1px solid var(--line); }
-
     /* ── 대무누적 ───────────────────────────── */
     .dm-tabs { margin-bottom: 10px; }
     .dm-tabs .seg-btn {
@@ -2170,298 +2101,6 @@
       word-break: keep-all;
     }
 
-    /* ── 시간표: 운행 순위 탭 ───────────── */
-    .tt-mode-tabs { margin-bottom: 8px; }
-
-    .tt-rank { margin-top: 12px; }
-
-    .tt-metric-tabs {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .tt-metric {
-      -webkit-appearance: none;
-      appearance: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      grid-column: span 2;
-      min-height: 40px;
-      padding: 8px 3px;
-      border-radius: 13px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background .12s ease, color .12s ease, transform .1s ease;
-    }
-
-    .tt-metric[data-metric="comfort"],
-    .tt-metric[data-metric="hard"] {
-      grid-column: span 3;
-      min-height: 44px;
-      font-size: 13.5px;
-      gap: 5px;
-    }
-
-    .tt-metric[data-metric="drive"],
-    .tt-metric[data-metric="wait"],
-    .tt-metric[data-metric="last"] {
-      gap: 6px;
-      font-size: 12px;
-      letter-spacing: -0.04em;
-    }
-
-    .tt-metric:active { transform: scale(.97); }
-
-    .tt-metric.is-active {
-      background: var(--accent);
-      border-color: transparent;
-      color: #fff;
-    }
-
-    .tt-metric[data-metric="comfort"].is-active { background: #059669; }
-    .tt-metric[data-metric="hard"].is-active { background: #dc2626; }
-
-    .tt-rank-routes { margin-top: 10px; }
-    .tt-rank-routes .chip { padding: 6px 11px; font-size: 12.5px; }
-    .tt-rank .result-meta { font-size: 12.5px; flex-wrap: wrap; row-gap: 2px; }
-    #ttRankSummaryRight { white-space: nowrap; }
-
-    .ttr-head {
-      display: grid;
-      grid-template-columns: 30px minmax(0, 1fr) auto;
-      column-gap: 8px;
-      row-gap: 6px;
-      align-items: center;
-      padding: 11px 12px 12px;
-    }
-
-    .ttr-head .rank-no {
-      width: 30px;
-      height: 30px;
-      flex: none;
-      font-size: 13.5px;
-    }
-
-    .ttr-head .rank-no.r1 { background: #d97706; color: #fff; }
-    .ttr-head .rank-no.r2 { background: #64748b; color: #fff; }
-    .ttr-head .rank-no.r3 { background: #a16207; color: #fff; }
-
-    .ttr-name {
-      grid-column: 2;
-      grid-row: 1;
-      min-width: 0;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.3;
-      word-break: keep-all;
-    }
-
-    .ttr-val {
-      grid-column: 3;
-      grid-row: 1;
-      justify-self: end;
-      text-align: right;
-      white-space: nowrap;
-      line-height: 1.15;
-    }
-
-    .ttr-val small {
-      display: block;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--sub);
-      letter-spacing: -0.01em;
-    }
-
-    .ttr-val b {
-      display: inline-block;
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--accent);
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ttr-val small .caret { margin-left: 2px; font-size: 10px; display: inline-block; }
-
-    .ttr-info {
-      grid-column: 2 / span 2;
-      grid-row: 2;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--sub);
-      line-height: 1.45;
-      word-break: keep-all;
-    }
-
-    .ttr-info b { color: var(--text); font-weight: 800; }
-
-    .ttr-badges {
-      grid-column: 1 / -1;
-      grid-row: 3;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .ttr-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.45;
-      white-space: nowrap;
-    }
-
-    .ttr-badge.bonus { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
-    .ttr-badge.good { background: #dcfce7; color: #166534; }
-    .ttr-badge.warn { background: #fee2e2; color: #991b1b; }
-
-    @media (prefers-color-scheme: dark) {
-      .ttr-badge.bonus { background: rgba(245, 158, 11, .18); color: #fcd34d; border-color: rgba(245, 158, 11, .55); }
-      .ttr-badge.good { background: rgba(34, 197, 94, .18); color: #86efac; }
-      .ttr-badge.warn { background: rgba(239, 68, 68, .20); color: #fca5a5; }
-    }
-
-    .ttr-bar {
-      grid-column: 1 / -1;
-      grid-row: 4;
-      height: 10px;
-      margin-top: 1px;
-      border-radius: 999px;
-      background: var(--row-alt);
-      border: 1px solid var(--line);
-      overflow: hidden;
-    }
-
-    .ttr-bar i { display: block; height: 100%; border-radius: 999px; }
-
-    .ttr-body { padding: 0 0 12px; }
-
-    .ttr-kv-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1px;
-      background: var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .ttr-kv {
-      background: var(--card);
-      padding: 9px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-    }
-
-    .ttr-kv span { font-size: 10.5px; font-weight: 800; color: var(--sub); }
-    .ttr-kv b { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .ttr-kv em {
-      font-style: normal;
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--sub);
-      overflow-wrap: anywhere;
-    }
-
-    .ttr-lines { margin: 0; padding: 4px 12px 2px; list-style: none; }
-
-    .ttr-lines li {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 2px 6px;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .ttr-lines li:last-child { border-bottom: 0; }
-
-    .ttr-ltag { flex: 0 0 58px; font-size: 11px; font-weight: 800; color: var(--sub); }
-    .ttr-lval { flex: 1 1 0; min-width: 0; }
-    .ttr-lval b { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .ttr-lval em {
-      font-style: normal;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--sub);
-      word-break: keep-all;
-    }
-
-    .ttr-break {
-      margin: 0;
-      padding: 6px 12px 2px;
-      list-style: none;
-      border-top: 1px solid var(--line);
-    }
-
-    .ttr-break li {
-      padding: 6px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 11.5px;
-      line-height: 1.45;
-    }
-
-    .ttr-break li:last-child { border-bottom: 0; }
-
-    .ttr-break .tb-top {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .ttr-break .tb-rank {
-      flex: 0 0 auto;
-      padding: 1px 6px;
-      border-radius: 6px;
-      background: var(--row-alt);
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--sub);
-    }
-
-    .ttr-break .tb-name { flex: 1 1 auto; min-width: 0; font-weight: 800; word-break: keep-all; }
-    .ttr-break .tb-pt { flex: 0 0 auto; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .ttr-break .tb-why { display: block; margin-top: 1px; color: var(--sub); font-weight: 600; word-break: keep-all; }
-
-    .ttr-go {
-      display: block;
-      width: calc(100% - 24px);
-      margin: 4px 12px 0;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .ttr-go:active { transform: scale(.98); }
-
     .tt-method { margin-top: 12px; padding: 13px 15px; }
     .tt-method h3 { margin: 0 0 6px; font-size: 13px; font-weight: 800; }
     .tt-method ul { margin: 0; padding-left: 16px; }
@@ -3349,11 +2988,6 @@
         <span aria-hidden="true"></span>
       </div>
 
-      <div class="seg seg-lg tt-mode-tabs" id="ttModeTabs" role="tablist" aria-label="시간표 화면 전환">
-        <button type="button" class="seg-btn is-active" data-ttmode="list" role="tab" aria-selected="true">📋 노선별 시간표</button>
-        <button type="button" class="seg-btn" data-ttmode="rank" role="tab" aria-selected="false">📊 운행 순위</button>
-      </div>
-
       <div class="seg seg-lg" id="ttDayTabs" role="tablist" aria-label="평일 또는 공휴일">
         <button type="button" class="seg-btn is-active" data-day="weekday" role="tab">평일</button>
         <button type="button" class="seg-btn" data-day="holiday" role="tab">공휴일</button>
@@ -3380,25 +3014,6 @@
         </div>
       </div>
 
-      <div id="ttPaneRank" class="tt-rank" role="tabpanel" aria-label="운행 순위" hidden>
-        <div class="tt-metric-tabs" id="ttMetricTabs" role="tablist" aria-label="순위 지표 선택">
-          <button type="button" class="tt-metric is-active" data-metric="comfort" role="tab" aria-selected="true">😊 편한 운행</button>
-          <button type="button" class="tt-metric" data-metric="hard" role="tab" aria-selected="false">🔥 힘든 운행</button>
-          <button type="button" class="tt-metric" data-metric="drive" role="tab" aria-selected="false">🚌 운행시간</button>
-          <button type="button" class="tt-metric" data-metric="wait" role="tab" aria-selected="false">⏳ 체류·휴게</button>
-          <button type="button" class="tt-metric" data-metric="last" role="tab" aria-selected="false">🌙 막차</button>
-        </div>
-
-        <div class="chip-wrap tt-rank-routes" id="ttRankRouteChips" role="group" aria-label="순위 노선 필터"></div>
-
-        <div class="result-meta">
-          <span id="ttRankSummary"></span>
-          <span id="ttRankSummaryRight"></span>
-        </div>
-
-        <div class="rank-list" id="ttRankList"></div>
-
-      </div>
     </section>
 
     <!-- 대무누적 -->
@@ -3690,11 +3305,10 @@
       var views = document.querySelectorAll('.view');
       function parseHash() {
         var raw = (location.hash || '').replace(/^#\/?/, '');
-        if (raw === 'timetable-rank') return { view: 'timetable', ttmode: 'rank' };
-        if (raw === 'timetable-list') return { view: 'timetable', ttmode: 'list' };
+        if (raw === 'timetable-rank' || raw === 'timetable-list') raw = 'timetable';
         var el = raw ? document.getElementById(raw) : null;
         var ok = el && el.classList && el.classList.contains('view');
-        return { view: ok ? raw : 'home', ttmode: raw === 'timetable' ? 'list' : null };
+        return { view: ok ? raw : 'home' };
       }
       function currentId() { return parseHash().view; }
       function renderView() {
@@ -3704,10 +3318,6 @@
         var active = document.getElementById(id);
         var title = active.getAttribute('data-title');
         document.title = title ? title + ' · 마이심복' : '마이심복';
-        if (id === 'timetable' && h.ttmode) {
-          applyTtMode(h.ttmode);
-          if (h.ttmode === 'rank') renderTimetableRank();
-        }
         if (id === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
@@ -3952,14 +3562,7 @@
       /* =========================================================
          시간표
          ========================================================= */
-      var tState = { day: 'weekday', route: '13', car: 0, mode: 'list', metric: 'comfort', rankRoute: 'all', open: {} };
-      var TT_METRICS = {
-        comfort: { label: '편한 점수', order: '😊 편한 운행 순' },
-        hard: { label: '힘든 점수', order: '🔥 힘든 운행 순' },
-        drive: { label: '운행시간', order: '🚌 운행시간 순' },
-        wait: { label: '총 대기', order: '⏳ 체류·휴게 순' },
-        last: { label: '막차 종료', order: '🌙 막차 늦은 순' }
-      };
+      var tState = { day: 'weekday', route: '13', car: 0 };
 
       function fmtDur(min) {
         min = Math.round(Number(min) || 0);
@@ -3975,25 +3578,6 @@
         var h = Math.floor(min / 60), m = min % 60;
         var s = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
         return day > 0 ? '다음날 ' + s : s;
-      }
-
-      function applyTtMode(mode) {
-        tState.mode = mode === 'rank' ? 'rank' : 'list';
-        var btns = $('ttModeTabs').querySelectorAll('.seg-btn');
-        for (var i = 0; i < btns.length; i++) {
-          var on = btns[i].getAttribute('data-ttmode') === tState.mode;
-          btns[i].classList.toggle('is-active', on);
-          btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
-        }
-        $('ttPaneList').hidden = tState.mode !== 'list';
-        $('ttPaneRank').hidden = tState.mode !== 'rank';
-      }
-
-      function setTtHash(mode) {
-        var hash = mode === 'rank' ? '#timetable-rank' : '#timetable';
-        if (location.hash === hash) return;
-        try { history.replaceState(null, '', hash); }
-        catch (err) { location.hash = hash; }
       }
 
       function renderTtRouteChips() {
@@ -4028,15 +3612,6 @@
           : '<li class="tt-empty">시간표 자료가 없습니다.</li>';
       }
 
-      $('ttModeTabs').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-ttmode]');
-        if (!btn) return;
-        applyTtMode(btn.getAttribute('data-ttmode'));
-        setTtHash(tState.mode);
-        if (tState.mode === 'rank') renderTimetableRank(); else renderTimetable();
-        window.scrollTo(0, 0);
-      });
-
       $('ttDayTabs').addEventListener('click', function (e) {
         var btn = e.target.closest('button[data-day]');
         if (!btn) return;
@@ -4046,7 +3621,6 @@
         for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-active', all[i] === btn);
         renderTtRouteChips();
         renderTimetable();
-        renderTimetableRank();
       });
 
       $('ttRouteChips').addEventListener('click', function (e) {
@@ -4066,263 +3640,6 @@
         var all = this.querySelectorAll('.chip');
         for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-active', all[i] === btn);
         renderTimetable();
-      });
-
-      /* ── 시간표: 힘듦·시간 순위 ─────────────── */
-      function renderTtRankRouteChips() {
-        var data = TIMETABLE_RANK[tState.day];
-        if (tState.rankRoute !== 'all' && data.routes.indexOf(tState.rankRoute) < 0) tState.rankRoute = 'all';
-        var chips = ['<button type="button" class="chip' + (tState.rankRoute === 'all' ? ' is-active' : '') + '" data-rank-route="all">전체</button>'];
-        data.routes.forEach(function (rt) {
-          chips.push('<button type="button" class="chip' + (tState.rankRoute === rt ? ' is-active' : '') + '" data-rank-route="' + esc(rt) + '">' + esc(rt) + '</button>');
-        });
-        $('ttRankRouteChips').innerHTML = chips.join('');
-      }
-
-      function ttRankSortVal(it, metric) {
-        if (metric === 'comfort') return it.comfort.total;
-        if (metric === 'hard') return it.hard.total;
-        if (metric === 'drive') return it.drive;
-        if (metric === 'wait') return it.rest;
-        return it.last;
-      }
-
-      function ttRankBarVal(it, metric) {
-        if (metric === 'comfort') return it.comfort.total;
-        if (metric === 'hard') return it.hard.total;
-        if (metric === 'drive') return it.drive;
-        if (metric === 'wait') return it.rest;
-        return it.fatigue;
-      }
-
-      function ttRankValText(it, metric) {
-        if (metric === 'comfort') return it.comfort.total.toFixed(1) + '점';
-        if (metric === 'hard') return it.hard.total.toFixed(1) + '점';
-        if (metric === 'drive') return fmtDur(it.drive);
-        if (metric === 'wait') return fmtDur(it.rest);
-        return fmtClock(it.last);
-      }
-
-      function ttRankCmpRoute(a, b) {
-        if (a.route !== b.route) {
-          var na = Number(a.route), nb = Number(b.route);
-          if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
-          return a.route < b.route ? -1 : 1;
-        }
-        return a.carIndex - b.carIndex;
-      }
-
-      function ttRankSortCmp(metric) {
-        return function (a, b) {
-          var d = ttRankSortVal(b, metric) - ttRankSortVal(a, metric);
-          if (d) return d;
-          if (metric === 'comfort') {
-            if (a.span !== b.span) return a.span - b.span;
-            if (a.first !== b.first) return b.first - a.first;
-            if (a.last !== b.last) return a.last - b.last;
-          } else if (metric === 'hard') {
-            if (a.span !== b.span) return b.span - a.span;
-            if (a.last !== b.last) return b.last - a.last;
-            if (a.drive !== b.drive) return b.drive - a.drive;
-          } else if (metric === 'drive') {
-            if (a.rest !== b.rest) return b.rest - a.rest;
-            if (a.last !== b.last) return b.last - a.last;
-          } else if (metric === 'wait') {
-            if (a.dwell !== b.dwell) return b.dwell - a.dwell;
-            if (a.last !== b.last) return b.last - a.last;
-          } else {
-            if (a.fatigue !== b.fatigue) return b.fatigue - a.fatigue;
-            if (a.drive !== b.drive) return b.drive - a.drive;
-          }
-          return ttRankCmpRoute(a, b);
-        };
-      }
-
-      function ttRankInfoHtml(it, metric) {
-        if (metric === 'comfort') {
-          return '<b>총 구속 ' + esc(fmtDur(it.span)) + '</b> · ' + esc(fmtClock(it.first)) + ' → ' + esc(fmtClock(it.last)) + ' · 회차 ' + it.legs + '회';
-        }
-        if (metric === 'hard') {
-          return '<b>총 구속 ' + esc(fmtDur(it.span)) + '</b> · 막차 ' + esc(fmtClock(it.last)) + ' · 운행 ' + esc(fmtDur(it.drive));
-        }
-        if (metric === 'drive') {
-          return '<b>운행 ' + esc(fmtDur(it.drive)) + '</b> · 휴게 ' + esc(fmtDur(it.restLong)) + ' · 체류 ' + esc(fmtDur(it.dwell)) + ' · 막차 ' + esc(fmtClock(it.last));
-        }
-        if (metric === 'wait') {
-          return '<b>휴게 ' + esc(fmtDur(it.restLong)) + '</b> · 체류 ' + esc(fmtDur(it.dwell)) + ' · 대기 합 ' + esc(fmtDur(it.rest));
-        }
-        return '<b>막차 ' + esc(fmtClock(it.last)) + ' 종료</b> · 출발 ' + esc(fmtClock(it.lastDep)) + ' · 운행 ' + esc(fmtDur(it.drive));
-      }
-
-      function ttRankBadgesHtml(it, metric) {
-        var list = (it.badges && it.badges[metric]) || [];
-        if (!list.length) return '';
-        return '<span class="ttr-badges">' + list.map(function (b) {
-          return '<span class="ttr-badge ' + esc(b[1]) + '">' + esc(b[0]) + '</span>';
-        }).join('') + '</span>';
-      }
-
-      function ttrBreakHtml(it, metric) {
-        var c = it.comfort, h = it.hard;
-        var rows = [];
-        if (metric === 'comfort') {
-          rows = [
-            ['1순위', '총 구속 짧음 (첫차 늦게 · 막차 빨리)', c.p1, 45,
-              '구속 ' + fmtDur(it.span) + ' (' + fmtClock(it.first) + ' → ' + fmtClock(it.last) + ') · 구속 ' + c.p1Span.toFixed(1) + ' + 첫차 늦음 ' + c.p1First.toFixed(1) + ' + 막차 빠름 ' + c.p1Last.toFixed(1)],
-            ['2순위', '같은 노선보다 적게 운행', c.p2, 26,
-              '노선 최다 ' + it.routeMaxLegs + '회 중 ' + it.legs + '회' + (it.legsGap > 0 ? ' (−' + it.legsGap + '회)' : ' (최다와 같음)')],
-            ['3순위', '막차 빠름', c.p3Last, 6, '막차 종료 ' + fmtClock(it.last)],
-            ['3순위', '운행시간 적음', c.p3Drive, 6, '운행 ' + fmtDur(it.drive)],
-            ['3순위', '휴게시간 많음', c.p3Rest, 6, '휴게 ' + fmtDur(it.restLong) + ' (30분 이상 ' + it.restLongCount + '회)'],
-            ['3순위', '체류시간 적음', c.p3Dwell, 6, '체류 ' + fmtDur(it.dwell) + ' (30분 미만 ' + it.dwellCount + '회)'],
-            ['4순위', it.bonusText ? '막차 구간 보너스' : '막차 구간 보너스 (해당 없음)', c.p4, 5,
-              it.bonusText ? '마지막 운행 ' + it.lastFromName + ' 출발 → ' + it.lastToName + ' 종료' : '마지막 운행 ' + it.lastFromName + ' → ' + it.lastToName]
-          ];
-        } else if (metric === 'hard') {
-          rows = [
-            ['1순위', '총 구속 김 (일찍 시작 · 늦게 끝)', h.p1, 45,
-              '구속 ' + fmtDur(it.span) + ' (' + fmtClock(it.first) + ' → ' + fmtClock(it.last) + ') · 구속 ' + h.p1Span.toFixed(1) + ' + 첫차 빠름 ' + h.p1First.toFixed(1) + ' + 막차 늦음 ' + h.p1Last.toFixed(1)],
-            ['2순위', '막차 종료가 늦음', h.p2, 30, '막차 종료 ' + fmtClock(it.last)],
-            ['3순위', '운행시간 많음', h.p3Drive, 8.3, '운행 ' + fmtDur(it.drive)],
-            ['3순위', '체류 많음 · 휴게 적음', h.p3DwellRest, 8.3,
-              '체류 ' + fmtDur(it.dwell) + ' (' + h.p3Dwell.toFixed(1) + ') · 휴게 ' + fmtDur(it.restLong) + ' (' + h.p3Rest.toFixed(1) + ')'],
-            ['3순위', it.routeLatest ? '노선 최종 막차 담당' : '노선 최종 막차 담당 (해당 없음)', h.p3RouteLast, 8.3,
-              '노선 최종 막차는 ' + fmtClock(it.last) + ' 종료' + (it.routeLatest ? '' : ' — 이 노선의 최종 막차가 아님')]
-          ];
-        }
-        if (!rows.length) return '';
-        var html = '<ul class="ttr-break">';
-        rows.forEach(function (r) {
-          html += '<li><div class="tb-top"><span class="tb-rank">' + esc(r[0]) + '</span>' +
-            '<span class="tb-name">' + esc(r[1]) + '</span>' +
-            '<span class="tb-pt">' + r[2].toFixed(1) + ' / ' + r[3] + '점</span></div>' +
-            '<span class="tb-why">' + esc(r[4]) + '</span></li>';
-        });
-        html += '</ul>';
-        return html;
-      }
-
-      function ttRankDetailHtml(it, metric) {
-        var ends = it.ends || ['', ''];
-        var firstEnd = ends[it.firstFrom] || '';
-        var lastArrEnd = it.lastToName || ends[it.lastTo] || ends[1 - it.lastFrom] || '';
-        var dl = it.dwellByEnd || [0, 0];
-        var rl = it.restLongByEnd || [0, 0];
-        return '<div class="ttr-kv-grid">' +
-            '<div class="ttr-kv"><span>첫차 출발</span><b>' + esc(fmtClock(it.first)) + '</b><em>' + esc(firstEnd) + '</em></div>' +
-            '<div class="ttr-kv"><span>막차 종료</span><b>' + esc(fmtClock(it.last)) + '</b><em>' + esc(lastArrEnd) + '</em></div>' +
-            '<div class="ttr-kv"><span>운행 횟수</span><b>' + it.legs + '회</b><em>노선 최다 ' + it.routeMaxLegs + '회' + (it.legsGap > 0 ? ' · ' + it.legsGap + '회 적음' : '') + '</em></div>' +
-            '<div class="ttr-kv"><span>총 구속</span><b>' + esc(fmtDur(it.span)) + '</b><em>' + esc(fmtClock(it.first)) + ' ~ ' + esc(fmtClock(it.last)) + '</em></div>' +
-          '</div>' +
-          '<ul class="ttr-lines">' +
-            '<li><span class="ttr-ltag">🚌 운행</span><span class="ttr-lval"><b>' + esc(fmtDur(it.drive)) + '</b> <em>' + it.drive + '분 · 회차 평균 ' + Math.round(it.drive / it.legs) + '분</em></span></li>' +
-            '<li><span class="ttr-ltag">☕ 휴게</span><span class="ttr-lval"><b>' + esc(fmtDur(it.restLong)) + '</b> <em>' + it.restLong + '분 · 30분 이상 ' + it.restLongCount + '회 (' + esc(ends[0] || '') + ' ' + rl[0] + '분 + ' + esc(ends[1] || '') + ' ' + rl[1] + '분)</em></span></li>' +
-            '<li><span class="ttr-ltag">⏳ 체류</span><span class="ttr-lval"><b>' + esc(fmtDur(it.dwell)) + '</b> <em>' + it.dwell + '분 · 30분 미만 ' + it.dwellCount + '회 (' + esc(ends[0] || '') + ' ' + dl[0] + '분 + ' + esc(ends[1] || '') + ' ' + dl[1] + '분) · 기·종점 대기 합 ' + esc(fmtDur(it.rest)) + '</em></span></li>' +
-            '<li><span class="ttr-ltag">🌙 막차</span><span class="ttr-lval"><b>' + esc(fmtClock(it.lastDep)) + ' 출발 → ' + esc(fmtClock(it.last)) + ' 종료</b> <em>' + esc(it.lastFromName || '') + ' → ' + esc(lastArrEnd) + ' · 피로 지수 ' + it.fatigue.toFixed(1) + '</em></span></li>' +
-            '<li><span class="ttr-ltag">😊 편한</span><span class="ttr-lval"><b>' + it.comfort.total.toFixed(1) + '점</b> <em>1순위 ' + it.comfort.p1.toFixed(1) + ' + 2순위 ' + it.comfort.p2.toFixed(1) + ' + 3순위 ' + (it.comfort.p3Last + it.comfort.p3Drive + it.comfort.p3Rest + it.comfort.p3Dwell).toFixed(1) + ' + 보너스 ' + it.comfort.p4.toFixed(1) + '</em></span></li>' +
-            '<li><span class="ttr-ltag">🔥 힘든</span><span class="ttr-lval"><b>' + it.hard.total.toFixed(1) + '점</b> <em>1순위 ' + it.hard.p1.toFixed(1) + ' + 2순위 ' + it.hard.p2.toFixed(1) + ' + 3순위 ' + (it.hard.p3Drive + it.hard.p3DwellRest + it.hard.p3RouteLast).toFixed(1) + '</em></span></li>' +
-          '</ul>' +
-          ttrBreakHtml(it, metric) +
-          '<button type="button" class="ttr-go" data-goto-route="' + esc(it.route) + '" data-goto-car="' + it.carIndex + '">📋 이 편수 시간표 보기</button>';
-      }
-
-      function renderTimetableRank() {
-        renderTtRankRouteChips();
-        var day = tState.day;
-        var data = TIMETABLE_RANK[day];
-        var metric = TT_METRICS[tState.metric] ? tState.metric : 'comfort';
-        var meta = TT_METRICS[metric];
-
-        var scope = data.items.filter(function (it) {
-          return tState.rankRoute === 'all' || it.route === tState.rankRoute;
-        });
-        scope.sort(ttRankSortCmp(metric));
-
-        var maxVal = 0;
-        scope.forEach(function (it) {
-          var v = ttRankBarVal(it, metric);
-          if (v > maxVal) maxVal = v;
-        });
-
-        var html = '';
-        scope.forEach(function (it, idx) {
-          var rank = idx + 1;
-          var key = day + '|' + it.id;
-          var open = !!tState.open[key];
-          var v = ttRankBarVal(it, metric);
-          var ratio = (metric === 'comfort' || metric === 'hard')
-            ? Math.max(0, Math.min(1, v / 100))
-            : (maxVal > 0 ? Math.max(0, Math.min(1, v / maxVal)) : 0);
-          var pct = Math.max(4, Math.round(ratio * 1000) / 10);
-          var hue = metric === 'comfort'
-            ? Math.round(195 - 50 * ratio)
-            : Math.max(6, Math.min(215, Math.round(215 - 205 * ratio)));
-          var noCls = rank <= 3 ? ' r' + rank : '';
-          var btxt = ttRankValText(it, metric);
-
-          html += '<article class="rank-card ttr-card' + (open ? ' open' : '') + '" data-key="' + esc(key) + '">' +
-            '<button type="button" class="rank-head ttr-head" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-              '<span class="rank-no' + noCls + '">' + rank + '</span>' +
-              '<span class="ttr-name">' + esc(it.route) + '번 · ' + esc(it.label) + '</span>' +
-              '<span class="ttr-val"><small>' + esc(meta.label) + '<span class="caret" aria-hidden="true">▾</span></small><b>' + esc(btxt) + '</b></span>' +
-              '<span class="ttr-info">' + ttRankInfoHtml(it, metric) + '</span>' +
-              ttRankBadgesHtml(it, metric) +
-              '<span class="ttr-bar" aria-hidden="true"><i style="width:' + pct.toFixed(1) + '%;background:linear-gradient(90deg,hsl(' + hue + ',82%,58%),hsl(' + hue + ',85%,46%))"></i></span>' +
-            '</button>' +
-            '<div class="rank-body ttr-body"' + (open ? '' : ' hidden') + '>' + ttRankDetailHtml(it, metric) + '</div>' +
-          '</article>';
-        });
-
-        $('ttRankList').innerHTML = html || '<div class="table-card"><p class="empty-msg">이 노선의 시간표 자료가 없습니다.</p></div>';
-
-        var dayLabel = day === 'weekday' ? '평일' : '공휴일';
-        var scopeLabel = tState.rankRoute === 'all' ? dayLabel + ' 전체' : tState.rankRoute + '번 노선';
-        $('ttRankSummary').innerHTML = '<b>' + scope.length + '</b>편 · ' + esc(scopeLabel) + ' · ' + esc(meta.order);
-        $('ttRankSummaryRight').innerHTML = scope.length ? '1위 <b>' + esc(ttRankValText(scope[0], metric)) + '</b>' : '';
-      }
-
-      $('ttMetricTabs').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-metric]');
-        if (!btn) return;
-        tState.metric = btn.getAttribute('data-metric');
-        var all = this.querySelectorAll('.tt-metric');
-        for (var i = 0; i < all.length; i++) {
-          var on = all[i] === btn;
-          all[i].classList.toggle('is-active', on);
-          all[i].setAttribute('aria-selected', on ? 'true' : 'false');
-        }
-        renderTimetableRank();
-      });
-
-      $('ttRankRouteChips').addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-rank-route]');
-        if (!btn) return;
-        tState.rankRoute = btn.getAttribute('data-rank-route');
-        renderTimetableRank();
-      });
-
-      $('ttRankList').addEventListener('click', function (e) {
-        var go = e.target.closest('button[data-goto-route]');
-        if (go) {
-          tState.route = go.getAttribute('data-goto-route');
-          tState.car = Number(go.getAttribute('data-goto-car')) || 0;
-          applyTtMode('list');
-          setTtHash('list');
-          renderTtRouteChips();
-          renderTimetable();
-          window.scrollTo(0, 0);
-          return;
-        }
-        var head = e.target.closest('.rank-head');
-        if (!head) return;
-        var card = head.closest('.rank-card');
-        var key = card.getAttribute('data-key');
-        var body = card.querySelector('.rank-body');
-        var willOpen = body.hidden;
-        body.hidden = !willOpen;
-        card.classList.toggle('open', willOpen);
-        head.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        tState.open[key] = willOpen;
       });
 
       /* =========================================================
@@ -7628,7 +6945,6 @@
       renderBrandSummary();
       renderTtRouteChips();
       renderTimetable();
-      renderTimetableRank();
       initDaemu();
       initRecords();
       initLive();
