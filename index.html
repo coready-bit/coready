@@ -148,8 +148,15 @@
       line-height: 1.1;
     }
 
-    .brand-title {
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       margin-top: 3px;
+      min-width: 0;
+    }
+
+    .brand-title {
       font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.035em;
@@ -157,6 +164,21 @@
       line-height: 1.2;
       white-space: nowrap;
     }
+
+    .visit-badge {
+      flex: 0 0 auto;
+      padding: 1px 7px 2px;
+      border: 1px solid rgba(31, 90, 51, .26);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      color: #1f5a33;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .visit-badge[hidden] { display: none; }
 
     .header-bar { position: relative; max-width: 480px; margin: 0 auto; }
 
@@ -208,6 +230,11 @@
         box-shadow: 0 5px 18px rgba(0, 0, 0, .4);
       }
       .driver-change-btn {
+        background: rgba(15, 23, 42, .55);
+        color: #bbf7d0;
+        border-color: rgba(187, 247, 208, .35);
+      }
+      .visit-badge {
         background: rgba(15, 23, 42, .55);
         color: #bbf7d0;
         border-color: rgba(187, 247, 208, .35);
@@ -3075,7 +3102,10 @@
             <img class="brand-logo" src="eulrowon-logo.png" alt="">
             <span class="brand-company">을로운수</span>
           </span>
-          <span class="brand-title" id="brandTitle">마이심복</span>
+          <span class="brand-title-row">
+            <span class="brand-title" id="brandTitle">마이심복</span>
+            <span class="visit-badge" id="visitBadge" hidden>방문 0회</span>
+          </span>
           <span class="brand-summary" id="brandSummary">오늘 · A조 · 배차 없음</span>
         </span>
         <img class="brand-bus" src="bus-banner.png" alt="94번 마이심복 버스">
@@ -3541,7 +3571,7 @@
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
-        if (id === 'home' && typeof refreshHomeBis === 'function' && bisGetKey() && findSelfRows().length) refreshHomeBis();
+        if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
         window.scrollTo(0, 0);
       }
       window.addEventListener('hashchange', renderView);
@@ -4538,11 +4568,11 @@
 
       /* =========================================================
          광주 BIS 실시간 연동 (apis.data.go.kr/6290000/gj_bis)
-         - 인증키는 브라우저 localStorage(gj_bis_service_key)에만 저장
-         - URL ?bisKey=... 로 들어오면 저장 후 주소창에서 즉시 제거
+         - Vercel 서버(mysim-api) /api/bis 중계로 조회 — 인증키는 서버 환경변수에만 있음
+         - 예전 ?bisKey=... 로 저장된 브라우저 키는 더 이상 쓰지 않음(주소창 정리만 유지)
          ========================================================= */
       var BIS_KEY_STORAGE = 'gj_bis_service_key';
-      var BIS_API_BASE = 'https://apis.data.go.kr/6290000/gj_bis/';
+      var BIS_PROXY_BASE = 'https://mysim-api.vercel.app/api/bis';
       var BIS_AUTO_SEC = 30;
       var FLEET_REF_YEAR = 2026;
 
@@ -4668,13 +4698,11 @@
         return /%[0-9A-Fa-f]{2}/.test(k) ? k : encodeURIComponent(k);
       }
       function bisApi(ep, params) {
-        var key = bisGetKey();
-        if (!key) return Promise.reject({ code: 'NO_KEY' });
-        var q = 'serviceKey=' + bisKeyParam() + '&type=json';
+        var q = 'ep=' + encodeURIComponent(ep);
         Object.keys(params || {}).forEach(function (k) {
           q += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
         });
-        return fetch(BIS_API_BASE + ep + '?' + q, { method: 'GET' }).then(function (r) {
+        return fetch(BIS_PROXY_BASE + '?' + q, { method: 'GET' }).then(function (r) {
           if (!r.ok) throw { code: 'HTTP', message: 'HTTP ' + r.status };
           return r.json();
         }).then(function (j) {
@@ -4873,8 +4901,9 @@
           '</div>';
       }
       function renderBisKeyBoxes() {
+        /* BIS는 서버 중계로 인증키 입력 없이 동작 — 키 입력 카드 없음 */
         var lb = $('liveKeyBox');
-        if (lb) lb.innerHTML = bisKeyCardHtml('liveBisKeyInput');
+        if (lb) lb.innerHTML = '';
         var nb = $('nbCard');
         if (nb) renderNeighbors();
       }
@@ -4892,7 +4921,7 @@
       }
       function renderLiveBars() {
         var el = $('liveBisBar');
-        if (el) el.innerHTML = bisGetKey() ? bisBarHtml() : '';
+        if (el) el.innerHTML = bisBarHtml();
       }
 
       /* =========================================================
@@ -4917,10 +4946,6 @@
         var lines = (bisState.lines && bisState.lines.length) ? bisState.lines : null;
         var opts = [];
         if (!lines) {
-          if (!bisGetKey()) {
-            sel.innerHTML = '<option value="">인증키를 저장하면 전체 광주 노선을 검색할 수 있습니다</option>';
-            return;
-          }
           lines = EUL_LINES.map(function (e) {
             return { LINE_ID: e.lineId, LINE_NAME: e.label + (e.sub ? '(' + e.sub + '방면)' : ''), DIR_UP_NAME: '', DIR_DOWN_NAME: '' };
           });
@@ -5065,10 +5090,6 @@
       function renderLiveContent() {
         var box = $('liveContent');
         if (!box) return;
-        if (!bisGetKey()) {
-          box.innerHTML = '<div class="live-empty">BIS 인증키를 저장하면 노선별 실시간 버스 위치를 볼 수 있습니다.</div>';
-          return;
-        }
         var lid = Number(liveState.lineKey);
         if (!lid) { box.innerHTML = '<div class="live-empty">노선을 선택해 주세요.</div>'; return; }
         if (liveState.loadingLine === lid && !bisState.locations[lid]) {
@@ -5180,14 +5201,11 @@
         box.innerHTML = html;
       }
       function renderLiveTab() {
-        var kb = $('liveKeyBox');
-        if (kb) kb.innerHTML = bisKeyCardHtml('liveBisKeyInput');
         renderLiveEulChips();
         renderLiveBars();
         renderLiveLineOptions();
         if (!liveState.lineKey) liveState.lineKey = '218';
         renderLiveContent();
-        if (!bisGetKey()) return;
         bisLoadLines().then(function () {
           if (currentId() === 'live') { renderLiveLineOptions(); renderLiveContent(); }
         }).catch(function (e) {
@@ -5198,7 +5216,6 @@
       }
       function loadLiveLine(lineId) {
         var lid = Number(lineId);
-        if (!bisGetKey()) return;
         liveState.loadingLine = lid;
         liveState.error = '';
         if (!bisState.locations[lid]) renderLiveContent();
@@ -5774,7 +5791,7 @@
 
       function renderNeighbors() {
         var box = $('nbCard');
-        var hasKey = !!bisGetKey();
+        var hasKey = true; /* Vercel /api/bis 중계 — 인증키 입력 없이 항상 조회 가능 */
         var todayRunning = selfTodayRunning();
         var todayIso = homeTodayIso();
         var basis = null;
@@ -5900,7 +5917,7 @@
 
       function refreshHomeBis() {
         var mine = findSelfRows();
-        if (!mine.length || !selfTodayRunning() || !bisGetKey()) { renderNeighbors(); return; }
+        if (!mine.length || !selfTodayRunning()) { renderNeighbors(); return; }
         var routes = [];
         mine.forEach(function (m) { if (routes.indexOf(m.route) < 0) routes.push(m.route); });
         bisState.error = '';
@@ -6010,12 +6027,11 @@
         if (autoBtn) {
           bisState.auto = !bisState.auto;
           var bars = document.querySelectorAll('.bis-bar');
-          for (var i = 0; i < bars.length; i++) bars[i].innerHTML = bisGetKey() ? bisBarHtml() : '';
+          for (var i = 0; i < bars.length; i++) bars[i].innerHTML = bisBarHtml();
           return;
         }
         var refBtn = t.closest('[data-bis-refresh]');
         if (refBtn) {
-          if (!bisGetKey()) return;
           if (currentId() === 'live') { loadLiveLine(liveState.lineKey); }
           else { refreshHomeBis(); }
           return;
@@ -6027,7 +6043,7 @@
           renderLiveEulChips();
           renderLiveLineOptions();
           renderLiveContent();
-          if (bisGetKey()) loadLiveLine(liveState.lineKey);
+          loadLiveLine(liveState.lineKey);
           return;
         }
       });
@@ -6053,11 +6069,11 @@
             liveState.error = '';
             renderLiveEulChips();
             renderLiveContent();
-            if (bisGetKey()) loadLiveLine(liveState.lineKey);
+            loadLiveLine(liveState.lineKey);
           });
         }
         setInterval(function () {
-          if (!bisState.auto || !bisGetKey()) return;
+          if (!bisState.auto) return;
           var v = currentId();
           if (v === 'live') {
             if (liveState.lineKey && !liveState.loadingLine) loadLiveLine(liveState.lineKey);
@@ -7151,6 +7167,36 @@
       function renderBrandTitle() {
         var el = $('brandTitle');
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
+        renderVisitBadge();
+      }
+
+      /* ── 방문 횟수 (Vercel 서버 · Upstash Redis 누적) ── */
+      var VISIT_API = 'https://mysim-api.vercel.app/api/visit';
+      var visitState = { name: '', count: null };
+      function renderVisitBadge() {
+        var el = $('visitBadge');
+        if (!el) return;
+        if (!SELF_NAME || visitState.name !== SELF_NAME || visitState.count == null) { el.hidden = true; return; }
+        el.hidden = false;
+        el.textContent = '방문 ' + Number(visitState.count).toLocaleString('ko-KR') + '회';
+      }
+      function visitSessionKey(name) { return 'mysim_visit_sent:' + name; }
+      function refreshVisit() {
+        var name = SELF_NAME || '';
+        if (!name) { renderVisitBadge(); return; }
+        if (visitState.name !== name) { visitState.name = name; visitState.count = null; }
+        renderVisitBadge();
+        var sent = false;
+        try { sent = sessionStorage.getItem(visitSessionKey(name)) === '1'; } catch (e) {}
+        var url = VISIT_API + '?name=' + encodeURIComponent(name);
+        fetch(url, { method: sent ? 'GET' : 'POST' }).then(function (r) {
+          return r.ok ? r.json() : null;
+        }).then(function (j) {
+          if (!j || !j.ok || visitState.name !== name) return;
+          visitState.count = Number(j.count) || 0;
+          if (!sent) { try { sessionStorage.setItem(visitSessionKey(name), '1'); } catch (e) {} }
+          renderVisitBadge();
+        }).catch(function () {});
       }
 
       /* =========================================================
@@ -7275,6 +7321,7 @@
         wcStore = wcLoadStore();
         wcMapsCache = null;
         renderBrandTitle();
+        refreshVisit();
         initDispatch();
         renderTodayCard();
         renderLeadsCard();
@@ -7293,6 +7340,7 @@
 
       function applyDriver() {
         renderBrandTitle();
+        refreshVisit();
         wcStore = wcLoadStore();
         wcMapsCache = null;
         wcState.month = '';
@@ -7320,7 +7368,7 @@
         if (lpInited) lpResetForDriver();
         if (currentId() === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
-        if (currentId() === 'home' && typeof refreshHomeBis === 'function' && bisGetKey() && findSelfRows().length) refreshHomeBis();
+        if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
       }
 
       /* ── 초기화 ─────────────────────────── */
