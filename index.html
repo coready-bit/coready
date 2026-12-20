@@ -378,80 +378,6 @@
       color: var(--sub);
     }
 
-    .today-daemu {
-      margin-top: 12px;
-      padding: 11px 12px 10px;
-      border-radius: 16px;
-      background: var(--daemu-soft);
-      border: 1px solid var(--line);
-    }
-
-    .today-daemu-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px 8px;
-      flex-wrap: wrap;
-    }
-
-    .today-daemu-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--daemu);
-      letter-spacing: .01em;
-    }
-
-    .today-daemu-range {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--sub);
-    }
-
-    .today-daemu-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 7px;
-    }
-
-    .today-daemu-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-    }
-
-    .today-daemu-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--sub);
-    }
-
-    .today-daemu-value {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      line-height: 1.25;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .today-daemu-value small {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--sub);
-      margin-left: 1px;
-    }
-
-    .today-daemu-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .today-actions {
       display: flex;
       flex-wrap: wrap;
@@ -656,21 +582,6 @@
       color: var(--sub);
       opacity: .8;
     }
-
-    .nb-empty-msg {
-      margin: 0;
-      padding: 12px 12px 13px;
-      border-radius: 14px;
-      background: var(--row-alt);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--sub);
-      line-height: 1.6;
-      text-align: center;
-      word-break: keep-all;
-    }
-
-    .nb-empty-msg b { color: var(--text); font-weight: 800; }
 
     /* ── 메뉴 화면 공통 ─────────────────────── */
     .view { animation: view-in .18s ease-out both; }
@@ -3413,34 +3324,8 @@
         return Number(p[1]) + '/' + Number(p[2]) + '(' + WD_KO[d.getDay()] + ')';
       }
 
-      function kDateDot(iso) {
-        if (!iso) return '';
-        var p = iso.split('-');
-        return p[0] + '.' + Number(p[1]) + '.' + Number(p[2]);
-      }
-
-      function findSelfDaemu() {
-        for (var i = 0; i < DAEMU.drivers.length; i++) {
-          if (DAEMU.drivers[i].n === SELF_NAME) return DAEMU.drivers[i];
-        }
-        return null;
-      }
-
       function findSelfRows() {
         return dRows.filter(function (r) { return r.driver === SELF_NAME; });
-      }
-
-      function latestDaemuTrip(driver) {
-        var latest = null;
-        if (!driver) return null;
-        driver.routes.forEach(function (rt) {
-          rt.tps.forEach(function (tp) {
-            if (!latest || tp.r > latest.iso) {
-              latest = { iso: tp.r, route: rt.r, trip: tp.t };
-            }
-          });
-        });
-        return latest;
       }
 
       function renderTodayCard() {
@@ -3484,31 +3369,6 @@
           html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(DISPATCH.team) + ') 배정된 노선 없음</p>';
           html += '<p class="today-note">오늘 배차표에 고정 · 대무 배정이 없습니다.' +
             (DISPATCH.rosterA.indexOf(SELF_NAME) >= 0 ? ' ' + esc(DISPATCH.team) + ' 명단에 포함되어 있습니다.' : '') + '</p>';
-
-          var drv = findSelfDaemu();
-          if (drv) {
-            var last = latestDaemuTrip(drv);
-            var recentText = last ? kDateShort(last.iso) : (drv.recent ? kDateShort(drv.recent) : '—');
-            var recentSub = last ? (last.route + '번 ' + last.trip + '편') : (drv.note || '기록 없음');
-            html += '<div class="today-daemu">' +
-              '<div class="today-daemu-head">' +
-                '<span class="today-daemu-title">대무누적</span>' +
-                '<span class="today-daemu-range">' + esc(kDateDot(DAEMU.range[0])) + ' ~ ' + esc(kDateDot(DAEMU.range[1])) + ' 기준</span>' +
-              '</div>' +
-              '<div class="today-daemu-grid">' +
-                '<div class="today-daemu-cell">' +
-                  '<span class="today-daemu-label">최근 배차일</span>' +
-                  '<span class="today-daemu-value">' + esc(recentText) + '</span>' +
-                  '<span class="today-daemu-sub">' + esc(recentSub) + '</span>' +
-                '</div>' +
-                '<div class="today-daemu-cell">' +
-                  '<span class="today-daemu-label">누적 편수</span>' +
-                  '<span class="today-daemu-value">' + drv.total + '<small>편</small></span>' +
-                  '<span class="today-daemu-sub">' + drv.routes.length + '개 노선</span>' +
-                '</div>' +
-              '</div>' +
-            '</div>';
-          }
         }
 
         card.innerHTML = html;
@@ -3517,20 +3377,20 @@
       function renderNeighbors() {
         var box = $('nbCard');
         var mine = findSelfRows();
+
+        if (!mine.length) {
+          box.innerHTML = '';
+          box.hidden = true;
+          return;
+        }
+
+        box.hidden = false;
         var html = '<div class="nb-head">' +
           '<h2 class="nb-title">앞차 · 뒷차</h2>' +
           '<span class="nb-sub">' + (mine.length === 1
             ? esc(mine[0].route) + '번 노선 · ' + esc(mine[0].trip) + '편 기준'
             : '같은 노선 배차 순서') + '</span>' +
           '</div>';
-
-        if (!mine.length) {
-          html += '<p class="nb-empty-msg">오늘은 <b>' + esc(SELF_NAME) + '</b> 배정이 없어<br>' +
-            '앞앞차 · 앞차 · 내정보 · 뒷차 · 뒷뒷차 정보를 표시할 수 없습니다.<br>' +
-            '배차가 있는 날에는 같은 노선의 앞뒤 배차가 여기에 표시됩니다.</p>';
-          box.innerHTML = html;
-          return;
-        }
 
         var slots = [
           { label: '앞앞차', offset: -2 },
