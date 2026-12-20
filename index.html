@@ -2521,8 +2521,9 @@
 
     /* ══ 홈: 내 편수 전체 시간표·진행률 ══ */
     .my-sched {
-      margin-top: 10px; padding: 12px 12px 10px;
-      border-radius: 16px; border: 1px solid var(--line); background: var(--card);
+      margin-bottom: 14px; padding: 13px 16px 12px;
+      border-radius: 24px; border: 1px solid var(--line); background: var(--card);
+      box-shadow: var(--shadow-sm);
     }
     .my-sched-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
     .my-sched-title { font-size: 12.5px; font-weight: 800; color: var(--text); }
@@ -2799,6 +2800,7 @@
 
       <article class="today-card" id="todayCard" aria-label="오늘의 이대연 배차"></article>
       <section class="lead-card" id="leadCard" aria-label="조장 · 당직 정보"></section>
+      <div id="schedCard"></div>
       <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
     </section>
 
@@ -5357,6 +5359,7 @@
         var todayEndMin = mine.length ? selfTodayEndMin(mine) : null;
         var todayRunning = mine.length > 0 && (todayEndMin == null || nowMinutes() <= todayEndMin);
         var html = '';
+        var schedHtml = '';
 
         html += '<div class="today-top">' +
           '<h2 class="today-kicker">오늘의 배차</h2>' +
@@ -5411,7 +5414,7 @@
             });
             html += '</div>';
           }
-          html += myScheduleHtml(nx.route, nx.trip, DISPATCH.date, nx.car, true);
+          schedHtml = myScheduleHtml(nx.route, nx.trip, DISPATCH.date, nx.car, true);
         } else {
           card.classList.add('is-off');
           if (mine.length) {
@@ -5439,7 +5442,7 @@
               '<div class="next-veh">차량정보 · ' + vehicleHtml(ur.car) + '</div>' +
               (latest ? '<div class="next-ref">최근 배차 · ' + esc(kDateShort(latest.date)) + ' ' + esc(latest.row.route) + '번 ' + esc(latest.row.trip) + '편</div>' : '') +
               '</a>';
-            html += myScheduleHtml(ur.route, ur.trip, upcoming.date, ur.car, false);
+            schedHtml = myScheduleHtml(ur.route, ur.trip, upcoming.date, ur.car, false);
           } else {
             html += '<div class="next-box">' +
               '<div class="next-kicker">내 다음 배차<span>' + esc(dateShort) + ' · ' + esc(DISPATCH.team) + '</span></div>' +
@@ -5461,6 +5464,8 @@
         }
 
         card.innerHTML = html;
+        var sched = $('schedCard');
+        if (sched) sched.innerHTML = schedHtml;
       }
 
       function neighborBisHtml(slot, target, bus, meBus, ctx) {
