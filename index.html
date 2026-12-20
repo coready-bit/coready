@@ -4813,7 +4813,6 @@
         if (!has) {
           return '<div class="bis-key-card" data-bis-key-card>' +
             '<p class="bis-key-title">🔑 BIS 인증키 저장</p>' +
-            '<p class="bis-key-desc">공공데이터포털 인증키(serviceKey)를 한 번만 붙여넣으면 이 브라우저에만 저장됩니다. (코드·서버에 저장하지 않음)</p>' +
             '<div class="bis-key-form">' +
               '<input type="password" class="bis-key-input" id="' + inputId + '" placeholder="인증키(serviceKey) 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="BIS 인증키">' +
               '<button type="button" class="bis-key-btn" data-bis-save="' + inputId + '">저장</button>' +
@@ -5697,7 +5696,6 @@
         ];
         var html = '<div class="nb-head">' +
           '<h2 class="nb-title">🛡️ 조장 · 당직</h2>' +
-          '<span class="nb-sub">' + esc(kDateShort(todayIso)) + ' 기준</span>' +
           '</div>' +
           '<div class="lead-list">';
         rows.forEach(function (r) {
