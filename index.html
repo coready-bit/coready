@@ -2947,6 +2947,10 @@
       display: block; margin-top: 2px; font-size: 9.5px; font-weight: 700; color: var(--sub);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .wc-metric:last-child .wc-m-sub {
+      white-space: normal; overflow: visible; text-overflow: clip;
+      line-height: 1.25; word-break: keep-all;
+    }
     .wc-progress {
       height: 8px; border-radius: 999px; background: var(--row-alt);
       border: 1px solid var(--line); overflow: hidden;
