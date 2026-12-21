@@ -3153,7 +3153,7 @@
       background: linear-gradient(90deg, var(--early), #fb923c);
     }
     .early-sum-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .early-sum-top .sheet-kicker { color: var(--early); }
+    .early-sum-top .sheet-kicker { color: var(--early); white-space: nowrap; }
     .early-badge {
       flex: 0 0 auto; display: inline-flex; align-items: center;
       padding: 4px 10px; border-radius: 999px; background: var(--early); color: #fff;
@@ -3204,6 +3204,7 @@
     }
     .early-sec-title { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
     .early-sec-meta { font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .early-sec-meta .early-sec-now { font-weight: 800; color: var(--text); }
     button.early-sec-head { cursor: pointer; touch-action: manipulation; }
     button.early-sec-head:active .early-sec-title { opacity: .7; }
     .early-list { display: flex; flex-direction: column; gap: 7px; }
@@ -7660,11 +7661,6 @@
         };
         var logDep = logItems.filter(function (it) { return it.type === 'depart'; }).sort(earlyLogCmp);
         var logArr = logItems.filter(function (it) { return it.type !== 'depart'; }).sort(earlyLogCmp);
-        var earlyUnion = {};
-        depList.forEach(function (it) { earlyUnion[it.roundKey] = 1; });
-        arrList.forEach(function (it) { earlyUnion[it.roundKey] = 1; });
-        var earlyCount = Object.keys(earlyUnion).length;
-
         var scanning = earlyState.scanning;
         var scanned = earlyState.scannedOnce;
         var stampText = earlyState.lastScan ? earlyStamp(earlyState.lastScan) + ' 기준' : '실시간 확인 중';
@@ -7672,15 +7668,15 @@
 
         html += '<div class="card early-summary">' +
           '<div class="early-sum-top">' +
-            '<span class="sheet-kicker">⏱️ 을로운수 BIS 조기출발·조기도착 감시</span>' +
-            '<span class="early-badge' + (earlyCount ? '' : ' is-zero') + '">조기 ' + earlyCount + '대</span>' +
+            '<span class="sheet-kicker">⏱️ 조기출발·조기도착 감시</span>' +
+            '<span class="early-badge' + (logItems.length ? '' : ' is-zero') + '">오늘 누적 ' + logItems.length + '건</span>' +
           '</div>' +
           '<div class="early-sub">' + esc(stampText) + ' · ' + EARLY_SEC + '초 간격 자동 확인</div>' +
           '<div class="early-counts">' +
-            '<div class="early-count is-dep"><span>조기출발</span><b>' + depList.length + '<small>대</small></b></div>' +
-            '<div class="early-count is-early"><span>조기도착</span><b>' + arrList.length + '<small>대</small></b></div>' +
-            '<div class="early-count is-ontime"><span>정착</span><b>' + ontimeList.length + '<small>대</small></b></div>' +
-            '<div class="early-count is-late"><span>연착</span><b>' + lateList.length + '<small>대</small></b></div>' +
+            '<div class="early-count is-dep"><span>누적 조기출발</span><b>' + logDep.length + '<small>건</small></b></div>' +
+            '<div class="early-count is-early"><span>누적 조기도착</span><b>' + logArr.length + '<small>건</small></b></div>' +
+            '<div class="early-count is-ontime"><span>현재 정착</span><b>' + ontimeList.length + '<small>대</small></b></div>' +
+            '<div class="early-count is-late"><span>현재 연착</span><b>' + lateList.length + '<small>대</small></b></div>' +
           '</div>' +
           '<button type="button" class="early-refresh-btn" data-early-refresh' + (scanning ? ' disabled' : '') + '>' +
             (scanning ? '<span class="early-spin" aria-hidden="true"></span>확인 중…' : '지금 다시 확인') +
@@ -7712,7 +7708,7 @@
 
         /* 섹션 2 — 조기출발 감지 차량 */
         html += '<section class="early-sec" aria-label="조기출발 감지 차량">' +
-          '<div class="early-sec-head"><h3 class="early-sec-title">조기출발 감지 차량</h3><span class="early-sec-meta">시간표 출발 &gt; BIS 출발</span></div>';
+          '<div class="early-sec-head"><h3 class="early-sec-title">조기출발 감지 차량</h3><span class="early-sec-meta"><b class="early-sec-now">현재 ' + depList.length + '대</b> · 시간표 출발 &gt; BIS 출발</span></div>';
         if (!scanned && scanning) html += '<div class="early-empty">' + EUL_LINES.length + '개 노선 실시간 위치를 확인하는 중…</div>';
         else if (!depList.length) html += '<div class="early-empty">현재 조기출발 감지 차량이 없습니다.</div>';
         else html += '<div class="early-list">' + depList.map(function (it) { return earlyCardHtml(it, 'depart'); }).join('') + '</div>';
@@ -7720,7 +7716,7 @@
 
         /* 섹션 3 — 조기도착 예정 차량 */
         html += '<section class="early-sec" aria-label="조기도착 예정 차량">' +
-          '<div class="early-sec-head"><h3 class="early-sec-title">조기도착 예정 차량</h3><span class="early-sec-meta">시간표 도착 &gt; BIS 도착</span></div>';
+          '<div class="early-sec-head"><h3 class="early-sec-title">조기도착 예정 차량</h3><span class="early-sec-meta"><b class="early-sec-now">현재 ' + arrList.length + '대</b> · 시간표 도착 &gt; BIS 도착</span></div>';
         if (!scanned && scanning) html += '<div class="early-empty">' + EUL_LINES.length + '개 노선 실시간 위치를 확인하는 중…</div>';
         else if (!arrList.length) html += '<div class="early-empty">현재 조기 도착 예정 차량이 없습니다.</div>';
         else html += '<div class="early-list">' + arrList.map(function (it) { return earlyCardHtml(it, 'early'); }).join('') + '</div>';
