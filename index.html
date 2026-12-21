@@ -3378,6 +3378,78 @@
     .msg-del-btn:active { transform: scale(.96); }
     .msg-empty { margin: 0; padding: 9px 11px; border-radius: 13px; background: var(--row-alt); border: 1px dashed var(--line); font-size: 12px; font-weight: 800; color: var(--sub); }
 
+    /* ══ 식단표 탭 ══ */
+    .ml-range { margin: 0 2px 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--sub); }
+    .ml-range b { color: var(--text); font-weight: 800; }
+    .ml-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-top: 7px; margin-bottom: 10px; }
+    .ml-day {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      min-height: 52px; padding: 6px 0 5px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: var(--shadow-sm); color: var(--text); font-family: inherit; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .1s ease;
+    }
+    .ml-day:active { transform: scale(.95); }
+    .ml-day-wd { font-size: 12.5px; font-weight: 800; line-height: 1.15; }
+    .ml-day-md { font-size: 10px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ml-day.is-sun .ml-day-wd { color: #dc2626; }
+    .ml-day.is-sat .ml-day-wd { color: #2563eb; }
+    .ml-day.is-selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: none; }
+    .ml-day.is-selected .ml-day-md { color: var(--text); }
+    .ml-day-today {
+      position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+      padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff;
+      font-size: 8.5px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ml-day.is-sun .ml-day-wd { color: #fca5a5; }
+      .ml-day.is-sat .ml-day-wd { color: #93c5fd; }
+    }
+    .ml-card { padding: 13px 13px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .ml-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ml-date { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+    .ml-date small { margin-left: 2px; font-size: 13px; font-weight: 800; color: var(--sub); }
+    .ml-badges { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .ml-badge { padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+    .ml-badge.is-today { background: var(--accent); color: #fff; }
+    .ml-badge.is-tomorrow { background: var(--daemu-soft); color: var(--daemu); }
+    .ml-badge.is-tag { background: var(--warn-soft); color: var(--warn); }
+    .ml-meal { padding: 9px 10px 10px; border-radius: 14px; background: var(--row-alt); border: 1px solid var(--line); }
+    .ml-meal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .ml-meal-ico { font-size: 14px; line-height: 1; }
+    .ml-meal-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.45; }
+    .ml-meal-tag.is-b { background: var(--warn-soft); color: var(--warn); }
+    .ml-meal-tag.is-l { background: var(--accent-soft); color: var(--accent); }
+    .ml-meal-tag.is-d { background: var(--daemu-soft); color: var(--daemu); }
+    .ml-items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+    .ml-item {
+      max-width: 100%; padding: 5px 9px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+      font-size: 12.5px; font-weight: 700; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .ml-item.is-main { background: var(--accent-soft); border-color: transparent; font-weight: 800; }
+    .ml-week-toggle {
+      width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+      font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text); cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .ml-week-toggle:active { transform: scale(.99); }
+    .ml-week-toggle .ml-chev { font-size: 12px; color: var(--sub); transition: transform .15s ease; }
+    .ml-week-sub { font-weight: 700; color: var(--sub); }
+    .ml-week-toggle.is-open .ml-chev { transform: rotate(180deg); }
+    .ml-week { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .ml-wk { padding: 10px 11px 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .ml-wk.is-selected { border-color: var(--accent); }
+    .ml-wk-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .ml-wk-date { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+    .ml-wk-date small { margin-left: 2px; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .ml-wk-rows { display: flex; flex-direction: column; gap: 5px; }
+    .ml-wk-row { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 6px; align-items: start; }
+    .ml-wk-lab { display: inline-flex; justify-content: center; padding: 2px 0; border-radius: 8px; font-size: 10.5px; font-weight: 800; line-height: 1.5; }
+    .ml-wk-lab.is-b { background: var(--warn-soft); color: var(--warn); }
+    .ml-wk-lab.is-l { background: var(--accent-soft); color: var(--accent); }
+    .ml-wk-lab.is-d { background: var(--daemu-soft); color: var(--daemu); }
+    .ml-wk-text { font-size: 12px; font-weight: 600; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -3796,12 +3868,10 @@
     <section class="view" id="meal" data-title="식단표" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">식단표</h2>
+        <h2 class="view-title">🍱 식단표</h2>
         <span aria-hidden="true"></span>
       </div>
-      <div class="view-content" data-content>
-        <p class="view-placeholder">준비 중</p>
-      </div>
+      <div id="mealContent"></div>
     </section>
 
     <!-- 일지출력 (친절·안전 운행 일지) -->
@@ -4059,6 +4129,71 @@
     "3574": "CNG"
   }
 };
+      var MEAL = {
+  "title": "주간메뉴표",
+  "range": "12. 21. ~ 12. 27.",
+  "weekStart": "2026-12-21",
+  "weekEnd": "2026-12-27",
+  "note": "※ 식단은 시장 구매 사정상 변경될 수 있습니다.",
+  "days": [
+    {
+      "date": "2026-12-21",
+      "weekday": "월",
+      "tag": "",
+      "breakfast": ["밥(크림스프/계란)", "콩나물국", "감자채햄볶음", "잔멸치볶음", "쌈다시마/초장", "배추김치"],
+      "lunch": ["현미밥", "조갯살미역국", "캔꽁치무조림", "생쪽파겉절이", "콩나물", "배추김치"],
+      "dinner": ["현미밥", "무·버섯청국장", "제육김치볶음", "온두부/양념장", "무장아찌", "배추김치"]
+    },
+    {
+      "date": "2026-12-22",
+      "weekday": "화",
+      "tag": "동지",
+      "breakfast": ["밥(송능/계란)", "북어무채국", "고기마파두부", "청경채나물", "양배추딸기드레싱", "배추김치"],
+      "lunch": ["보리혼합밥", "동지새알팥죽", "무생채지", "시금치나물", "나물류", "배추김치"],
+      "dinner": ["보리혼합밥", "조갯살미역국", "떡갈비/소스", "부추겉절이", "콩나물", "배추김치"]
+    },
+    {
+      "date": "2026-12-23",
+      "weekday": "수",
+      "tag": "",
+      "breakfast": ["밥(양송이스프)", "시래기된장국", "계란야채찜", "김구이/간장", "깻잎장아찌", "배추김치"],
+      "lunch": ["흑미밥", "콩나물국", "제육양념볶음", "상추/마늘/고추", "감자마요샐러드", "배추김치"],
+      "dinner": ["흑미밥", "시래기된장국", "두부양념조림", "청경채나물", "쌈다시마/초장", "배추김치"]
+    },
+    {
+      "date": "2026-12-24",
+      "weekday": "목",
+      "tag": "",
+      "breakfast": ["밥(…/계란)", "조갯살미역국", "건새우무조림", "상추/부추겉절이", "나물류", "배추김치"],
+      "lunch": ["현미밥", "무·버섯청국장", "코다리강정", "오이부추무침", "참나물", "배추김치"],
+      "dinner": ["현미밥", "시래기된장국", "분홍소세지부침", "숙주나물", "깻잎장아찌", "배추김치"]
+    },
+    {
+      "date": "2026-12-25",
+      "weekday": "금",
+      "tag": "",
+      "breakfast": ["밥(크림스프/계란)", "북어무채국", "미역줄기볶음", "제육메추리알장조림", "무생채지", "배추김치"],
+      "lunch": ["군대리아(햄버거)/백미", "김치콩나물국/사과주스", "패티/치즈/계란", "양배추사우전샐러드", "나물류", "배추김치"],
+      "dinner": ["보리혼합밥", "시래기된장국", "닭매운찜", "나물류", "상추/부추겉절이", "배추김치"]
+    },
+    {
+      "date": "2026-12-26",
+      "weekday": "토",
+      "tag": "",
+      "breakfast": ["밥(송능/계란)", "김치청국장", "버섯야채볶음", "김구이/간장", "콩나물", "배추김치"],
+      "lunch": ["백미", "육개장", "깍두기", "도토리묵/양념장", "시금치나물", "배추김치"],
+      "dinner": ["백미", "홍합살미역국", "고등어무조림", "콩나물", "감자채햄볶음", "배추김치"]
+    },
+    {
+      "date": "2026-12-27",
+      "weekday": "일",
+      "tag": "",
+      "breakfast": ["백미(양송이스프/계란)", "시래기된장국", "비엔나굴소스볶음", "계란스크램블", "참나물", "배추김치"],
+      "lunch": ["백미", "소고기떡국", "시금치나물", "무생채지", "단무지무침", "배추김치"],
+      "dinner": ["백미", "참치캔김치찌개", "땅콩/콩조림", "나물류", "깻잎장아찌", "배추김치"]
+    }
+  ]
+};
 
       /* ── 공통 유틸 ──────────────────────── */
       function $(id) { return document.getElementById(id); }
@@ -4136,6 +4271,7 @@
         if (id === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (id === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
+        if (id === 'meal' && typeof renderMealTab === 'function') renderMealTab();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (id === 'home' && !isAdmin() && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
@@ -7687,6 +7823,142 @@
       }
 
       /* =========================================================
+         식단표: 주간메뉴표 (선택한 날의 조식·중식·석식)
+         ========================================================= */
+      var MEAL_DAYS = (MEAL && MEAL.days) ? MEAL.days : [];
+      var mlState = { selected: '', weeklyOpen: false, inited: false };
+
+      function mlPad2(n) { return (n < 10 ? '0' : '') + n; }
+      function mlTodayIso() {
+        var d = new Date();
+        return d.getFullYear() + '-' + mlPad2(d.getMonth() + 1) + '-' + mlPad2(d.getDate());
+      }
+      function mlAddDays(iso, delta) {
+        var p = String(iso).split('-');
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta);
+        return d.getFullYear() + '-' + mlPad2(d.getMonth() + 1) + '-' + mlPad2(d.getDate());
+      }
+      function mlFind(iso) {
+        for (var i = 0; i < MEAL_DAYS.length; i++) if (MEAL_DAYS[i].date === iso) return MEAL_DAYS[i];
+        return null;
+      }
+      function mlDefaultIso() {
+        var today = mlTodayIso();
+        if (mlFind(today)) return today;
+        return MEAL_DAYS.length ? MEAL_DAYS[0].date : '';
+      }
+      function mlParts(iso) {
+        var p = String(iso).split('-');
+        return { m: Number(p[1]), d: Number(p[2]), md: Number(p[1]) + '/' + Number(p[2]) };
+      }
+      var ML_MEALS = [
+        { key: 'breakfast', name: '조식', ico: '🌅', cls: 'is-b' },
+        { key: 'lunch', name: '중식', ico: '☀️', cls: 'is-l' },
+        { key: 'dinner', name: '석식', ico: '🌙', cls: 'is-d' }
+      ];
+      function mlBadgesHtml(day, today) {
+        var out = '';
+        if (day.date === today) out += '<span class="ml-badge is-today">오늘</span>';
+        else if (day.date === mlAddDays(today, 1)) out += '<span class="ml-badge is-tomorrow">내일</span>';
+        if (day.tag) out += '<span class="ml-badge is-tag">' + esc(day.tag) + '</span>';
+        return out ? '<span class="ml-badges">' + out + '</span>' : '';
+      }
+      function mlItemsHtml(list) {
+        var arr = list || [];
+        var out = '';
+        for (var i = 0; i < arr.length; i++) {
+          out += '<li class="ml-item' + (i === 0 ? ' is-main' : '') + '">' + esc(arr[i]) + '</li>';
+        }
+        return out;
+      }
+      function mlDayChipHtml(day, today, selected) {
+        var p = mlParts(day.date);
+        var wd = day.weekday || '';
+        var cls = 'ml-day' + (wd === '일' ? ' is-sun' : (wd === '토' ? ' is-sat' : '')) + (day.date === selected ? ' is-selected' : '');
+        var aria = p.m + '월 ' + p.d + '일 ' + wd + '요일' + (day.date === today ? ' (오늘)' : '') + (day.tag ? ' · ' + day.tag : '');
+        return '<button type="button" class="' + cls + '" data-meal-day="' + esc(day.date) + '" aria-pressed="' + (day.date === selected ? 'true' : 'false') + '" aria-label="' + esc(aria) + '">' +
+          (day.date === today ? '<span class="ml-day-today">오늘</span>' : '') +
+          '<span class="ml-day-wd">' + esc(wd) + '</span>' +
+          '<span class="ml-day-md">' + esc(p.md) + '</span>' +
+        '</button>';
+      }
+      function mlTodayCardHtml(day, today) {
+        var p = mlParts(day.date);
+        var html = '<section class="card ml-card" aria-label="' + esc(p.m + '월 ' + p.d + '일 ' + (day.weekday || '') + '요일 식단') + '">';
+        html += '<div class="ml-head"><div class="ml-date">' + p.m + '월 ' + p.d + '일<small>(' + esc(day.weekday || '') + ')</small></div>' + mlBadgesHtml(day, today) + '</div>';
+        for (var i = 0; i < ML_MEALS.length; i++) {
+          var m = ML_MEALS[i];
+          html += '<div class="ml-meal">' +
+            '<div class="ml-meal-head"><span class="ml-meal-ico" aria-hidden="true">' + m.ico + '</span><span class="ml-meal-tag ' + m.cls + '">' + m.name + '</span></div>' +
+            '<ul class="ml-items">' + mlItemsHtml(day[m.key]) + '</ul>' +
+          '</div>';
+        }
+        html += '</section>';
+        return html;
+      }
+      function mlWeekHtml(selected, today) {
+        var html = '<div class="ml-week" aria-label="주간 전체 식단">';
+        for (var i = 0; i < MEAL_DAYS.length; i++) {
+          var day = MEAL_DAYS[i];
+          var p = mlParts(day.date);
+          html += '<article class="ml-wk' + (day.date === selected ? ' is-selected' : '') + '">' +
+            '<div class="ml-wk-head"><span class="ml-wk-date">' + p.m + '/' + p.d + '<small>(' + esc(day.weekday || '') + ')</small></span>' + mlBadgesHtml(day, today) + '</div>' +
+            '<div class="ml-wk-rows">';
+          for (var j = 0; j < ML_MEALS.length; j++) {
+            var m = ML_MEALS[j];
+            var items = day[m.key] || [];
+            html += '<div class="ml-wk-row"><span class="ml-wk-lab ' + m.cls + '">' + m.name + '</span><span class="ml-wk-text">' + esc(items.join(' · ')) + '</span></div>';
+          }
+          html += '</div></article>';
+        }
+        html += '</div>';
+        return html;
+      }
+      function renderMealTab() {
+        var box = $('mealContent');
+        if (!box) return;
+        if (!MEAL_DAYS.length) {
+          box.innerHTML = '<div class="wx-state">식단 데이터가 없습니다.</div>';
+          return;
+        }
+        var today = mlTodayIso();
+        if (!mlState.selected || !mlFind(mlState.selected)) mlState.selected = mlDefaultIso();
+        var selected = mlState.selected;
+        var day = mlFind(selected) || MEAL_DAYS[0];
+        var html = '';
+        html += '<div class="ml-range"><span aria-hidden="true">🍱</span><b>' + esc(MEAL.title || '주간메뉴표') + '</b><span>·</span><span>' + esc(MEAL.range || '') + '</span></div>';
+        html += '<div class="ml-days" role="group" aria-label="요일 선택">';
+        for (var i = 0; i < MEAL_DAYS.length; i++) html += mlDayChipHtml(MEAL_DAYS[i], today, selected);
+        html += '</div>';
+        html += mlTodayCardHtml(day, today);
+        html += '<button type="button" class="ml-week-toggle' + (mlState.weeklyOpen ? ' is-open' : '') + '" data-meal-week aria-expanded="' + (mlState.weeklyOpen ? 'true' : 'false') + '">' +
+          '<span>📋 주간 전체 보기 <span class="ml-week-sub">7일</span></span><span class="ml-chev" aria-hidden="true">▾</span>' +
+        '</button>';
+        if (mlState.weeklyOpen) html += mlWeekHtml(selected, today);
+        html += '<p class="footnote">' + esc(MEAL.note || '') + '</p>';
+        box.innerHTML = html;
+      }
+      function initMeal() {
+        if (mlState.inited) return;
+        mlState.inited = true;
+        var box = $('mealContent');
+        if (!box) return;
+        box.addEventListener('click', function (e) {
+          var dayBtn = e.target.closest ? e.target.closest('[data-meal-day]') : null;
+          if (dayBtn) {
+            mlState.selected = dayBtn.getAttribute('data-meal-day') || mlState.selected;
+            renderMealTab();
+            return;
+          }
+          var wkBtn = e.target.closest ? e.target.closest('[data-meal-week]') : null;
+          if (wkBtn) {
+            mlState.weeklyOpen = !mlState.weeklyOpen;
+            renderMealTab();
+          }
+        });
+      }
+
+      /* =========================================================
          근무 달력: 근무한 날짜 표시 + 이번 달 예상근무 가능 일수
          ========================================================= */
       var WC_FULL_DAYS = 12;
@@ -9191,6 +9463,7 @@
         initLive();
         initEarly();
         initWeather();
+        initMeal();
         initWorkCal();
         initLogPrint();
         renderView();
