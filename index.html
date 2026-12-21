@@ -3449,6 +3449,7 @@
     .ml-wk-lab.is-l { background: var(--accent-soft); color: var(--accent); }
     .ml-wk-lab.is-d { background: var(--daemu-soft); color: var(--daemu); }
     .ml-wk-text { font-size: 12px; font-weight: 600; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+    .ml-note { margin: 12px 4px 0; font-size: 11.5px; font-weight: 600; line-height: 1.6; color: var(--sub); word-break: keep-all; }
 
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
@@ -7935,7 +7936,7 @@
           '<span>📋 주간 전체 보기 <span class="ml-week-sub">7일</span></span><span class="ml-chev" aria-hidden="true">▾</span>' +
         '</button>';
         if (mlState.weeklyOpen) html += mlWeekHtml(selected, today);
-        html += '<p class="footnote">' + esc(MEAL.note || '') + '</p>';
+        html += '<p class="ml-note">' + esc(MEAL.note || '') + '</p>';
         box.innerHTML = html;
       }
       function initMeal() {
