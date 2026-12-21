@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 800);
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  f.src = 'index.html?v=70c5c96#early';
+  f.addEventListener('load', function () {
+    setTimeout(function () { try { document.title = 'ready-early'; } catch (e) {} }, 1500);
+  });
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var t = function (sel) { var e = d.querySelector(sel); return e ? (e.innerText || '').slice(0, 3000) : null; };
+    var secs = Array.prototype.map.call(d.querySelectorAll('.early-sec'), function (s) { return (s.innerText || '').slice(0, 3000); });
+    var logs = Array.prototype.map.call(d.querySelectorAll('.early-log-group .early-card'), function (c) { return (c.innerText || '').replace(/\s+/g, ' ').slice(0, 200); });
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, title: d.title, hash: w.location.hash,
+      summary: t('.early-summary'), counts: t('.early-counts'), err: t('.early-err'),
+      chips: t('.early-chips'), secCount: secs.length, secs: secs, logCards: logs,
+      docH: d.documentElement.scrollHeight
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+  window.clickRefresh = function () {
+    var w = f.contentWindow, b = w.document.querySelector('[data-early-refresh]');
+    if (!b || b.disabled) return false;
+    b.click(); return true;
+  };
+})();
+</script>
+</body></html>
