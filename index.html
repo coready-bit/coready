@@ -1299,6 +1299,18 @@
       line-height: 1.25;
       white-space: nowrap;
     }
+    .badge-fixed {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
 
     .roster-table {
       width: 100%;
@@ -7262,11 +7274,52 @@
         if (diff == null) return '';
         return '약 ' + diff + '분 일찍 출발';
       }
+      /* 배차 데이터에서 같은 날·노선·편·차량 배정의 대무 여부 찾기 (daemu 값이 빠진 옛 누적 기록 보완용) */
+      var earlyDispDayCache = {};
+      function earlyDayDispRows(day) {
+        if (!day) return [];
+        if (earlyDispDayCache[day]) return earlyDispDayCache[day];
+        var rows = null;
+        var dates = (HISTORY && HISTORY.dates) ? HISTORY.dates : [];
+        for (var i = 0; i < dates.length; i++) {
+          if (dates[i].date === day && dates[i].rows && dates[i].rows.length) {
+            rows = dMapRows(dates[i].rows); break;
+          }
+        }
+        if (!rows && DISPATCH && DISPATCH.date === day && DISPATCH.rows && DISPATCH.rows.length) rows = dRows;
+        if (!rows) rows = [];
+        earlyDispDayCache[day] = rows;
+        return rows;
+      }
+      function earlyLookupDaemu(day, route, trip, car4) {
+        var rows = earlyDayDispRows(day);
+        var hit = null;
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (car4Of(r.car) !== String(car4)) continue;
+          if (String(r.route) === String(route) && String(r.trip) === String(trip)) { hit = r; break; }
+          if (!hit && String(r.route) === String(route)) hit = r;
+        }
+        return hit ? !!hit.daemu : null;
+      }
+      /* 저장된 daemu 값이 없거나 false여도 배차표에 #(대무)이면 대무, 아니면 고정으로 판단 */
+      function earlyItemDaemu(it) {
+        if (it.daemu === true) return true;
+        var day = it.day || (it.roundKey ? String(it.roundKey).split('|')[0] : '') || earlyOpDay();
+        return earlyLookupDaemu(day, it.route, it.trip, it.car4) === true;
+      }
+      /* 기사 이름 옆 고정/대무 배지 — 기사가 공란·미정이면 표시하지 않는다 */
+      function earlyDriverBadgeHtml(name, daemu) {
+        if (!name || !String(name).trim()) return '';
+        return daemu
+          ? '<span class="badge-daemu">대무</span>'
+          : '<span class="badge-fixed">고정</span>';
+      }
       function earlyCardHtml(it, mode) {
         var roundText = (it.round !== '' && it.round != null) ? ' ' + it.round + '회차' : '';
         var tripText = it.route + '번' + (it.trip !== '' && it.trip != null ? ' ' + it.trip + '편' : '');
         var title = tripText + roundText + ' · ' + esc(it.car4) + '호';
-        var driver = it.driver ? esc(it.driver) + (it.daemu ? '<span class="badge-daemu">대무</span>' : '') : '';
+        var driver = it.driver ? esc(it.driver) + earlyDriverBadgeHtml(it.driver, earlyItemDaemu(it)) : '';
         var routeLine = '';
         var statusCls = 'is-run', statusText = '', timesText = '';
         if (mode === 'depart') {
@@ -7342,7 +7395,7 @@
         var medal = (rank >= 1 && rank <= 3)
           ? '<span class="early-medal" aria-label="' + rank + '위" title="' + (isDep ? '조기출발 ' : '조기도착 ') + rank + '위">' + EARLY_LOG_MEDALS[rank - 1] + '</span>'
           : '';
-        var driver = medal + esc(it.driver || '') + (it.daemu ? '<span class="badge-daemu">대무</span>' : '');
+        var driver = medal + esc(it.driver || '') + earlyDriverBadgeHtml(it.driver, earlyItemDaemu(it));
         var diffLine = isDep ? earlyDepText(it.diffMin) : earlyDiffText(it.diffMin);
         var timesLine = isDep
           ? ('시간표 ' + esc(it.schedDep) + ' → BIS 출발 ' + esc(it.estTime))
