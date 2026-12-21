@@ -5035,27 +5035,53 @@
         /* 공공데이터포털에서 URL 인코딩된 키(%2B 등)를 그대로 붙여넣은 경우 이중 인코딩 방지 */
         return /%[0-9A-Fa-f]{2}/.test(k) ? k : encodeURIComponent(k);
       }
+      var BIS_LIMIT_MSG = '오늘 광주 BIS 일일 조회 한도가 초과되었습니다. 자정(0시) 이후에 다시 확인해 주세요.';
+      function bisLimitText(s) {
+        s = String(s == null ? '' : s);
+        return /LIMITED_NUMBER_OF_SERVICE_REQUESTS/i.test(s) || /SERVICE_REQUESTS_EXCEEDS_ERROR/i.test(s) || /일일\s*(조회\s*)?한도/.test(s);
+      }
+      /* 일일 한도 초과 응답 판별 — HTTP 429 · 상태/코드 429 · LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR 문구 */
+      function bisIsLimitPayload(j, text) {
+        if (bisLimitText(text)) return true;
+        if (!j || typeof j !== 'object') return false;
+        if (Number(j.status) === 429 || Number(j.statusCode) === 429) return true;
+        var fields = [j.RESULT_CODE, j.resultCode, j.code, j.error, j.message, j.RESULT_MSG, j.resultMsg];
+        var r1 = (j.RESPONSE && j.RESPONSE.RESULT) || j.RESULT || null;
+        if (r1 && typeof r1 === 'object') fields.push(r1.RESULT_CODE, r1.RESULT_MSG, r1.returnReasonCode, r1.resultCode, r1.resultMsg);
+        for (var i = 0; i < fields.length; i++) {
+          var f = fields[i];
+          if (f == null) continue;
+          var s = String(f).trim();
+          if (s === '429' || bisLimitText(s)) return true;
+        }
+        return false;
+      }
       function bisApi(ep, params) {
         var q = 'ep=' + encodeURIComponent(ep);
         Object.keys(params || {}).forEach(function (k) {
           q += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
         });
         return fetch(BIS_PROXY_BASE + '?' + q, { method: 'GET' }).then(function (r) {
-          if (!r.ok) {
-            if (r.status === 502) {
-              return r.json().then(function (j) {
-                if (j && Number(j.status) === 429) throw { code: 'LIMIT', message: '일일 조회 한도 초과' };
-                throw { code: 'HTTP', message: 'HTTP ' + r.status };
-              }, function () { throw { code: 'HTTP', message: 'HTTP ' + r.status }; });
+          return r.text().then(function (text) {
+            var j = null;
+            try { j = text ? JSON.parse(text) : null; } catch (e) {}
+            if (r.status === 429 || (!r.ok && /\b429\b/.test(text || '')) || bisIsLimitPayload(j, text)) {
+              throw { code: 'LIMIT', message: '일일 조회 한도 초과' };
             }
-            throw { code: 'HTTP', message: 'HTTP ' + r.status };
-          }
-          return r.json();
+            if (!r.ok) throw { code: 'HTTP', message: 'HTTP ' + r.status };
+            if (!j || typeof j !== 'object') throw { code: 'FORMAT', message: '응답 형식 오류' };
+            return j;
+          });
         }).then(function (j) {
           var res = j && j.RESPONSE;
           if (!res) throw { code: 'FORMAT', message: '응답 형식 오류' };
           var rc = res.RESULT && res.RESULT.RESULT_CODE;
-          if (rc && rc !== 'SUCCESS') throw { code: 'API', message: (res.RESULT && res.RESULT.RESULT_MSG) || rc };
+          if (rc && rc !== 'SUCCESS') {
+            var rs = res.RESULT || {};
+            var msg = rs.RESULT_MSG || rs.returnReasonMsg || rs.resultMsg || rc;
+            if (String(rc).trim() === '429' || bisLimitText(msg)) throw { code: 'LIMIT', message: '일일 조회 한도 초과' };
+            throw { code: 'API', message: msg };
+          }
           return res;
         });
       }
@@ -5068,7 +5094,7 @@
       function bisErrText(e) {
         if (!e) return '조회 실패';
         if (e.code === 'NO_KEY') return 'BIS 인증키를 먼저 저장해 주세요.';
-        if (e.code === 'LIMIT') return '광주 BIS 일일 조회 한도를 초과했습니다. 내일 0시 이후에 다시 확인해 주세요.';
+        if (e.code === 'LIMIT') return BIS_LIMIT_MSG;
         if (e.code === 'HTTP') return 'BIS 서버 오류(' + e.message + ')';
         if (e.code === 'API') return 'BIS API 오류: ' + e.message;
         if (e.code === 'FORMAT') return 'BIS 응답 형식 오류';
@@ -7027,7 +7053,7 @@
           if (!okCount && !staleCount) {
             earlyState.error = limitHit ? bisErrText({ code: 'LIMIT' }) : 'BIS 실시간 위치를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.';
           } else if (limitHit) {
-            earlyState.error = '광주 BIS 일일 조회 한도를 초과했습니다. 내일 0시 이후에 다시 확인해 주세요.' + (staleCount ? ' (최근 위치 표시 중)' : '');
+            earlyState.error = BIS_LIMIT_MSG + (staleCount ? ' (최근 위치 표시 중)' : '');
           } else if (failRoutes.length) {
             earlyState.error = failRoutes.join(', ') + ' 노선 일시 조회 실패 (' + failRoutes.length + '개)' + (staleCount ? ' — 최근 위치 표시 중' : '') + ' — 잠시 후 다시 확인해 주세요.';
           } else {
