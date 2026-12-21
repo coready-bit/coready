@@ -4145,7 +4145,7 @@
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조기감시</h3>
-            <p class="guide-desc">종점 부근 2~35분 <span class="gw">조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대 차이순 조회</p>
+            <p class="guide-desc">종점 부근 2~40분 <span class="gw">조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대 차이순 조회</p>
           </div>
         </article>
         <article class="guide-card">
@@ -7299,7 +7299,7 @@
       var EARLY_NEAR_PROG = 0.85;
       var EARLY_NEAR_STOPS = 5;
       var EARLY_EARLY_MIN = 2;     /* 종점 부근 조착 기준: 2분 이상 빠름 */
-      var EARLY_MAX_MIN = 35;      /* 조기도착 최대 상한: 35분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
+      var EARLY_MAX_MIN = 40;      /* 조기도착 최대 상한: 40분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
       var EARLY_LATE_MIN = -3;     /* 종점 부근 연착 기준: 3분 초과 늦음 */
       var EARLY_ROUTES = ['13', '31', '40', '63', '64', '68', '69', '70', '70-1', '71', '74', '75', '77', '94', '170', '177'];
 
@@ -7399,7 +7399,7 @@
             if (!it) { purged = true; continue; }
             if (String(it.route) === '47') { purged = true; continue; }
             if (it.type === 'depart') { purged = true; continue; }   /* 조기출발 기능 삭제: 저장된 조기출발 기록 자동 삭제 */
-            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN)) { purged = true; continue; }   /* 35분 초과·값 없는 조기도착 이상치 자동 삭제 */
+            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN)) { purged = true; continue; }   /* 40분 초과·값 없는 조기도착 이상치 자동 삭제 */
             kept.push(it);
           }
           if (purged) { bk.items = kept; changed = true; }
@@ -7645,7 +7645,7 @@
                 rec.diffMin = schTmin(lg.arr) - rec.estMin;
                 var near = pr.prog >= EARLY_NEAR_PROG || pr.remain <= EARLY_NEAR_STOPS;
                 if (near && rec.diffMin > EARLY_MAX_MIN) {
-                  /* 35분 초과는 차고지 대기·단말기 미갱신·회차 경계 등 비정상 값 — 조기도착·정착·연착 어디에도 넣지 않는다 */
+                  /* 40분 초과는 차고지 대기·단말기 미갱신·회차 경계 등 비정상 값 — 조기도착·정착·연착 어디에도 넣지 않는다 */
                   rec.phase = 'course';
                   rec.verdict = 'run';
                   rec.note = '차고지·단말기 확인';
