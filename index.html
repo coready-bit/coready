@@ -3298,6 +3298,86 @@
     .admin-driver-bar label { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--sub); }
     .admin-driver-bar select { flex: 1 1 auto; min-width: 0; }
 
+    /* ══ 관리자 → 기사 메시지 ══ */
+    .msg-banner { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .msg-banner[hidden] { display: none; }
+    .msg-banner-item {
+      position: relative; padding: 14px 16px 13px; background: var(--card);
+      border: 2px solid #f59e0b; border-radius: 22px; box-shadow: 0 10px 26px rgba(245, 158, 11, .22);
+      overflow: hidden;
+    }
+    .msg-banner-item::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+    .msg-banner-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .msg-banner-kicker { margin: 0; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; color: #b45309; }
+    @media (prefers-color-scheme: dark) { .msg-banner-kicker { color: #fbbf24; } }
+    .msg-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+    .msg-badge.is-all { background: rgba(245, 158, 11, .16); color: #b45309; }
+    .msg-badge.is-personal { background: var(--accent-soft); color: var(--accent); }
+    .msg-badge.is-read { background: rgba(34, 197, 94, .16); color: #15803d; }
+    .msg-badge.is-unread { background: rgba(239, 68, 68, .13); color: #dc2626; }
+    @media (prefers-color-scheme: dark) {
+      .msg-badge.is-read { color: #4ade80; }
+      .msg-badge.is-unread { color: #f87171; }
+      .msg-badge.is-all { color: #fbbf24; }
+    }
+    .msg-banner-time { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .msg-banner-text { margin: 9px 1px 0; font-size: 15px; font-weight: 800; line-height: 1.45; letter-spacing: -0.02em; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+    .msg-banner-actions { display: flex; justify-content: flex-end; margin-top: 11px; }
+    .msg-ack-btn {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 96px; padding: 10px 20px;
+      border-radius: 14px; border: 1px solid transparent; background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #fff; font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -0.02em;
+      cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      box-shadow: 0 6px 14px rgba(217, 119, 6, .25);
+    }
+    .msg-ack-btn:active { transform: scale(.97); }
+    .msg-ack-btn:disabled { opacity: .6; }
+    .msg-form { margin-top: 11px; display: flex; flex-direction: column; gap: 6px; }
+    .msg-label { margin: 0 2px; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .msg-form select { width: 100%; }
+    .msg-textarea {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 14px;
+      border: 1px solid var(--line); background: var(--row-alt); color: var(--text);
+      font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.45; resize: vertical; min-height: 76px;
+      -webkit-appearance: none;
+    }
+    .msg-textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: var(--card); }
+    .msg-form-err { margin: 0 2px; font-size: 11.5px; font-weight: 800; color: #dc2626; }
+    .msg-send {
+      margin-top: 2px; padding: 12px 10px; border-radius: 14px; border: 1px solid transparent;
+      background: linear-gradient(180deg, #2f8f55, #1f6f40); color: #fff;
+      font-family: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em;
+      cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      box-shadow: 0 6px 14px rgba(31, 111, 64, .22);
+    }
+    .msg-send:active { transform: scale(.98); }
+    .msg-send:disabled { opacity: .6; }
+    .msg-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 14px 2px 7px; font-size: 12px; font-weight: 900; color: var(--text); }
+    .msg-list-head span { font-size: 11px; font-weight: 700; color: var(--sub); }
+    .msg-list { display: flex; flex-direction: column; gap: 7px; }
+    .msg-item { padding: 10px 11px 9px; border-radius: 14px; background: var(--row-alt); border: 1px solid var(--line); }
+    .msg-item-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .msg-item-time { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .msg-item-text { margin: 6px 0 0; font-size: 13px; font-weight: 700; line-height: 1.42; letter-spacing: -0.015em; white-space: pre-wrap; word-break: break-word; }
+    .msg-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .msg-read-btn {
+      display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--sub);
+      font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .msg-read-names { flex-basis: 100%; margin: 4px 0 0; font-size: 10.5px; font-weight: 700; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .msg-del-btn {
+      padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(220, 38, 38, .28); background: var(--card);
+      color: #dc2626; font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .msg-del-btn:active { transform: scale(.96); }
+    .msg-empty { margin: 0; padding: 9px 11px; border-radius: 13px; background: var(--row-alt); border: 1px dashed var(--line); font-size: 12px; font-weight: 800; color: var(--sub); }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -3405,6 +3485,8 @@
         </a>
       </nav>
 
+      <section class="msg-banner" id="driverMsgCard" hidden aria-label="관리자 전달사항"></section>
+
       <article class="admin-card" id="adminTodayCard" hidden aria-label="오늘 전체 운행 요약"></article>
       <article class="today-card" id="todayCard" aria-label="오늘의 내 배차"></article>
       <section class="lead-card" id="leadCard" aria-label="조장 · 당직 정보"></section>
@@ -3418,6 +3500,22 @@
           <select id="adminDriverSelect" class="select" aria-label="기사 선택"></select>
         </div>
         <div id="adminDriverPreview"></div>
+      </article>
+      <article class="admin-card" id="adminMsgCard" hidden aria-label="기사에게 메시지 보내기">
+        <div class="admin-head">
+          <h2 class="admin-kicker">📢 기사에게 메시지 보내기</h2>
+          <span class="admin-meta">관리자</span>
+        </div>
+        <div class="msg-form">
+          <label class="msg-label" for="adminMsgTarget">받을 대상</label>
+          <select id="adminMsgTarget" class="select" aria-label="받을 대상 선택"></select>
+          <label class="msg-label" for="adminMsgText">메시지</label>
+          <textarea id="adminMsgText" class="msg-textarea" rows="3" maxlength="500" placeholder="기사들에게 전달할 내용 (예: 내일 아침 7시 안전교육)" aria-label="메시지 내용"></textarea>
+          <p class="msg-form-err" id="adminMsgErr" hidden></p>
+          <button type="button" class="msg-send" id="adminMsgSend">메시지 보내기</button>
+        </div>
+        <div class="msg-list-head">보낸 메시지 <span id="adminMsgCount"></span></div>
+        <div id="adminMsgList" class="msg-list"></div>
       </article>
       <div id="schedCard"></div>
       <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
@@ -4041,6 +4139,7 @@
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (id === 'home' && !isAdmin() && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
+        if (id === 'home') { if (isAdmin()) refreshAdminMsgs(); else refreshDriverMsgs(); }
         window.scrollTo(0, 0);
       }
       window.addEventListener('hashchange', renderView);
@@ -8397,13 +8496,16 @@
       function syncAdminUi() {
         var adm = isAdmin();
         document.documentElement.classList.toggle('admin-mode', adm);
-        var aEls = [$('adminTodayCard'), $('adminQuickCard')];
+        var aEls = [$('adminTodayCard'), $('adminQuickCard'), $('adminMsgCard')];
         for (var i = 0; i < aEls.length; i++) if (aEls[i]) aEls[i].hidden = !adm;
+        var msgBanner = $('driverMsgCard');
+        if (msgBanner && adm) { msgBanner.hidden = true; msgBanner.innerHTML = ''; }
         var pEls = [$('todayCard'), $('schedCard'), $('nbCard')];
         for (var j = 0; j < pEls.length; j++) if (pEls[j]) pEls[j].hidden = adm;
         var bars = document.querySelectorAll('[data-admin-driver-bar]');
         for (var k = 0; k < bars.length; k++) bars[k].hidden = !adm;
         if (adm) renderAdminHome();
+        else renderDriverMsgBanner();
       }
       function renderAdminDriverBars() {
         var opts = DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
@@ -8569,6 +8671,8 @@
         renderAdminTodayCard();
         renderAdminDriverBars();
         renderAdminQuickPreview();
+        renderAdminMsgCard();
+        refreshAdminMsgs();
       }
       function setActiveAdminDriver(name) {
         if (!isAdmin()) return;
@@ -8649,6 +8753,242 @@
           if (!sent) { try { sessionStorage.setItem(visitSessionKey(name), '1'); } catch (e) {} }
           renderVisitBadge();
         }).catch(function () {});
+      }
+
+      /* =========================================================
+         관리자 → 기사 메시지 (Vercel 서버 /api/msg · Upstash Redis)
+         ========================================================= */
+      var MSG_API = 'https://mysim-api.vercel.app/api/msg';
+      var MSG_ADMIN_PW = '1234';
+      var adminMsgState = { msgs: [], loaded: false, err: '', sending: false, open: {} };
+      var driverMsgState = { name: '', msgs: [], acking: {} };
+
+      function msgPad2(n) { return n < 10 ? '0' + n : String(n); }
+      function fmtMsgTime(iso) {
+        var d = iso ? new Date(iso) : null;
+        if (!d || isNaN(d.getTime())) return '';
+        var now = new Date();
+        var hm = msgPad2(d.getHours()) + ':' + msgPad2(d.getMinutes());
+        if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) return hm;
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+      }
+      function msgPost(payload) {
+        return fetch(MSG_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).then(function (r) { return r.json().then(function (j) { return j; }, function () { return null; }); });
+      }
+      function msgGet(qs) {
+        return fetch(MSG_API + '?' + qs, { cache: 'no-store' }).then(function (r) {
+          return r.json().then(function (j) { return j; }, function () { return null; });
+        });
+      }
+
+      /* ── 관리자: 보내기 카드 ── */
+      function buildAdminMsgTargets() {
+        var sel = $('adminMsgTarget');
+        if (!sel) return;
+        var cur = sel.value || 'all';
+        sel.innerHTML = '<option value="all">📢 전체 기사 공지</option>' +
+          DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+        sel.value = (cur === 'all' || DRIVER_NAMES.indexOf(cur) >= 0) ? cur : 'all';
+      }
+      function renderAdminMsgCard() {
+        var box = $('adminMsgList');
+        if (!box) return;
+        buildAdminMsgTargets();
+        var cntEl = $('adminMsgCount');
+        var errEl = $('adminMsgErr');
+        if (errEl) { errEl.hidden = !adminMsgState.err; errEl.textContent = adminMsgState.err || ''; }
+        var list = adminMsgState.msgs || [];
+        if (cntEl) cntEl.textContent = list.length ? '최근 ' + Math.min(list.length, 10) + '건 · 전체 ' + list.length + '건' : '';
+        if (!adminMsgState.loaded) { box.innerHTML = '<p class="msg-empty">불러오는 중…</p>'; return; }
+        if (!list.length) { box.innerHTML = '<p class="msg-empty">보낸 메시지가 없습니다.</p>'; return; }
+        box.innerHTML = list.slice(0, 10).map(function (m) {
+          var readBy = Array.isArray(m.readBy) ? m.readBy : [];
+          var isAll = m.target === 'all';
+          var readApproved = isAll ? readBy.length > 0 : readBy.indexOf(m.target) >= 0;
+          var statusHtml;
+          if (isAll) {
+            var open = !!adminMsgState.open[m.id];
+            statusHtml = '<button type="button" class="msg-read-btn" data-msg-toggle="' + esc(m.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+              '<span class="msg-badge ' + (readBy.length ? 'is-read' : 'is-unread') + '">읽음 ' + readBy.length + '명</span>' + (open ? ' ▴' : ' ▾') + '</button>' +
+              (open ? '<p class="msg-read-names">' + (readBy.length ? '읽은 기사: ' + esc(readBy.join(', ')) : '아직 읽은 기사가 없습니다.') + '</p>' : '');
+          } else {
+            statusHtml = '<span class="msg-badge ' + (readApproved ? 'is-read' : 'is-unread') + '">' + (readApproved ? '읽음' : '미확인') + '</span>';
+          }
+          return '<div class="msg-item" data-msg-id="' + esc(m.id) + '">' +
+            '<div class="msg-item-top">' +
+              (isAll ? '<span class="msg-badge is-all">전체 공지</span>' : '<span class="msg-badge is-personal">' + esc(m.target) + '</span>') +
+              '<span class="msg-item-time">' + esc(fmtMsgTime(m.createdAt)) + '</span>' +
+            '</div>' +
+            '<p class="msg-item-text">' + esc(m.text) + '</p>' +
+            '<div class="msg-item-foot">' + statusHtml +
+              '<button type="button" class="msg-del-btn" data-msg-del="' + esc(m.id) + '">삭제</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+      function refreshAdminMsgs() {
+        if (!isAdmin()) return;
+        if (!adminMsgState.loaded) renderAdminMsgCard();
+        msgGet('admin=1&pw=' + encodeURIComponent(MSG_ADMIN_PW)).then(function (j) {
+          if (!isAdmin()) return;
+          if (j && j.ok) {
+            adminMsgState.msgs = Array.isArray(j.messages) ? j.messages : [];
+            adminMsgState.loaded = true;
+            adminMsgState.err = '';
+          } else if (j && j.message) {
+            adminMsgState.err = j.message;
+          }
+          renderAdminMsgCard();
+        }).catch(function () {
+          adminMsgState.err = '서버에 연결하지 못했습니다.';
+          renderAdminMsgCard();
+        });
+      }
+      function sendAdminMsg() {
+        if (!isAdmin() || adminMsgState.sending) return;
+        var sel = $('adminMsgTarget');
+        var ta = $('adminMsgText');
+        var target = sel ? sel.value : 'all';
+        var text = ta ? String(ta.value || '').trim() : '';
+        if (!text) {
+          adminMsgState.err = '메시지 내용을 입력해 주세요.';
+          renderAdminMsgCard();
+          if (ta) { try { ta.focus(); } catch (e) {} }
+          return;
+        }
+        adminMsgState.sending = true;
+        adminMsgState.err = '';
+        var btn = $('adminMsgSend');
+        if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+        renderAdminMsgCard();
+        msgPost({ action: 'send', pw: MSG_ADMIN_PW, target: target, text: text }).then(function (j) {
+          adminMsgState.sending = false;
+          if (btn) { btn.disabled = false; btn.textContent = '메시지 보내기'; }
+          if (!j || !j.ok) {
+            adminMsgState.err = (j && j.message) || '전송하지 못했습니다.';
+            renderAdminMsgCard();
+            return;
+          }
+          adminMsgState.loaded = true;
+          adminMsgState.msgs = Array.isArray(j.messages) ? j.messages : adminMsgState.msgs;
+          if (ta) ta.value = '';
+          renderAdminMsgCard();
+          refreshAdminMsgs();
+        }).catch(function () {
+          adminMsgState.sending = false;
+          if (btn) { btn.disabled = false; btn.textContent = '메시지 보내기'; }
+          adminMsgState.err = '서버에 연결하지 못했습니다.';
+          renderAdminMsgCard();
+        });
+      }
+      function deleteAdminMsg(id) {
+        if (!isAdmin() || !id) return;
+        adminMsgState.err = '';
+        msgPost({ action: 'delete', pw: MSG_ADMIN_PW, id: id }).then(function (j) {
+          if (!j || !j.ok) {
+            adminMsgState.err = (j && j.message) || '삭제하지 못했습니다.';
+            renderAdminMsgCard();
+            return;
+          }
+          adminMsgState.msgs = Array.isArray(j.messages) ? j.messages : adminMsgState.msgs.filter(function (m) { return m.id !== id; });
+          delete adminMsgState.open[id];
+          renderAdminMsgCard();
+        }).catch(function () {
+          adminMsgState.err = '서버에 연결하지 못했습니다.';
+          renderAdminMsgCard();
+        });
+      }
+
+      /* ── 기사: 관리자 전달사항 ── */
+      function renderDriverMsgBanner() {
+        var box = $('driverMsgCard');
+        if (!box) return;
+        if (isAdmin() || !SELF_NAME) { box.hidden = true; box.innerHTML = ''; return; }
+        var unread = (driverMsgState.name === SELF_NAME ? driverMsgState.msgs : []).filter(function (m) { return !m.isRead; });
+        if (!unread.length) { box.hidden = true; box.innerHTML = ''; return; }
+        box.hidden = false;
+        box.innerHTML = unread.map(function (m) {
+          var acking = !!driverMsgState.acking[m.id];
+          return '<article class="msg-banner-item">' +
+            '<div class="msg-banner-top">' +
+              '<h2 class="msg-banner-kicker">📢 관리자 전달사항</h2>' +
+              (m.target === 'all' ? '<span class="msg-badge is-all">전체 공지</span>' : '<span class="msg-badge is-personal">개인 전달</span>') +
+              '<span class="msg-banner-time">' + esc(fmtMsgTime(m.createdAt)) + '</span>' +
+            '</div>' +
+            '<p class="msg-banner-text">' + esc(m.text) + '</p>' +
+            '<div class="msg-banner-actions">' +
+              '<button type="button" class="msg-ack-btn" data-msg-ack="' + esc(m.id) + '"' + (acking ? ' disabled' : '') + '>' + (acking ? '처리 중…' : '확인') + '</button>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+      function refreshDriverMsgs() {
+        if (isAdmin() || !SELF_NAME) { renderDriverMsgBanner(); return; }
+        var name = SELF_NAME;
+        if (driverMsgState.name !== name) { driverMsgState.name = name; driverMsgState.msgs = []; driverMsgState.acking = {}; renderDriverMsgBanner(); }
+        msgGet('driver=' + encodeURIComponent(name)).then(function (j) {
+          if (isAdmin() || SELF_NAME !== name) return;
+          if (j && j.ok && Array.isArray(j.messages)) {
+            driverMsgState.msgs = j.messages;
+            renderDriverMsgBanner();
+          }
+        }).catch(function () {});
+      }
+      function ackDriverMsg(id) {
+        if (isAdmin() || !SELF_NAME || !id || driverMsgState.acking[id]) return;
+        var name = SELF_NAME;
+        driverMsgState.acking[id] = true;
+        renderDriverMsgBanner();
+        msgPost({ action: 'read', id: id, driver: name }).then(function (j) {
+          delete driverMsgState.acking[id];
+          if (SELF_NAME !== name) return;
+          if (j && j.ok) {
+            driverMsgState.msgs = driverMsgState.msgs.filter(function (m) { return m.id !== id; });
+            renderDriverMsgBanner();
+          } else {
+            renderDriverMsgBanner();
+            refreshDriverMsgs();
+          }
+        }).catch(function () {
+          delete driverMsgState.acking[id];
+          renderDriverMsgBanner();
+        });
+      }
+      function initMsgUi() {
+        var sendBtn = $('adminMsgSend');
+        if (sendBtn) sendBtn.addEventListener('click', sendAdminMsg);
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          var del = t.closest('[data-msg-del]');
+          if (del) { if (isAdmin()) deleteAdminMsg(del.getAttribute('data-msg-del')); return; }
+          var tog = t.closest('[data-msg-toggle]');
+          if (tog) {
+            if (!isAdmin()) return;
+            var id = tog.getAttribute('data-msg-toggle');
+            if (adminMsgState.open[id]) delete adminMsgState.open[id]; else adminMsgState.open[id] = true;
+            renderAdminMsgCard();
+            return;
+          }
+          var ack = t.closest('[data-msg-ack]');
+          if (ack) { ackDriverMsg(ack.getAttribute('data-msg-ack')); return; }
+        });
+        setInterval(function () {
+          if (!appInited) return;
+          if (document.visibilityState && document.visibilityState !== 'visible') return;
+          if (isAdmin()) { if (currentId() === 'home') refreshAdminMsgs(); }
+          else if (SELF_NAME) refreshDriverMsgs();
+        }, 30000);
+        document.addEventListener('visibilitychange', function () {
+          if (!appInited) return;
+          if (document.visibilityState && document.visibilityState !== 'visible') return;
+          if (isAdmin()) { if (currentId() === 'home') refreshAdminMsgs(); }
+          else if (SELF_NAME) refreshDriverMsgs();
+        });
       }
 
       /* =========================================================
@@ -8880,6 +9220,7 @@
         renderBrandSummary();
         renderAdminDriverBars();
         if (isAdmin()) renderAdminHome();
+        else refreshDriverMsgs();
         updateDmSelfBtn();
         renderDmDriverChips();
         renderDmDriverDetail();
@@ -8895,6 +9236,7 @@
 
       /* ── 초기화 ─────────────────────────── */
       initAdminUi();
+      initMsgUi();
       initLoginGate();
       if (SELF_NAME) {
         if (isAdmin()) adminDriver = getStoredAdminDriver() || adminDefaultDriver();
