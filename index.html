@@ -6842,8 +6842,8 @@
          - 시간표(평일/공휴일)의 출발·도착과 BIS 진행률을 비교해 조기출발/조기도착 판정
          - 오늘(새벽 03:00 기준 영업일) 감지 기록을 localStorage에 누적
          ========================================================= */
-      /* v2: 조기출발 판정 기준 보정 전(v1)에 잘못 쌓인 기록을 무시하고 깨끗하게 새로 쌓는다 */
-      var EARLY_LOG_KEY = 'mysim_early_log_v2';
+      /* v3: 조기출발(기점에서 2정거장 이상·30분 전 이내)·조기도착(종점 부근만) 기준 반영, 이전 오판 기록과 분리 */
+      var EARLY_LOG_KEY = 'mysim_early_log_v3';
       var EARLY_SEC = 60;
       var EARLY_RESET_HOUR = 3;
       var EARLY_CONCURRENCY = 5;
@@ -6852,7 +6852,6 @@
       var EARLY_DEP_MIN = 2;       /* 조기출발 기준: 시간표 출발보다 2분 이상 일찍 */
       var EARLY_EARLY_MIN = 2;     /* 종점 부근 조착 기준: 2분 이상 빠름 */
       var EARLY_LATE_MIN = -3;     /* 종점 부근 연착 기준: 3분 초과 늦음 */
-      var EARLY_TREND_MIN = 4;     /* 운행 초중반 조기 추세 기준: 4분 이상 빠름 */
       var EARLY_ROUTES = ['13', '31', '40', '47', '63', '64', '68', '69', '70', '70-1', '71', '74', '75', '77', '94', '170', '177'];
 
       var earlyState = {
@@ -7070,7 +7069,7 @@
               if (split && nl && schTmin(nl.dep) != null) {
                 var npr = earlyProgress(split, info.stopNum);
                 var nseg = earlySegForLeg(nl, legs, split, dRow);
-                if (npr.seg === nseg && npr.segIdx >= 1) { lg = nl; earlyStarted = true; }
+                if (npr.seg === nseg && npr.segIdx >= 2) { lg = nl; earlyStarted = true; }
               }
             }
             if (!lg) {
@@ -7121,13 +7120,14 @@
                 rec.estDepMin = estDepMin;
                 var flag = depFlags[rec.roundKey] || null;
                 /* 조기출발 판정은 기점 출발 시점·직후 초반 구간만 본다
-                   A) 시간표 출발 2분 전부터 이미 기점을 떠나 다음 정류장 이후로 진행 중
+                   A) 시간표 출발 30분 전 ~ 2분 전 사이에 기점에서 두 정거장 이상 떠나 진행 중
+                      (단말기를 안 꺼서 기점 바로 다음 정류장에 대기 중인 차는 오판 → segIdx >= 2)
                    B) 출발 직후 초반 구간(진행률 15% 이내 또는 기점에서 5정류장 이내)에서
                       역산 출발시각이 시간표 출발보다 2분 이상 빠름
-                   중간·후반 구간에서 빨리 달리는 차는 조기출발로 잡지 않고 조기도착(추세)으로만 잡는다 */
+                   중간·후반 구간에서 빨리 달리는 차는 조기출발로 잡지 않는다 (조기도착은 종점 부근에서만 판정) */
                 var segIdx = pr.segIdx || 0;
-                var departedOrigin = segIdx >= 1;   /* 기점 정류장을 벗어나 다음 정류장 이상 진행 */
-                var beforeDepStarted = nowMin <= depMin - EARLY_DEP_MIN && departedOrigin;
+                var departedOrigin = segIdx >= 2;   /* 기점에서 두 정거장 이상 떠난 상태 */
+                var beforeDepStarted = nowMin >= depMin - 30 && nowMin <= depMin - EARLY_DEP_MIN && departedOrigin;
                 var startLeg = departedOrigin && (pr.prog <= 0.15 || segIdx <= 5);
                 if (!flag && (beforeDepStarted || (startLeg && depDiff >= EARLY_DEP_MIN))) {
                   flag = { diffMin: depDiff, estDepMin: estDepMin };
@@ -7148,8 +7148,9 @@
                   else if (rec.diffMin < EARLY_LATE_MIN) rec.verdict = 'late';
                   else rec.verdict = 'ontime';
                 } else {
+                  /* 종점 부근에 들어오기 전에는 조기도착으로 판정하지 않는다 */
                   rec.phase = 'course';
-                  rec.verdict = rec.diffMin >= EARLY_TREND_MIN ? 'early-trend' : 'run';
+                  rec.verdict = 'run';
                 }
               }
             }
@@ -7242,8 +7243,7 @@
         }
         if (mode === 'early') {
           routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
-          var where = it.phase === 'near' ? 'BIS 실위치 ' : 'BIS 예상 ';
-          timesText = '시간표 ' + esc(it.arr) + ' → ' + where + esc(earlyMinToHm(it.estMin));
+          timesText = '시간표 ' + esc(it.arr) + ' → BIS 실위치 ' + esc(earlyMinToHm(it.estMin));
           return '<article class="early-card is-early">' +
             '<div class="early-card-l">' +
               '<div class="early-card-title">' + title + '</div>' +
@@ -7325,7 +7325,7 @@
           if (earlyRouteOrder(a.route) !== earlyRouteOrder(b.route)) return earlyRouteOrder(a.route) - earlyRouteOrder(b.route);
           return (a.stopNum || 0) - (b.stopNum || 0);
         });
-        var arrList = viewItems.filter(function (it) { return it.verdict === 'early' || it.verdict === 'early-trend'; });
+        var arrList = viewItems.filter(function (it) { return it.phase === 'near' && it.verdict === 'early'; });
         arrList.sort(function (a, b) {
           if ((b.diffMin || 0) !== (a.diffMin || 0)) return (b.diffMin || 0) - (a.diffMin || 0);
           if (earlyRouteOrder(a.route) !== earlyRouteOrder(b.route)) return earlyRouteOrder(a.route) - earlyRouteOrder(b.route);
