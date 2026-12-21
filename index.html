@@ -6782,6 +6782,13 @@
         el.innerHTML = html;
       }
 
+      function nbGapText(min) {
+        var m = Math.abs(Math.round(min));
+        if (m < 60) return m + '분';
+        var h = Math.floor(m / 60), r = m % 60;
+        return h + '시간' + (r ? ' ' + r + '분' : '');
+      }
+
       function renderNeighbors() {
         var box = $('nbCard');
         if (isAdmin()) {
@@ -6847,6 +6854,7 @@
             if (a.trip !== b.trip) return a.trip - b.trip;
             return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
           });
+          if (!routeList.length) routeList = [me];
           var pos = -1;
           for (var i = 0; i < routeList.length; i++) {
             if (routeList[i].trip === me.trip && routeList[i].car === me.car) { pos = i; break; }
@@ -6856,34 +6864,62 @@
           var meRow = routeList[pos] || me;
           var meBus = cache ? bisFindBus(cache.buses, meRow.car) : null;
           var myMin = hmToMin(meRow.time);
+          var rLen = routeList.length;
+
+          /* 배차 순번을 원형 순환으로 연결: 막차의 뒷차는 1편, 1편의 앞차는 막차.
+             5대 미만 노선은 같은 편이 두 번 나오지 않도록 내차·뒷차·앞차·뒷뒷차·앞앞차 순으로 먼저 차지한 슬롯만 남긴다. */
+          var resolved = slots.map(function (slot) {
+            var raw = pos + slot.offset;
+            var idx = ((raw % rLen) + rLen) % rLen;
+            return { slot: slot, idx: idx, wrapped: raw < 0 || raw >= rLen, keep: true };
+          });
+          if (rLen < 5) {
+            var owned = {};
+            [0, 1, -1, 2, -2].forEach(function (off) {
+              var rr = null;
+              for (var k = 0; k < resolved.length; k++) {
+                if (resolved[k].slot.offset === off) { rr = resolved[k]; break; }
+              }
+              if (!rr) return;
+              if (owned[rr.idx]) { rr.keep = false; return; }
+              owned[rr.idx] = true;
+            });
+          }
+          var kept = resolved.filter(function (rr) { return rr.keep; });
 
           var group = '';
           if (basis.rows.length > 1) {
             group += '<div class="nb-group-title"><b>' + esc(me.route) + '</b>번 노선 · ' + esc(me.trip) + '편 기준</div>';
           }
-          slots.forEach(function (slot, sIdx) {
-            var target = routeList[pos + slot.offset];
-            if (!target) {
-              group += '<div class="nb-row is-empty">' +
-                '<span class="nb-label">' + slot.label + '</span>' +
-                '<span class="nb-empty">없음</span>' +
-                '</div>';
-              return;
-            }
+          kept.forEach(function (rr, kIdx) {
+            var slot = rr.slot;
+            var target = routeList[rr.idx];
             var isMe = slot.offset === 0;
             var tBus = (cache && hasKey) ? bisFindBus(cache.buses, target.car) : null;
             var tMin = hmToMin(target.time);
             var dMin = tMin - myMin;
+            if (rr.wrapped) {
+              if (slot.offset > 0 && dMin < 0) dMin += 1440;
+              if (slot.offset < 0 && dMin > 0) dMin -= 1440;
+            }
             var relTxt;
             if (isMe) relTxt = '내차 기준';
             else if (dMin === 0) relTxt = '내차와 같은 시각';
-            else if (dMin < 0) relTxt = '내차보다 ' + Math.abs(dMin) + '분 앞';
-            else relTxt = '내차보다 ' + dMin + '분 뒤';
+            else if (dMin < 0) relTxt = '내차보다 ' + nbGapText(dMin) + ' 앞';
+            else relTxt = '내차보다 ' + nbGapText(dMin) + ' 뒤';
             var adj = [];
-            var prevRow = routeList[pos + slot.offset - 1];
-            var nextRow = routeList[pos + slot.offset + 1];
-            if (prevRow && sIdx > 0) adj.push(slots[sIdx - 1].label + '와 간격 ' + Math.abs(tMin - hmToMin(prevRow.time)) + '분');
-            if (nextRow && sIdx < slots.length - 1) adj.push(slots[sIdx + 1].label + '와 간격 ' + Math.abs(hmToMin(nextRow.time) - tMin) + '분');
+            var prevC = kIdx > 0 ? kept[kIdx - 1] : null;
+            var nextC = kIdx < kept.length - 1 ? kept[kIdx + 1] : null;
+            if (prevC) {
+              var gapP = tMin - hmToMin(routeList[prevC.idx].time);
+              if (prevC.idx > rr.idx && gapP < 0) gapP += 1440;
+              adj.push(prevC.slot.label + '와 간격 ' + nbGapText(gapP));
+            }
+            if (nextC) {
+              var gapN = hmToMin(routeList[nextC.idx].time) - tMin;
+              if (nextC.idx < rr.idx && gapN < 0) gapN += 1440;
+              adj.push(nextC.slot.label + '와 간격 ' + nbGapText(gapN));
+            }
             var gapHtml = '<div class="nb-gap">' +
               '<span class="nb-gap-main">⏱ ' + esc(relTxt) + '</span>' +
               (adj.length ? '<span class="nb-gap-adj">' + esc(adj.join(' · ')) + '</span>' : '') +
