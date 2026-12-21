@@ -7392,7 +7392,14 @@
           }).join('') +
         '</div>';
 
-        /* 섹션 1 — 조기출발 감지 차량 */
+        /* 섹션 1 — 오늘 누적 기록 (조기출발 · 조기도착) */
+        html += '<section class="early-sec" aria-label="오늘 누적 조기출발·조기도착 기록">' +
+          '<div class="early-sec-head"><h3 class="early-sec-title">오늘 누적 기록</h3><span class="early-sec-meta">총 ' + logItems.length + '건 · AM 03:00 초기화</span></div>';
+        if (logItems.length) html += '<div class="early-list">' + logItems.map(earlyLogCardHtml).join('') + '</div>';
+        else html += '<div class="early-empty">오늘 감지된 기록이 없습니다.<br>조기출발·조기도착이 감지되면 자동으로 쌓입니다.</div>';
+        html += '</section>';
+
+        /* 섹션 2 — 조기출발 감지 차량 */
         html += '<section class="early-sec" aria-label="조기출발 감지 차량">' +
           '<div class="early-sec-head"><h3 class="early-sec-title">조기출발 감지 차량</h3><span class="early-sec-meta">시간표 출발 &gt; BIS 출발</span></div>';
         if (!scanned && scanning) html += '<div class="early-empty">18개 노선 실시간 위치를 확인하는 중…</div>';
@@ -7400,7 +7407,7 @@
         else html += '<div class="early-list">' + depList.map(function (it) { return earlyCardHtml(it, 'depart'); }).join('') + '</div>';
         html += '</section>';
 
-        /* 섹션 2 — 조기도착 예정 차량 */
+        /* 섹션 3 — 조기도착 예정 차량 */
         html += '<section class="early-sec" aria-label="조기도착 예정 차량">' +
           '<div class="early-sec-head"><h3 class="early-sec-title">조기도착 예정 차량</h3><span class="early-sec-meta">시간표 도착 &gt; BIS 도착</span></div>';
         if (!scanned && scanning) html += '<div class="early-empty">18개 노선 실시간 위치를 확인하는 중…</div>';
@@ -7408,7 +7415,7 @@
         else html += '<div class="early-list">' + arrList.map(function (it) { return earlyCardHtml(it, 'early'); }).join('') + '</div>';
         html += '</section>';
 
-        /* 섹션 3 — 운행 중 차량 현황 (접기 가능) */
+        /* 섹션 4 — 운행 중 차량 현황 (접기 가능) */
         html += '<section class="early-sec" aria-label="운행 중 차량 현황">' +
           '<button type="button" class="early-sec-head" data-early-toggle="running" aria-expanded="' + (earlyState.showRunning ? 'true' : 'false') + '">' +
             '<span class="early-sec-title">운행 중 차량 현황</span>' +
@@ -7419,13 +7426,6 @@
           else if (!runningList.length) html += '<div class="early-empty">현재 운행 중인 차량이 없습니다.</div>';
           else html += '<div class="early-list">' + runningList.map(function (it) { return earlyCardHtml(it, 'run'); }).join('') + '</div>';
         }
-        html += '</section>';
-
-        /* 섹션 4 — 오늘 누적 기록 (조기출발 · 조기도착) */
-        html += '<section class="early-sec" aria-label="오늘 누적 조기출발·조기도착 기록">' +
-          '<div class="early-sec-head"><h3 class="early-sec-title">오늘 누적 기록</h3><span class="early-sec-meta">총 ' + logItems.length + '건 · AM 03:00 초기화</span></div>';
-        if (logItems.length) html += '<div class="early-list">' + logItems.map(earlyLogCardHtml).join('') + '</div>';
-        else html += '<div class="early-empty">오늘 감지된 기록이 없습니다.<br>조기출발·조기도착이 감지되면 자동으로 쌓입니다.</div>';
         html += '</section>';
 
         box.innerHTML = html;
