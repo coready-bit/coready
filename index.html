@@ -3538,6 +3538,57 @@
     .ml-wk-text { font-size: 12px; font-weight: 600; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
     .ml-note { margin: 12px 4px 0; font-size: 11.5px; font-weight: 600; line-height: 1.6; color: var(--sub); word-break: keep-all; }
 
+    /* ══ 기능설명 탭 ══ */
+    .menu-card[data-accent="indigo"] { --accent: #4f46e5; --accent-soft: #e0e7ff; }
+    @media (prefers-color-scheme: dark) {
+      .menu-card[data-accent="indigo"] { --accent: #a5b4fc; --accent-soft: rgba(129, 140, 248, .18); }
+    }
+    .menu-card.menu-card-full[data-accent="indigo"] { border-color: rgba(79, 70, 229, .26); }
+    @media (prefers-color-scheme: dark) {
+      .menu-card.menu-card-full[data-accent="indigo"] { border-color: rgba(165, 180, 252, .3); }
+    }
+    .guide-list { display: flex; flex-direction: column; gap: 7px; }
+    .guide-card {
+      --g: var(--accent); --g-soft: var(--accent-soft);
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 13px 10px 11px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .guide-card[data-accent="indigo"] { --g: #4f46e5; --g-soft: #e0e7ff; }
+    .guide-card[data-accent="blue"]   { --g: #2563eb; --g-soft: #dbeafe; }
+    .guide-card[data-accent="teal"]   { --g: #0d9488; --g-soft: #ccfbf1; }
+    .guide-card[data-accent="sky"]    { --g: #0284c7; --g-soft: #e0f2fe; }
+    .guide-card[data-accent="violet"] { --g: #7c3aed; --g-soft: #ede9fe; }
+    .guide-card[data-accent="emerald"]{ --g: #059669; --g-soft: #d1fae5; }
+    .guide-card[data-accent="slate"]  { --g: #475569; --g-soft: #e2e8f0; }
+    .guide-card[data-accent="orange"] { --g: #ea580c; --g-soft: #ffedd5; }
+    .guide-card[data-accent="gold"]   { --g: #b45309; --g-soft: #fef3c7; }
+    .guide-card[data-accent="rose"]   { --g: #e11d48; --g-soft: #ffe4e6; }
+    .guide-card[data-accent="red"]    { --g: #dc2626; --g-soft: #fee2e2; }
+    @media (prefers-color-scheme: dark) {
+      .guide-card[data-accent="indigo"] { --g: #a5b4fc; --g-soft: rgba(129, 140, 248, .18); }
+      .guide-card[data-accent="blue"]   { --g: #93c5fd; --g-soft: rgba(96, 165, 250, .16); }
+      .guide-card[data-accent="teal"]   { --g: #5eead4; --g-soft: rgba(45, 212, 191, .15); }
+      .guide-card[data-accent="sky"]    { --g: #7dd3fc; --g-soft: rgba(56, 189, 248, .16); }
+      .guide-card[data-accent="violet"] { --g: #c4b5fd; --g-soft: rgba(167, 139, 250, .17); }
+      .guide-card[data-accent="emerald"]{ --g: #6ee7b7; --g-soft: rgba(52, 211, 153, .16); }
+      .guide-card[data-accent="slate"]  { --g: #cbd5e1; --g-soft: rgba(148, 163, 184, .18); }
+      .guide-card[data-accent="orange"] { --g: #fdba74; --g-soft: rgba(251, 146, 60, .16); }
+      .guide-card[data-accent="gold"]   { --g: #fcd34d; --g-soft: rgba(252, 211, 77, .16); }
+      .guide-card[data-accent="rose"]   { --g: #fda4af; --g-soft: rgba(251, 113, 133, .16); }
+      .guide-card[data-accent="red"]    { --g: #f87171; --g-soft: rgba(248, 113, 113, .18); }
+    }
+    .guide-ico {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 10px;
+      background: var(--g-soft); font-size: 15px; line-height: 1;
+    }
+    .guide-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .guide-name { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; color: var(--g); }
+    .guide-name small { margin-left: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .guide-desc { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--sub); line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -3642,6 +3693,11 @@
           <span class="menu-icon" aria-hidden="true">⏱️</span>
           <span class="menu-label">조기감시</span>
           <span class="menu-sub">조기출발 · 조기도착 감시</span>
+        </a>
+        <a class="menu-card menu-card-full" data-accent="indigo" href="#guide" aria-label="기능설명 열기">
+          <span class="menu-icon" aria-hidden="true">📖</span>
+          <span class="menu-label">기능설명</span>
+          <span class="menu-sub">메뉴별 한 줄 요약</span>
         </a>
       </nav>
 
@@ -4013,6 +4069,102 @@
 
       <div class="lp-stage" id="lpStage">
         <div class="lp-sheet no-tt" id="lpSheet"></div>
+      </div>
+    </section>
+
+    <!-- 기능설명 -->
+    <section class="view" id="guide" data-title="기능설명" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">📖 기능설명</h2>
+        <span aria-hidden="true"></span>
+      </div>
+
+      <div class="guide-list">
+        <article class="guide-card" data-accent="indigo">
+          <span class="guide-ico" aria-hidden="true">🏠</span>
+          <div class="guide-body">
+            <h3 class="guide-name">홈 <small>내 배차</small></h3>
+            <p class="guide-desc">오늘·내일 내 배차, 차종·연식, 앞·뒷차 순환, 조장·당직, 관리자 공지</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="blue">
+          <span class="guide-ico" aria-hidden="true">🚏</span>
+          <div class="guide-body">
+            <h3 class="guide-name">배차표</h3>
+            <p class="guide-desc">날짜별 노선·차량 배차표, 이름·차량 검색, 대무·고정 필터</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="teal">
+          <span class="guide-ico" aria-hidden="true">🕒</span>
+          <div class="guide-body">
+            <h3 class="guide-name">시간표</h3>
+            <p class="guide-desc">평일·공휴일 노선·차량별 첫차~막차 회차 시간(출발·도착·휴게)</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="sky">
+          <span class="guide-ico" aria-hidden="true">📡</span>
+          <div class="guide-body">
+            <h3 class="guide-name">실시간 위치</h3>
+            <p class="guide-desc">광주 BIS 실시간 버스 위치, 고정·대무 기사 표시</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="violet">
+          <span class="guide-ico" aria-hidden="true">📋</span>
+          <div class="guide-body">
+            <h3 class="guide-name">대무누적</h3>
+            <p class="guide-desc">운행 완료 기준 기사별 대무 평균 강도 순위(상·하위 메달·꿀통)</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="emerald">
+          <span class="guide-ico" aria-hidden="true">📜</span>
+          <div class="guide-body">
+            <h3 class="guide-name">운행이력</h3>
+            <p class="guide-desc">날짜·노선·기사별 과거 운행·배차 이력 조회</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="slate">
+          <span class="guide-ico" aria-hidden="true">🖨️</span>
+          <div class="guide-body">
+            <h3 class="guide-name">일지출력</h3>
+            <p class="guide-desc">내 배차 기준 운행일지 A4 인쇄·PDF 저장</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="orange">
+          <span class="guide-ico" aria-hidden="true">🍱</span>
+          <div class="guide-body">
+            <h3 class="guide-name">식단표</h3>
+            <p class="guide-desc">구내식당 주간 식단(조식·중식·석식) 확인</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="gold">
+          <span class="guide-ico" aria-hidden="true">🌤️</span>
+          <div class="guide-body">
+            <h3 class="guide-name">날씨</h3>
+            <p class="guide-desc">광주·나주 남평읍 날씨와 미세먼지 확인</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="rose">
+          <span class="guide-ico" aria-hidden="true">📅</span>
+          <div class="guide-body">
+            <h3 class="guide-name">근무 달력</h3>
+            <p class="guide-desc">배차표 연동 근무 달력 (근무·예정·휴무, 실제와 다를 수 있음)</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="red">
+          <span class="guide-ico" aria-hidden="true">⏱️</span>
+          <div class="guide-body">
+            <h3 class="guide-name">조기감시</h3>
+            <p class="guide-desc">2분 이상 조기출발·조기도착 감지, 정착·연착 포함 60일 누적, 기사별 최대순 조회</p>
+          </div>
+        </article>
+        <article class="guide-card">
+          <span class="guide-ico" aria-hidden="true">💡</span>
+          <div class="guide-body">
+            <h3 class="guide-name">로그인 팁</h3>
+            <p class="guide-desc">본인 이름 입력 시 내 배차 자동 표시 (이름 변경은 우측 상단 ‘변경’)</p>
+          </div>
+        </article>
       </div>
     </section>
   </main>
