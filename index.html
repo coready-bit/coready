@@ -2330,10 +2330,10 @@
     .footnote, .tt-method { display: none !important; }
 
     /* ══ 메인 메뉴 6타일 3×2 + 하단 2열(날씨·근무 달력) ══ */
-    .menu-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-    .menu-card { grid-column: span 2; gap: 3px; min-height: 52px; padding: 7px 4px 6px; border-radius: 14px; }
-    .menu-card .menu-icon { width: 24px; height: 24px; font-size: 13px; border-radius: 8px; }
-    .menu-card .menu-label { font-size: 12px; }
+    .menu-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+    .menu-card { grid-column: span 2; gap: 2px; min-height: 42px; padding: 5px 4px 4px; border-radius: 12px; }
+    .menu-card .menu-icon { width: 20px; height: 20px; font-size: 12px; border-radius: 7px; }
+    .menu-card .menu-label { font-size: 11.5px; }
     .menu-card[data-accent="sky"] { --accent: #0284c7; --accent-soft: #e0f2fe; }
     .menu-card[data-accent="rose"] { --accent: #e11d48; --accent-soft: #ffe4e6; }
     @media (prefers-color-scheme: dark) {
@@ -3121,16 +3121,17 @@
       flex-direction: row;
       justify-content: flex-start;
       gap: 8px;
-      min-height: 42px;
-      padding: 7px 30px 7px 11px;
+      min-height: 36px;
+      padding: 5px 28px 5px 10px;
+      border-radius: 12px;
       border-color: rgba(220, 38, 38, .26);
       background: linear-gradient(90deg, var(--accent-soft), var(--card) 62%);
     }
     @media (prefers-color-scheme: dark) {
       .menu-card.menu-card-full { border-color: rgba(248, 113, 113, .3); }
     }
-    .menu-card.menu-card-full .menu-icon { width: 24px; height: 24px; font-size: 13px; border-radius: 8px; background: var(--card); }
-    .menu-card.menu-card-full .menu-label { font-size: 13px; color: var(--text); }
+    .menu-card.menu-card-full .menu-icon { width: 20px; height: 20px; font-size: 12px; border-radius: 7px; background: var(--card); }
+    .menu-card.menu-card-full .menu-label { font-size: 12.5px; color: var(--text); }
     .menu-card.menu-card-full .menu-sub {
       min-width: 0; font-size: 11px; font-weight: 700; color: var(--sub);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
