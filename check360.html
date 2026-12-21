@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;height:2100px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f" src="index.html?v=a6c5858#early"></iframe>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  f.addEventListener('load', function () {
+    setTimeout(function () {
+      var w = f.contentWindow;
+      try {
+        var now = new Date();
+        var day = w.earlyOpDay(now);
+        function mkLog(type, route, trip, round, car4, driver, daemu, to, stopName, diffMin, sched, est, minutesAgo) {
+          var dd = new Date(now.getTime() - minutesAgo * 60000);
+          var hm = ('0' + dd.getHours()).slice(-2) + ':' + ('0' + dd.getMinutes()).slice(-2);
+          return {
+            key: [day, type, route, trip, round, 0, car4].join('|'), day: day, type: type,
+            ts: now.getTime() - minutesAgo * 60000, time: hm,
+            route: route, trip: trip, round: round, dir: 0, car4: car4,
+            driver: driver, daemu: daemu, to: to, stopName: stopName,
+            schedDep: type === 'depart' ? sched : undefined,
+            schedArr: type === 'depart' ? undefined : sched,
+            estTime: est, diffMin: diffMin
+          };
+        }
+        var logs = [
+          mkLog('depart', '68', '13', 2, '3566', '김종웅', false, '하남교', '무진중', 28, '12:02', '11:34', 5),
+          mkLog('depart', '64', '3', 1, '3574', '김종환', true, '송암공단', '광주중', 21, '12:00', '11:39', 9),
+          mkLog('depart', '40', '6', 2, '3454', '한막동', false, '첨단공영차고지', '첨단금호아파트', 20, '12:00', '11:40', 12),
+          mkLog('depart', '13', '5', 2, '3508', '이정욱', false, '동림푸른마을', '풍암대주아파트', 3, '12:10', '12:07', 15),
+          mkLog('depart', '31', '2', 3, '3318', '전운철', false, '종합버스터미널', '화정동', 4, '12:10', '12:06', 18),
+          mkLog('arrive', '31', '1', 3, '3318', '전운철', false, '종합버스터미널', '화정동', 4, '12:10', '12:06', 3),
+          mkLog('arrive', '40', '1', 2, '3560', '윤행렬', false, '첨단공영차고지', '비아고속버스정류소', 10, '12:10', '12:00', 7),
+          mkLog('arrive', '68', '2', 2, '3566', '김종웅', false, '하남교', '무진중', 6, '12:15', '12:09', 11),
+          mkLog('arrive', '13', '8', 1, '3508', '이정욱', false, '동림푸른마을', '풍암대주아파트', 2, '12:20', '12:18', 16)
+        ];
+        w.localStorage.setItem('mysim_early_log_v3', JSON.stringify({ day: day, items: logs }));
+
+        function mkItem(o) {
+          var it = {
+            route: o.route, lineId: 0, carKey: o.route + '|' + o.car4, car4: o.car4, carno: o.car4,
+            stopName: o.stopName, stopNum: o.stopNum || 3, total: 30, low: false,
+            status: 'run', verdict: o.verdict || 'run', phase: o.phase || 'course',
+            roundKey: [day, o.route, o.trip, o.round, 0, o.car4].join('|'),
+            driver: o.driver, daemu: !!o.daemu, trip: o.trip, round: o.round, dir: 0,
+            to: o.to, from: o.from || '기점', origin: '', dep: o.dep || '12:30', arr: o.arr || '13:10',
+            diffMin: o.diffMin == null ? null : o.diffMin, estMin: o.estMin == null ? null : o.estMin,
+            prog: o.prog == null ? 0.3 : o.prog, remain: o.remain == null ? 12 : o.remain,
+            nextDep: o.nextDep || '', note: o.note || '',
+            depDiffMin: o.depDiffMin == null ? null : o.depDiffMin,
+            estDepMin: o.estDepMin == null ? null : o.estDepMin, depEarly: !!o.depEarly
+          };
+          return it;
+        }
+        var items = [
+          mkItem({ route: '68', trip: '13', round: 2, car4: '3566', driver: '김종웅', to: '하남교', stopName: '무진동', depDiffMin: 24, estDepMin: 596, depEarly: true, prog: 0.08 }),
+          mkItem({ route: '64', trip: '3', round: 1, car4: '3574', driver: '김종환', daemu: true, to: '송암공단', stopName: '광주중', depDiffMin: 21, estDepMin: 580, depEarly: true, prog: 0.1 }),
+          mkItem({ route: '31', trip: '1', round: 3, car4: '3318', driver: '전운철', to: '종합버스터미널', stopName: '화정동', phase: 'near', verdict: 'early', diffMin: 4, estMin: 726, prog: 0.88, remain: 4 }),
+          mkItem({ route: '40', trip: '2', round: 2, car4: '3560', driver: '윤행렬', to: '첨단공영차고지', stopName: '비아', phase: 'near', verdict: 'ontime', diffMin: 0, estMin: 730, prog: 0.9, remain: 3 }),
+          mkItem({ route: '68', trip: '2', round: 2, car4: '3566', driver: '김종웅', to: '하남교', stopName: '무진동', phase: 'near', verdict: 'ontime', diffMin: 1, estMin: 730, prog: 0.87, remain: 4 }),
+          mkItem({ route: '13', trip: '8', round: 1, car4: '3508', driver: '이정욱', to: '동림푸른마을', stopName: '풍암', phase: 'near', verdict: 'ontime', diffMin: 2, estMin: 730, prog: 0.9, remain: 3 }),
+          mkItem({ route: '13', trip: '5', round: 2, car4: '3508', driver: '이정욱', to: '동림푸른마을', stopName: '풍암', phase: 'near', verdict: 'late', diffMin: -5, estMin: 735, prog: 0.86, remain: 4 })
+        ];
+        w.earlyState.items = items;
+        w.earlyState.lastScan = now;
+        w.earlyState.scannedOnce = true;
+        w.earlyState.scanning = false;
+        w.earlyState.error = '';
+        w.earlyState.cooldownUntil = Date.now() + 600000;
+        w.earlyState.filter = 'all';
+        w.earlyState.showRunning = false;
+        w.renderEarly();
+        document.title = 'ready';
+      } catch (e) { document.title = 'ERR ' + e.message; }
+    }, 800);
+  });
+})();
+</script>
+</body></html>
