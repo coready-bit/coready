@@ -2550,7 +2550,8 @@
       background: var(--row-alt); border: 1px dashed var(--sub); color: var(--sub);
       font-size: 11.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
     }
-    .bus-assign .badge-daemu { padding: 3px 7px; border-radius: 999px; font-size: 11px; }
+    .bus-assign .badge-daemu,
+    .bus-assign .badge-fixed { padding: 3px 7px; border-radius: 999px; font-size: 11px; line-height: 1.2; }
     .bus-assign-sub { margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.4; word-break: keep-all; }
     .bus-tt {
       margin-top: 6px; padding: 7px 9px; border-radius: 11px;
@@ -5967,7 +5968,7 @@
             var slot = refToday ? liveTimetableSlot(routeKey, dRow.trip, ref.date, nowMin) : null;
             assign = '<div class="bus-assign">' +
                 '<span class="bus-driver-badge">' + esc(dRow.driver) + '</span>' +
-                (dRow.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+                earlyDriverBadgeHtml(dRow.driver, !!dRow.daemu) +
                 '<span class="bus-trip-badge">' + esc(dRow.route) + '번 ' + esc(dRow.trip) + '편</span>' +
                 (isMine ? '<span class="bus-self-badge">내 차량</span>' : '') +
               '</div>' +
@@ -5977,7 +5978,7 @@
             var orow = hit.row;
             assign = '<div class="bus-assign">' +
                 '<span class="bus-driver-badge is-hist">' + esc(orow.driver) + '</span>' +
-                (orow.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+                earlyDriverBadgeHtml(orow.driver, !!orow.daemu) +
                 '<span class="bus-trip-badge is-hist">' + esc(orow.route) + '번 ' + esc(orow.trip) + '편</span>' +
                 '<span class="bus-spare-badge">다른 노선 배정</span>' +
               '</div>' +
@@ -5988,7 +5989,7 @@
               var hr = hist.row;
               assign = '<div class="bus-assign">' +
                   '<span class="bus-driver-badge is-hist">' + esc(hr.driver) + '</span>' +
-                  (hr.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+                  earlyDriverBadgeHtml(hr.driver, !!hr.daemu) +
                   '<span class="bus-trip-badge is-hist">' + esc(hr.route) + '번 ' + esc(hr.trip) + '편</span>' +
                   '<span class="bus-spare-badge">예비차량</span>' +
                 '</div>' +
@@ -7310,7 +7311,8 @@
       }
       /* 기사 이름 옆 고정/대무 배지 — 기사가 공란·미정이면 표시하지 않는다 */
       function earlyDriverBadgeHtml(name, daemu) {
-        if (!name || !String(name).trim()) return '';
+        var nm = String(name == null ? '' : name).trim();
+        if (!nm || nm === '미정') return '';
         return daemu
           ? '<span class="badge-daemu">대무</span>'
           : '<span class="badge-fixed">고정</span>';
