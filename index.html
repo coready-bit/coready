@@ -3063,6 +3063,161 @@
     .lp-sheet.no-tt table.lp-gt td { height: 67px; font-size: 11.5px; }
     .lp-sheet.no-tt .lp-footer { padding: 13px 0 5px; font-size: 28px; }
 
+    /* ══ 조기도착 감시 (#early) ══ */
+    :root {
+      --early: #dc2626;
+      --early-soft: #fee2e2;
+      --earlydep: #ea580c;
+      --earlydep-soft: #ffedd5;
+      --ontime: #0d9488;
+      --ontime-soft: #ccfbf1;
+      --late: #b45309;
+      --late-soft: #fef3c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --early: #f87171;
+        --early-soft: rgba(248, 113, 113, .18);
+        --earlydep: #fb923c;
+        --earlydep-soft: rgba(251, 146, 60, .16);
+        --ontime: #5eead4;
+        --ontime-soft: rgba(45, 212, 191, .16);
+        --late: #fbbf24;
+        --late-soft: rgba(251, 191, 36, .16);
+      }
+    }
+    .menu-card[data-accent="red"] { --accent: #dc2626; --accent-soft: #fee2e2; }
+    @media (prefers-color-scheme: dark) {
+      .menu-card[data-accent="red"] { --accent: #f87171; --accent-soft: rgba(248, 113, 113, .18); }
+    }
+    .menu-card.menu-card-full {
+      position: relative;
+      grid-column: span 6;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 8px;
+      min-height: 46px;
+      padding: 8px 30px 8px 12px;
+      border-color: rgba(220, 38, 38, .26);
+      background: linear-gradient(90deg, var(--accent-soft), var(--card) 62%);
+    }
+    @media (prefers-color-scheme: dark) {
+      .menu-card.menu-card-full { border-color: rgba(248, 113, 113, .3); }
+    }
+    .menu-card.menu-card-full .menu-icon { width: 26px; height: 26px; font-size: 14px; border-radius: 9px; background: var(--card); }
+    .menu-card.menu-card-full .menu-label { font-size: 13.5px; color: var(--text); }
+    .menu-card.menu-card-full .menu-sub {
+      min-width: 0; font-size: 11px; font-weight: 700; color: var(--sub);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .menu-card.menu-card-full::after {
+      content: "›"; position: absolute; right: 13px; top: 50%; transform: translateY(-52%);
+      font-size: 19px; font-weight: 800; color: var(--accent); line-height: 1;
+    }
+
+    .early-summary {
+      position: relative;
+      margin-bottom: 10px;
+      padding: 15px 15px 13px;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .early-summary::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--early), #fb923c);
+    }
+    .early-sum-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .early-sum-top .sheet-kicker { color: var(--early); }
+    .early-badge {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 999px; background: var(--early); color: #fff;
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .early-badge.is-zero { background: var(--row-alt); color: var(--sub); border: 1px solid var(--line); }
+    .early-sub { font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.35; }
+    .early-sum-subrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .early-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+    .early-count {
+      display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 5px;
+      padding: 9px 4px 8px; border-radius: 14px; background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .early-count b { font-size: 20px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .early-count span { font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .early-count.is-dep { background: var(--earlydep-soft); border-color: transparent; }
+    .early-count.is-dep b { color: var(--earlydep); }
+    .early-count.is-early { background: var(--early-soft); border-color: transparent; }
+    .early-count.is-early b { color: var(--early); }
+    .early-count.is-ontime b { color: var(--ontime); }
+    .early-count.is-late b { color: var(--late); }
+    .early-refresh-btn {
+      margin-top: 10px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 12px; border-radius: 13px; border: 1px solid var(--early);
+      background: var(--card); color: var(--early); font-family: inherit; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .early-refresh-btn:active { transform: scale(.98); }
+    .early-refresh-btn[disabled] { opacity: .65; cursor: default; }
+    .early-spin {
+      width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor;
+      border-top-color: transparent; display: inline-block; animation: early-spin .7s linear infinite;
+    }
+    @keyframes early-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .early-spin { animation-duration: 1.6s; } }
+    .early-err {
+      margin-top: 9px; padding: 9px 11px; border-radius: 12px;
+      background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 700; line-height: 1.45;
+      word-break: keep-all;
+    }
+    .early-chips { margin: 10px 0 13px; }
+    .early-sec { margin-bottom: 15px; }
+    .early-sec-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      width: 100%; padding: 0 2px 7px; margin: 0; border: 0; background: transparent;
+      color: var(--text); font-family: inherit; text-align: left;
+    }
+    .early-sec-title { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .early-sec-meta { font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    button.early-sec-head { cursor: pointer; touch-action: manipulation; }
+    button.early-sec-head:active .early-sec-title { opacity: .7; }
+    .early-list { display: flex; flex-direction: column; gap: 7px; }
+    .early-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 9px;
+      padding: 11px 12px; border-radius: 15px; background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .early-card.is-early { background: var(--early-soft); border-color: rgba(220, 38, 38, .26); }
+    .early-card.is-dep { background: var(--earlydep-soft); border-color: rgba(234, 88, 12, .26); }
+    @media (prefers-color-scheme: dark) {
+      .early-card.is-early { border-color: rgba(248, 113, 113, .32); }
+      .early-card.is-dep { border-color: rgba(251, 146, 60, .32); }
+    }
+    .early-type-badge {
+      display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; vertical-align: 1px; white-space: nowrap;
+    }
+    .early-type-badge.is-dep { background: var(--earlydep-soft); color: var(--earlydep); border: 1px solid rgba(234, 88, 12, .34); }
+    .early-type-badge.is-arr { background: var(--early-soft); color: var(--early); border: 1px solid rgba(220, 38, 38, .34); }
+    .early-card-l { flex: 1 1 auto; min-width: 0; }
+    .early-card-title { font-size: 13px; font-weight: 800; line-height: 1.32; letter-spacing: -0.01em; word-break: keep-all; }
+    .early-card-title small { font-weight: 700; color: var(--sub); }
+    .early-card-driver {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      margin-top: 2px; font-size: 12.5px; font-weight: 800; line-height: 1.3;
+    }
+    .early-card-route { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .early-card-r { flex: 0 0 auto; max-width: 47%; min-width: 0; text-align: right; }
+    .early-diff { font-size: 14.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; letter-spacing: -0.01em; }
+    .early-diff.is-early { color: var(--early); }
+    .early-diff.is-dep { color: var(--earlydep); }
+    .early-status { font-size: 13.5px; font-weight: 800; line-height: 1.25; color: var(--sub); white-space: nowrap; }
+    .early-status.is-run { color: var(--ontime); }
+    .early-status.is-break, .early-status.is-before { color: var(--late); }
+    .early-times { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .early-empty {
+      padding: 20px 14px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--sub);
+      background: var(--card); border: 1px solid var(--line); border-radius: 15px; line-height: 1.5;
+    }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -3158,6 +3313,11 @@
         <a class="menu-card" data-accent="rose" href="#calendar">
           <span class="menu-icon" aria-hidden="true">📅</span>
           <span class="menu-label">근무 달력</span>
+        </a>
+        <a class="menu-card menu-card-full" data-accent="red" href="#early" aria-label="조기감시 열기">
+          <span class="menu-icon" aria-hidden="true">⏱️</span>
+          <span class="menu-label">조기감시</span>
+          <span class="menu-sub">조기출발 · 조기도착 감시</span>
         </a>
       </nav>
 
@@ -3355,6 +3515,16 @@
       </div>
 
       <div id="liveContent"></div>
+    </section>
+
+    <!-- 조기감시 (조기출발 · 조기도착) -->
+    <section class="view" id="early" data-title="조기감시" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">⏱️ 조기감시</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <div id="earlyContent"><div class="early-empty">조기감시를 준비하는 중…</div></div>
     </section>
 
     <!-- 날씨 -->
@@ -3734,6 +3904,7 @@
         var title = active.getAttribute('data-title');
         document.title = title ? title + ' · 마이심복' : '마이심복';
         if (id === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
+        if (id === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
@@ -6214,6 +6385,649 @@
         }
       });
 
+      /* =========================================================
+         조기감시 탭 (#early) — 조기출발 · 조기도착
+         - 을로운수 노선 18개 BIS 위치를 60초마다 병렬 조회
+         - 시간표(평일/공휴일)의 출발·도착과 BIS 진행률을 비교해 조기출발/조기도착 판정
+         - 오늘(새벽 03:00 기준 영업일) 감지 기록을 localStorage에 누적
+         ========================================================= */
+      var EARLY_LOG_KEY = 'mysim_early_log_v1';
+      var EARLY_SEC = 60;
+      var EARLY_RESET_HOUR = 3;
+      var EARLY_CONCURRENCY = 5;
+      var EARLY_NEAR_PROG = 0.85;
+      var EARLY_NEAR_STOPS = 5;
+      var EARLY_DEP_MIN = 2;       /* 조기출발 기준: 시간표 출발보다 2분 이상 일찍 */
+      var EARLY_EARLY_MIN = 2;     /* 종점 부근 조착 기준: 2분 이상 빠름 */
+      var EARLY_LATE_MIN = -3;     /* 종점 부근 연착 기준: 3분 초과 늦음 */
+      var EARLY_TREND_MIN = 4;     /* 운행 초중반 조기 추세 기준: 4분 이상 빠름 */
+      var EARLY_ROUTES = ['13', '31', '40', '47', '63', '64', '68', '69', '70', '70-1', '71', '74', '75', '77', '94', '170', '177'];
+
+      var earlyState = {
+        filter: 'all',
+        scanning: false,
+        scannedOnce: false,
+        lastScan: null,
+        error: '',
+        linesOk: 0,
+        linesFail: 0,
+        items: [],
+        prev: {},
+        depFlags: {},
+        showRunning: true
+      };
+
+      function earlyPad2(n) { return (n < 10 ? '0' : '') + n; }
+      function earlyIsoDate(d) {
+        return d.getFullYear() + '-' + earlyPad2(d.getMonth() + 1) + '-' + earlyPad2(d.getDate());
+      }
+      function earlyOpDay(now) {
+        var d = now || new Date();
+        var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        if (d.getHours() < EARLY_RESET_HOUR) x.setDate(x.getDate() - 1);
+        return earlyIsoDate(x);
+      }
+      function earlyStamp(d) {
+        if (!d) return '';
+        return earlyIsoDate(d) + ' ' + earlyPad2(d.getHours()) + ':' + earlyPad2(d.getMinutes());
+      }
+      function earlyHm(d) {
+        return earlyPad2(d.getHours()) + ':' + earlyPad2(d.getMinutes());
+      }
+      function earlyMinToHm(min) {
+        if (min == null) return '--:--';
+        min = ((Math.round(min) % 1440) + 1440) % 1440;
+        return earlyPad2(Math.floor(min / 60)) + ':' + earlyPad2(min % 60);
+      }
+      function earlyLoadLog() {
+        var day = earlyOpDay();
+        var raw = null;
+        try { raw = JSON.parse(localStorage.getItem(EARLY_LOG_KEY) || 'null'); } catch (e) { raw = null; }
+        if (raw && raw.day === day && Object.prototype.toString.call(raw.items) === '[object Array]') return raw;
+        var fresh = { day: day, items: [] };
+        try { localStorage.setItem(EARLY_LOG_KEY, JSON.stringify(fresh)); } catch (e) {}
+        return fresh;
+      }
+      function earlySaveLog(log) {
+        try { localStorage.setItem(EARLY_LOG_KEY, JSON.stringify(log)); } catch (e) {}
+      }
+
+      /* 동시 N개 배치 처리 */
+      function earlyPool(tasks, limit) {
+        return new Promise(function (resolve) {
+          var results = new Array(tasks.length);
+          var next = 0, active = 0, done = 0;
+          if (!tasks.length) { resolve(results); return; }
+          function launch(idx) {
+            active++;
+            Promise.resolve().then(function () { return tasks[idx](); }).then(function (r) {
+              results[idx] = r;
+            }, function (e) {
+              results[idx] = { __error: e };
+            }).then(function () {
+              active--; done++;
+              if (done === tasks.length) resolve(results);
+              else pump();
+            });
+          }
+          function pump() {
+            while (active < limit && next < tasks.length) launch(next++);
+          }
+          pump();
+        });
+      }
+
+      function earlyNormTerm(s) {
+        return String(s || '').replace(/\(.*?\)/g, '').replace(/[\s·ㆍ.]/g, '').replace(/종점/g, '');
+      }
+      function earlyTermMatch(a, b) {
+        a = earlyNormTerm(a); b = earlyNormTerm(b);
+        if (!a || !b) return false;
+        if (a === b) return true;
+        return a.length >= 2 && b.length >= 2 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0);
+      }
+      /* BIS 정류장 목록은 왕복 전체(첫 구간 → RETURN_FLAG 3 회차점 → 마지막 구간) */
+      function earlyStopSplit(stations) {
+        if (!stations || !stations.length) return null;
+        var n = stations.length, turnIdx = -1, i;
+        for (i = 0; i < n; i++) {
+          if (String(stations[i].RETURN_FLAG) === '3') { turnIdx = i; break; }
+        }
+        var hasReturn = turnIdx >= 0 && turnIdx < n - 1;
+        var endIdx = hasReturn ? n - 1 : (turnIdx >= 0 ? turnIdx : n - 1);
+        return {
+          n: n, hasReturn: hasReturn, turnIdx: turnIdx,
+          numStart: Number(stations[0].BUSSTOP_NUM) || 1,
+          numTurn: Number(stations[endIdx].BUSSTOP_NUM) || n,
+          numEnd: Number(stations[n - 1].BUSSTOP_NUM) || n,
+          nameStart: String(stations[0].BUSSTOP_NAME || ''),
+          nameTurn: String(stations[endIdx].BUSSTOP_NAME || ''),
+          nameEnd: String(stations[n - 1].BUSSTOP_NAME || '')
+        };
+      }
+      function earlyProgress(split, stopNum) {
+        var num = Number(stopNum) || 0;
+        if (split.hasReturn) {
+          if (num > split.numTurn) {
+            var span1 = split.numEnd - split.numTurn;
+            var p1 = span1 > 0 ? (num - split.numTurn) / span1 : 1;
+            return { seg: 1, prog: Math.max(0, Math.min(1, p1)), remain: Math.max(0, split.numEnd - num), legTotal: span1 + 1 };
+          }
+          var span0 = split.numTurn - split.numStart;
+          var p0 = span0 > 0 ? (num - split.numStart) / span0 : 0;
+          return { seg: 0, prog: Math.max(0, Math.min(1, p0)), remain: Math.max(0, split.numTurn - num), legTotal: span0 + 1 };
+        }
+        var span = split.numEnd - split.numStart;
+        var p = span > 0 ? (num - split.numStart) / span : 0;
+        return { seg: 0, prog: Math.max(0, Math.min(1, p)), remain: Math.max(0, split.numEnd - num), legTotal: span + 1 };
+      }
+      function earlyLegForDir(legs, dir) {
+        for (var i = 0; i < legs.length; i++) if (legs[i].dir === dir) return legs[i];
+        return null;
+      }
+      /* 시간표 방향(dir 0)이 BIS 왕복 목록의 어느 구간에 대응하는지 출발지 이름으로 판단 */
+      function earlyDir0Seg(legs, split, row) {
+        if (!split.hasReturn) return 0;
+        var cands = [];
+        var l0 = earlyLegForDir(legs, 0), l1 = earlyLegForDir(legs, 1);
+        if (l0) cands.push(l0.from);
+        if (row && row.origin) cands.push(row.origin);
+        if (l1) cands.push(l1.from);
+        for (var i = 0; i < cands.length; i++) {
+          if (earlyTermMatch(cands[i], split.nameStart)) return 0;
+          if (earlyTermMatch(cands[i], split.nameTurn)) return 1;
+        }
+        return 0;
+      }
+      function earlySegForLeg(leg, legs, split, row) {
+        if (!split || !split.hasReturn) return 0;
+        var dir0Seg = earlyDir0Seg(legs, split, row);
+        return (leg.dir === 0) ? dir0Seg : (1 - dir0Seg);
+      }
+      function earlyLegFind(legs, nowMin) {
+        var cur = null, next = null, prev = null;
+        for (var i = 0; i < legs.length; i++) {
+          var lg = legs[i];
+          var dp = schTmin(lg.dep), ar = schTmin(lg.arr);
+          if (dp == null || ar == null) continue;
+          if (nowMin >= dp && nowMin <= ar) { cur = lg; break; }
+          if (dp > nowMin && !next) next = lg;
+          if (ar < nowMin) prev = lg;
+        }
+        if (cur) return { kind: 'run', leg: cur };
+        if (next) return { kind: prev ? 'break' : 'before', leg: next, prev: prev };
+        if (prev) return { kind: 'end', leg: prev };
+        return null;
+      }
+
+      function earlyAnalyze(lines, ref, now, prevMap, depFlags) {
+        var todayIso = homeTodayIso();
+        var refToday = !!(ref.today && ref.date === todayIso);
+        var dayType = schDayType(ref.date);
+        var nowMin = now.getHours() * 60 + now.getMinutes();
+        var opDay = earlyOpDay(now);
+        var items = [];
+        var nextPrev = {};
+        var nextFlags = {};
+
+        lines.forEach(function (ln) {
+          if (!ln || !ln.ent) return;
+          if (ln.error) { items.push({ error: true, route: ln.ent.route, message: '' }); return; }
+          var stations = ln.stations || [];
+          var split = earlyStopSplit(stations);
+          var lineName = '';
+          for (var si = 0; si < stations.length; si++) { lineName = String(stations[si].LINE_NAME || ''); if (lineName) break; }
+          if (!lineName) lineName = ln.ent.label;
+          (ln.locs || []).forEach(function (bus) {
+            var info = bisBusInfo(bus, stations);
+            info.lineId = ln.ent.lineId;
+            var carKey = ln.ent.lineId + '|' + info.car4;
+            var rec = {
+              route: ln.ent.route, lineId: ln.ent.lineId, carKey: carKey,
+              car4: info.car4, carno: info.carno,
+              stopName: info.stopName, stopNum: info.stopNum, total: info.total, low: info.low,
+              status: 'unknown', verdict: '', phase: '', roundKey: '',
+              driver: '', daemu: false, trip: '', round: '', dir: 0, to: '', from: '', origin: '',
+              dep: '', arr: '', diffMin: null, estMin: null, prog: null, remain: null, nextDep: '', note: '',
+              depDiffMin: null, estDepMin: null, depEarly: false
+            };
+            var hit = refToday ? liveTodayDispRow(lineName, info.car4, ref) : null;
+            var dRow = (hit && hit.sameRoute) ? hit.row : null;
+            if (!dRow) {
+              rec.status = 'unmatched';
+              rec.note = refToday ? '오늘 배차표 미매칭' : '오늘 배차표 없음';
+              items.push(rec); return;
+            }
+            rec.driver = dRow.driver; rec.daemu = !!dRow.daemu; rec.trip = dRow.trip; rec.origin = dRow.origin || '';
+            var car = schCarFor(dRow.route, dRow.trip, dayType);
+            if (!car) { rec.status = 'no-tt'; rec.note = '시간표 미등록 노선'; items.push(rec); return; }
+            var legs = schLegs(car);
+            var found = earlyLegFind(legs, nowMin);
+            if (!found) return;
+
+            var lg = null, earlyStarted = false;
+            if (found.kind === 'run') {
+              lg = found.leg;
+            } else if (found.kind === 'break' || found.kind === 'before') {
+              /* 시간표상 아직 출발 전인 다음 회차: BIS 위치가 이미 그 회차 구간에 들어갔는지 확인
+                 (기점 정차 중이면 진행률 0 → 조기출발 아님. 직전 회차 구간에 남아 있으면 회차가 달라 무시) */
+              var nl = found.leg;
+              if (split && nl && schTmin(nl.dep) != null) {
+                var npr = earlyProgress(split, info.stopNum);
+                var nseg = earlySegForLeg(nl, legs, split, dRow);
+                if (npr.seg === nseg && npr.prog > 0.02) { lg = nl; earlyStarted = true; }
+              }
+            }
+            if (!lg) {
+              if (found.kind === 'break') {
+                rec.status = 'break';
+                rec.round = found.prev ? found.prev.no : '';
+                rec.dir = found.prev ? found.prev.dir : 0;
+                rec.to = found.leg.to;
+                rec.nextDep = found.leg.dep;
+                rec.from = found.leg.from;
+                nextPrev[carKey] = { roundKey: '', state: 'waiting', ts: now.getTime() };
+                items.push(rec); return;
+              }
+              if (found.kind === 'before') {
+                rec.status = 'before';
+                rec.to = found.leg.to;
+                rec.from = found.leg.from;
+                rec.nextDep = found.leg.dep;
+                rec.round = found.leg.no;
+                nextPrev[carKey] = { roundKey: '', state: 'waiting', ts: now.getTime() };
+                items.push(rec); return;
+              }
+              /* kind === 'end' (막차 도착 후) 차량은 현황에서 생략 */
+              return;
+            }
+
+            var dur = schTmin(lg.arr) - schTmin(lg.dep);
+            rec.from = lg.from; rec.to = lg.to; rec.round = lg.no; rec.dir = lg.dir;
+            rec.dep = lg.dep; rec.arr = lg.arr; rec.status = 'run';
+            rec.status = 'run';
+            rec.roundKey = [opDay, rec.route, rec.trip, lg.no, lg.dir, rec.car4].join('|');
+            var prevRec = prevMap[carKey] || null;
+            var isNewRound = !prevRec || prevRec.roundKey !== rec.roundKey;
+
+            if (split) {
+              var pr = earlyProgress(split, info.stopNum);
+              rec.prog = pr.prog; rec.remain = pr.remain;
+              var seg = earlySegForLeg(lg, legs, split, dRow);
+              if (pr.seg !== seg) {
+                /* BIS 구간과 시간표 방향이 어긋나면 판정을 보류한다
+                   (직전 회차가 아직 종점 부근에 남아 다음 회차로 오인되는 경계도 여기서 걸러진다) */
+                rec.phase = 'course'; rec.verdict = 'run'; rec.note = '방향 확인 필요';
+              } else {
+                /* ── 역산 출발시각: 지금 진행률만큼 달렸다고 보고 출발 시각을 되짚는다 ── */
+                var estDepMin = nowMin - Math.round(dur * pr.prog);
+                var depDiff = schTmin(lg.dep) - estDepMin;
+                rec.estDepMin = estDepMin;
+                var flag = depFlags[rec.roundKey] || null;
+                if (isNewRound) {
+                  if (depDiff >= EARLY_DEP_MIN) flag = { diffMin: depDiff, estDepMin: estDepMin };
+                }
+                if (flag) {
+                  nextFlags[rec.roundKey] = flag;
+                  rec.depDiffMin = flag.diffMin;
+                  rec.estDepMin = flag.estDepMin;
+                  rec.depEarly = true;
+                }
+                /* ── 도착 판정 ── */
+                rec.estMin = nowMin + Math.round(dur * (1 - pr.prog));
+                rec.diffMin = schTmin(lg.arr) - rec.estMin;
+                var near = pr.prog >= EARLY_NEAR_PROG || pr.remain <= EARLY_NEAR_STOPS;
+                if (near) {
+                  rec.phase = 'near';
+                  if (rec.diffMin >= EARLY_EARLY_MIN) rec.verdict = 'early';
+                  else if (rec.diffMin < EARLY_LATE_MIN) rec.verdict = 'late';
+                  else rec.verdict = 'ontime';
+                } else {
+                  rec.phase = 'course';
+                  rec.verdict = rec.diffMin >= EARLY_TREND_MIN ? 'early-trend' : 'run';
+                }
+              }
+            }
+            nextPrev[carKey] = {
+              roundKey: rec.roundKey, round: lg.no, dir: lg.dir, dep: lg.dep,
+              prog: rec.prog, ts: now.getTime(), state: 'run'
+            };
+            items.push(rec);
+          });
+        });
+        return { items: items, prev: nextPrev, depFlags: nextFlags };
+      }
+
+      /* 오늘 감지 기록(조기출발·조기도착)을 중복 없이 누적 */
+      function earlyCommitLog(items, now) {
+        var log = earlyLoadLog();
+        var day = log.day;
+        var map = {};
+        log.items.forEach(function (it) { if (it && it.key) map[it.key] = it; });
+        var changed = false;
+        items.forEach(function (it) {
+          if (it.error) return;
+          var type = '';
+          if (it.depEarly) type = 'depart';
+          else if (it.phase === 'near' && it.verdict === 'early') type = 'arrive';
+          if (!type) return;
+          var key = [day, type, it.route, it.trip, it.round, it.dir, it.car4].join('|');
+          if (type === 'depart') {
+            map[key] = {
+              key: key, day: day, type: 'depart', ts: now.getTime(), time: earlyHm(now),
+              route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
+              driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
+              schedDep: it.dep, estTime: earlyMinToHm(it.estDepMin), diffMin: it.depDiffMin
+            };
+          } else {
+            map[key] = {
+              key: key, day: day, type: 'arrive', ts: now.getTime(), time: earlyHm(now),
+              route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
+              driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
+              schedArr: it.arr, estTime: earlyMinToHm(it.estMin), diffMin: it.diffMin
+            };
+          }
+          changed = true;
+        });
+        if (!changed) return log;
+        var list = [];
+        Object.keys(map).forEach(function (k) { list.push(map[k]); });
+        list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        if (list.length > 200) list = list.slice(0, 200);
+        log.items = list;
+        earlySaveLog(log);
+        return log;
+      }
+
+      function earlyRouteOrder(route) {
+        var r = String(route);
+        for (var i = 0; i < EARLY_ROUTES.length; i++) if (EARLY_ROUTES[i] === r) return i;
+        return 99;
+      }
+      function earlyDiffText(diff) {
+        if (diff == null) return '';
+        if (diff > 0) return '약 ' + diff + '분 빠름';
+        if (diff < 0) return '약 ' + (-diff) + '분 늦음';
+        return '정시';
+      }
+      function earlyDepText(diff) {
+        if (diff == null) return '';
+        return '약 ' + diff + '분 일찍 출발';
+      }
+      function earlyCardHtml(it, mode) {
+        var roundText = (it.round !== '' && it.round != null) ? ' ' + it.round + '회차' : '';
+        var tripText = it.route + '번' + (it.trip !== '' && it.trip != null ? ' ' + it.trip + '편' : '');
+        var title = tripText + roundText + ' · ' + esc(it.car4) + '호';
+        var driver = it.driver ? esc(it.driver) + (it.daemu ? '<span class="badge-daemu">대무</span>' : '') : '';
+        var routeLine = '';
+        var statusCls = 'is-run', statusText = '', timesText = '';
+        if (mode === 'depart') {
+          routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
+          timesText = '시간표 ' + esc(it.dep) + ' → BIS 출발 ' + esc(earlyMinToHm(it.estDepMin));
+          return '<article class="early-card is-dep">' +
+            '<div class="early-card-l">' +
+              '<div class="early-card-title">' + title + '</div>' +
+              '<div class="early-card-driver">' + driver + '</div>' +
+              '<div class="early-card-route">' + routeLine + '</div>' +
+            '</div>' +
+            '<div class="early-card-r">' +
+              '<div class="early-diff is-dep">' + esc(earlyDepText(it.depDiffMin)) + '</div>' +
+              '<div class="early-times">' + timesText + '</div>' +
+            '</div>' +
+          '</article>';
+        }
+        if (mode === 'early') {
+          routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
+          var where = it.phase === 'near' ? 'BIS 실위치 ' : 'BIS 예상 ';
+          timesText = '시간표 ' + esc(it.arr) + ' → ' + where + esc(earlyMinToHm(it.estMin));
+          return '<article class="early-card is-early">' +
+            '<div class="early-card-l">' +
+              '<div class="early-card-title">' + title + '</div>' +
+              '<div class="early-card-driver">' + driver + '</div>' +
+              '<div class="early-card-route">' + routeLine + '</div>' +
+            '</div>' +
+            '<div class="early-card-r">' +
+              '<div class="early-diff is-early">' + esc(earlyDiffText(it.diffMin)) + '</div>' +
+              '<div class="early-times">' + timesText + '</div>' +
+            '</div>' +
+          '</article>';
+        }
+        /* 운행 중 차량 현황 */
+        if (it.status === 'run') {
+          routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
+          statusCls = 'is-run'; statusText = '운행 중';
+          timesText = '시간표 ' + esc(it.dep) + ' → 현 ' + esc(it.stopName);
+        } else if (it.status === 'break') {
+          routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
+          statusCls = 'is-break'; statusText = '휴게 중';
+          timesText = '다음 ' + esc(it.nextDep) + ' 출발';
+        } else if (it.status === 'before') {
+          routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
+          statusCls = 'is-before'; statusText = '운행 전';
+          timesText = '첫차 ' + esc(it.nextDep) + ' 출발';
+        } else if (it.status === 'no-tt') {
+          routeLine = '시간표 없음 · ' + esc(it.stopName);
+          statusCls = ''; statusText = '시간표 미등록';
+          timesText = '현 ' + esc(it.stopName);
+        } else {
+          routeLine = esc(it.note || '오늘 배차표 미매칭') + ' · ' + esc(it.stopName);
+          statusCls = ''; statusText = '배차 미매칭';
+          timesText = '현 ' + esc(it.stopName);
+        }
+        return '<article class="early-card">' +
+          '<div class="early-card-l">' +
+            '<div class="early-card-title">' + title + '</div>' +
+            '<div class="early-card-driver">' + driver + '</div>' +
+            '<div class="early-card-route">' + routeLine + '</div>' +
+          '</div>' +
+          '<div class="early-card-r">' +
+            '<div class="early-status ' + statusCls + '">' + esc(statusText) + '</div>' +
+            '<div class="early-times">' + timesText + '</div>' +
+          '</div>' +
+        '</article>';
+      }
+      function earlyLogCardHtml(it) {
+        var isDep = it.type === 'depart';
+        var roundText = (it.round !== '' && it.round != null) ? ' ' + it.round + '회차' : '';
+        var title = '<span class="early-type-badge ' + (isDep ? 'is-dep' : 'is-arr') + '">' + (isDep ? '조기출발' : '조기도착') + '</span>' +
+          it.route + '번 ' + it.trip + '편' + roundText + ' · ' + esc(it.car4) + '호 <small>· ' + esc(it.time) + '</small>';
+        var driver = esc(it.driver || '') + (it.daemu ? '<span class="badge-daemu">대무</span>' : '');
+        var diffLine = isDep ? earlyDepText(it.diffMin) : earlyDiffText(it.diffMin);
+        var timesLine = isDep
+          ? ('시간표 ' + esc(it.schedDep) + ' → BIS 출발 ' + esc(it.estTime))
+          : ('시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime));
+        return '<article class="early-card' + (isDep ? ' is-dep' : '') + '">' +
+          '<div class="early-card-l">' +
+            '<div class="early-card-title">' + title + '</div>' +
+            '<div class="early-card-driver">' + driver + '</div>' +
+            '<div class="early-card-route">' + esc(it.to) + ' 방면 · ' + esc(it.stopName) + '</div>' +
+          '</div>' +
+          '<div class="early-card-r">' +
+            '<div class="early-diff ' + (isDep ? 'is-dep' : 'is-early') + '">' + esc(diffLine) + '</div>' +
+            '<div class="early-times">' + timesLine + '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderEarly() {
+        var box = $('earlyContent');
+        if (!box) return;
+        var log = earlyLoadLog();
+        var all = (earlyState.items || []).filter(function (it) { return !it.error; });
+        var viewItems = (earlyState.filter === 'all') ? all : all.filter(function (it) { return String(it.route) === String(earlyState.filter); });
+        var depList = viewItems.filter(function (it) { return it.status === 'run' && it.depEarly; });
+        depList.sort(function (a, b) {
+          if ((b.depDiffMin || 0) !== (a.depDiffMin || 0)) return (b.depDiffMin || 0) - (a.depDiffMin || 0);
+          if (earlyRouteOrder(a.route) !== earlyRouteOrder(b.route)) return earlyRouteOrder(a.route) - earlyRouteOrder(b.route);
+          return (a.stopNum || 0) - (b.stopNum || 0);
+        });
+        var arrList = viewItems.filter(function (it) { return it.verdict === 'early' || it.verdict === 'early-trend'; });
+        arrList.sort(function (a, b) {
+          if ((b.diffMin || 0) !== (a.diffMin || 0)) return (b.diffMin || 0) - (a.diffMin || 0);
+          if (earlyRouteOrder(a.route) !== earlyRouteOrder(b.route)) return earlyRouteOrder(a.route) - earlyRouteOrder(b.route);
+          return (a.stopNum || 0) - (b.stopNum || 0);
+        });
+        var ontimeList = viewItems.filter(function (it) { return it.verdict === 'ontime'; });
+        var lateList = viewItems.filter(function (it) { return it.verdict === 'late'; });
+        var runningList = viewItems.filter(function (it) {
+          return it.status === 'run' || it.status === 'break' || it.status === 'before' || it.status === 'unmatched' || it.status === 'no-tt';
+        });
+        runningList.sort(function (a, b) {
+          if (earlyRouteOrder(a.route) !== earlyRouteOrder(b.route)) return earlyRouteOrder(a.route) - earlyRouteOrder(b.route);
+          return (a.stopNum || 0) - (b.stopNum || 0);
+        });
+        var logItems = log.items.filter(function (it) {
+          if (earlyState.filter !== 'all' && String(it.route) !== String(earlyState.filter)) return false;
+          return true;
+        });
+        var earlyUnion = {};
+        depList.forEach(function (it) { earlyUnion[it.roundKey] = 1; });
+        arrList.forEach(function (it) { earlyUnion[it.roundKey] = 1; });
+        var earlyCount = Object.keys(earlyUnion).length;
+
+        var scanning = earlyState.scanning;
+        var scanned = earlyState.scannedOnce;
+        var stampText = earlyState.lastScan ? earlyStamp(earlyState.lastScan) + ' 기준' : '실시간 확인 중';
+        var html = '';
+
+        html += '<div class="card early-summary">' +
+          '<div class="early-sum-top">' +
+            '<span class="sheet-kicker">⏱️ 을로운수 BIS 조기출발·조기도착 감시</span>' +
+          '</div>' +
+          '<div class="early-sum-subrow">' +
+            '<span class="early-sub">' + esc(stampText) + ' · ' + EARLY_SEC + '초 간격 자동 확인</span>' +
+            '<span class="early-badge' + (earlyCount ? '' : ' is-zero') + '">조기 ' + earlyCount + '대</span>' +
+          '</div>' +
+          '<div class="early-counts">' +
+            '<div class="early-count is-dep"><b>' + depList.length + '</b><span>조기출발 ' + depList.length + '대</span></div>' +
+            '<div class="early-count is-early"><b>' + arrList.length + '</b><span>조기도착 ' + arrList.length + '대</span></div>' +
+            '<div class="early-count is-ontime"><b>' + ontimeList.length + '</b><span>정착 ' + ontimeList.length + '대</span></div>' +
+            '<div class="early-count is-late"><b>' + lateList.length + '</b><span>연착 ' + lateList.length + '대</span></div>' +
+          '</div>' +
+          '<button type="button" class="early-refresh-btn" data-early-refresh' + (scanning ? ' disabled' : '') + '>' +
+            (scanning ? '<span class="early-spin" aria-hidden="true"></span>확인 중…' : '지금 다시 확인') +
+          '</button>' +
+          (earlyState.error ? '<div class="early-err">' + esc(earlyState.error) + '</div>' : '') +
+        '</div>';
+
+        html += '<div class="chip-wrap early-chips" role="group" aria-label="노선 필터">' +
+          '<button type="button" class="chip' + (earlyState.filter === 'all' ? ' is-active' : '') + '" data-early-filter="all">전체</button>' +
+          EARLY_ROUTES.map(function (r) {
+            return '<button type="button" class="chip' + (String(earlyState.filter) === r ? ' is-active' : '') + '" data-early-filter="' + esc(r) + '">' + esc(r) + '</button>';
+          }).join('') +
+        '</div>';
+
+        /* 섹션 1 — 조기출발 감지 차량 */
+        html += '<section class="early-sec" aria-label="조기출발 감지 차량">' +
+          '<div class="early-sec-head"><h3 class="early-sec-title">조기출발 감지 차량</h3><span class="early-sec-meta">시간표 출발 &gt; BIS 출발</span></div>';
+        if (!scanned && scanning) html += '<div class="early-empty">18개 노선 실시간 위치를 확인하는 중…</div>';
+        else if (!depList.length) html += '<div class="early-empty">현재 조기출발 감지 차량이 없습니다.</div>';
+        else html += '<div class="early-list">' + depList.map(function (it) { return earlyCardHtml(it, 'depart'); }).join('') + '</div>';
+        html += '</section>';
+
+        /* 섹션 2 — 조기도착 예정 차량 */
+        html += '<section class="early-sec" aria-label="조기도착 예정 차량">' +
+          '<div class="early-sec-head"><h3 class="early-sec-title">조기도착 예정 차량</h3><span class="early-sec-meta">시간표 도착 &gt; BIS 도착</span></div>';
+        if (!scanned && scanning) html += '<div class="early-empty">18개 노선 실시간 위치를 확인하는 중…</div>';
+        else if (!arrList.length) html += '<div class="early-empty">현재 조기 도착 예정 차량이 없습니다.</div>';
+        else html += '<div class="early-list">' + arrList.map(function (it) { return earlyCardHtml(it, 'early'); }).join('') + '</div>';
+        html += '</section>';
+
+        /* 섹션 3 — 운행 중 차량 현황 (접기 가능) */
+        html += '<section class="early-sec" aria-label="운행 중 차량 현황">' +
+          '<button type="button" class="early-sec-head" data-early-toggle="running" aria-expanded="' + (earlyState.showRunning ? 'true' : 'false') + '">' +
+            '<span class="early-sec-title">운행 중 차량 현황</span>' +
+            '<span class="early-sec-meta">' + runningList.length + '대 ' + (earlyState.showRunning ? '▴ 접기' : '▾ 보기') + '</span>' +
+          '</button>';
+        if (earlyState.showRunning) {
+          if (!scanned && scanning) html += '<div class="early-empty">실시간 위치를 확인하는 중…</div>';
+          else if (!runningList.length) html += '<div class="early-empty">현재 운행 중인 차량이 없습니다.</div>';
+          else html += '<div class="early-list">' + runningList.map(function (it) { return earlyCardHtml(it, 'run'); }).join('') + '</div>';
+        }
+        html += '</section>';
+
+        /* 섹션 4 — 오늘 누적 기록 (조기출발 · 조기도착) */
+        html += '<section class="early-sec" aria-label="오늘 누적 조기출발·조기도착 기록">' +
+          '<div class="early-sec-head"><h3 class="early-sec-title">오늘 누적 기록</h3><span class="early-sec-meta">총 ' + logItems.length + '건 · AM 03:00 초기화</span></div>';
+        if (logItems.length) html += '<div class="early-list">' + logItems.map(earlyLogCardHtml).join('') + '</div>';
+        else html += '<div class="early-empty">오늘 감지된 기록이 없습니다.<br>조기출발·조기도착이 감지되면 자동으로 쌓입니다.</div>';
+        html += '</section>';
+
+        box.innerHTML = html;
+      }
+
+      function earlyScan(manual) {
+        if (earlyState.scanning) return;
+        earlyState.scanning = true;
+        earlyState.error = '';
+        renderEarly();
+        var ref = liveRefDispatch();
+        var tasks = EUL_LINES.map(function (ent) {
+          return function () {
+            return Promise.all([bisLoadStations(ent.lineId), bisLoadLocations(ent.lineId)]).then(function (res) {
+              return { ent: ent, stations: res[0] || [], locs: res[1] || [] };
+            });
+          };
+        });
+        earlyPool(tasks, EARLY_CONCURRENCY).then(function (results) {
+          var now = new Date();
+          var okCount = 0, failRoutes = [];
+          var lines = results.map(function (r, i) {
+            if (r && r.__error) { failRoutes.push(EUL_LINES[i].route); return { ent: EUL_LINES[i], error: r.__error }; }
+            okCount++;
+            return r;
+          });
+          var result = earlyAnalyze(lines, ref, now, earlyState.prev || {}, earlyState.depFlags || {});
+          earlyState.items = result.items;
+          earlyState.prev = result.prev;
+          earlyState.depFlags = result.depFlags;
+          earlyState.linesOk = okCount;
+          earlyState.linesFail = failRoutes.length;
+          earlyState.lastScan = now;
+          earlyState.scannedOnce = true;
+          earlyState.scanning = false;
+          if (!okCount) earlyState.error = 'BIS 실시간 위치를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.';
+          else if (failRoutes.length) earlyState.error = failRoutes.join(', ') + ' 노선 조회 실패 (' + failRoutes.length + '개) — 잠시 후 다시 확인해 주세요.';
+          else earlyState.error = '';
+          bisState.lastUpdate = now;
+          earlyCommitLog(result.items, now);
+          if (currentId() === 'early') renderEarly();
+        }).catch(function (e) {
+          earlyState.scanning = false;
+          earlyState.error = bisErrText(e);
+          if (currentId() === 'early') renderEarly();
+        });
+      }
+
+      function renderEarlyTab() {
+        renderEarly();
+        if (!earlyState.scanning) earlyScan(false);
+      }
+
+      function initEarly() {
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          var refBtn = t.closest('[data-early-refresh]');
+          if (refBtn) { earlyScan(true); return; }
+          var chip = t.closest('[data-early-filter]');
+          if (chip) {
+            earlyState.filter = chip.getAttribute('data-early-filter') || 'all';
+            renderEarly();
+            return;
+          }
+          var tog = t.closest('[data-early-toggle="running"]');
+          if (tog) {
+            earlyState.showRunning = !earlyState.showRunning;
+            renderEarly();
+            return;
+          }
+        });
+        setInterval(function () {
+          if (currentId() === 'early' && !earlyState.scanning) earlyScan(false);
+        }, EARLY_SEC * 1000);
+      }
+
       /* ── 실시간 위치 탭 초기화 ── */
       function initLive() {
         renderLiveEulChips();
@@ -7498,6 +8312,7 @@
         initDaemu();
         initRecords();
         initLive();
+        initEarly();
         initWeather();
         initWorkCal();
         initLogPrint();
@@ -7533,6 +8348,7 @@
         renderWorkCal();
         if (lpInited) lpResetForDriver();
         if (currentId() === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
+        if (currentId() === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
         if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
       }
