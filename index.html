@@ -2422,10 +2422,11 @@
     .sch-round-no small { font-size: 10.5px; font-weight: 800; margin-left: 1px; }
     .sch-round-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .sch-leg {
-      display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+      display: flex; flex-direction: column; gap: 1px;
       font-size: 15px; font-weight: 700; line-height: 1.45;
       font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
     }
+    .sch-leg-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; min-width: 0; }
     .sch-pair { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; min-width: 0; }
     .sch-leg-main { min-width: 0; }
     .sch-terminal { font-size: 14.5px; font-weight: 800; color: var(--text); }
@@ -6660,11 +6661,11 @@
       function schLegHtml(lg) {
         var brk = schFmtDur(lg.brk);
         return '<span class="sch-leg">' +
-          '<span class="sch-pair"><b class="sch-terminal">' + esc(lg.from) + '</b> <span class="sch-dep">' + esc(lg.dep) + '</span> <span class="sch-word">출발</span></span>' +
-          '<span class="sch-arrow" aria-hidden="true">→</span>' +
-          '<span class="sch-pair"><b class="sch-terminal">' + esc(lg.to) + '</b> <span class="sch-arr">' + esc(lg.arr || '—') + '</span> <span class="sch-word">도착</span></span>' +
+          '<span class="sch-leg-row"><span class="sch-pair"><b class="sch-terminal">' + esc(lg.from) + '</b> <span class="sch-dep">' + esc(lg.dep) + '</span> <span class="sch-word">출발</span></span>' +
+          '<span class="sch-arrow" aria-hidden="true">→</span></span>' +
+          '<span class="sch-leg-row"><span class="sch-pair"><b class="sch-terminal">' + esc(lg.to) + '</b> <span class="sch-arr">' + esc(lg.arr || '—') + '</span> <span class="sch-word">도착</span></span>' +
           (brk ? '<span class="sch-rest">휴게 ' + esc(brk) + '</span>' : '') +
-          '</span>';
+          '</span></span>';
       }
       /* schLegs 결과를 회차(no)별로 묶어 시간표 목록 HTML로 */
       function schRoundsHtml(legs, nowLeg) {
