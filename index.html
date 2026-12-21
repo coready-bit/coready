@@ -1708,6 +1708,7 @@
       box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
     }
     .dm-medal { display: inline-block; font-size: .95em; line-height: 1; vertical-align: -1px; font-style: normal; }
+    .dm-medal-honey { letter-spacing: -.04em; }
     .dm-hard-card.is-self .dm-int-name { color: var(--accent); }
     .dm-hard-card.is-empty { opacity: .72; }
     .dm-int-name .tag-mini { vertical-align: 1px; }
@@ -4700,19 +4701,31 @@
         return null;
       }
 
-      /* 평균 운행강도 1·2·3위 기사 → 금·은·동메달 */
+      /* 평균 운행강도 1·2·3위 기사 → 금·은·동메달, 하위 1·2·3위 기사(운행 기록 1편 이상) → 금·은·동꿀통 */
       var DM_MEDALS = ['🥇', '🥈', '🥉'];
+      var DM_HONEY_MEDALS = ['🍯🥇', '🍯🥈', '🍯🥉'];
+      var DM_HONEY_LABELS = ['금꿀통', '은꿀통', '동꿀통'];
       function dmMedalMap() {
         var stats = dmDriverHardStats();
+        var ranked = stats.filter(function (st) { return st.avg != null; });
         var map = {};
-        for (var i = 0; i < stats.length && i < 3; i++) {
-          if (stats[i].avg == null) continue;
-          map[stats[i].d.n] = { icon: DM_MEDALS[i], rank: i + 1 };
+        for (var i = 0; i < ranked.length && i < 3; i++) {
+          map[ranked[i].d.n] = { icon: DM_MEDALS[i], kind: 'top', rank: i + 1 };
+        }
+        // 하위 1·2·3위: 평균 강도가 가장 낮은 기사부터 (0편 기사는 ranked에 없음)
+        for (var j = 0; j < ranked.length && j < 3; j++) {
+          var lo = ranked[ranked.length - 1 - j].d.n;
+          if (map[lo]) continue; // 기록 있는 기사가 6명 이하일 때 상위 메달과 겹치지 않게
+          map[lo] = { icon: DM_HONEY_MEDALS[j], kind: 'honey', rank: j + 1, label: DM_HONEY_LABELS[j] };
         }
         return map;
       }
       function dmMedalHtml(m) {
         if (!m) return '';
+        if (m.kind === 'honey') {
+          var lab = m.label + ' · 평균 강도 하위 ' + m.rank + '위';
+          return '<span class="dm-medal dm-medal-honey" aria-label="' + esc(m.label) + '" title="' + esc(lab) + '">' + m.icon + '</span> ';
+        }
         return '<span class="dm-medal" aria-label="평균 강도 ' + m.rank + '위" title="평균 강도 ' + m.rank + '위">' + m.icon + '</span> ';
       }
 
