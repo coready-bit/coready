@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var view = q.get('v') || 'home';
+  var hpx = Number(q.get('h') || 900);
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  f.src = 'index.html?v=9039137#' + view;
+  f.addEventListener('load', function () {
+    setTimeout(function () { try { document.title = 'ready-' + view; } catch (e) {} }, 900);
+  });
+  /* 메뉴 버튼 클릭 → 해시 이동 확인용 */
+  window.clickGuide = function () {
+    var d = f.contentWindow.document;
+    var a = d.querySelector('a.menu-card[href="#guide"]');
+    if (!a) return 'no-link';
+    a.click();
+    return 'clicked:' + f.contentWindow.location.hash;
+  };
+  window.clickHome = function () {
+    var d = f.contentWindow.document;
+    var a = d.querySelector('a.menu-card[href="#home"]') || d.querySelector('.back-btn');
+    if (!a) return 'no-link';
+    a.click();
+    return 'clicked:' + f.contentWindow.location.hash;
+  };
+  window.guideInfo = function () {
+    var d = f.contentWindow.document;
+    var w = f.contentWindow;
+    var cards = Array.prototype.map.call(d.querySelectorAll('.guide-card'), function (c) {
+      var nm = c.querySelector('.guide-name');
+      var ds = c.querySelector('.guide-desc');
+      var r = ds.getBoundingClientRect();
+      var cs = w.getComputedStyle(ds);
+      var lh = parseFloat(cs.lineHeight) || 18;
+      return {
+        name: nm ? nm.textContent.replace(/\s+/g, ' ').trim() : '',
+        lines: Math.round(r.height / lh),
+        h: Math.round(r.height),
+        text: ds ? ds.textContent : ''
+      };
+    });
+    return {
+      title: w.document.title,
+      hash: w.location.hash,
+      viewHidden: d.getElementById('guide').hidden,
+      docH: d.documentElement.scrollHeight,
+      cards: cards
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+})();
+</script>
+</body></html>
