@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 800);
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  f.src = 'index.html?v=df189b5#home';
+  f.addEventListener('load', function () {
+    setTimeout(function () { try { document.title = 'ready-home'; } catch (e) {} }, 1200);
+  });
+  var LEGACY = '.menu-grid{gap:6px!important}'
+    + '.menu-card{min-height:52px!important;padding:7px 4px 6px!important;border-radius:14px!important;gap:3px!important}'
+    + '.menu-card .menu-icon{width:24px!important;height:24px!important;font-size:13px!important;border-radius:8px!important}'
+    + '.menu-card .menu-label{font-size:12px!important}'
+    + '.menu-card.menu-card-full{min-height:42px!important;padding:7px 30px 7px 11px!important}'
+    + '.menu-card.menu-card-full .menu-icon{width:24px!important;height:24px!important;font-size:13px!important;border-radius:8px!important}'
+    + '.menu-card.menu-card-full .menu-label{font-size:13px!important}';
+  window.measure = function (legacy) {
+    var d = f.contentWindow.document, w = f.contentWindow;
+    var old = d.getElementById('legacy-css');
+    if (legacy && !old) {
+      var st = d.createElement('style'); st.id = 'legacy-css'; st.textContent = LEGACY;
+      d.head.appendChild(st);
+    } else if (!legacy && old) { old.remove(); }
+    var r = function (el) { var b = el.getBoundingClientRect(); return { top: Math.round(b.top * 10) / 10, bottom: Math.round(b.bottom * 10) / 10, w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10 }; };
+    var nav = d.querySelector('.menu-grid');
+    var cards = Array.prototype.map.call(d.querySelectorAll('.menu-grid .menu-card'), function (c) {
+      var ic = c.querySelector('.menu-icon'), lb = c.querySelector('.menu-label'), sb = c.querySelector('.menu-sub');
+      var cs = w.getComputedStyle(lb), ics = w.getComputedStyle(ic);
+      var cr = c.getBoundingClientRect(), lr = lb.getBoundingClientRect();
+      return {
+        label: lb.textContent.trim(),
+        full: c.classList.contains('menu-card-full'),
+        card: r(c),
+        icon: r(ic), iconFont: ics.fontSize,
+        labelFont: cs.fontSize,
+        labelLines: lb.getClientRects().length,
+        labelClipped: lb.scrollWidth > lb.clientWidth + 0.5 || lr.right > cr.right - 1 || lr.left < cr.left + 1,
+        subClipped: sb ? (sb.scrollWidth > sb.clientWidth + 0.5) : false,
+        sub: sb ? sb.textContent.trim() : ''
+      };
+    });
+    var tc = d.getElementById('todayCard');
+    var lead = d.getElementById('leadCard');
+    return {
+      legacy: !!legacy,
+      viewport: { w: w.innerWidth, h: w.innerHeight },
+      nav: r(nav),
+      menuHeight: Math.round(nav.getBoundingClientRect().height * 10) / 10,
+      gridGap: w.getComputedStyle(nav).gap,
+      today: tc ? r(tc) : null,
+      todayInFirstScreen: tc ? (r(tc).bottom <= w.innerHeight) : false,
+      todayTopInView: tc ? Math.round(r(tc).top) : null,
+      lead: lead ? r(lead) : null,
+      doc: { scrollW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth, scrollH: d.documentElement.scrollHeight },
+      cards: cards
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+})();
+</script>
+</body></html>
