@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 800);
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  f.src = 'index.html?v=7969097&_=' + Date.now() + '#early';
+  f.addEventListener('load', function () {
+    setTimeout(function () { try { document.title = 'ready-early'; } catch (e) {} }, 1500);
+  });
+  window.nav = function (hash) { f.contentWindow.location.hash = hash; return f.contentWindow.location.hash; };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var t = function (sel) { var e = d.querySelector(sel); return e ? (e.innerText || '').slice(0, 3000) : null; };
+    var secs = Array.prototype.map.call(d.querySelectorAll('.early-sec'), function (s) { return (s.innerText || '').slice(0, 5000); });
+    var cnt = Array.prototype.map.call(d.querySelectorAll('.early-count'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); });
+    var arts = Array.prototype.map.call(d.querySelectorAll('.early-log-group[data-early-log="arrive"] .early-card'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); });
+    var diffs = arts.map(function (s) { var m = /약 (\d+)분 빠름/.exec(s); return m ? Number(m[1]) : null; }).filter(function (x) { return x !== null; });
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, title: d.title, hash: w.location.hash,
+      viewTitle: t('.view:not([hidden]) .view-title'),
+      summary: t('.early-summary'), counts: cnt, err: t('.early-err'), secCount: secs.length,
+      artCount: arts.length, maxDiff: diffs.reduce(function (a, b) { return Math.max(a, b); }, 0),
+      over35Count: diffs.filter(function (x) { return x > 35; }).length,
+      has97: arts.filter(function (s) { return s.indexOf('97분') >= 0; }).length,
+      has106: arts.filter(function (s) { return s.indexOf('106분') >= 0; }).length,
+      firstArts: arts.slice(0, 4),
+      realtime: secs.slice(1).map(function (s) { return s.slice(0, 700); }),
+      docH: d.documentElement.scrollHeight, hOverflow: d.documentElement.scrollWidth > w.innerWidth
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+  window.clickRefresh = function () {
+    var w = f.contentWindow, b = w.document.querySelector('[data-early-refresh]');
+    if (!b || b.disabled) return false;
+    b.click(); return true;
+  };
+})();
+</script>
+</body></html>
