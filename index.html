@@ -1707,6 +1707,7 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
     }
+    .dm-medal { display: inline-block; font-size: .95em; line-height: 1; vertical-align: -1px; font-style: normal; }
     .dm-hard-card.is-self .dm-int-name { color: var(--accent); }
     .dm-hard-card.is-empty { opacity: .72; }
     .dm-int-name .tag-mini { vertical-align: 1px; }
@@ -4699,6 +4700,22 @@
         return null;
       }
 
+      /* 평균 운행강도 1·2·3위 기사 → 금·은·동메달 */
+      var DM_MEDALS = ['🥇', '🥈', '🥉'];
+      function dmMedalMap() {
+        var stats = dmDriverHardStats();
+        var map = {};
+        for (var i = 0; i < stats.length && i < 3; i++) {
+          if (stats[i].avg == null) continue;
+          map[stats[i].d.n] = { icon: DM_MEDALS[i], rank: i + 1 };
+        }
+        return map;
+      }
+      function dmMedalHtml(m) {
+        if (!m) return '';
+        return '<span class="dm-medal" aria-label="평균 강도 ' + m.rank + '위" title="평균 강도 ' + m.rank + '위">' + m.icon + '</span> ';
+      }
+
       function dmDriverRank(d) {
         var sorted = DAEMU.drivers.slice().sort(function (a, b) {
           if (b.total !== a.total) return b.total - a.total;
@@ -4813,12 +4830,13 @@
 
       function renderDmDriverChips() {
         var list = dmFilteredDrivers();
+        var medals = dmMedalMap();
         $('dmDriverChips').innerHTML = list.map(function (d) {
           var on = d.n === dmState.driver;
           var isSelf = d.n === activeDriver();
           return '<button type="button" class="chip' + (on ? ' is-active' : '') + (isSelf ? ' is-self-chip' : '') +
             '" data-dm-driver="' + esc(d.n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-            esc(d.n) + ' <small>' + d.total + '</small></button>';
+            dmMedalHtml(medals[d.n]) + esc(d.n) + ' <small>' + d.total + '</small></button>';
         }).join('') || '<span class="dm-empty-chips">조건에 맞는 기사가 없습니다.</span>';
       }
 
@@ -4835,12 +4853,13 @@
         dmState.driver = d.n;
         var isSelf = d.n === activeDriver();
         var rank = dmDriverRank(d);
+        var medal = dmMedalMap()[d.n];
         var routes = d.routes.slice().sort(function (a, b) { return dmRouteCmp(a.r, b.r); });
 
         var html = '<section class="card dm-driver-card' + (isSelf ? ' is-self' : '') + '">' +
           '<div class="dm-driver-top">' +
             '<div class="dm-driver-id">' +
-              '<span class="dm-driver-name">' + esc(d.n) + '</span>' +
+              '<span class="dm-driver-name">' + dmMedalHtml(medal) + esc(d.n) + '</span>' +
               '<span class="tag tag-team">' + esc(d.g) + '</span>' +
               (isSelf ? '<span class="dm-self-tag">나</span>' + (d.n === '이대연' ? '<span class="tag-mini">12/13~ A조</span>' : '') : '') +
             '</div>' +
@@ -4917,6 +4936,7 @@
 
         var stats = dmDriverHardStats();
         var N = stats.length;
+        var medals = dmMedalMap();
         stats.forEach(function (st, idx) {
           var rank = idx + 1;
           var d = st.d;
@@ -4936,7 +4956,7 @@
             '<span class="dm-int-rank' + (rank <= 3 ? ' r' + rank : '') + '">' + rank + '</span>' +
             '<div class="dm-int-main">' +
               '<div class="dm-int-top">' +
-                '<span class="dm-int-name">' + esc(d.n) +
+                '<span class="dm-int-name">' + dmMedalHtml(medals[d.n]) + esc(d.n) +
                   ' <span class="tag-mini">' + esc(d.g.replace(' 대무', '')) + '</span>' +
                   (isSelf ? ' <span class="tag-mini tag-self">나</span>' : '') +
                 '</span>' +
@@ -4952,7 +4972,7 @@
         var topSt = null;
         for (var t = 0; t < stats.length; t++) { if (stats[t].avg != null) { topSt = stats[t]; break; } }
         $('dmIntSummaryRight').innerHTML = topSt
-          ? '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.avg.toFixed(1) + '점</b>'
+          ? dmMedalHtml(medals[topSt.d.n]) + '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.avg.toFixed(1) + '점</b>'
           : '';
       }
 
