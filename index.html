@@ -14,7 +14,8 @@
   <title>마이심복</title>
   <script>
     try {
-      if ((localStorage.getItem('mysim_driver_name') || '').replace(/#/g, '').trim()) {
+      var _sn = (localStorage.getItem('mysim_driver_name') || '').replace(/#/g, '').trim();
+      if (_sn && !(_sn.toLowerCase() === 'admin' && localStorage.getItem('mysim_admin_ok') !== '1')) {
         document.documentElement.classList.add('has-driver');
       }
     } catch (e) {}
@@ -330,6 +331,8 @@
     .login-suggest button:active { transform: scale(.96); }
     .login-err { margin: 0; font-size: 12px; font-weight: 700; color: #dc2626; }
     .login-err[hidden] { display: none; }
+    .login-pw-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .login-pw-wrap[hidden] { display: none; }
     .login-start {
       width: 100%;
       margin-top: 4px;
@@ -3219,6 +3222,82 @@
       background: var(--card); border: 1px solid var(--line); border-radius: 15px; line-height: 1.5;
     }
 
+    /* ══ 관리자 모드 ══ */
+    html.admin-mode .brand-company { font-size: 18px; }
+    html.admin-mode .brand-title { font-size: 15.5px; letter-spacing: -0.045em; }
+    html.admin-mode .brand-summary { font-size: 10.5px; letter-spacing: -0.03em; }
+    .admin-card {
+      margin-bottom: 14px; padding: 16px 16px 15px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 24px; box-shadow: var(--shadow);
+    }
+    .admin-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
+    .admin-kicker { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: var(--text); }
+    .admin-meta { font-size: 11.5px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+    .admin-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+    .admin-stat {
+      display: flex; flex-direction: column; gap: 1px; min-width: 0;
+      padding: 10px 10px 9px; border-radius: 14px; background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .admin-stat span { font-size: 10.5px; font-weight: 800; color: var(--sub); letter-spacing: -0.01em; white-space: nowrap; }
+    .admin-stat b { font-size: 22px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .admin-stat b small { font-size: 11px; font-weight: 800; margin-left: 2px; color: var(--sub); }
+    .admin-stat.is-daemu b { color: var(--daemu); }
+    .admin-route-title { margin: 12px 2px 6px; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .admin-route-title span { font-weight: 700; }
+    .admin-routes { display: flex; flex-wrap: wrap; gap: 5px; }
+    .admin-route-btn {
+      display: inline-flex; align-items: baseline; gap: 2px; padding: 6px 9px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .admin-route-btn b { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .admin-route-btn small { margin-left: 3px; font-size: 10px; font-weight: 800; color: var(--daemu); }
+    .admin-route-btn:active { transform: scale(.96); }
+    .admin-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+    .admin-actions.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-act {
+      display: inline-flex; align-items: center; justify-content: center; padding: 11px 4px;
+      border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .admin-act.is-primary { border-color: transparent; background: linear-gradient(180deg, #2f8f55, #1f6f40); color: #fff; box-shadow: 0 6px 14px rgba(31, 111, 64, .22); }
+    .admin-act:active { transform: scale(.97); }
+    .admin-quick-sel { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .admin-quick-sel label { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--sub); }
+    .admin-quick-sel select { flex: 1 1 auto; min-width: 0; }
+    .admin-prev-who { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+    .admin-prev-who b { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+    .admin-prev-block { margin-top: 12px; }
+    .admin-prev-label { margin-bottom: 5px; font-size: 11.5px; font-weight: 800; color: var(--accent); }
+    .admin-prev-label span { margin-left: 4px; font-weight: 700; color: var(--sub); }
+    .admin-disp-row {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px;
+      padding: 9px 11px; margin-bottom: 5px; border-radius: 13px;
+      background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .admin-disp-date { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .admin-disp-main { display: inline-flex; align-items: baseline; gap: 4px; font-size: 14.5px; font-weight: 900; letter-spacing: -0.02em; }
+    .admin-disp-main .badge-daemu { font-size: 9.5px; padding: 1px 5px; vertical-align: 1px; }
+    .admin-disp-meta { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 700; color: var(--sub); word-break: keep-all; }
+    .admin-disp-car { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .admin-prev-sub { margin: 2px 1px 5px; font-size: 11px; font-weight: 700; color: var(--sub); }
+    .admin-empty { margin: 0; padding: 9px 11px; border-radius: 13px; background: var(--row-alt); border: 1px dashed var(--line); font-size: 12px; font-weight: 800; color: var(--sub); }
+    .admin-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .admin-metrics > div { display: flex; flex-direction: column; gap: 1px; padding: 9px 10px 8px; border-radius: 13px; background: var(--row-alt); border: 1px solid var(--line); }
+    .admin-metrics span { font-size: 10.5px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+    .admin-metrics b { font-size: 19px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .admin-metrics b small { font-size: 10.5px; font-weight: 800; margin-left: 1px; color: var(--sub); }
+    .admin-driver-bar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 10px 8px 12px;
+      border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    }
+    .admin-driver-bar label { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--sub); }
+    .admin-driver-bar select { flex: 1 1 auto; min-width: 0; }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -3248,6 +3327,10 @@
         <input type="text" id="loginName" class="login-input" list="driverNames" placeholder="이름 입력 (예: 이대연)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="20">
         <datalist id="driverNames"></datalist>
         <div class="login-suggest" id="loginSuggest" hidden></div>
+        <div class="login-pw-wrap" id="loginPwWrap" hidden>
+          <label class="login-label" for="loginPw">관리자 비밀번호</label>
+          <input type="password" id="loginPw" class="login-input" placeholder="비밀번호 입력" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="12" enterkeyhint="go">
+        </div>
         <p class="login-err" id="loginErr" hidden>운전원 이름을 입력해 주세요.</p>
         <button type="submit" class="login-start" id="loginStart">시작</button>
         <button type="button" class="login-cancel" id="loginCancel" hidden>닫기</button>
@@ -3322,8 +3405,20 @@
         </a>
       </nav>
 
+      <article class="admin-card" id="adminTodayCard" hidden aria-label="오늘 전체 운행 요약"></article>
       <article class="today-card" id="todayCard" aria-label="오늘의 내 배차"></article>
       <section class="lead-card" id="leadCard" aria-label="조장 · 당직 정보"></section>
+      <article class="admin-card" id="adminQuickCard" hidden aria-label="기사 빠른 조회">
+        <div class="admin-head">
+          <h2 class="admin-kicker">⚡ 기사 빠른 조회</h2>
+          <span class="admin-meta">기사 선택</span>
+        </div>
+        <div class="admin-quick-sel">
+          <label for="adminDriverSelect">기사</label>
+          <select id="adminDriverSelect" class="select" aria-label="기사 선택"></select>
+        </div>
+        <div id="adminDriverPreview"></div>
+      </article>
       <div id="schedCard"></div>
       <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
     </section>
@@ -3486,6 +3581,11 @@
         <span aria-hidden="true"></span>
       </div>
 
+      <div class="admin-driver-bar" data-admin-driver-bar hidden>
+        <label for="adminDrvRecords">기사 선택</label>
+        <select id="adminDrvRecords" class="select" data-admin-driver-select aria-label="관리자 기사 선택"></select>
+      </div>
+
       <div class="chip-wrap log-month-chips" id="logMonthChips" role="tablist" aria-label="운행이력 월 선택"></div>
       <div class="log-day-list" id="recDayList"></div>
     </section>
@@ -3558,6 +3658,11 @@
         <span aria-hidden="true"></span>
       </div>
 
+      <div class="admin-driver-bar" data-admin-driver-bar hidden>
+        <label for="adminDrvCalendar">기사 선택</label>
+        <select id="adminDrvCalendar" class="select" data-admin-driver-select aria-label="관리자 기사 선택"></select>
+      </div>
+
       <div class="wc-month-bar" aria-label="달력 월 이동">
         <button type="button" class="date-nav wc-month-nav" id="wcPrev" aria-label="이전 달">‹</button>
         <div class="wc-month-label" id="wcMonthLabel">2026년 12월</div>
@@ -3607,6 +3712,11 @@
         <a class="back-btn" href="#home">← 홈</a>
         <h2 class="view-title">🖨️ 일지출력</h2>
         <span aria-hidden="true"></span>
+      </div>
+
+      <div class="admin-driver-bar no-print" data-admin-driver-bar hidden>
+        <label for="adminDrvLogprint">기사 선택</label>
+        <select id="adminDrvLogprint" class="select" data-admin-driver-select aria-label="관리자 기사 선택"></select>
       </div>
 
       <div class="lp-controls no-print" aria-label="운행일지 설정">
@@ -3863,6 +3973,8 @@
 
       /* ── 운전원(이름 로그인) ─────────────── */
       var DRIVER_STORAGE_KEY = 'mysim_driver_name';
+      var ADMIN_OK_KEY = 'mysim_admin_ok';
+      var ADMIN_DRIVER_KEY = 'mysim_admin_driver';
       function normDriverName(v) {
         return String(v == null ? '' : v).replace(/#/g, '').replace(/\s+/g, ' ').trim();
       }
@@ -3875,7 +3987,26 @@
           else localStorage.removeItem(DRIVER_STORAGE_KEY);
         } catch (e) {}
       }
+      function isAdminName(v) { return String(v == null ? '' : v).trim().toLowerCase() === 'admin'; }
+      function getStoredAdminOk() {
+        try { return localStorage.getItem(ADMIN_OK_KEY) === '1'; } catch (e) { return false; }
+      }
+      function setStoredAdminOk(ok) {
+        try {
+          if (ok) localStorage.setItem(ADMIN_OK_KEY, '1');
+          else localStorage.removeItem(ADMIN_OK_KEY);
+        } catch (e) {}
+      }
       var SELF_NAME = getStoredDriver();
+      var ADMIN_OK = getStoredAdminOk();
+      if (isAdminName(SELF_NAME)) {
+        SELF_NAME = ADMIN_OK ? 'admin' : '';
+      } else {
+        ADMIN_OK = false;
+      }
+      var adminDriver = '';
+      function isAdmin() { return SELF_NAME === 'admin' && !!ADMIN_OK; }
+      function activeDriver() { return isAdmin() ? (adminDriver || '') : SELF_NAME; }
 
       function fmtIso(iso) {
         if (!iso) return '';
@@ -3909,7 +4040,7 @@
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
-        if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
+        if (id === 'home' && !isAdmin() && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
         window.scrollTo(0, 0);
       }
       window.addEventListener('hashchange', renderView);
@@ -4047,7 +4178,7 @@
           for (var j = 0; j < cols; j++) {
             var nm = roster[i + j];
             if (nm == null) { html += '<td></td>'; continue; }
-            html += '<td class="roster-cell' + (normDriverName(nm) === SELF_NAME ? ' is-self' : '') + '" data-name="' + esc(nm) + '">' + esc(nm) + '</td>';
+            html += '<td class="roster-cell' + (normDriverName(nm) === activeDriver() ? ' is-self' : '') + '" data-name="' + esc(nm) + '">' + esc(nm) + '</td>';
           }
           html += '</tr>';
         }
@@ -4081,7 +4212,7 @@
         var lastRoute = null, alt = false, out = '';
         list.forEach(function (r) {
           if (r.route !== lastRoute) { alt = !alt; lastRoute = r.route; }
-          out += '<tr class="' + (alt ? 'grp-alt' : '') + (r.driver === SELF_NAME ? ' is-self' : '') + '">' +
+          out += '<tr class="' + (alt ? 'grp-alt' : '') + (r.driver === activeDriver() ? ' is-self' : '') + '">' +
             '<td><div class="route-cell"><span class="route-no">' + esc(r.route) + '</span><span class="trip-no">' + esc(r.trip) + '편</span></div></td>' +
             '<td class="num">' + esc(r.car) + '</td>' +
             '<td class="origin">' + esc(r.origin) + (r.note ? '<span class="row-note">' + esc(r.note) + '</span>' : '') + '</td>' +
@@ -4448,7 +4579,7 @@
         var list = dmFilteredDrivers();
         $('dmDriverChips').innerHTML = list.map(function (d) {
           var on = d.n === dmState.driver;
-          var isSelf = d.n === SELF_NAME;
+          var isSelf = d.n === activeDriver();
           return '<button type="button" class="chip' + (on ? ' is-active' : '') + (isSelf ? ' is-self-chip' : '') +
             '" data-dm-driver="' + esc(d.n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
             esc(d.n) + ' <small>' + d.total + '</small></button>';
@@ -4466,7 +4597,7 @@
           return;
         }
         dmState.driver = d.n;
-        var isSelf = d.n === SELF_NAME;
+        var isSelf = d.n === activeDriver();
         var rank = dmDriverRank(d);
         var routes = d.routes.slice().sort(function (a, b) { return dmRouteCmp(a.r, b.r); });
 
@@ -4553,7 +4684,7 @@
         stats.forEach(function (st, idx) {
           var rank = idx + 1;
           var d = st.d;
-          var isSelf = d.n === SELF_NAME;
+          var isSelf = d.n === activeDriver();
           var avg = st.avg;
           var pct = avg == null ? 0 : dmRankPct(rank, N);
           var band = avg == null ? null : dmBand(pct);
@@ -4617,16 +4748,17 @@
       }
 
       function dmSelfDaemuName() {
-        if (dmDriverByName(SELF_NAME)) return SELF_NAME;
+        var who = activeDriver();
+        if (dmDriverByName(who)) return who;
         if (dmDriverByName('이대연')) return '이대연';
         return DAEMU.drivers.length ? DAEMU.drivers[0].n : '';
       }
       function updateDmSelfBtn() {
         var b = $('dmSelfBtn');
         if (!b) return;
-        var ok = !!dmDriverByName(SELF_NAME);
+        var ok = !!dmDriverByName(activeDriver());
         b.hidden = !ok;
-        if (ok) b.textContent = SELF_NAME;
+        if (ok) b.textContent = activeDriver();
       }
       function initDaemu() {
         dmState.driver = dmSelfDaemuName();
@@ -4654,13 +4786,13 @@
       });
 
       $('dmSelfBtn').addEventListener('click', function () {
-        if (!dmDriverByName(SELF_NAME)) return;
+        if (!dmDriverByName(activeDriver())) return;
         $('dmSearch').value = '';
         dmState.q = '';
         dmState.group = 'all';
         var gb = $('dmGroup').querySelectorAll('.seg-btn');
         for (var i = 0; i < gb.length; i++) gb[i].classList.toggle('is-active', gb[i].getAttribute('data-group') === 'all');
-        dmState.driver = SELF_NAME;
+        dmState.driver = activeDriver();
         renderDmDriverDetail();
         var card = $('dmDriverDetail').querySelector('.dm-driver-card');
         if (card && card.scrollIntoView) {
@@ -4679,7 +4811,7 @@
         var stillVisible = list.some(function (d) { return d.n === dmState.driver; });
         if (!stillVisible && list.length) {
           var self = null;
-          list.forEach(function (d) { if (d.n === SELF_NAME) self = d; });
+          list.forEach(function (d) { if (d.n === activeDriver()) self = d; });
           dmState.driver = self ? self.n : list[0].n;
         }
         renderDmDriverDetail();
@@ -4851,13 +4983,14 @@
         var chipsBox = $('logMonthChips');
         var listBox = $('recDayList');
         if (!chipsBox || !listBox) return;
-        var isMine = SELF_NAME === '이대연';
-        var allDays = isMine ? recDaysAsc() : recHistDays(SELF_NAME);
+        var who = activeDriver();
+        var isMine = who === '이대연';
+        var allDays = isMine ? recDaysAsc() : recHistDays(who);
         var months = recMonthsOf(allDays);
 
         if (!months.length) {
           chipsBox.innerHTML = '';
-          listBox.innerHTML = '<div class="log-empty">' + (isMine ? '운행이력이 없습니다.' : esc(SELF_NAME || '운전원') + ' 님의 배차 이력이 없습니다.') + '</div>';
+          listBox.innerHTML = '<div class="log-empty">' + (isMine ? '운행이력이 없습니다.' : esc(who || '운전원') + ' 님의 배차 이력이 없습니다.') + '</div>';
           return;
         }
         if (!rState.month || months.indexOf(rState.month) < 0) rState.month = months[months.length - 1];
@@ -5523,7 +5656,7 @@
         buses.forEach(function (b) {
           var hit = liveTodayDispRow(ln.LINE_NAME, b.car4, ref);
           var dRow = (hit && hit.sameRoute) ? hit.row : null;
-          var isMine = !!(dRow && dRow.driver === SELF_NAME);
+          var isMine = !!(dRow && dRow.driver === activeDriver());
           var vi = vehicleInfo(b.car4);
           var tags = '';
           if (b.low) tags += '<span class="bis-tag is-low">저상</span>';
@@ -5641,7 +5774,8 @@
         return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
       }
       function findSelfRows() {
-        return dRows.filter(function (r) { return r.driver === SELF_NAME; });
+        var who = activeDriver();
+        return who ? dRows.filter(function (r) { return r.driver === who; }) : [];
       }
       function findLatestSelfHistory(maxIso) {
         var ds = HISTORY.dates.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
@@ -5649,7 +5783,7 @@
           if (maxIso && ds[i].date > maxIso) continue;
           var rows = dMapRows(ds[i].rows || []);
           for (var j = 0; j < rows.length; j++) {
-            if (rows[j].driver === SELF_NAME) {
+            if (rows[j].driver === activeDriver()) {
               return { date: ds[i].date, wd: ds[i].wd || '', row: rows[j] };
             }
           }
@@ -5669,7 +5803,7 @@
         var ds = HISTORY.dates.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
         for (var i = 0; i < ds.length; i++) {
           if (ds[i].date <= todayIso) continue;
-          var rows = dMapRows(ds[i].rows || []).filter(function (r) { return r.driver === SELF_NAME; });
+          var rows = dMapRows(ds[i].rows || []).filter(function (r) { return r.driver === activeDriver(); });
           if (!rows.length) continue;
           rows.sort(function (a, b) {
             if (a.time !== b.time) return a.time < b.time ? -1 : 1;
@@ -5910,6 +6044,12 @@
       }
       function renderTodayCard() {
         var card = $('todayCard');
+        if (isAdmin()) {
+          if (card) { card.hidden = true; card.innerHTML = ''; }
+          var schedAdmin = $('schedCard');
+          if (schedAdmin) schedAdmin.innerHTML = '';
+          return;
+        }
         if (card) card.setAttribute('aria-label', '오늘의 ' + (SELF_NAME || '내') + ' 배차');
         var mine = findSelfRows().slice().sort(function (a, b) {
           if (a.time !== b.time) return a.time < b.time ? -1 : 1;
@@ -6178,6 +6318,10 @@
 
       function renderNeighbors() {
         var box = $('nbCard');
+        if (isAdmin()) {
+          if (box) { box.hidden = true; box.innerHTML = ''; }
+          return;
+        }
         var hasKey = true; /* Vercel /api/bis 중계 — 인증키 입력 없이 항상 조회 가능 */
         var todayRunning = selfTodayRunning();
         var todayIso = homeTodayIso();
@@ -6303,6 +6447,7 @@
       }
 
       function refreshHomeBis() {
+        if (isAdmin()) return;
         var mine = findSelfRows();
         if (!mine.length || !selfTodayRunning()) { renderNeighbors(); return; }
         var routes = [];
@@ -7457,8 +7602,9 @@
       }
       /* 이대연은 기존 저장소를 그대로 쓰고, 다른 기사는 이름별로 분리 저장 */
       function wcStoreKey() {
-        if (!SELF_NAME || SELF_NAME === '이대연') return WC_STORE_KEY;
-        return WC_STORE_KEY + '_' + SELF_NAME;
+        var who = activeDriver();
+        if (!who || who === '이대연') return WC_STORE_KEY;
+        return WC_STORE_KEY + '_' + who;
       }
       function wcLoadStore() {
         var s = { off: {}, work: {} };
@@ -7480,11 +7626,12 @@
       function wcMaps() {
         if (wcMapsCache) return wcMapsCache;
         var hist = {}, recs = {};
-        if (SELF_NAME === '이대연') {
+        var who = activeDriver();
+        if (who === '이대연') {
           RECORDS.days.forEach(function (d) { if (d && d.date) recs[d.date] = d; });
         }
         HISTORY.dates.forEach(function (entry) {
-          var mine = dMapRows(entry.rows || []).filter(function (r) { return r.driver === SELF_NAME; });
+          var mine = dMapRows(entry.rows || []).filter(function (r) { return r.driver === who; });
           if (mine.length) hist[entry.date] = mine;
         });
         wcMapsCache = { hist: hist, recs: recs };
@@ -7796,6 +7943,11 @@
       function renderBrandSummary() {
         var el = $('brandSummary');
         if (!el) return;
+        if (isAdmin()) {
+          var sum = adminDispatchSummary();
+          el.textContent = '오늘 ' + kDateShort(sum.date) + ' · ' + sum.total + '편 배정 · 대무 ' + sum.daemu + '건';
+          return;
+        }
         var mine = findSelfRows();
         var dateLbl = kDateShort(DISPATCH.date).replace('(', ' (');
         var what = mine.length
@@ -7821,7 +7973,7 @@
       function lpFindSelf(iso) {
         var e = findHistoryEntry(iso);
         if (!e) return null;
-        var rows = (e.rows || []).filter(function (r) { return normDriverName(r.driver) === SELF_NAME; });
+        var rows = (e.rows || []).filter(function (r) { return normDriverName(r.driver) === activeDriver(); });
         if (!rows.length) return null;
         rows.sort(function (a, b) {
           if (a.time !== b.time) return a.time < b.time ? -1 : 1;
@@ -8134,7 +8286,7 @@
           var self = lpFindSelf(lpState.date);
           note.textContent = self
             ? kDateShort(lpState.date) + ' 배차에서 자동 채움 · ' + self.row.route + '번 ' + self.row.trip + '편 · 차량 ' + (self.row.car || '미확인')
-            : kDateShort(lpState.date) + ' 배차에 ' + SELF_NAME + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
+            : kDateShort(lpState.date) + ' 배차에 ' + (activeDriver() || '기사') + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
         }
       }
 
@@ -8146,7 +8298,7 @@
           if (routes.indexOf(String(r.route)) >= 0) lpState.route = String(r.route);
           lpState.trip = Number(r.trip) || 1;
           lpState.car = String(r.car || '');
-          lpState.name = SELF_NAME;
+          lpState.name = activeDriver();
         } else if (clearCarWhenNone) {
           lpState.car = '';
         }
@@ -8167,7 +8319,7 @@
         var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
         var routes = lpRoutes();
         var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
-        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: SELF_NAME, withTt: false };
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: activeDriver(), withTt: false };
         lpSyncFromHistory(startIso, true);
         if (currentId() === 'logprint') { lpRenderControls(); lpRenderSheet(); }
       }
@@ -8185,7 +8337,7 @@
         var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
         var routes = lpRoutes();
         var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
-        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: SELF_NAME, withTt: false };
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: activeDriver(), withTt: false };
         lpSyncFromHistory(startIso, true);
 
         var dateEl = $('lpDate');
@@ -8229,10 +8381,244 @@
         });
       }
 
+      /* =========================================================
+         관리자 모드 (admin · 비밀번호 1234)
+         ========================================================= */
+      function getStoredAdminDriver() {
+        var n = '';
+        try { n = normDriverName(localStorage.getItem(ADMIN_DRIVER_KEY) || ''); } catch (e) { n = ''; }
+        if (!n || DRIVER_NAMES.indexOf(n) < 0) return '';
+        return n;
+      }
+      function adminDefaultDriver() {
+        if (DRIVER_NAMES.indexOf('이대연') >= 0) return '이대연';
+        return DRIVER_NAMES[0] || '';
+      }
+      function syncAdminUi() {
+        var adm = isAdmin();
+        document.documentElement.classList.toggle('admin-mode', adm);
+        var aEls = [$('adminTodayCard'), $('adminQuickCard')];
+        for (var i = 0; i < aEls.length; i++) if (aEls[i]) aEls[i].hidden = !adm;
+        var pEls = [$('todayCard'), $('schedCard'), $('nbCard')];
+        for (var j = 0; j < pEls.length; j++) if (pEls[j]) pEls[j].hidden = adm;
+        var bars = document.querySelectorAll('[data-admin-driver-bar]');
+        for (var k = 0; k < bars.length; k++) bars[k].hidden = !adm;
+        if (adm) renderAdminHome();
+      }
+      function renderAdminDriverBars() {
+        var opts = DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+        var els = [$('adminDriverSelect')];
+        var bars = document.querySelectorAll('[data-admin-driver-select]');
+        for (var i = 0; i < bars.length; i++) els.push(bars[i]);
+        var who = activeDriver();
+        els.forEach(function (el) {
+          if (!el) return;
+          el.innerHTML = opts;
+          if (who && DRIVER_NAMES.indexOf(who) >= 0) el.value = who;
+        });
+      }
+      function adminDispatchSummary() {
+        var rows = dRows || [];
+        var total = rows.length, daemu = 0, map = {}, order = [];
+        rows.forEach(function (r) {
+          if (r.daemu) daemu++;
+          var k = String(r.route);
+          if (!map[k]) { map[k] = { route: k, n: 0, daemu: 0 }; order.push(k); }
+          map[k].n++;
+          if (r.daemu) map[k].daemu++;
+        });
+        order.sort(function (a, b) {
+          var na = parseInt(a, 10), nb = parseInt(b, 10);
+          if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+          return String(a).localeCompare(String(b), 'ko');
+        });
+        return {
+          date: DISPATCH.date, team: DISPATCH.team || '',
+          total: total, daemu: daemu, fixed: total - daemu,
+          routes: order.map(function (k) { return map[k]; })
+        };
+      }
+      function renderAdminTodayCard() {
+        var box = $('adminTodayCard');
+        if (!box) return;
+        var sum = adminDispatchSummary();
+        var dateLbl = kDateShort(sum.date);
+        var routeBtns = sum.routes.map(function (rt) {
+          return '<button type="button" class="admin-route-btn" data-admin-route="' + esc(rt.route) + '" aria-label="' + esc(rt.route + '번 배차표 보기') + '">' +
+            esc(rt.route) + '번 <b>' + rt.n + '</b>편' +
+            (rt.daemu ? '<small>대무 ' + rt.daemu + '</small>' : '') +
+          '</button>';
+        }).join('');
+        box.innerHTML =
+          '<div class="admin-head">' +
+            '<h2 class="admin-kicker">📊 오늘 전체 운행 요약</h2>' +
+            '<span class="admin-meta">' + esc(dateLbl) + (sum.team ? ' · ' + esc(sum.team) : '') + '</span>' +
+          '</div>' +
+          '<div class="admin-stats">' +
+            '<div class="admin-stat"><span>총 배정</span><b>' + sum.total + '<small>편</small></b></div>' +
+            '<div class="admin-stat is-daemu"><span>대무 배정</span><b>' + sum.daemu + '<small>건</small></b></div>' +
+            '<div class="admin-stat"><span>고정 배정</span><b>' + sum.fixed + '<small>편</small></b></div>' +
+          '</div>' +
+          '<div class="admin-route-title">노선별 배정 <span>' + sum.routes.length + '개 노선</span></div>' +
+          '<div class="admin-routes">' + routeBtns + '</div>' +
+          '<div class="admin-actions">' +
+            '<a class="admin-act is-primary" href="#dispatch">전체 배차표 보기</a>' +
+            '<a class="admin-act" href="#early">⏱️ 조기감시 열기</a>' +
+            '<a class="admin-act" href="#daemu">📋 대무누적 보기</a>' +
+          '</div>';
+      }
+      function sortDispRows(rows) {
+        return rows.slice().sort(function (a, b) {
+          if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+          return Number(a.trip) - Number(b.trip);
+        });
+      }
+      function driverRowsOnIso(iso, name) {
+        if (!iso || !name) return [];
+        var rows;
+        if (iso === DISPATCH.date) rows = dRows;
+        else { var e = findHistoryEntry(iso); rows = e ? dMapRows(e.rows || []) : []; }
+        return sortDispRows(rows.filter(function (r) { return r.driver === name; }));
+      }
+      function driverNextDispatch(name, afterIso) {
+        var ds = sortedHistoryAsc();
+        for (var i = 0; i < ds.length; i++) {
+          if (afterIso && ds[i].date <= afterIso) continue;
+          var rows = sortDispRows(dMapRows(ds[i].rows || []).filter(function (r) { return r.driver === name; }));
+          if (rows.length) return { date: ds[i].date, wd: ds[i].wd || '', rows: rows, row: rows[0] };
+        }
+        return null;
+      }
+      function driverLastDispatch(name, uptoIso) {
+        var ds = sortedHistoryAsc();
+        for (var i = ds.length - 1; i >= 0; i--) {
+          if (uptoIso && ds[i].date > uptoIso) continue;
+          var rows = sortDispRows(dMapRows(ds[i].rows || []).filter(function (r) { return r.driver === name; }));
+          if (rows.length) return { date: ds[i].date, wd: ds[i].wd || '', rows: rows, row: rows[0] };
+        }
+        return null;
+      }
+      function renderAdminQuickPreview() {
+        var box = $('adminDriverPreview');
+        if (!box) return;
+        var name = activeDriver();
+        if (!name) { box.innerHTML = '<p class="admin-empty">기사를 선택해 주세요.</p>'; return; }
+        var todayIso = homeTodayIso();
+        var todayRows = driverRowsOnIso(todayIso, name);
+        var next = driverNextDispatch(name, todayIso);
+        var last = (!todayRows.length && !next) ? driverLastDispatch(name, todayIso) : null;
+        var ym = wcTodayIso().slice(0, 7);
+        var ws = wcMonthSummary(ym, wcTodayIso());
+
+        function rowHtml(r) {
+          return '<div class="admin-disp-row">' +
+            '<span class="admin-disp-date">' + esc(kDateShort(r._date)) + '</span>' +
+            '<span class="admin-disp-main"><b>' + esc(r.route) + '번 ' + esc(r.trip) + '편</b>' +
+              (r.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+            '</span>' +
+            '<span class="admin-disp-meta">' + esc(r.time) + ' · ' + esc(r.origin) + '</span>' +
+            '<span class="admin-disp-car">차량 ' + esc(r.car) + '</span>' +
+          '</div>';
+        }
+
+        var html = '';
+        html += '<div class="admin-prev-who"><b>' + esc(name) + '</b>' +
+          '<span class="tag">' + (dmDriverByName(name) ? '대무기사' : '고정기사') + '</span></div>';
+        html += '<div class="admin-prev-block">' +
+          '<div class="admin-prev-label">오늘 <span>' + esc(kDateShort(todayIso)) + '</span></div>';
+        if (todayRows.length) {
+          todayRows.forEach(function (r) { r._date = todayIso; });
+          html += todayRows.map(rowHtml).join('');
+        } else {
+          html += '<p class="admin-empty">오늘 배정 없음</p>';
+        }
+        html += '</div>';
+
+        html += '<div class="admin-prev-block">' +
+          '<div class="admin-prev-label">다음 배차</div>';
+        if (next) {
+          next.rows.forEach(function (r) { r._date = next.date; });
+          html += next.rows.map(rowHtml).join('');
+        } else if (last) {
+          last.rows.forEach(function (r) { r._date = last.date; });
+          html += '<div class="admin-prev-sub">예정된 다음 배차 없음 · 최근 배차</div>' + last.rows.map(rowHtml).join('');
+        } else {
+          html += '<p class="admin-empty">예정된 배차 없음</p>';
+        }
+        html += '</div>';
+
+        var monthLabel = Number(ym.slice(5, 7)) + '월';
+        html += '<div class="admin-prev-block">' +
+          '<div class="admin-prev-label">' + monthLabel + ' 근무 <span>배차·기록 기준</span></div>' +
+          '<div class="admin-metrics">' +
+            '<div><span>' + monthLabel + ' 근무</span><b>' + ws.worked + '<small>일</small></b></div>' +
+            '<div><span>예상 가능</span><b>' + ws.avail + '<small>일</small></b></div>' +
+            '<div><span>확정 예정</span><b>' + ws.scheduled + '<small>일</small></b></div>' +
+          '</div>' +
+        '</div>';
+
+        html += '<div class="admin-actions is-two">' +
+          '<button type="button" class="admin-act is-primary" data-admin-logprint>🖨️ 이 기사로 일지출력</button>' +
+          '<button type="button" class="admin-act" data-admin-switch>이 기사 화면으로 전환</button>' +
+        '</div>';
+
+        box.innerHTML = html;
+      }
+      function renderAdminHome() {
+        if (!isAdmin()) return;
+        renderAdminTodayCard();
+        renderAdminDriverBars();
+        renderAdminQuickPreview();
+      }
+      function setActiveAdminDriver(name) {
+        if (!isAdmin()) return;
+        name = normDriverName(name);
+        if (DRIVER_NAMES.indexOf(name) < 0) return;
+        adminDriver = name;
+        try { localStorage.setItem(ADMIN_DRIVER_KEY, adminDriver); } catch (e) {}
+        applyDriver();
+      }
+      function initAdminUi() {
+        var sel = $('adminDriverSelect');
+        if (sel) sel.addEventListener('change', function () { setActiveAdminDriver(this.value); });
+        var bars = document.querySelectorAll('[data-admin-driver-select]');
+        for (var i = 0; i < bars.length; i++) {
+          bars[i].addEventListener('change', function () { setActiveAdminDriver(this.value); });
+        }
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          var lpBtn = t.closest('[data-admin-logprint]');
+          if (lpBtn) {
+            if (!isAdmin()) return;
+            if (lpInited) lpResetForDriver();
+            location.hash = '#logprint';
+            return;
+          }
+          var swBtn = t.closest('[data-admin-switch]');
+          if (swBtn) {
+            if (!isAdmin()) return;
+            switchToDriver(activeDriver());
+            return;
+          }
+          var rtBtn = t.closest('[data-admin-route]');
+          if (rtBtn) {
+            if (!isAdmin()) return;
+            openDispatchRoute(rtBtn.getAttribute('data-admin-route'), DISPATCH.date);
+            if (currentId() !== 'dispatch') location.hash = '#dispatch';
+            return;
+          }
+        });
+      }
+
       /* ── 상단 간판 이름 ─────────────────── */
       function renderBrandTitle() {
         var el = $('brandTitle');
-        if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
+        var adm = isAdmin();
+        var comp = document.querySelector('.brand-company');
+        if (comp) comp.textContent = adm ? '👑 을로운수' : '을로운수';
+        if (el) el.textContent = adm ? '마이심복 · 관리자 모드' : (SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복');
+        document.documentElement.classList.toggle('admin-mode', adm);
         renderVisitBadge();
       }
 
@@ -8293,14 +8679,23 @@
         if (!dl) return;
         dl.innerHTML = DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
       }
+      function resetAdminPwStep() {
+        var wrap = $('loginPwWrap');
+        var pw = $('loginPw');
+        var btn = $('loginStart');
+        if (wrap) wrap.hidden = true;
+        if (pw) pw.value = '';
+        if (btn) btn.textContent = '시작';
+      }
       function showLoginGate(prefill) {
         var inp = $('loginName');
         var err = $('loginErr');
         var sug = $('loginSuggest');
         var cancel = $('loginCancel');
         document.documentElement.classList.add('gate-open');
+        resetAdminPwStep();
         if (inp) inp.value = prefill || '';
-        if (err) err.hidden = true;
+        if (err) { err.hidden = true; err.textContent = '운전원 이름을 입력해 주세요.'; }
         if (sug) { sug.hidden = true; sug.innerHTML = ''; }
         if (cancel) cancel.hidden = !SELF_NAME;
         setTimeout(function () {
@@ -8312,6 +8707,32 @@
         var inp = $('loginName');
         if (inp) { try { inp.blur(); } catch (e) {} }
       }
+      function enterAdminMode() {
+        SELF_NAME = 'admin';
+        ADMIN_OK = true;
+        setStoredDriver('admin');
+        setStoredAdminOk(true);
+        adminDriver = getStoredAdminDriver() || adminDefaultDriver();
+        resetAdminPwStep();
+        document.documentElement.classList.add('has-driver');
+        hideLoginGate();
+        if (!appInited) startApp();
+        else applyDriver();
+      }
+      function switchToDriver(name) {
+        name = normDriverName(name);
+        if (!name || isAdminName(name)) return;
+        SELF_NAME = name;
+        ADMIN_OK = false;
+        setStoredAdminOk(false);
+        setStoredDriver(name);
+        resetAdminPwStep();
+        document.documentElement.classList.add('has-driver');
+        hideLoginGate();
+        if (!appInited) startApp();
+        else applyDriver();
+        if (currentId() !== 'home') location.hash = '#home';
+      }
       function submitLoginName(raw) {
         var name = normDriverName(raw);
         var err = $('loginErr');
@@ -8320,9 +8741,36 @@
           if (err) { err.hidden = false; err.textContent = '운전원 이름을 입력해 주세요.'; }
           return;
         }
+        if (isAdminName(name)) {
+          var pwWrap = $('loginPwWrap');
+          var pwInp = $('loginPw');
+          var sugBox = $('loginSuggest');
+          if (pwWrap && pwWrap.hidden) {
+            if (inp) inp.value = 'admin';
+            pwWrap.hidden = false;
+            if (pwInp) { pwInp.value = ''; try { pwInp.focus(); } catch (e) {} }
+            if (err) err.hidden = true;
+            if (sugBox) { sugBox.hidden = true; sugBox.innerHTML = ''; }
+            var sb = $('loginStart');
+            if (sb) sb.textContent = '확인';
+            return;
+          }
+          var pw = pwInp ? String(pwInp.value || '').trim() : '';
+          if (pw !== '1234') {
+            if (err) { err.hidden = false; err.textContent = '비밀번호가 맞지 않습니다.'; }
+            if (pwInp) { pwInp.value = ''; try { pwInp.focus(); } catch (e) {} }
+            return;
+          }
+          enterAdminMode();
+          return;
+        }
+        resetAdminPwStep();
         if (inp) inp.value = name;
-        var changed = name !== SELF_NAME;
+        var wasAdmin = isAdmin();
+        var changed = name !== SELF_NAME || wasAdmin;
         SELF_NAME = name;
+        ADMIN_OK = false;
+        setStoredAdminOk(false);
         setStoredDriver(name);
         document.documentElement.classList.add('has-driver');
         hideLoginGate();
@@ -8349,6 +8797,7 @@
             var q = normDriverName(inp.value);
             var err = $('loginErr');
             if (err) err.hidden = true;
+            if (!isAdminName(q)) resetAdminPwStep();
             if (!q) { sug.hidden = true; sug.innerHTML = ''; return; }
             var starts = [], has = [];
             for (var i = 0; i < DRIVER_NAMES.length; i++) {
@@ -8376,7 +8825,7 @@
         var chg = $('driverChangeBtn');
         if (chg) {
           chg.addEventListener('click', function () {
-            showLoginGate(SELF_NAME || '');
+            showLoginGate(isAdmin() ? '' : (SELF_NAME || ''));
           });
         }
       }
@@ -8388,11 +8837,13 @@
         wcMapsCache = null;
         renderBrandTitle();
         refreshVisit();
+        syncAdminUi();
         initDispatch();
         renderTodayCard();
         renderLeadsCard();
         renderNeighbors();
         renderBrandSummary();
+        renderAdminDriverBars();
         renderTtRouteChips();
         renderTimetable();
         initDaemu();
@@ -8421,11 +8872,14 @@
         for (var i = 0; i < gb.length; i++) {
           gb[i].classList.toggle('is-active', gb[i].getAttribute('data-group') === 'all');
         }
+        syncAdminUi();
         renderRosterTable();
         renderDispatch();
         renderTodayCard();
         renderNeighbors();
         renderBrandSummary();
+        renderAdminDriverBars();
+        if (isAdmin()) renderAdminHome();
         updateDmSelfBtn();
         renderDmDriverChips();
         renderDmDriverDetail();
@@ -8436,17 +8890,21 @@
         if (currentId() === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (currentId() === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
         if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
-        if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
+        if (currentId() === 'home' && !isAdmin() && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
       }
 
       /* ── 초기화 ─────────────────────────── */
+      initAdminUi();
       initLoginGate();
       if (SELF_NAME) {
+        if (isAdmin()) adminDriver = getStoredAdminDriver() || adminDefaultDriver();
         document.documentElement.classList.add('has-driver');
         hideLoginGate();
         startApp();
       } else {
-        showLoginGate('');
+        var pendingAdmin = false;
+        try { pendingAdmin = isAdminName(getStoredDriver()) && !getStoredAdminOk(); } catch (e) {}
+        showLoginGate(pendingAdmin ? 'admin' : '');
       }
     })();
   </script>
