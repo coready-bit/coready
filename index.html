@@ -2556,7 +2556,7 @@
     }
     .live-loading { margin-top: 11px; padding: 20px 14px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--sub); }
 
-    /* ══ 운행일지: 월 선택 + 날짜순 카드 ══ */
+    /* ══ 운행이력: 월 선택 + 날짜순 카드 ══ */
     .log-month-chips { margin: 0 0 9px; }
     .log-month-chips .chip { padding: 8px 14px; font-size: 13px; }
     .log-month-chips .chip small { font-size: 10.5px; font-weight: 700; opacity: .8; }
@@ -2569,7 +2569,7 @@
     .log-month-summary .log-month-title { width: 100%; font-size: 13px; font-weight: 800; color: var(--accent); }
     .log-day-list { display: flex; flex-direction: column; }
     .log-day-list .day-card:first-child { margin-top: 4px; }
-    /* 운행일지: 컴팩트 카드 + 상세 아코디언 */
+    /* 운행이력: 컴팩트 카드 + 상세 아코디언 */
     .log-card { padding: 12px 13px 11px; }
     .log-card-top { display: flex; align-items: center; gap: 5px 6px; flex-wrap: wrap; }
     .log-card-top .log-detail-btn { margin-left: auto; }
@@ -3141,7 +3141,7 @@
         </a>
         <a class="menu-card" data-accent="emerald" href="#records">
           <span class="menu-icon" aria-hidden="true">📒</span>
-          <span class="menu-label">운행일지</span>
+          <span class="menu-label">운행이력</span>
         </a>
         <a class="menu-card" data-accent="slate" href="#logprint">
           <span class="menu-icon" aria-hidden="true">🖨️</span>
@@ -3317,15 +3317,15 @@
       </div>
     </section>
 
-    <!-- 운행일지 -->
-    <section class="view" id="records" data-title="운행일지" hidden>
+    <!-- 운행이력 -->
+    <section class="view" id="records" data-title="운행이력" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">운행일지</h2>
+        <h2 class="view-title">운행이력</h2>
         <span aria-hidden="true"></span>
       </div>
 
-      <div class="chip-wrap log-month-chips" id="logMonthChips" role="tablist" aria-label="운행일지 월 선택"></div>
+      <div class="chip-wrap log-month-chips" id="logMonthChips" role="tablist" aria-label="운행이력 월 선택"></div>
       <div class="log-day-list" id="recDayList"></div>
     </section>
 
@@ -4523,7 +4523,7 @@
          운행기록 (2026_을로운수_운행기록.xlsx)
          ========================================================= */
       /* =========================================================
-         운행일지: 월별 선택 + 날짜 오름차순 카드
+         운행이력: 월별 선택 + 날짜 오름차순 카드
          ========================================================= */
       var rState = { month: null };
 
@@ -4565,7 +4565,7 @@
         });
         return out;
       }
-      /* 다른 기사 운행일지: dispatch-history.json의 해당 기사 배정 이력만 */
+      /* 다른 기사 운행이력: dispatch-history.json의 해당 기사 배정 이력만 */
       function recHistDays(name) {
         var out = [];
         if (!name) return out;
@@ -4627,7 +4627,7 @@
         return m ? m[1] + '호' : String(car || '—');
       }
 
-      /* 운행일지 차량정보: 홈·실시간 위치의 vehicleInfo/vehicleHtml(BUS_FLEET) 재사용,
+      /* 운행이력 차량정보: 홈·실시간 위치의 vehicleInfo/vehicleHtml(BUS_FLEET) 재사용,
          BUS_FLEET에 없는 차량은 일지에 적힌 carType으로 표시 */
       function recVehicleHtml(car, carType) {
         var vi = vehicleInfo(car);
@@ -4685,7 +4685,7 @@
 
         if (!months.length) {
           chipsBox.innerHTML = '';
-          listBox.innerHTML = '<div class="log-empty">' + (isMine ? '운행일지 기록이 없습니다.' : esc(SELF_NAME || '운전원') + ' 님의 배차 이력이 없습니다.') + '</div>';
+          listBox.innerHTML = '<div class="log-empty">' + (isMine ? '운행이력이 없습니다.' : esc(SELF_NAME || '운전원') + ' 님의 배차 이력이 없습니다.') + '</div>';
           return;
         }
         if (!rState.month || months.indexOf(rState.month) < 0) rState.month = months[months.length - 1];
@@ -4697,7 +4697,7 @@
         }).join('');
 
         var days = allDays.filter(function (d) { return String(d.date).slice(0, 7) === rState.month; });
-        listBox.innerHTML = days.map(isMine ? recDayCardHtml : recHistDayCardHtml).join('') || '<div class="log-empty">이 달의 운행일지 기록이 없습니다.</div>';
+        listBox.innerHTML = days.map(isMine ? recDayCardHtml : recHistDayCardHtml).join('') || '<div class="log-empty">이 달의 운행이력이 없습니다.</div>';
       }
 
       function toggleRecDayDetail(btn) {
