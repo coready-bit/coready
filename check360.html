@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 800);
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  f.src = 'index.html?v=2a35474#early';
+  f.addEventListener('load', function () {
+    setTimeout(function () { try { document.title = 'ready-early'; } catch (e) {} }, 1500);
+  });
+  window.nav = function (hash) { f.contentWindow.location.hash = hash; return f.contentWindow.location.hash; };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var t = function (sel) { var e = d.querySelector(sel); return e ? (e.innerText || '').slice(0, 4000) : null; };
+    var secs = Array.prototype.map.call(d.querySelectorAll('.early-sec'), function (s) { return (s.innerText || '').slice(0, 3000); });
+    var cnt = Array.prototype.map.call(d.querySelectorAll('.early-count'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); });
+    var box = d.querySelector('.early-counts');
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, title: d.title, hash: w.location.hash,
+      viewTitle: t('.view:not([hidden]) .view-title'),
+      summary: t('.early-summary'), counts: cnt, countsBox: box ? box.getBoundingClientRect().toJSON() : null,
+      countBoxes: Array.prototype.map.call(d.querySelectorAll('.early-count'), function (c) { return c.getBoundingClientRect().toJSON(); }),
+      err: t('.early-err'), secCount: secs.length, secs: secs,
+      pageTextHasEarlyDep: (d.querySelector('#early') ? d.querySelector('#early').innerText.indexOf('조기출발') : -1),
+      docH: d.documentElement.scrollHeight,
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth
+    };
+  };
+  window.pageInfo = function () {
+    var w = f.contentWindow, d = w.document;
+    var v = d.querySelector('.view:not([hidden])');
+    return { vw: w.innerWidth, hash: w.location.hash, text: v ? (v.innerText || '').slice(0, 4000) : '',
+      docH: d.documentElement.scrollHeight, hOverflow: d.documentElement.scrollWidth > w.innerWidth };
+  };
+  window.findText = function (s) {
+    var w = f.contentWindow, d = w.document;
+    return (d.body.innerText || '').indexOf(s);
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+  window.clickRefresh = function () {
+    var w = f.contentWindow, b = w.document.querySelector('[data-early-refresh]');
+    if (!b || b.disabled) return false;
+    b.click(); return true;
+  };
+})();
+</script>
+</body></html>
