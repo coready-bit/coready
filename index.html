@@ -1357,10 +1357,10 @@
       text-align: center; word-break: keep-all;
     }
     .tt-dir-sep { color: var(--accent); font-weight: 800; }
-    .tt-rounds { list-style: none; margin: 0; padding: 2px 11px 6px; }
-    .tt-rounds .sch-round { padding: 8px 0; }
-    .tt-rounds .sch-leg { font-size: 12px; }
-    .tt-rounds .sch-round-no { font-size: 12.5px; }
+    .tt-rounds { list-style: none; margin: 0; padding: 2px 8px 6px; }
+    .tt-rounds .sch-round { padding: 10px 0; }
+    .tt-rounds .sch-leg { font-size: 15px; }
+    .tt-rounds .sch-round-no { font-size: 15px; }
     .tt-empty { margin: 0; padding: 22px 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--sub); }
 
     /* ── 통계 · 순위 카드 (운행기록 · 시간표 순위 공용) ── */
@@ -2385,54 +2385,55 @@
       box-shadow: var(--shadow-sm);
     }
     .my-sched-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
-    .my-sched-title { font-size: 12.5px; font-weight: 800; color: var(--text); }
-    .my-sched-sub { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .my-sched-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .my-sched-sub { font-size: 11.5px; font-weight: 700; color: var(--sub); }
     .sch-prog {
       margin-top: 8px; padding: 9px 10px 8px;
       border-radius: 12px; background: var(--row-alt); border: 1px solid var(--line);
     }
     .sch-prog.is-live { border-color: var(--accent); background: var(--accent-soft); }
     .sch-prog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-    .sch-prog-title { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: .01em; }
-    .sch-prog-pct { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--text); }
+    .sch-prog-title { font-size: 12px; font-weight: 800; color: var(--sub); letter-spacing: .01em; }
+    .sch-prog-pct { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--text); }
     .sch-prog-pct small { font-size: 11px; font-weight: 800; color: var(--sub); margin-left: 1px; }
     .sch-prog.is-live .sch-prog-pct { color: var(--accent); }
     .sch-track { height: 8px; margin-top: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }
     .sch-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s ease; }
     .sch-prog-meta {
-      margin-top: 5px; font-size: 11px; font-weight: 700; color: var(--sub);
-      line-height: 1.4; word-break: keep-all; font-variant-numeric: tabular-nums;
+      margin-top: 5px; font-size: 12px; font-weight: 700; color: var(--sub);
+      line-height: 1.45; word-break: keep-all; font-variant-numeric: tabular-nums;
     }
     .sch-prog.is-live .sch-prog-meta { color: var(--text); }
     .sch-range {
-      margin-top: 8px; font-size: 11.5px; font-weight: 800; color: var(--text);
-      font-variant-numeric: tabular-nums;
+      margin-top: 10px; font-size: 13.5px; font-weight: 800; color: var(--text);
+      font-variant-numeric: tabular-nums; line-height: 1.4;
     }
-    .sch-rounds { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .sch-rounds { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
     .sch-round {
-      display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 5px;
-      padding: 7px 0; border-bottom: 1px dashed var(--line);
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 6px;
+      padding: 10px 0; border-bottom: 1px dashed var(--line);
     }
-    .sch-round:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .sch-round:last-child { border-bottom: 0; padding-bottom: 4px; }
     .sch-round.is-now { background: var(--accent-soft); border-radius: 10px; padding-left: 5px; padding-right: 5px; margin: 0 -5px; }
     .sch-round-no {
-      font-size: 12px; font-weight: 800; color: var(--accent);
-      font-variant-numeric: tabular-nums; line-height: 1.35; white-space: nowrap;
+      font-size: 15px; font-weight: 800; color: var(--accent);
+      font-variant-numeric: tabular-nums; line-height: 1.45; white-space: nowrap;
     }
-    .sch-round-no small { font-size: 9.5px; font-weight: 800; margin-left: 1px; }
-    .sch-round-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .sch-round-no small { font-size: 10.5px; font-weight: 800; margin-left: 1px; }
+    .sch-round-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .sch-leg {
       display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
-      font-size: 11.5px; font-weight: 700; line-height: 1.4;
+      font-size: 15px; font-weight: 700; line-height: 1.45;
       font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
     }
+    .sch-pair { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; min-width: 0; }
     .sch-leg-main { min-width: 0; }
-    .sch-terminal { font-weight: 800; color: var(--text); }
-    .sch-dep { font-weight: 800; color: var(--accent); }
-    .sch-arr { font-weight: 800; color: var(--text); background: var(--accent-soft); border-radius: 4px; padding: 0 2px; }
-    .sch-word { font-size: 9.5px; font-weight: 800; color: var(--sub); letter-spacing: -0.01em; }
-    .sch-arrow { font-weight: 800; color: var(--sub); }
-    .sch-rest { font-size: 10.5px; font-weight: 800; color: var(--warn); white-space: nowrap; }
+    .sch-terminal { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .sch-dep { font-size: 15.5px; font-weight: 800; color: var(--accent); }
+    .sch-arr { font-size: 15.5px; font-weight: 800; color: var(--text); background: var(--accent-soft); border-radius: 6px; padding: 1px 4px; }
+    .sch-word { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: -0.01em; }
+    .sch-arrow { font-size: 13px; font-weight: 800; color: var(--sub); }
+    .sch-rest { font-size: 13px; font-weight: 800; color: var(--warn); white-space: nowrap; }
 
     /* ══ BIS 인증키 카드 ══ */
     .bis-key-card {
@@ -6659,7 +6660,9 @@
       function schLegHtml(lg) {
         var brk = schFmtDur(lg.brk);
         return '<span class="sch-leg">' +
-          '<span class="sch-leg-main"><b class="sch-terminal">' + esc(lg.from) + '</b> <span class="sch-dep">' + esc(lg.dep) + '</span> <span class="sch-word">출발</span> <span class="sch-arrow" aria-hidden="true">→</span> <b class="sch-terminal">' + esc(lg.to) + '</b> <span class="sch-arr">' + esc(lg.arr || '—') + '</span> <span class="sch-word">도착</span></span>' +
+          '<span class="sch-pair"><b class="sch-terminal">' + esc(lg.from) + '</b> <span class="sch-dep">' + esc(lg.dep) + '</span> <span class="sch-word">출발</span></span>' +
+          '<span class="sch-arrow" aria-hidden="true">→</span>' +
+          '<span class="sch-pair"><b class="sch-terminal">' + esc(lg.to) + '</b> <span class="sch-arr">' + esc(lg.arr || '—') + '</span> <span class="sch-word">도착</span></span>' +
           (brk ? '<span class="sch-rest">휴게 ' + esc(brk) + '</span>' : '') +
           '</span>';
       }
