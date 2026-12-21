@@ -7755,7 +7755,7 @@
         var nm = String(it && it.driver != null ? it.driver : '').trim();
         return (nm && nm !== '미정') ? nm : EARLY_LOG_UNKNOWN;
       }
-      /* 기사별 묶음: 건수 내림차순 → 최대 차이분 내림차순 → 합계 내림차순 → 최근 시각 내림차순 */
+      /* 기사별 묶음: 최대 차이분 내림차순 → 건수 내림차순 → 합계 내림차순 → 최근 시각 내림차순 */
       function earlyLogDriverGroups(items) {
         var map = {}, order = [];
         items.forEach(function (it) {
@@ -7785,8 +7785,8 @@
           });
         });
         groups.sort(function (a, b) {
-          if (b.count !== a.count) return b.count - a.count;
           if (b.maxDiffMin !== a.maxDiffMin) return b.maxDiffMin - a.maxDiffMin;
+          if (b.count !== a.count) return b.count - a.count;
           if (b.sumDiffMin !== a.sumDiffMin) return b.sumDiffMin - a.sumDiffMin;
           return b.lastTs - a.lastTs;
         });
