@@ -3092,8 +3092,6 @@
     :root {
       --early: #dc2626;
       --early-soft: #fee2e2;
-      --earlydep: #ea580c;
-      --earlydep-soft: #ffedd5;
       --ontime: #0d9488;
       --ontime-soft: #ccfbf1;
       --late: #b45309;
@@ -3103,8 +3101,6 @@
       :root {
         --early: #f87171;
         --early-soft: rgba(248, 113, 113, .18);
-        --earlydep: #fb923c;
-        --earlydep-soft: rgba(251, 146, 60, .16);
         --ontime: #5eead4;
         --ontime-soft: rgba(45, 212, 191, .16);
         --late: #fbbf24;
@@ -3184,16 +3180,14 @@
     .early-badge.is-zero { background: var(--row-alt); color: var(--sub); border: 1px solid var(--line); }
     .early-sub { font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.35; }
     .early-sum-subrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
-    .early-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+    .early-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 11px; }
     .early-count {
-      display: flex; flex-direction: column; align-items: center; gap: 0;
-      padding: 7px 4px 7px; border-radius: 14px; background: var(--row-alt); border: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 0;
+      padding: 7px 2px 7px; border-radius: 14px; background: var(--row-alt); border: 1px solid var(--line);
     }
-    .early-count b { font-size: 20px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+    .early-count b { font-size: 20px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
     .early-count b small { font-size: 11.5px; font-weight: 800; margin-left: 1px; }
-    .early-count span { font-size: 11.5px; font-weight: 800; color: var(--sub); line-height: 1.25; }
-    .early-count.is-dep { background: var(--earlydep-soft); border-color: transparent; }
-    .early-count.is-dep b { color: var(--earlydep); }
+    .early-count span { font-size: 11px; font-weight: 800; color: var(--sub); line-height: 1.25; white-space: nowrap; }
     .early-count.is-early { background: var(--early-soft); border-color: transparent; }
     .early-count.is-early b { color: var(--early); }
     .early-count.is-ontime b { color: var(--ontime); }
@@ -3235,16 +3229,13 @@
       padding: 11px 12px; border-radius: 15px; background: var(--row-alt); border: 1px solid var(--line);
     }
     .early-card.is-early { background: var(--early-soft); border-color: rgba(220, 38, 38, .26); }
-    .early-card.is-dep { background: var(--earlydep-soft); border-color: rgba(234, 88, 12, .26); }
     @media (prefers-color-scheme: dark) {
       .early-card.is-early { border-color: rgba(248, 113, 113, .32); }
-      .early-card.is-dep { border-color: rgba(251, 146, 60, .32); }
     }
     .early-type-badge {
       display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 6px;
       font-size: 10px; font-weight: 800; vertical-align: 1px; white-space: nowrap;
     }
-    .early-type-badge.is-dep { background: var(--earlydep-soft); color: var(--earlydep); border: 1px solid rgba(234, 88, 12, .34); }
     .early-type-badge.is-arr { background: var(--early-soft); color: var(--early); border: 1px solid rgba(220, 38, 38, .34); }
     .early-card-l { flex: 1 1 auto; min-width: 0; }
     .early-card-title { font-size: 13px; font-weight: 800; line-height: 1.32; letter-spacing: -0.01em; word-break: keep-all; }
@@ -3257,7 +3248,6 @@
     .early-card-r { flex: 0 0 auto; max-width: 47%; min-width: 0; text-align: right; }
     .early-diff { font-size: 14.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; letter-spacing: -0.01em; }
     .early-diff.is-early { color: var(--early); }
-    .early-diff.is-dep { color: var(--earlydep); }
     .early-status { font-size: 13.5px; font-weight: 800; line-height: 1.25; color: var(--sub); white-space: nowrap; }
     .early-status.is-run { color: var(--ontime); }
     .early-status.is-break, .early-status.is-before { color: var(--late); }
@@ -3271,7 +3261,6 @@
       display: flex; align-items: baseline; gap: 4px;
       margin: 0 2px 6px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
     }
-    .early-log-subhead.is-dep { color: var(--earlydep); }
     .early-log-subhead.is-arr { color: var(--early); }
     .early-log-subhead b { font-size: 11.5px; font-weight: 800; color: var(--sub); }
     .early-log-none {
@@ -3292,7 +3281,6 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 7px 11px 6px; border-bottom: 1px solid var(--line);
     }
-    .early-drv-head.is-dep { background: var(--earlydep-soft); }
     .early-drv-head.is-arr { background: var(--early-soft); }
     .early-drv-name {
       display: flex; align-items: center; gap: 5px; min-width: 0;
@@ -3694,7 +3682,7 @@
         <a class="menu-card menu-card-full" data-accent="red" href="#early" aria-label="조기감시 열기">
           <span class="menu-icon" aria-hidden="true">⏱️</span>
           <span class="menu-label">조기감시</span>
-          <span class="menu-sub">조기출발 · 조기도착 감시</span>
+          <span class="menu-sub">조기도착 · 정착 · 연착 감시</span>
         </a>
         <a class="menu-card menu-card-full" data-accent="indigo" href="#guide" aria-label="기능설명 열기">
           <span class="menu-icon" aria-hidden="true">📖</span>
@@ -3934,11 +3922,11 @@
       <div id="liveContent"></div>
     </section>
 
-    <!-- 조기감시 (조기출발 · 조기도착) -->
+    <!-- 조기감시 (조기도착 · 정착 · 연착) -->
     <section class="view" id="early" data-title="조기감시" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">⏱️ 조기감시</h2>
+        <h2 class="view-title">⏱️ 조기도착 감시</h2>
         <span aria-hidden="true"></span>
       </div>
       <div id="earlyContent"><div class="early-empty">조기감시를 준비하는 중…</div></div>
@@ -4157,7 +4145,7 @@
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조기감시</h3>
-            <p class="guide-desc">2분 이상 <span class="gw">조기출발·조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대순 조회</p>
+            <p class="guide-desc">종점 부근 2분 이상 <span class="gw">조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대 차이순 조회</p>
           </div>
         </article>
         <article class="guide-card">
@@ -7286,13 +7274,11 @@
       });
 
       /* =========================================================
-         조기감시 탭 (#early) — 조기출발 · 조기도착
+         조기감시 탭 (#early) — 조기도착 · 정착 · 연착
          - 을로운수 노선 17개 BIS 위치를 60초마다 병렬 조회
-         - 시간표(평일/공휴일)의 출발·도착과 BIS 진행률을 비교해 조기출발/조기도착 판정
+         - 시간표(평일/공휴일)의 도착과 BIS 진행률을 비교해 종점 부근에서 조기도착/정착/연착 판정
          - 날짜별(자정 00:00 기준) 감지 기록을 localStorage에 날짜별로 보관(최근 60일)
          ========================================================= */
-      /* v4: 조기출발은 시간표 출발 30분 전~2분 전 사이에 기점에서 2정거장 이상 떠나 달리는 차만 판정
-         (초반 구간 평균속도 역산 startLeg 오판 제거, 저장된 옛 오판 기록은 earlyLoadDays에서 정리) */
       var EARLY_LOG_KEY = 'mysim_early_log_v3';        /* 옛 하루치 저장소 — 첫 로드 시 날짜별 저장소로 이관 후 삭제 */
       var EARLY_DAYS_KEY = 'mysim_early_days_v1';      /* { [YYYY-MM-DD]: { items, ontimeMap, lateMap } } */
       var EARLY_KEEP_DAYS = 60;
@@ -7301,7 +7287,6 @@
       var EARLY_CONCURRENCY = 5;
       var EARLY_NEAR_PROG = 0.85;
       var EARLY_NEAR_STOPS = 5;
-      var EARLY_DEP_MIN = 2;       /* 조기출발 기준: 시간표 출발보다 2분 이상 일찍 */
       var EARLY_EARLY_MIN = 2;     /* 종점 부근 조착 기준: 2분 이상 빠름 */
       var EARLY_LATE_MIN = -3;     /* 종점 부근 연착 기준: 3분 초과 늦음 */
       var EARLY_ROUTES = ['13', '31', '40', '63', '64', '68', '69', '70', '70-1', '71', '74', '75', '77', '94', '170', '177'];
@@ -7317,7 +7302,6 @@
         linesFail: 0,
         items: [],
         prev: {},
-        depFlags: {},
         lastLines: {},
         cooldownUntil: 0,
         showRunning: true
@@ -7349,25 +7333,6 @@
       function earlySaveDays(days) {
         try { localStorage.setItem(EARLY_DAYS_KEY, JSON.stringify(days)); } catch (e) {}
       }
-      function earlyMinOfHm(s) {
-        var m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? '' : s).trim());
-        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-      }
-      /* v4: 저장된 조기출발 기록이 새 기준(시간표 출발 30분 전~2분 전 사이에 감지)에 맞는지 판단한다.
-         이전 버전은 출발 후 초반 구간 평균속도 역산(startLeg)으로도 기록하고 30분 전 상한도 없어서
-         오판이 쌓였다. schedDep(시간표 출발)와 time(처음 감지한 시각, 없으면 ts)으로 거른다.
-         시간표/감지 시각을 확인할 수 없는 조기출발 기록도 기준 밖으로 본다. */
-      function earlyDepartRecordValid(it) {
-        if (!it || it.type !== 'depart') return false;
-        var depMin = earlyMinOfHm(it.schedDep);
-        var detMin = earlyMinOfHm(it.time);
-        if (detMin == null && it.ts != null && isFinite(Number(it.ts))) {
-          var d = new Date(Number(it.ts));
-          if (!isNaN(d.getTime())) detMin = d.getHours() * 60 + d.getMinutes();
-        }
-        if (depMin == null || detMin == null) return false;
-        return detMin >= depMin - 30 && detMin <= depMin - EARLY_DEP_MIN;
-      }
       /* 47번은 을로운수 노선이 아니라 감시·누적 대상에서 뺐다 — 저장돼 있던 47번 기록도 걸러낸다 */
       function earlyPurge47Map(m) {
         if (!m || typeof m !== 'object' || Object.prototype.toString.call(m) === '[object Array]') return { map: {}, changed: false, missing: true };
@@ -7397,6 +7362,7 @@
           lb.items.forEach(function (it) { if (it && it.key) lmap[it.key] = it; });
           legacy.items.forEach(function (it) {
             if (!it || String(it.route) === '47') return;
+            if (it.type === 'depart') return;   /* 조기출발 기능 삭제: 옛 조기출발 기록은 옮기지 않는다 */
             var k = it.key || [lday, it.type || 'depart', it.route, it.trip, it.round, it.dir, it.car4].join('|');
             if (!lmap[k]) { it.key = k; lmap[k] = it; }
           });
@@ -7420,7 +7386,7 @@
             var it = bk.items[i];
             if (!it) { purged = true; continue; }
             if (String(it.route) === '47') { purged = true; continue; }
-            if (it.type === 'depart' && !earlyDepartRecordValid(it)) { purged = true; continue; }
+            if (it.type === 'depart') { purged = true; continue; }   /* 조기출발 기능 삭제: 저장된 조기출발 기록 자동 삭제 */
             kept.push(it);
           }
           if (purged) { bk.items = kept; changed = true; }
@@ -7573,7 +7539,7 @@
         return null;
       }
 
-      function earlyAnalyze(lines, ref, now, prevMap, depFlags) {
+      function earlyAnalyze(lines, ref, now, prevMap) {
         var todayIso = homeTodayIso();
         var refToday = !!(ref.today && ref.date === todayIso);
         var dayType = schDayType(ref.date);
@@ -7581,7 +7547,6 @@
         var opDay = earlyOpDay(now);
         var items = [];
         var nextPrev = {};
-        var nextFlags = {};
 
         lines.forEach(function (ln) {
           if (!ln || !ln.ent) return;
@@ -7601,8 +7566,7 @@
               stopName: info.stopName, stopNum: info.stopNum, total: info.total, low: info.low,
               status: 'unknown', verdict: '', phase: '', roundKey: '',
               driver: '', daemu: false, trip: '', round: '', dir: 0, to: '', from: '', origin: '',
-              dep: '', arr: '', diffMin: null, estMin: null, prog: null, remain: null, nextDep: '', note: '',
-              depDiffMin: null, estDepMin: null, depEarly: false
+              dep: '', arr: '', diffMin: null, estMin: null, prog: null, remain: null, nextDep: '', note: ''
             };
             var hit = refToday ? liveTodayDispRow(lineName, info.car4, ref) : null;
             var dRow = (hit && hit.sameRoute) ? hit.row : null;
@@ -7621,15 +7585,6 @@
             var lg = null;
             if (found.kind === 'run') {
               lg = found.leg;
-            } else if (found.kind === 'break' || found.kind === 'before') {
-              /* 시간표상 아직 출발 전인 다음 회차: BIS 위치가 이미 그 회차 구간에 들어갔는지 확인
-                 (기점 정차 중이면 진행률 0 → 조기출발 아님. 직전 회차 구간에 남아 있으면 회차가 달라 무시) */
-              var nl = found.leg;
-              if (split && nl && schTmin(nl.dep) != null) {
-                var npr = earlyProgress(split, info.stopNum);
-                var nseg = earlySegForLeg(nl, legs, split, dRow);
-                if (npr.seg === nseg && npr.segIdx >= 2) { lg = nl; }
-              }
             }
             if (!lg) {
               if (found.kind === 'break') {
@@ -7672,28 +7627,6 @@
                    (직전 회차가 아직 종점 부근에 남아 다음 회차로 오인되는 경계도 여기서 걸러진다) */
                 rec.phase = 'course'; rec.verdict = 'run'; rec.note = '방향 확인 필요';
               } else {
-                /* ── 역산 출발시각: 지금 진행률만큼 달렸다고 보고 출발 시각을 되짚는다 ── */
-                var depMin = schTmin(lg.dep);
-                var estDepMin = nowMin - Math.round(dur * pr.prog);
-                var depDiff = depMin - estDepMin;
-                rec.estDepMin = estDepMin;
-                var flag = depFlags[rec.roundKey] || null;
-                /* 조기출발 판정(v4): 시간표 출발 30분 전 ~ 2분 전 사이에 기점에서 두 정거장 이상 떠나 달리는 차만
-                   (단말기를 안 꺼서 기점 바로 다음 정류장에 대기 중인 차는 오판 → segIdx >= 2)
-                   출발 후 초반에 신호를 잘 받아 빨리 지나가는 차는 평균속도 역산으로 조기출발이라 보지 않는다
-                   (초반 구간 역산 startLeg 판정 제거 · 30분 전 상한 밖 제외 · 조기도착은 종점 부근에서만 판정) */
-                var segIdx = pr.segIdx || 0;
-                var departedOrigin = segIdx >= 2;   /* 기점에서 두 정거장 이상 떠난 상태 */
-                var beforeDepStarted = nowMin >= depMin - 30 && nowMin <= depMin - EARLY_DEP_MIN && departedOrigin;
-                if (!flag && beforeDepStarted) {
-                  flag = { diffMin: depDiff, estDepMin: estDepMin };
-                }
-                if (flag) {
-                  nextFlags[rec.roundKey] = flag;
-                  rec.depDiffMin = flag.diffMin;
-                  rec.estDepMin = flag.estDepMin;
-                  rec.depEarly = true;
-                }
                 /* ── 도착 판정 ── */
                 rec.estMin = nowMin + Math.round(dur * (1 - pr.prog));
                 rec.diffMin = schTmin(lg.arr) - rec.estMin;
@@ -7717,10 +7650,10 @@
             items.push(rec);
           });
         });
-        return { items: items, prev: nextPrev, depFlags: nextFlags };
+        return { items: items, prev: nextPrev };
       }
 
-      /* 오늘 감지 기록(조기출발·조기도착)을 중복 없이 누적 */
+      /* 오늘 감지 기록(조기도착)을 중복 없이 누적 */
       function earlyCommitLog(items, now) {
         var todayDay = earlyOpDay(now);
         var days = earlyLoadDays();
@@ -7736,20 +7669,6 @@
         items.forEach(function (it) {
           if (it.error) return;
           if (String(it.route) === '47') return;
-          if (it.depEarly) {
-            var dkey = [day, 'depart', it.route, it.trip, it.round, it.dir, it.car4].join('|');
-            /* v4: 처음 감지한 기록을 그대로 둔다 — 운행 중 재스캔해도 ts·time을 덮어쓰지 않는다
-               (덮어쓰면 감지 시각이 출발 후로 밀려 새 기준 검증에서 지워질 수 있다) */
-            if (!map[dkey]) {
-              map[dkey] = {
-                key: dkey, day: day, type: 'depart', ts: now.getTime(), time: earlyHm(now),
-                route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
-                driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
-                schedDep: it.dep, estTime: earlyMinToHm(it.estDepMin), diffMin: it.depDiffMin
-              };
-              changed = true;
-            }
-          }
           if (it.phase === 'near' && it.verdict === 'early') {
             var akey = [day, 'arrive', it.route, it.trip, it.round, it.dir, it.car4].join('|');
             map[akey] = {
@@ -7787,10 +7706,6 @@
         if (diff > 0) return '약 ' + diff + '분 빠름';
         if (diff < 0) return '약 ' + (-diff) + '분 늦음';
         return '정시';
-      }
-      function earlyDepText(diff) {
-        if (diff == null) return '';
-        return '약 ' + diff + '분 일찍 출발';
       }
       /* 배차 데이터에서 같은 날·노선·편·차량 배정의 대무 여부 찾기 (daemu 값이 빠진 옛 누적 기록 보완용) */
       var earlyDispDayCache = {};
@@ -7841,21 +7756,6 @@
         var driver = it.driver ? esc(it.driver) + earlyDriverBadgeHtml(it.driver, earlyItemDaemu(it)) : '';
         var routeLine = '';
         var statusCls = 'is-run', statusText = '', timesText = '';
-        if (mode === 'depart') {
-          routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
-          timesText = '시간표 ' + esc(it.dep) + ' → BIS 출발 ' + esc(earlyMinToHm(it.estDepMin));
-          return '<article class="early-card is-dep">' +
-            '<div class="early-card-l">' +
-              '<div class="early-card-title">' + title + '</div>' +
-              '<div class="early-card-driver">' + driver + '</div>' +
-              '<div class="early-card-route">' + routeLine + '</div>' +
-            '</div>' +
-            '<div class="early-card-r">' +
-              '<div class="early-diff is-dep">' + esc(earlyDepText(it.depDiffMin)) + '</div>' +
-              '<div class="early-times">' + timesText + '</div>' +
-            '</div>' +
-          '</article>';
-        }
         if (mode === 'early') {
           routeLine = esc(it.to) + ' 방면 · ' + esc(it.stopName);
           timesText = '시간표 ' + esc(it.arr) + ' → BIS 실위치 ' + esc(earlyMinToHm(it.estMin));
@@ -7908,20 +7808,17 @@
       var EARLY_LOG_MEDALS = ['🥇', '🥈', '🥉'];
       /* 누적 기록 카드 — 기사 정보는 기사 그룹 헤더에 두고 카드에는 운행 정보만 */
       function earlyLogCardHtml(it) {
-        var isDep = it.type === 'depart';
         var roundText = (it.round !== '' && it.round != null) ? ' ' + it.round + '회차' : '';
         var title = it.route + '번 ' + it.trip + '편' + roundText + ' · ' + esc(it.car4) + '호 <small>· ' + esc(it.time) + '</small>';
-        var diffLine = isDep ? earlyDepText(it.diffMin) : earlyDiffText(it.diffMin);
-        var timesLine = isDep
-          ? ('시간표 ' + esc(it.schedDep) + ' → BIS 출발 ' + esc(it.estTime))
-          : ('시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime));
-        return '<article class="early-card' + (isDep ? ' is-dep' : '') + '">' +
+        var diffLine = earlyDiffText(it.diffMin);
+        var timesLine = '시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime);
+        return '<article class="early-card is-early">' +
           '<div class="early-card-l">' +
             '<div class="early-card-title">' + title + '</div>' +
             '<div class="early-card-route">' + esc(it.to) + ' 방면 · ' + esc(it.stopName) + '</div>' +
           '</div>' +
           '<div class="early-card-r">' +
-            '<div class="early-diff ' + (isDep ? 'is-dep' : 'is-early') + '">' + esc(diffLine) + '</div>' +
+            '<div class="early-diff is-early">' + esc(diffLine) + '</div>' +
             '<div class="early-times">' + timesLine + '</div>' +
           '</div>' +
         '</article>';
@@ -7968,18 +7865,18 @@
         });
         return groups;
       }
-      function earlyLogGroupsHtml(items, isDep) {
+      function earlyLogGroupsHtml(items) {
         var groups = earlyLogDriverGroups(items);
         var medalRank = 0;
         return '<div class="early-drv-list">' + groups.map(function (g) {
           var medal = '';
           if (g.name !== EARLY_LOG_UNKNOWN && medalRank < EARLY_LOG_MEDALS.length) {
             medalRank++;
-            medal = '<span class="early-medal" aria-label="' + medalRank + '위" title="' + (isDep ? '조기출발 ' : '조기도착 ') + medalRank + '위 기사">' + EARLY_LOG_MEDALS[medalRank - 1] + '</span>';
+            medal = '<span class="early-medal" aria-label="' + medalRank + '위" title="조기도착 ' + medalRank + '위 기사">' + EARLY_LOG_MEDALS[medalRank - 1] + '</span>';
           }
           var badge = (g.name === EARLY_LOG_UNKNOWN) ? '' : earlyDriverBadgeHtml(g.name, g.daemu);
-          return '<div class="early-drv-group' + (isDep ? ' is-dep' : ' is-arr') + '">' +
-            '<div class="early-drv-head' + (isDep ? ' is-dep' : ' is-arr') + '">' +
+          return '<div class="early-drv-group is-arr">' +
+            '<div class="early-drv-head is-arr">' +
               '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + '</div>' +
               '<div class="early-drv-meta" title="차이 합계 ' + g.sumDiffMin + '분"><b>' + g.count + '</b>건 · 최대 ' + g.maxDiffMin + '분</div>' +
             '</div>' +
@@ -8003,12 +7900,6 @@
         var log = days[viewDay] || { items: [], ontimeMap: {}, lateMap: {} };
         var all = (earlyState.items || []).filter(function (it) { return !it.error; });
         var viewItems = (earlyState.filter === 'all') ? all : all.filter(function (it) { return String(it.route) === String(earlyState.filter); });
-        var depList = viewItems.filter(function (it) { return it.status === 'run' && it.depEarly; });
-        depList.sort(function (a, b) {
-          if ((b.depDiffMin || 0) !== (a.depDiffMin || 0)) return (b.depDiffMin || 0) - (a.depDiffMin || 0);
-          if (earlyRouteOrder(a.route) !== earlyRouteOrder(b.route)) return earlyRouteOrder(a.route) - earlyRouteOrder(b.route);
-          return (a.stopNum || 0) - (b.stopNum || 0);
-        });
         var arrList = viewItems.filter(function (it) { return it.phase === 'near' && it.verdict === 'early'; });
         arrList.sort(function (a, b) {
           if ((b.diffMin || 0) !== (a.diffMin || 0)) return (b.diffMin || 0) - (a.diffMin || 0);
@@ -8022,19 +7913,19 @@
           if (earlyRouteOrder(a.route) !== earlyRouteOrder(b.route)) return earlyRouteOrder(a.route) - earlyRouteOrder(b.route);
           return (a.stopNum || 0) - (b.stopNum || 0);
         });
+        /* 조기출발 기록(type depart)은 기능 삭제로 표시하지 않는다 — 조기도착 기록만 시간 차이(diffMin) 큰 순(동률이면 최근 기록순) */
         var logItems = log.items.filter(function (it) {
+          if (it.type === 'depart') return false;
           if (earlyState.filter !== 'all' && String(it.route) !== String(earlyState.filter)) return false;
           return true;
         });
-        /* 조기출발·조기도착 두 그룹으로 나눠 시간 차이(diffMin) 큰 순(동률이면 최근 기록순) */
         var earlyLogCmp = function (a, b) {
           var da = (a.diffMin == null) ? -999 : a.diffMin;
           var db = (b.diffMin == null) ? -999 : b.diffMin;
           if (db !== da) return db - da;
           return (b.ts || 0) - (a.ts || 0);
         };
-        var logDep = logItems.filter(function (it) { return it.type === 'depart'; }).sort(earlyLogCmp);
-        var logArr = logItems.filter(function (it) { return it.type !== 'depart'; }).sort(earlyLogCmp);
+        var logArr = logItems.slice().sort(earlyLogCmp);
         /* 정착·연착은 조기 카드 목록과 분리된 맵(ontimeMap·lateMap)에서 현재 노선 필터에 맞는 건수를 센다 */
         var ontimeMap = log.ontimeMap || {}, lateMap = log.lateMap || {};
         var logOntimeCount = 0, logLateCount = 0;
@@ -8047,7 +7938,7 @@
         var scanning = earlyState.scanning;
         var scanned = earlyState.scannedOnce;
         var stampText = earlyState.lastScan ? earlyStamp(earlyState.lastScan) + ' 기준' : '실시간 확인 중';
-        var badgeText = isToday ? ('오늘 누적 ' + logItems.length + '건') : (viewDay + ' 누적 ' + logItems.length + '건');
+        var badgeText = isToday ? ('오늘 누적 ' + logArr.length + '건') : (viewDay + ' 누적 ' + logArr.length + '건');
         var html = '';
 
         /* 날짜 선택 바 — 기본은 오늘, 과거 날짜를 고르면 그 날짜에 저장된 누적 기록을 본다 */
@@ -8066,12 +7957,11 @@
 
         html += '<div class="card early-summary">' +
           '<div class="early-sum-top">' +
-            '<span class="sheet-kicker">⏱️ 조기출발·조기도착 감시</span>' +
+            '<span class="sheet-kicker">⏱️ 조기도착 감시</span>' +
             '<span class="early-badge' + (logItems.length ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + EARLY_SEC + '초 간격 자동 확인') : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
           '<div class="early-counts">' +
-            '<div class="early-count is-dep"><span>누적 조기출발</span><b>' + logDep.length + '<small>건</small></b></div>' +
             '<div class="early-count is-early"><span>누적 조기도착</span><b>' + logArr.length + '<small>건</small></b></div>' +
             '<div class="early-count is-ontime"><span>누적 정착</span><b>' + logOntimeCount + '<small>건</small></b></div>' +
             '<div class="early-count is-late"><span>누적 연착</span><b>' + logLateCount + '<small>건</small></b></div>' +
@@ -8089,32 +7979,19 @@
 
         if (!isToday) html += '<div class="early-past-note">' + esc(earlyDayFull(viewDay, todayDay)) + '에 저장된 누적 기록입니다 · 실시간 감지 현황은 오늘 날짜에서 표시됩니다.</div>';
 
-        /* 섹션 1 — 날짜별 누적 기록 (조기출발 · 조기도착 각각 기사별 묶음 · 건수 많은 순 정렬 · 기사 1~3위 메달) */
-        html += '<section class="early-sec" aria-label="' + esc(dayShort) + ' 누적 조기출발·조기도착 기록">' +
-          '<div class="early-sec-head"><h3 class="early-sec-title">' + esc(dayShort) + ' 누적 기록</h3><span class="early-sec-meta">총 ' + logItems.length + '건 · ' + (isToday ? '00:00 초기화' : '저장된 기록') + '</span></div>';
-        html += '<div class="early-log-group" data-early-log="depart">' +
-          '<div class="early-log-subhead is-dep">조기출발 <b>(' + logDep.length + '건)</b></div>';
-        if (logDep.length) html += earlyLogGroupsHtml(logDep, true);
-        else html += '<div class="early-log-none">기록 없음</div>';
-        html += '</div>';
+        /* 섹션 1 — 날짜별 누적 기록 (조기도착 기사별 묶음 · 최대 차이 시간순 정렬 · 기사 1~3위 메달) */
+        html += '<section class="early-sec" aria-label="' + esc(dayShort) + ' 누적 조기도착 기록">' +
+          '<div class="early-sec-head"><h3 class="early-sec-title">' + esc(dayShort) + ' 누적 기록</h3><span class="early-sec-meta">총 ' + logArr.length + '건 · ' + (isToday ? '00:00 초기화' : '저장된 기록') + '</span></div>';
         html += '<div class="early-log-group" data-early-log="arrive">' +
           '<div class="early-log-subhead is-arr">조기도착 <b>(' + logArr.length + '건)</b></div>';
-        if (logArr.length) html += earlyLogGroupsHtml(logArr, false);
+        if (logArr.length) html += earlyLogGroupsHtml(logArr);
         else html += '<div class="early-log-none">기록 없음</div>';
         html += '</div>';
         html += '</section>';
 
-        /* 섹션 2~4 — 실시간 감지 현황은 오늘 날짜에서만 보여 준다 */
+        /* 섹션 2~3 — 실시간 감지 현황은 오늘 날짜에서만 보여 준다 */
         if (isToday) {
-          /* 섹션 2 — 조기출발 감지 차량 */
-          html += '<section class="early-sec" aria-label="조기출발 감지 차량">' +
-            '<div class="early-sec-head"><h3 class="early-sec-title">조기출발 감지 차량</h3><span class="early-sec-meta"><b class="early-sec-now">현재 ' + depList.length + '대</b> · 시간표 출발 &gt; BIS 출발</span></div>';
-          if (!scanned && scanning) html += '<div class="early-empty">' + EUL_LINES.length + '개 노선 실시간 위치를 확인하는 중…</div>';
-          else if (!depList.length) html += '<div class="early-empty">현재 조기출발 감지 차량이 없습니다.</div>';
-          else html += '<div class="early-list">' + depList.map(function (it) { return earlyCardHtml(it, 'depart'); }).join('') + '</div>';
-          html += '</section>';
-
-          /* 섹션 3 — 조기도착 예정 차량 */
+          /* 섹션 2 — 조기도착 예정 차량 */
           html += '<section class="early-sec" aria-label="조기도착 예정 차량">' +
             '<div class="early-sec-head"><h3 class="early-sec-title">조기도착 예정 차량</h3><span class="early-sec-meta"><b class="early-sec-now">현재 ' + arrList.length + '대</b> · 시간표 도착 &gt; BIS 도착</span></div>';
           if (!scanned && scanning) html += '<div class="early-empty">' + EUL_LINES.length + '개 노선 실시간 위치를 확인하는 중…</div>';
@@ -8122,7 +7999,7 @@
           else html += '<div class="early-list">' + arrList.map(function (it) { return earlyCardHtml(it, 'early'); }).join('') + '</div>';
           html += '</section>';
 
-          /* 섹션 4 — 운행 중 차량 현황 (접기 가능) */
+          /* 섹션 3 — 운행 중 차량 현황 (접기 가능) */
           html += '<section class="early-sec" aria-label="운행 중 차량 현황">' +
             '<button type="button" class="early-sec-head" data-early-toggle="running" aria-expanded="' + (earlyState.showRunning ? 'true' : 'false') + '">' +
               '<span class="early-sec-title">운행 중 차량 현황</span>' +
@@ -8175,10 +8052,9 @@
             return r;
           });
           earlyState.lastLines = nextLast;
-          var result = earlyAnalyze(lines, ref, now, earlyState.prev || {}, earlyState.depFlags || {});
+          var result = earlyAnalyze(lines, ref, now, earlyState.prev || {});
           earlyState.items = result.items;
           earlyState.prev = result.prev;
-          earlyState.depFlags = result.depFlags;
           earlyState.linesOk = okCount;
           earlyState.linesFail = failRoutes.length;
           earlyState.lastScan = now;
