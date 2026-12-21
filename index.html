@@ -3223,6 +3223,22 @@
       padding: 20px 14px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--sub);
       background: var(--card); border: 1px solid var(--line); border-radius: 15px; line-height: 1.5;
     }
+    .early-log-group + .early-log-group { margin-top: 13px; }
+    .early-log-subhead {
+      display: flex; align-items: baseline; gap: 4px;
+      margin: 0 2px 6px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
+    }
+    .early-log-subhead.is-dep { color: var(--earlydep); }
+    .early-log-subhead.is-arr { color: var(--early); }
+    .early-log-subhead b { font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .early-log-none {
+      padding: 11px 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sub);
+      background: var(--card); border: 1px dashed var(--line); border-radius: 13px;
+    }
+    .early-medal {
+      display: inline-block; font-size: 1.05em; line-height: 1; vertical-align: -1px;
+      font-style: normal; margin-right: 2px;
+    }
 
     /* ══ 관리자 모드 ══ */
     html.admin-mode .brand-company { font-size: 18px; }
@@ -7303,12 +7319,16 @@
           '</div>' +
         '</article>';
       }
-      function earlyLogCardHtml(it) {
+      var EARLY_LOG_MEDALS = ['🥇', '🥈', '🥉'];
+      function earlyLogCardHtml(it, rank) {
         var isDep = it.type === 'depart';
         var roundText = (it.round !== '' && it.round != null) ? ' ' + it.round + '회차' : '';
         var title = '<span class="early-type-badge ' + (isDep ? 'is-dep' : 'is-arr') + '">' + (isDep ? '조기출발' : '조기도착') + '</span>' +
           it.route + '번 ' + it.trip + '편' + roundText + ' · ' + esc(it.car4) + '호 <small>· ' + esc(it.time) + '</small>';
-        var driver = esc(it.driver || '') + (it.daemu ? '<span class="badge-daemu">대무</span>' : '');
+        var medal = (rank >= 1 && rank <= 3)
+          ? '<span class="early-medal" aria-label="' + rank + '위" title="' + (isDep ? '조기출발 ' : '조기도착 ') + rank + '위">' + EARLY_LOG_MEDALS[rank - 1] + '</span>'
+          : '';
+        var driver = medal + esc(it.driver || '') + (it.daemu ? '<span class="badge-daemu">대무</span>' : '');
         var diffLine = isDep ? earlyDepText(it.diffMin) : earlyDiffText(it.diffMin);
         var timesLine = isDep
           ? ('시간표 ' + esc(it.schedDep) + ' → BIS 출발 ' + esc(it.estTime))
@@ -7357,6 +7377,15 @@
           if (earlyState.filter !== 'all' && String(it.route) !== String(earlyState.filter)) return false;
           return true;
         });
+        /* 조기출발·조기도착 두 그룹으로 나눠 시간 차이(diffMin) 큰 순(동률이면 최근 기록순) */
+        var earlyLogCmp = function (a, b) {
+          var da = (a.diffMin == null) ? -999 : a.diffMin;
+          var db = (b.diffMin == null) ? -999 : b.diffMin;
+          if (db !== da) return db - da;
+          return (b.ts || 0) - (a.ts || 0);
+        };
+        var logDep = logItems.filter(function (it) { return it.type === 'depart'; }).sort(earlyLogCmp);
+        var logArr = logItems.filter(function (it) { return it.type !== 'depart'; }).sort(earlyLogCmp);
         var earlyUnion = {};
         depList.forEach(function (it) { earlyUnion[it.roundKey] = 1; });
         arrList.forEach(function (it) { earlyUnion[it.roundKey] = 1; });
@@ -7392,11 +7421,19 @@
           }).join('') +
         '</div>';
 
-        /* 섹션 1 — 오늘 누적 기록 (조기출발 · 조기도착) */
+        /* 섹션 1 — 오늘 누적 기록 (조기출발 · 조기도착 분류 · 큰 시간순 정렬 · 1~3위 메달) */
         html += '<section class="early-sec" aria-label="오늘 누적 조기출발·조기도착 기록">' +
           '<div class="early-sec-head"><h3 class="early-sec-title">오늘 누적 기록</h3><span class="early-sec-meta">총 ' + logItems.length + '건 · AM 03:00 초기화</span></div>';
-        if (logItems.length) html += '<div class="early-list">' + logItems.map(earlyLogCardHtml).join('') + '</div>';
-        else html += '<div class="early-empty">오늘 감지된 기록이 없습니다.<br>조기출발·조기도착이 감지되면 자동으로 쌓입니다.</div>';
+        html += '<div class="early-log-group" data-early-log="depart">' +
+          '<div class="early-log-subhead is-dep">조기출발 <b>(' + logDep.length + '건)</b></div>';
+        if (logDep.length) html += '<div class="early-list">' + logDep.map(function (it, i) { return earlyLogCardHtml(it, i + 1); }).join('') + '</div>';
+        else html += '<div class="early-log-none">기록 없음</div>';
+        html += '</div>';
+        html += '<div class="early-log-group" data-early-log="arrive">' +
+          '<div class="early-log-subhead is-arr">조기도착 <b>(' + logArr.length + '건)</b></div>';
+        if (logArr.length) html += '<div class="early-list">' + logArr.map(function (it, i) { return earlyLogCardHtml(it, i + 1); }).join('') + '</div>';
+        else html += '<div class="early-log-none">기록 없음</div>';
+        html += '</div>';
         html += '</section>';
 
         /* 섹션 2 — 조기출발 감지 차량 */
