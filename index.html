@@ -6733,27 +6733,26 @@
         var changed = false;
         items.forEach(function (it) {
           if (it.error) return;
-          var type = '';
-          if (it.depEarly) type = 'depart';
-          else if (it.phase === 'near' && it.verdict === 'early') type = 'arrive';
-          if (!type) return;
-          var key = [day, type, it.route, it.trip, it.round, it.dir, it.car4].join('|');
-          if (type === 'depart') {
-            map[key] = {
-              key: key, day: day, type: 'depart', ts: now.getTime(), time: earlyHm(now),
+          if (it.depEarly) {
+            var dkey = [day, 'depart', it.route, it.trip, it.round, it.dir, it.car4].join('|');
+            map[dkey] = {
+              key: dkey, day: day, type: 'depart', ts: now.getTime(), time: earlyHm(now),
               route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
               driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
               schedDep: it.dep, estTime: earlyMinToHm(it.estDepMin), diffMin: it.depDiffMin
             };
-          } else {
-            map[key] = {
-              key: key, day: day, type: 'arrive', ts: now.getTime(), time: earlyHm(now),
+            changed = true;
+          }
+          if (it.phase === 'near' && it.verdict === 'early') {
+            var akey = [day, 'arrive', it.route, it.trip, it.round, it.dir, it.car4].join('|');
+            map[akey] = {
+              key: akey, day: day, type: 'arrive', ts: now.getTime(), time: earlyHm(now),
               route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
               driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
               schedArr: it.arr, estTime: earlyMinToHm(it.estMin), diffMin: it.diffMin
             };
+            changed = true;
           }
-          changed = true;
         });
         if (!changed) return log;
         var list = [];
