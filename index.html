@@ -3588,6 +3588,7 @@
     .guide-name { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; color: var(--g); }
     .guide-name small { margin-left: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
     .guide-desc { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--sub); line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+    .guide-desc .gw { white-space: nowrap; }
 
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
@@ -4085,42 +4086,42 @@
           <span class="guide-ico" aria-hidden="true">🏠</span>
           <div class="guide-body">
             <h3 class="guide-name">홈 <small>내 배차</small></h3>
-            <p class="guide-desc">오늘·내일 내 배차, 차종·연식, 앞·뒷차 순환, 조장·당직, 관리자 공지</p>
+            <p class="guide-desc"><span class="gw">오늘·내일</span> 내 배차, <span class="gw">차종·연식</span>, <span class="gw">앞·뒷차</span> 순환, <span class="gw">조장·당직</span>, 관리자 공지</p>
           </div>
         </article>
         <article class="guide-card" data-accent="blue">
           <span class="guide-ico" aria-hidden="true">🚏</span>
           <div class="guide-body">
             <h3 class="guide-name">배차표</h3>
-            <p class="guide-desc">날짜별 노선·차량 배차표, 이름·차량 검색, 대무·고정 필터</p>
+            <p class="guide-desc">날짜별 <span class="gw">노선·차량</span> 배차표, <span class="gw">이름·차량</span> 검색, <span class="gw">대무·고정</span> 필터</p>
           </div>
         </article>
         <article class="guide-card" data-accent="teal">
           <span class="guide-ico" aria-hidden="true">🕒</span>
           <div class="guide-body">
             <h3 class="guide-name">시간표</h3>
-            <p class="guide-desc">평일·공휴일 노선·차량별 첫차~막차 회차 시간(출발·도착·휴게)</p>
+            <p class="guide-desc"><span class="gw">평일·공휴일</span> <span class="gw">노선·차량별</span> <span class="gw">첫차~막차</span> 회차 시간(<span class="gw">출발·도착·휴게</span>)</p>
           </div>
         </article>
         <article class="guide-card" data-accent="sky">
           <span class="guide-ico" aria-hidden="true">📡</span>
           <div class="guide-body">
             <h3 class="guide-name">실시간 위치</h3>
-            <p class="guide-desc">광주 BIS 실시간 버스 위치, 고정·대무 기사 표시</p>
+            <p class="guide-desc">광주 BIS 실시간 버스 위치, <span class="gw">고정·대무</span> 기사 표시</p>
           </div>
         </article>
         <article class="guide-card" data-accent="violet">
           <span class="guide-ico" aria-hidden="true">📋</span>
           <div class="guide-body">
             <h3 class="guide-name">대무누적</h3>
-            <p class="guide-desc">운행 완료 기준 기사별 대무 평균 강도 순위(상·하위 메달·꿀통)</p>
+            <p class="guide-desc">운행 완료 기준 기사별 대무 평균 강도 순위(<span class="gw">상·하위</span> <span class="gw">메달·꿀통</span>)</p>
           </div>
         </article>
         <article class="guide-card" data-accent="emerald">
           <span class="guide-ico" aria-hidden="true">📜</span>
           <div class="guide-body">
             <h3 class="guide-name">운행이력</h3>
-            <p class="guide-desc">날짜·노선·기사별 과거 운행·배차 이력 조회</p>
+            <p class="guide-desc"><span class="gw">날짜·노선·기사별</span> 과거 <span class="gw">운행·배차</span> 이력 조회</p>
           </div>
         </article>
         <article class="guide-card" data-accent="slate">
@@ -4134,28 +4135,28 @@
           <span class="guide-ico" aria-hidden="true">🍱</span>
           <div class="guide-body">
             <h3 class="guide-name">식단표</h3>
-            <p class="guide-desc">구내식당 주간 식단(조식·중식·석식) 확인</p>
+            <p class="guide-desc">구내식당 주간 식단(<span class="gw">조식·중식·석식</span>) 확인</p>
           </div>
         </article>
         <article class="guide-card" data-accent="gold">
           <span class="guide-ico" aria-hidden="true">🌤️</span>
           <div class="guide-body">
             <h3 class="guide-name">날씨</h3>
-            <p class="guide-desc">광주·나주 남평읍 날씨와 미세먼지 확인</p>
+            <p class="guide-desc"><span class="gw">광주·나주</span> 남평읍 날씨와 미세먼지 확인</p>
           </div>
         </article>
         <article class="guide-card" data-accent="rose">
           <span class="guide-ico" aria-hidden="true">📅</span>
           <div class="guide-body">
             <h3 class="guide-name">근무 달력</h3>
-            <p class="guide-desc">배차표 연동 근무 달력 (근무·예정·휴무, 실제와 다를 수 있음)</p>
+            <p class="guide-desc">배차표 연동 근무 달력 (<span class="gw">근무·예정·휴무</span>, 실제와 다를 수 있음)</p>
           </div>
         </article>
         <article class="guide-card" data-accent="red">
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조기감시</h3>
-            <p class="guide-desc">2분 이상 조기출발·조기도착 감지, 정착·연착 포함 60일 누적, 기사별 최대순 조회</p>
+            <p class="guide-desc">2분 이상 <span class="gw">조기출발·조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대순 조회</p>
           </div>
         </article>
         <article class="guide-card">
