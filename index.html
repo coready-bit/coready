@@ -7291,7 +7291,8 @@
          - 시간표(평일/공휴일)의 출발·도착과 BIS 진행률을 비교해 조기출발/조기도착 판정
          - 날짜별(자정 00:00 기준) 감지 기록을 localStorage에 날짜별로 보관(최근 60일)
          ========================================================= */
-      /* v3: 조기출발(기점에서 2정거장 이상·30분 전 이내)·조기도착(종점 부근만) 기준 반영, 이전 오판 기록과 분리 */
+      /* v4: 조기출발은 시간표 출발 30분 전~2분 전 사이에 기점에서 2정거장 이상 떠나 달리는 차만 판정
+         (초반 구간 평균속도 역산 startLeg 오판 제거, 저장된 옛 오판 기록은 earlyLoadDays에서 정리) */
       var EARLY_LOG_KEY = 'mysim_early_log_v3';        /* 옛 하루치 저장소 — 첫 로드 시 날짜별 저장소로 이관 후 삭제 */
       var EARLY_DAYS_KEY = 'mysim_early_days_v1';      /* { [YYYY-MM-DD]: { items, ontimeMap, lateMap } } */
       var EARLY_KEEP_DAYS = 60;
@@ -7348,6 +7349,25 @@
       function earlySaveDays(days) {
         try { localStorage.setItem(EARLY_DAYS_KEY, JSON.stringify(days)); } catch (e) {}
       }
+      function earlyMinOfHm(s) {
+        var m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? '' : s).trim());
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      }
+      /* v4: 저장된 조기출발 기록이 새 기준(시간표 출발 30분 전~2분 전 사이에 감지)에 맞는지 판단한다.
+         이전 버전은 출발 후 초반 구간 평균속도 역산(startLeg)으로도 기록하고 30분 전 상한도 없어서
+         오판이 쌓였다. schedDep(시간표 출발)와 time(처음 감지한 시각, 없으면 ts)으로 거른다.
+         시간표/감지 시각을 확인할 수 없는 조기출발 기록도 기준 밖으로 본다. */
+      function earlyDepartRecordValid(it) {
+        if (!it || it.type !== 'depart') return false;
+        var depMin = earlyMinOfHm(it.schedDep);
+        var detMin = earlyMinOfHm(it.time);
+        if (detMin == null && it.ts != null && isFinite(Number(it.ts))) {
+          var d = new Date(Number(it.ts));
+          if (!isNaN(d.getTime())) detMin = d.getHours() * 60 + d.getMinutes();
+        }
+        if (depMin == null || detMin == null) return false;
+        return detMin >= depMin - 30 && detMin <= depMin - EARLY_DEP_MIN;
+      }
       /* 47번은 을로운수 노선이 아니라 감시·누적 대상에서 뺐다 — 저장돼 있던 47번 기록도 걸러낸다 */
       function earlyPurge47Map(m) {
         if (!m || typeof m !== 'object' || Object.prototype.toString.call(m) === '[object Array]') return { map: {}, changed: false, missing: true };
@@ -7400,6 +7420,7 @@
             var it = bk.items[i];
             if (!it) { purged = true; continue; }
             if (String(it.route) === '47') { purged = true; continue; }
+            if (it.type === 'depart' && !earlyDepartRecordValid(it)) { purged = true; continue; }
             kept.push(it);
           }
           if (purged) { bk.items = kept; changed = true; }
@@ -7597,7 +7618,7 @@
             var found = earlyLegFind(legs, nowMin);
             if (!found) return;
 
-            var lg = null, earlyStarted = false;
+            var lg = null;
             if (found.kind === 'run') {
               lg = found.leg;
             } else if (found.kind === 'break' || found.kind === 'before') {
@@ -7607,7 +7628,7 @@
               if (split && nl && schTmin(nl.dep) != null) {
                 var npr = earlyProgress(split, info.stopNum);
                 var nseg = earlySegForLeg(nl, legs, split, dRow);
-                if (npr.seg === nseg && npr.segIdx >= 2) { lg = nl; earlyStarted = true; }
+                if (npr.seg === nseg && npr.segIdx >= 2) { lg = nl; }
               }
             }
             if (!lg) {
@@ -7657,17 +7678,14 @@
                 var depDiff = depMin - estDepMin;
                 rec.estDepMin = estDepMin;
                 var flag = depFlags[rec.roundKey] || null;
-                /* 조기출발 판정은 기점 출발 시점·직후 초반 구간만 본다
-                   A) 시간표 출발 30분 전 ~ 2분 전 사이에 기점에서 두 정거장 이상 떠나 진행 중
-                      (단말기를 안 꺼서 기점 바로 다음 정류장에 대기 중인 차는 오판 → segIdx >= 2)
-                   B) 출발 직후 초반 구간(진행률 15% 이내 또는 기점에서 5정류장 이내)에서
-                      역산 출발시각이 시간표 출발보다 2분 이상 빠름
-                   중간·후반 구간에서 빨리 달리는 차는 조기출발로 잡지 않는다 (조기도착은 종점 부근에서만 판정) */
+                /* 조기출발 판정(v4): 시간표 출발 30분 전 ~ 2분 전 사이에 기점에서 두 정거장 이상 떠나 달리는 차만
+                   (단말기를 안 꺼서 기점 바로 다음 정류장에 대기 중인 차는 오판 → segIdx >= 2)
+                   출발 후 초반에 신호를 잘 받아 빨리 지나가는 차는 평균속도 역산으로 조기출발이라 보지 않는다
+                   (초반 구간 역산 startLeg 판정 제거 · 30분 전 상한 밖 제외 · 조기도착은 종점 부근에서만 판정) */
                 var segIdx = pr.segIdx || 0;
                 var departedOrigin = segIdx >= 2;   /* 기점에서 두 정거장 이상 떠난 상태 */
                 var beforeDepStarted = nowMin >= depMin - 30 && nowMin <= depMin - EARLY_DEP_MIN && departedOrigin;
-                var startLeg = departedOrigin && (pr.prog <= 0.15 || segIdx <= 5);
-                if (!flag && (beforeDepStarted || (startLeg && depDiff >= EARLY_DEP_MIN))) {
+                if (!flag && beforeDepStarted) {
                   flag = { diffMin: depDiff, estDepMin: estDepMin };
                 }
                 if (flag) {
@@ -7720,13 +7738,17 @@
           if (String(it.route) === '47') return;
           if (it.depEarly) {
             var dkey = [day, 'depart', it.route, it.trip, it.round, it.dir, it.car4].join('|');
-            map[dkey] = {
-              key: dkey, day: day, type: 'depart', ts: now.getTime(), time: earlyHm(now),
-              route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
-              driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
-              schedDep: it.dep, estTime: earlyMinToHm(it.estDepMin), diffMin: it.depDiffMin
-            };
-            changed = true;
+            /* v4: 처음 감지한 기록을 그대로 둔다 — 운행 중 재스캔해도 ts·time을 덮어쓰지 않는다
+               (덮어쓰면 감지 시각이 출발 후로 밀려 새 기준 검증에서 지워질 수 있다) */
+            if (!map[dkey]) {
+              map[dkey] = {
+                key: dkey, day: day, type: 'depart', ts: now.getTime(), time: earlyHm(now),
+                route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
+                driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
+                schedDep: it.dep, estTime: earlyMinToHm(it.estDepMin), diffMin: it.depDiffMin
+              };
+              changed = true;
+            }
           }
           if (it.phase === 'near' && it.verdict === 'early') {
             var akey = [day, 'arrive', it.route, it.trip, it.round, it.dir, it.car4].join('|');
