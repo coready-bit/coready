@@ -313,6 +313,18 @@
       cursor: pointer;
     }
     .login-cancel[hidden] { display: none; }
+    .login-step { display: flex; flex-direction: column; gap: 8px; }
+    .login-step[hidden] { display: none; }
+    .login-pw-who {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
     @media (prefers-color-scheme: dark) {
       .login-title { color: #86efac; }
       .login-card { border-color: rgba(255, 255, 255, .12); }
@@ -3764,15 +3776,25 @@
       <div class="login-brand">
         <img class="login-bus" src="bus-banner.png" alt="94번 마이심복 버스">
         <div class="login-title" id="loginTitle">마이심복</div>
-        <div class="login-sub">을로운수 운전원 이름으로 시작합니다</div>
+        <div class="login-sub" id="loginSub">을로운수 운전원 이름으로 시작합니다</div>
       </div>
       <form class="login-form" id="loginForm" autocomplete="off">
-        <label class="login-label" for="loginName">운전원 이름</label>
-        <input type="text" id="loginName" class="login-input" list="driverNames" placeholder="이름 입력 (예: 이대연)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="20">
-        <datalist id="driverNames"></datalist>
-        <div class="login-suggest" id="loginSuggest" hidden></div>
-        <p class="login-err" id="loginErr" hidden>운전원 이름을 입력해 주세요.</p>
-        <button type="submit" class="login-start" id="loginStart">시작</button>
+        <div class="login-step" id="loginNameStep">
+          <label class="login-label" for="loginName">운전원 이름</label>
+          <input type="text" id="loginName" class="login-input" list="driverNames" placeholder="이름 입력 (예: 이대연)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="20">
+          <datalist id="driverNames"></datalist>
+          <div class="login-suggest" id="loginSuggest" hidden></div>
+          <p class="login-err" id="loginErr" hidden>운전원 이름을 입력해 주세요.</p>
+          <button type="submit" class="login-start" id="loginStart">시작</button>
+        </div>
+        <div class="login-step" id="loginPwStep" hidden>
+          <div class="login-pw-who" id="loginPwWho">비밀번호 확인</div>
+          <label class="login-label" for="loginPw">비밀번호</label>
+          <input type="password" id="loginPw" class="login-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="12" placeholder="비밀번호 입력">
+          <p class="login-err" id="loginPwErr" hidden>비밀번호가 맞지 않아요.</p>
+          <button type="submit" class="login-start" id="loginPwSubmit">확인</button>
+          <button type="button" class="login-cancel" id="loginPwBack">← 다른 이름으로</button>
+        </div>
         <button type="button" class="login-cancel" id="loginCancel" hidden>닫기</button>
       </form>
     </div>
@@ -4690,6 +4712,96 @@
       function isBlockedDriverName(v) {
         var n = normDriverName(v).toLowerCase();
         return n === 'admin' || n === 'adin';
+      }
+
+      /* ── 이대연 계정 잠금: 이름 입력 후 SHA-256 비밀번호 확인 ──
+         평문 비밀번호는 코드에 두지 않고 salt + SHA-256 해시만 비교한다. */
+      var OWNER_NAME = '이대연';
+      var OWNER_PW_SALT = 'mysim-owner-v1:';
+      var OWNER_PW_SHA256 = '0885995829f8951f286fcb93c0e63b2ef817741f5bb55b7bb75d7ea7ac4c33b7';
+      function loginRequiresOwnerPassword(name) {
+        return normDriverName(name) === OWNER_NAME;
+      }
+      function rotr32(x, n) { return (x >>> n) | (x << (32 - n)); }
+      function sha256HexPure(input) {
+        var str = String(input == null ? '' : input);
+        var bytes = [];
+        for (var i = 0; i < str.length; i++) {
+          var c = str.charCodeAt(i);
+          if (c < 0x80) bytes.push(c);
+          else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+          else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+            var c2 = str.charCodeAt(++i);
+            var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+            bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+          } else {
+            bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+          }
+        }
+        var bitLen = bytes.length * 8;
+        bytes.push(0x80);
+        while (bytes.length % 64 !== 56) bytes.push(0);
+        var hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+        bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+        bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+        var K = [
+          0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+          0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+          0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+          0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+          0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+          0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+          0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+          0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+        var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+        var w = new Array(64);
+        for (var off = 0; off < bytes.length; off += 64) {
+          for (var t = 0; t < 16; t++) {
+            w[t] = (bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) | (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3];
+          }
+          for (t = 16; t < 64; t++) {
+            var s0 = rotr32(w[t - 15], 7) ^ rotr32(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+            var s1 = rotr32(w[t - 2], 17) ^ rotr32(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+            w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+          }
+          var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+          for (t = 0; t < 64; t++) {
+            var S1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
+            var ch = (e & f) ^ (~e & g);
+            var t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+            var S0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
+            var maj = (a & b) ^ (a & c) ^ (b & c);
+            var t2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+          }
+          H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+          H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+        }
+        var hex = '';
+        for (var k = 0; k < 8; k++) hex += ('00000000' + (H[k] >>> 0).toString(16)).slice(-8);
+        return hex;
+      }
+      function ownerPasswordMatches(pw, done) {
+        var input = OWNER_PW_SALT + String(pw == null ? '' : pw);
+        var expected = OWNER_PW_SHA256;
+        var finished = false;
+        function finish(ok) { if (finished) return; finished = true; done(!!ok); }
+        try {
+          if (typeof crypto !== 'undefined' && crypto && crypto.subtle && crypto.subtle.digest &&
+              typeof TextEncoder !== 'undefined') {
+            var data = new TextEncoder().encode(input);
+            crypto.subtle.digest('SHA-256', data).then(function (buf) {
+              var b = new Uint8Array(buf), hex = '';
+              for (var i = 0; i < b.length; i++) hex += ('0' + b[i].toString(16)).slice(-2);
+              finish(hex === expected);
+            }, function () {
+              finish(sha256HexPure(input) === expected);
+            });
+            return;
+          }
+        } catch (e) {}
+        finish(sha256HexPure(input) === expected);
       }
       var SELF_NAME = getStoredDriver();
       if (isBlockedDriverName(SELF_NAME)) {
@@ -10653,16 +10765,38 @@
         if (!dl) return;
         dl.innerHTML = DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
       }
-      function showLoginGate(prefill) {
-        var inp = $('loginName');
+      var loginStep = 'name';
+      var loginPwBusy = false;
+      var LOGIN_NAME_SUB = '을로운수 운전원 이름으로 시작합니다';
+      var LOGIN_PW_SUB = '비밀번호를 확인합니다';
+      function setLoginStep(step, name) {
+        loginStep = step === 'pw' ? 'pw' : 'name';
+        var nameStep = $('loginNameStep');
+        var pwStep = $('loginPwStep');
+        var sub = $('loginSub');
+        var who = $('loginPwWho');
+        var pw = $('loginPw');
+        var pwErr = $('loginPwErr');
         var err = $('loginErr');
         var sug = $('loginSuggest');
         var cancel = $('loginCancel');
-        document.documentElement.classList.add('gate-open');
-        if (inp) inp.value = prefill || '';
+        if (nameStep) nameStep.hidden = loginStep !== 'name';
+        if (pwStep) pwStep.hidden = loginStep !== 'pw';
+        if (sub) sub.textContent = loginStep === 'pw' ? LOGIN_PW_SUB : LOGIN_NAME_SUB;
         if (err) { err.hidden = true; err.textContent = '운전원 이름을 입력해 주세요.'; }
         if (sug) { sug.hidden = true; sug.innerHTML = ''; }
-        if (cancel) cancel.hidden = !SELF_NAME;
+        if (cancel) cancel.hidden = !SELF_NAME || loginStep === 'pw';
+        if (loginStep === 'pw') {
+          if (who) who.textContent = (name || OWNER_NAME) + ' 님 · 비밀번호 확인';
+          if (pw) pw.value = '';
+          if (pwErr) pwErr.hidden = true;
+        }
+      }
+      function showLoginGate(prefill) {
+        var inp = $('loginName');
+        document.documentElement.classList.add('gate-open');
+        if (inp) inp.value = prefill || '';
+        setLoginStep('name');
         setTimeout(function () {
           if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
         }, 30);
@@ -10670,7 +10804,21 @@
       function hideLoginGate() {
         document.documentElement.classList.remove('gate-open');
         var inp = $('loginName');
+        var pw = $('loginPw');
         if (inp) { try { inp.blur(); } catch (e) {} }
+        if (pw) { pw.value = ''; try { pw.blur(); } catch (e) {} }
+        setLoginStep('name');
+      }
+      function completeLogin(name) {
+        var inp = $('loginName');
+        if (inp) inp.value = name;
+        var changed = name !== SELF_NAME;
+        SELF_NAME = name;
+        setStoredDriver(name);
+        document.documentElement.classList.add('has-driver');
+        hideLoginGate();
+        if (!appInited) startApp();
+        else if (changed) applyDriver();
       }
       function submitLoginName(raw) {
         var name = normDriverName(raw);
@@ -10685,13 +10833,31 @@
           return;
         }
         if (inp) inp.value = name;
-        var changed = name !== SELF_NAME;
-        SELF_NAME = name;
-        setStoredDriver(name);
-        document.documentElement.classList.add('has-driver');
-        hideLoginGate();
-        if (!appInited) startApp();
-        else if (changed) applyDriver();
+        if (loginRequiresOwnerPassword(name)) {
+          setLoginStep('pw', name);
+          var pw = $('loginPw');
+          if (pw) { try { pw.focus(); } catch (e) {} }
+          return;
+        }
+        completeLogin(name);
+      }
+      function submitLoginPassword() {
+        if (loginPwBusy) return;
+        var pw = $('loginPw');
+        var err = $('loginPwErr');
+        var val = pw ? String(pw.value || '') : '';
+        if (!val) {
+          if (err) { err.hidden = false; err.textContent = '비밀번호를 입력해 주세요.'; }
+          if (pw) { try { pw.focus(); } catch (e) {} }
+          return;
+        }
+        loginPwBusy = true;
+        ownerPasswordMatches(val, function (ok) {
+          loginPwBusy = false;
+          if (ok) { completeLogin(OWNER_NAME); return; }
+          if (err) { err.hidden = false; err.textContent = '비밀번호가 맞지 않아요.'; }
+          if (pw) { pw.value = ''; try { pw.focus(); } catch (e) {} }
+        });
       }
       function initLoginGate() {
         buildDriverDatalist();
@@ -10702,11 +10868,29 @@
         if (form) {
           form.addEventListener('submit', function (e) {
             e.preventDefault();
-            submitLoginName(inp ? inp.value : '');
+            if (loginStep === 'pw') submitLoginPassword();
+            else submitLoginName(inp ? inp.value : '');
           });
         }
         if (cancel) {
           cancel.addEventListener('click', function () { hideLoginGate(); });
+        }
+        var back = $('loginPwBack');
+        if (back) {
+          back.addEventListener('click', function () {
+            setLoginStep('name');
+            if (inp) {
+              inp.value = OWNER_NAME;
+              try { inp.focus(); inp.select(); } catch (e) {}
+            }
+          });
+        }
+        var pw = $('loginPw');
+        if (pw) {
+          pw.addEventListener('input', function () {
+            var pe = $('loginPwErr');
+            if (pe) pe.hidden = true;
+          });
         }
         if (inp && sug) {
           inp.addEventListener('input', function () {
