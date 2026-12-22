@@ -998,6 +998,96 @@
       white-space: nowrap;
     }
 
+    /* ── 하위 화면 상단 메뉴 버튼 · 공통 드롭다운 패널 ── */
+    .nav-menu-btn {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 10px 10px 12px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, border-color .14s ease;
+    }
+    .nav-menu-btn:active { transform: scale(.95); }
+    .nav-menu-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+    .nav-menu-btn-caret {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 12px;
+      height: 12px;
+      color: var(--sub);
+      transition: transform .18s ease, color .14s ease;
+    }
+    .nav-menu-btn-caret svg { display: block; }
+    .nav-menu-btn[aria-expanded="true"] .nav-menu-btn-caret { transform: rotate(180deg); color: var(--accent); }
+
+    .nav-menu-panel {
+      position: absolute;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 96px);
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-menu-panel .menu-card {
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 7px 6px 7px 7px;
+      background: var(--row-alt);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      box-shadow: none;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .nav-menu-panel .menu-card .menu-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+    .nav-menu-panel .menu-card .menu-label {
+      min-width: 0;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-menu-panel .menu-card.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .nav-menu-panel .menu-card.is-active .menu-label { color: var(--accent); }
+    @media (hover: hover) {
+      .nav-menu-panel .menu-card:hover { transform: none; }
+    }
+
     .view-content {
       display: flex;
       align-items: center;
@@ -3655,7 +3745,7 @@
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .app-header, #bisToast, .no-print { display: none !important; }
+      .app-header, #bisToast, .no-print, .nav-menu-panel { display: none !important; }
       .app-main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
       .view[hidden] { display: none !important; }
       .lp-stage { overflow: visible !important; height: auto !important; width: auto !important; }
@@ -4231,6 +4321,8 @@
     </section>
   </main>
 
+  <div class="nav-menu-panel" id="navMenuPanel" role="menu" aria-label="메뉴 바로가기" hidden></div>
+
   <div id="bisToast" class="bis-toast" hidden role="status" aria-live="polite"></div>
 
   <script>
@@ -4631,6 +4723,116 @@
         setHomeMenuOpen(false);
       })();
 
+      /* ── 하위 화면 상단 '메뉴 ▾' 드롭다운 (공통 패널 1개 공유) ── */
+      var navMenuOpen = false;
+      var navMenuBtn = null;
+      function navMenuSyncVisits() {
+        var src = $('visitsMenuCard');
+        var panel = $('navMenuPanel');
+        if (!src || !panel) return;
+        var item = panel.querySelector('[data-src-id="visitsMenuCard"]');
+        if (item) item.hidden = src.hidden;
+      }
+      function buildNavMenuPanel() {
+        var panel = $('navMenuPanel');
+        var home = $('homeMenu');
+        if (!panel || !home) return;
+        var srcCards = home.querySelectorAll('.menu-card');
+        var frag = document.createDocumentFragment();
+        for (var i = 0; i < srcCards.length; i++) {
+          var src = srcCards[i];
+          var a = src.cloneNode(true);
+          a.removeAttribute('id');
+          if (src.id) a.setAttribute('data-src-id', src.id);
+          a.classList.remove('menu-card-full');
+          a.setAttribute('role', 'menuitem');
+          var subs = a.querySelectorAll('.menu-sub');
+          for (var s = subs.length - 1; s >= 0; s--) subs[s].parentNode.removeChild(subs[s]);
+          frag.appendChild(a);
+        }
+        panel.innerHTML = '';
+        panel.appendChild(frag);
+      }
+      function setNavMenuOpen(open, btn) {
+        var panel = $('navMenuPanel');
+        if (!panel) return;
+        navMenuOpen = !!open;
+        var btns = document.querySelectorAll('.nav-menu-btn');
+        var i;
+        if (navMenuOpen && btn) {
+          buildNavMenuPanel();
+          navMenuSyncVisits();
+          var cur = currentId();
+          var items = panel.querySelectorAll('.menu-card');
+          for (i = 0; i < items.length; i++) {
+            var href = items[i].getAttribute('href') || '';
+            items[i].classList.toggle('is-active', href === '#' + cur);
+          }
+          var bar = btn.parentElement;
+          var r = bar.getBoundingClientRect();
+          panel.style.left = Math.round(r.left + window.pageXOffset) + 'px';
+          panel.style.top = Math.round(r.bottom + window.pageYOffset + 6) + 'px';
+          panel.style.width = Math.round(r.width) + 'px';
+        }
+        panel.hidden = !navMenuOpen;
+        for (i = 0; i < btns.length; i++) {
+          btns[i].setAttribute('aria-expanded', navMenuOpen && btns[i] === btn ? 'true' : 'false');
+        }
+        navMenuBtn = navMenuOpen ? (btn || null) : null;
+      }
+      function closeNavMenu() { if (navMenuOpen) setNavMenuOpen(false); }
+      function initNavMenu() {
+        var bars = document.querySelectorAll('.view:not(#home) .view-bar');
+        for (var i = 0; i < bars.length; i++) {
+          var bar = bars[i];
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nav-menu-btn';
+          btn.setAttribute('aria-label', '메뉴 바로가기');
+          btn.setAttribute('aria-haspopup', 'true');
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-controls', 'navMenuPanel');
+          btn.innerHTML = '<span class="nav-menu-btn-label">메뉴</span>' +
+            '<span class="nav-menu-btn-caret" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></span>';
+          btn.addEventListener('click', function () {
+            if (navMenuOpen && navMenuBtn === this) setNavMenuOpen(false);
+            else setNavMenuOpen(true, this);
+          });
+          var tail = null;
+          var kids = bar.children;
+          for (var k = 0; k < kids.length; k++) {
+            if (kids[k].tagName === 'SPAN' && kids[k].getAttribute('aria-hidden') === 'true') { tail = kids[k]; break; }
+          }
+          if (tail) bar.replaceChild(btn, tail);
+          else bar.appendChild(btn);
+        }
+        var panel = $('navMenuPanel');
+        if (panel) {
+          panel.addEventListener('click', function (e) {
+            var a = e.target && e.target.closest ? e.target.closest('a.menu-card') : null;
+            if (!a) return;
+            var href = a.getAttribute('href') || '';
+            closeNavMenu();
+            if (href === '#' + currentId()) {
+              try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+            }
+          });
+        }
+        document.addEventListener('click', function (e) {
+          if (!navMenuOpen) return;
+          var t = e.target;
+          if (t && t.closest && (t.closest('#navMenuPanel') || t.closest('.nav-menu-btn'))) return;
+          closeNavMenu();
+        }, true);
+        document.addEventListener('keydown', function (e) {
+          if (!navMenuOpen || e.key !== 'Escape') return;
+          var b = navMenuBtn;
+          closeNavMenu();
+          if (b) { try { b.focus(); } catch (err) {} }
+        });
+        window.addEventListener('resize', function () { closeNavMenu(); });
+      }
+
       /* ── 화면 라우팅 ───────────────────── */
       var views = document.querySelectorAll('.view');
       function parseHash() {
@@ -4645,6 +4847,7 @@
         if (!appInited) return;
         var h = parseHash();
         var id = h.view;
+        closeNavMenu();
         if (id === 'visits' && !canSeeVisits()) {
           try { history.replaceState(null, '', '#home'); } catch (e) {}
           id = 'home';
@@ -10200,6 +10403,7 @@
         var ok = canSeeVisits();
         var card = $('visitsMenuCard');
         if (card) card.hidden = !ok;
+        navMenuSyncVisits();
         var gc = $('guideVisitsCard');
         if (gc) gc.hidden = !ok;
         if (!ok && currentId() === 'visits') {
@@ -10627,6 +10831,7 @@
 
       /* ── 초기화 ─────────────────────────── */
       initMsgUi();
+      initNavMenu();
       initLoginGate();
       if (SELF_NAME) {
         document.documentElement.classList.add('has-driver');
