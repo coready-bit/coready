@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f" src="index.html?v=9058f08&_=1#home"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 800);
+  var v = q.get('v') || '9058f08';
+  var f = document.getElementById('f');
+  f.style.width = '360px';
+  f.style.height = hpx + 'px';
+  f.src = 'index.html?v=' + v + '&_=' + Date.now() + '#home';
+  f.addEventListener('load', function () {
+    setTimeout(function () { try { document.title = 'ready-home'; } catch (e) {} }, 1500);
+  });
+  window.nav = function (hash) { f.contentWindow.location.hash = hash; return f.contentWindow.location.hash; };
+  window.setDay = function (day) {
+    var w = f.contentWindow, d = w.document;
+    var s = d.querySelector('[data-ontime-day-select]');
+    if (!s) return 'no-select';
+    s.value = day;
+    s.dispatchEvent(new w.Event('change', { bubbles: true }));
+    return s.value;
+  };
+  window.clickRefresh = function () {
+    var w = f.contentWindow, b = w.document.querySelector('[data-ontime-refresh]');
+    if (!b || b.disabled) return false;
+    b.click(); return true;
+  };
+  window.clickChip = function (route) {
+    var w = f.contentWindow, b = w.document.querySelector('[data-ontime-filter="' + route + '"]');
+    if (!b) return false;
+    b.click(); return true;
+  };
+  window.toggleGroup = function (idx) {
+    var w = f.contentWindow, b = w.document.querySelectorAll('[data-ontime-toggle-group]');
+    if (!b[idx]) return false;
+    b[idx].click(); return true;
+  };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var t = function (sel) { var e = d.querySelector(sel); return e ? (e.innerText || '').replace(/\s+/g, ' ').slice(0, 2000) : null; };
+    var bars = Array.prototype.map.call(d.querySelectorAll('#home .menu-card-full'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); });
+    var cnt = Array.prototype.map.call(d.querySelectorAll('#ontime .early-count'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); });
+    var heads = Array.prototype.map.call(d.querySelectorAll('#ontime .punctual-drv-head'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); });
+    var cards = Array.prototype.map.call(d.querySelectorAll('#ontime .early-card'), function (c) { return (c.innerText || '').replace(/\s+/g, ' ').slice(0, 200); });
+    var guide = Array.prototype.map.call(d.querySelectorAll('.guide-card'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); });
+    var opts = Array.prototype.map.call(d.querySelectorAll('[data-ontime-day-select] option'), function (o) { return o.value; });
+    var earlyH = t('#early .early-summary');
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, title: d.title, hash: w.location.hash,
+      viewTitle: t('.view:not([hidden]) .view-title'),
+      homeBars: bars,
+      menuOnTimeHref: (function(){ var a = d.querySelector('#home a[href="#ontime"]'); return a ? a.getAttribute('aria-label') : null; })(),
+      summary: t('#ontime .early-summary'),
+      badge: t('#ontime .early-badge'),
+      counts: cnt, err: t('#ontime .early-err'),
+      secTitle: t('#ontime .early-sec-title'),
+      secMeta: t('#ontime .early-sec-meta'),
+      heads: heads, headCount: heads.length, cardCount: cards.length,
+      cards: cards.slice(0, 8),
+      empty: t('#ontime .early-log-none'),
+      guide: guide,
+      dayOptions: opts,
+      earlySummary: earlyH,
+      earlyTitle: t('#early .early-sec-title'),
+      earlyGroupHeads: Array.prototype.map.call(d.querySelectorAll('#early .early-drv-head'), function (c) { return (c.innerText || '').replace(/\s+/g, ' '); }),
+      docH: d.documentElement.scrollHeight, hOverflow: d.documentElement.scrollWidth > w.innerWidth
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+  window.clickPrevDay = function () {
+    var w = f.contentWindow, b = w.document.querySelector('[data-ontime-day-step="-1"]');
+    if (!b || b.disabled) return false;
+    b.click(); return true;
+  };
+})();
+</script>
+</body></html>
