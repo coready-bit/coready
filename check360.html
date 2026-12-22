@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 800);
+  var hash = q.get('hash') || 'home';
+  var f = document.getElementById('f');
+  f.style.width = '360px';
+  f.style.height = hpx + 'px';
+  f.src = 'index.html?v=3a0e4fd&_=' + Date.now() + '#' + hash;
+  window.nav = function (h) { f.contentWindow.location.hash = h; return f.contentWindow.location.hash; };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var txt = function (e) { return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : null; };
+    var q1 = function (s) { return txt(d.querySelector(s)); };
+    var dep = d.querySelector('.next-dep');
+    var box = d.querySelector('.next-box');
+    var r = function (e) { if (!e) return null; var b = e.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; };
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, hash: w.location.hash,
+      card: q1('#todayCard .today-who'),
+      nextKicker: q1('.next-box .next-kicker'),
+      nextVeh: q1('.next-box .next-veh'),
+      nextDep: q1('.next-dep'),
+      nextDepHtml: dep ? dep.outerHTML : null,
+      depRect: r(dep), boxRect: r(box), depTimeRect: r(d.querySelector('.next-dep-time')),
+      depOverflow: dep ? (dep.scrollWidth > dep.clientWidth + 1) : null,
+      depRight: dep ? Math.round(dep.getBoundingClientRect().right) : null,
+      boxRight: box ? Math.round(box.getBoundingClientRect().right) : null,
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth,
+      docH: d.documentElement.scrollHeight,
+      hasFootnote: !!d.querySelector('.footnote:not([style*="none"])')
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+})();
+</script>
+</body></html>
