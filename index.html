@@ -3696,9 +3696,9 @@
           <span class="menu-icon" aria-hidden="true">📅</span>
           <span class="menu-label">근무 달력</span>
         </a>
-        <a class="menu-card menu-card-full" data-accent="red" href="#early" aria-label="조기감시 열기">
+        <a class="menu-card menu-card-full" data-accent="red" href="#early" aria-label="조착레이더 열기">
           <span class="menu-icon" aria-hidden="true">⏱️</span>
-          <span class="menu-label">조기감시</span>
+          <span class="menu-label">조착레이더</span>
           <span class="menu-sub">조기도착 · 정착 · 연착 감시</span>
         </a>
         <a class="menu-card menu-card-full" data-accent="emerald" href="#ontime" aria-label="시간준수 열기">
@@ -3945,13 +3945,13 @@
     </section>
 
     <!-- 조기감시 (조기도착 · 정착 · 연착) -->
-    <section class="view" id="early" data-title="조기감시" hidden>
+    <section class="view" id="early" data-title="조착레이더" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">⏱️ 조기도착 감시</h2>
+        <h2 class="view-title">⏱️ 조착레이더</h2>
         <span aria-hidden="true"></span>
       </div>
-      <div id="earlyContent"><div class="early-empty">조기감시를 준비하는 중…</div></div>
+      <div id="earlyContent"><div class="early-empty">조착레이더를 준비하는 중…</div></div>
     </section>
 
     <!-- 시간준수 (종점 부근 5분 빠름 ~ 15분 늦음) -->
@@ -4176,7 +4176,7 @@
         <article class="guide-card" data-accent="red">
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
-            <h3 class="guide-name">조기감시</h3>
+            <h3 class="guide-name">조착레이더</h3>
             <p class="guide-desc">종점 부근 10~40분 <span class="gw">조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대 차이순 조회</p>
           </div>
         </article>
@@ -8119,7 +8119,7 @@
 
         html += '<div class="card early-summary">' +
           '<div class="early-sum-top">' +
-            '<span class="sheet-kicker">⏱️ 조기도착 감시</span>' +
+            '<span class="sheet-kicker">⏱️ 조착레이더</span>' +
             '<span class="early-badge' + (logItems.length ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + EARLY_SEC + '초 간격 자동 확인') : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
@@ -9871,7 +9871,7 @@
           '<div class="admin-routes">' + routeBtns + '</div>' +
           '<div class="admin-actions">' +
             '<a class="admin-act is-primary" href="#dispatch">전체 배차표 보기</a>' +
-            '<a class="admin-act" href="#early">⏱️ 조기감시 열기</a>' +
+            '<a class="admin-act" href="#early">⏱️ 조착레이더 열기</a>' +
             '<a class="admin-act" href="#daemu">📋 대무누적 보기</a>' +
           '</div>';
       }
