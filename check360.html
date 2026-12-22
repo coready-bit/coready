@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 900);
+  var hash = q.get('hash') || 'daemu';
+  var v = q.get('v') || '8a872af';
+  var driver = q.get('driver') || '이대연';
+  var f = document.getElementById('f');
+  f.style.width = '360px';
+  f.style.height = hpx + 'px';
+  f.addEventListener('load', function () {
+    try {
+      var w = f.contentWindow;
+      if (w.localStorage.getItem('mysim_driver_name') !== driver) {
+        w.localStorage.setItem('mysim_driver_name', driver);
+        f.src = 'index.html?v=' + v + '&_=' + Date.now() + '#' + hash;
+        return;
+      }
+    } catch (e) {}
+    window.ready = true;
+  });
+  f.src = 'index.html?v=' + v + '&_=' + Date.now() + '#' + hash;
+  window.nav = function (h) { f.contentWindow.location.hash = h; return f.contentWindow.location.hash; };
+  window.clickTab = function (t) {
+    var d = f.contentWindow.document;
+    var b = d.querySelector('#dmTabs [data-dmtab="' + t + '"]');
+    if (b) b.click();
+    return !!b;
+  };
+  window.clickGroup = function (g) {
+    var d = f.contentWindow.document;
+    var b = d.querySelector('#dmGroup [data-group="' + g + '"]');
+    if (b) b.click();
+    return !!b;
+  };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var txt = function (e) { return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : null; };
+    var q1 = function (s) { return txt(d.querySelector(s)); };
+    var list = [];
+    var items = d.querySelectorAll('#dmIntList .dm-int-item, #dmIntList article');
+    for (var i = 0; i < items.length && i < 20; i++) list.push(txt(items[i]));
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, hash: w.location.hash,
+      driver: w.localStorage.getItem('mysim_driver_name'),
+      intRange: q1('#dmIntRange'),
+      intSummary: q1('#dmIntSummary'),
+      intSummaryRight: q1('#dmIntSummaryRight'),
+      intList: list,
+      driverSummary: q1('#dmDriverSummary'),
+      detail: q1('#dmDriverDetail'),
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth,
+      docH: d.documentElement.scrollHeight
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+})();
+</script>
+</body></html>
