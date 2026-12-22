@@ -6904,7 +6904,7 @@
           var now = nowMinutes();
           var nextIdx = -1;
           for (var i = 0; i < mine.length; i++) { if (hmToMin(mine[i].time) >= now) { nextIdx = i; break; } }
-          var nextLabel = '내 다음 배차';
+          var nextLabel = '배차정보';
           var allPast = false;
           if (nextIdx < 0) { nextIdx = 0; allPast = true; }
           var nx = mine[nextIdx];
@@ -6959,7 +6959,7 @@
             var ur = upcoming.row;
             var uDate = kDateShort(upcoming.date);
             html += '<a class="next-box is-upcoming" href="#dispatch" data-route="' + esc(ur.route) + '" data-date="' + esc(upcoming.date) + '" aria-label="' + esc(uDate + ' ' + ur.route + '번 ' + ur.trip + '편 배차표에서 보기') + '">' +
-              '<div class="next-kicker">내 다음 배차<span>' + esc(uDate) + (upcoming.team ? ' · ' + esc(upcoming.team) : '') + '</span></div>' +
+              '<div class="next-kicker">배차정보<span>' + esc(uDate) + (upcoming.team ? ' · ' + esc(upcoming.team) : '') + '</span></div>' +
               '<div class="next-main">' +
                 '<span class="next-route">' + esc(ur.route) + '<small>번</small></span>' +
                 '<span class="tag">' + esc(ur.trip) + '편</span>' +
@@ -6973,7 +6973,7 @@
             schedHtml = myScheduleHtml(ur.route, ur.trip, upcoming.date, ur.car, false);
           } else {
             html += '<div class="next-box">' +
-              '<div class="next-kicker">내 다음 배차<span>' + esc(dateShort) + ' · ' + esc(DISPATCH.team) + '</span></div>' +
+              '<div class="next-kicker">배차정보<span>' + esc(dateShort) + ' · ' + esc(DISPATCH.team) + '</span></div>' +
               '<div class="next-main"><span class="next-empty">' + (mine.length ? '다음 배정 없음' : '오늘 배정 없음') + '</span></div>';
             if (latest) {
               var lr = latest.row;
