@@ -4126,7 +4126,7 @@
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조기감시</h3>
-            <p class="guide-desc">종점 부근 2~40분 <span class="gw">조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대 차이순 조회</p>
+            <p class="guide-desc">종점 부근 10~40분 <span class="gw">조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대 차이순 조회</p>
           </div>
         </article>
         <article class="guide-card">
@@ -7281,7 +7281,7 @@
       var EARLY_CONCURRENCY = 5;
       var EARLY_NEAR_PROG = 0.85;
       var EARLY_NEAR_STOPS = 5;
-      var EARLY_EARLY_MIN = 2;     /* 종점 부근 조착 기준: 2분 이상 빠름 */
+      var EARLY_EARLY_MIN = 10;    /* 종점 부근 조착 기준: 10분 이상 빠름 */
       var EARLY_MAX_MIN = 40;      /* 조기도착 최대 상한: 40분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
       var EARLY_LATE_MIN = -3;     /* 종점 부근 연착 기준: 3분 초과 늦음 */
       var EARLY_ROUTES = ['13', '31', '40', '63', '64', '68', '69', '70', '70-1', '71', '74', '75', '77', '94', '170', '177'];
@@ -7382,7 +7382,7 @@
             if (!it) { purged = true; continue; }
             if (String(it.route) === '47') { purged = true; continue; }
             if (it.type === 'depart') { purged = true; continue; }   /* 조기출발 기능 삭제: 저장된 조기출발 기록 자동 삭제 */
-            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN)) { purged = true; continue; }   /* 40분 초과·값 없는 조기도착 이상치 자동 삭제 */
+            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) { purged = true; continue; }   /* 40분 초과·10분 미만·값 없는 조기도착 기록 자동 삭제 */
             kept.push(it);
           }
           if (purged) { bk.items = kept; changed = true; }
@@ -7670,7 +7670,7 @@
         items.forEach(function (it) {
           if (it.error) return;
           if (String(it.route) === '47') return;
-          if (it.phase === 'near' && it.verdict === 'early' && it.diffMin != null && it.diffMin <= EARLY_MAX_MIN) {
+          if (it.phase === 'near' && it.verdict === 'early' && it.diffMin != null && it.diffMin >= EARLY_EARLY_MIN && it.diffMin <= EARLY_MAX_MIN) {
             var akey = [day, 'arrive', it.route, it.trip, it.round, it.dir, it.car4].join('|');
             map[akey] = {
               key: akey, day: day, type: 'arrive', ts: now.getTime(), time: earlyHm(now),
@@ -7917,7 +7917,7 @@
         /* 조기출발 기록(type depart)은 기능 삭제로 표시하지 않는다 — 조기도착 기록만 시간 차이(diffMin) 큰 순(동률이면 최근 기록순) */
         var logItems = log.items.filter(function (it) {
           if (it.type === 'depart') return false;
-          if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN)) return false;
+          if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) return false;
           if (earlyState.filter !== 'all' && String(it.route) !== String(earlyState.filter)) return false;
           return true;
         });
