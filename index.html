@@ -2330,6 +2330,25 @@
     .next-car b { font-variant-numeric: tabular-nums; }
     .next-veh { margin-top: 3px; font-size: 12px; font-weight: 700; color: var(--sub); line-height: 1.45; word-break: keep-all; }
     .next-veh b { color: var(--text); font-weight: 800; }
+    .next-dep {
+      display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px;
+      margin-top: 9px; padding-top: 8px;
+      border-top: 1px dashed rgba(37, 99, 235, .34);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-color-scheme: dark) { .next-dep { border-top-color: rgba(96, 165, 250, .36); } }
+    .next-dep-main { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 2px 5px; min-width: 0; }
+    .next-dep-label { font-size: 11.5px; font-weight: 800; color: var(--accent); letter-spacing: .02em; }
+    .next-dep-time { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; line-height: 1.2; }
+    .next-dep-origin { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .next-dep-round {
+      display: inline-flex; align-items: center; padding: 1px 6px;
+      border-radius: 999px; background: var(--card); border: 1px solid var(--accent);
+      font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap;
+    }
+    .next-dep-eta { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .next-dep.is-done .next-dep-label { color: var(--sub); }
+    .next-dep-done { font-size: 13px; font-weight: 800; color: var(--sub); }
     .veh-tag {
       display: inline-flex; align-items: center; padding: 2px 7px; margin-left: 4px;
       border-radius: 999px; background: var(--card); border: 1px solid var(--line);
@@ -6748,6 +6767,51 @@
           '</section>';
       }
 
+      /* 「내 다음 배차」 박스용 다음 출발 한 줄 — 시간표 편도(schLegs) 중 지금(KST 분) 이후 가장 이른 출발 1건.
+         남은 편도가 없으면 막차 도착 전에는 「막차 출발 완료 · HH:MM 도착」, 이후에는 「오늘 출발 완료」. */
+      function nextDepHtml(route, trip, dateIso, nowMin) {
+        var dayType = schDayType(dateIso);
+        var car = schCarFor(route, trip, dayType);
+        if (!car) return '';
+        var legs = schLegs(car);
+        if (!legs.length) return '';
+        var next = null, nextMin = null, lastArrMin = null, lastArr = '';
+        legs.forEach(function (lg) {
+          var dp = schTmin(lg.dep), ar = schTmin(lg.arr);
+          if (ar != null && (lastArrMin == null || ar > lastArrMin)) { lastArrMin = ar; lastArr = lg.arr; }
+          if (dp != null && dp >= nowMin && (nextMin == null || dp < nextMin)) { next = lg; nextMin = dp; }
+        });
+        if (next) {
+          var eta = nextMin - nowMin;
+          var etaText;
+          if (eta <= 0) etaText = '곧 출발';
+          else if (eta < 60) etaText = '약 ' + eta + '분 후';
+          else {
+            var eh = Math.floor(eta / 60), em = eta % 60;
+            etaText = '약 ' + eh + '시간' + (em ? ' ' + em + '분' : '') + ' 후';
+          }
+          return '<div class="next-dep">' +
+            '<span class="next-dep-main">' +
+              '<span class="next-dep-label">다음 출발</span>' +
+              '<span class="next-dep-time">' + esc(next.dep) + '</span>' +
+              '<span class="next-dep-origin">' + esc(next.from) + '</span>' +
+              '<span class="next-dep-round">' + esc(next.no) + '회차</span>' +
+            '</span>' +
+            '<span class="next-dep-eta">' + esc(etaText) + '</span>' +
+          '</div>';
+        }
+        if (lastArrMin != null && lastArr && nowMin < lastArrMin) {
+          return '<div class="next-dep is-done">' +
+            '<span class="next-dep-label">다음 출발</span>' +
+            '<span class="next-dep-done">막차 출발 완료 · ' + esc(lastArr) + ' 도착</span>' +
+          '</div>';
+        }
+        return '<div class="next-dep is-done">' +
+          '<span class="next-dep-label">다음 출발</span>' +
+          '<span class="next-dep-done">오늘 출발 완료</span>' +
+        '</div>';
+      }
+
       /* 편도 1줄: 출발지역 출발 HH:MM → 도착지역 도착 HH:MM (휴게 N분) */
       function schLegHtml(lg) {
         var brk = schFmtDur(lg.brk);
@@ -6855,6 +6919,7 @@
             '</div>' +
             '<div class="next-car">차량 <b>' + esc(nx.car) + '</b>' + (nx.daemu ? '<span class="badge-daemu">대무</span>' : '') + '</div>' +
             '<div class="next-veh">차량정보 · ' + vehicleHtml(nx.car) + '</div>' +
+            nextDepHtml(nx.route, nx.trip, DISPATCH.date, now) +
             '</a>';
 
           var rest = mine.filter(function (_, idx) { return idx !== nextIdx; });
