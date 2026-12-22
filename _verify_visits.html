@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>visits verify (temporary)</title>
+</head>
+<body>
+  <p id="msg">ready</p>
+  <script>
+    /* 임시 검증 프레임: 다른 기사(곽상우)로 전환해도 접속수가 오르지 않도록 세션 표시만 미리 심는다 */
+    try { sessionStorage.setItem('mysim_visit_sent:곽상우', '1'); } catch (e) {}
+  </script>
+</body>
+</html>
