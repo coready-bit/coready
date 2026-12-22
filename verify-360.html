@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 12/24 배차 확인 (임시)</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  /* 임시 검증 프레임: 방문수 증가·로그인 게이트 없이 360px 화면만 확인한다 */
+  try { sessionStorage.setItem('mysim_visit_sent:이대연', '1'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 945);
+  var hash = q.get('hash') || 'dispatch';
+  var v = q.get('v') || '';
+  var driver = q.get('driver') || '이대연';
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  var loading = false;
+  function load() {
+    loading = false;
+    f.src = 'index.html?v=' + encodeURIComponent(v) + '&_=' + Date.now() + '#' + hash;
+  }
+  f.addEventListener('load', function () {
+    if (loading) return;
+    try {
+      var w = f.contentWindow;
+      if (w.localStorage.getItem('mysim_driver_name') !== driver) {
+        w.localStorage.setItem('mysim_driver_name', driver);
+        loading = true;
+        load();
+        return;
+      }
+    } catch (e) {}
+    window.ready = true;
+  });
+  load();
+  window.nav = function (h) { f.contentWindow.location.hash = h; return f.contentWindow.location.hash; };
+  window.setDate = function (iso) {
+    var w = f.contentWindow, sel = w.document.getElementById('dispDate');
+    if (!sel) return null;
+    sel.value = iso;
+    sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+    return sel.value;
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var txt = function (e) { return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : null; };
+    var rows = [];
+    var trs = d.querySelectorAll('#dispatchBody tr');
+    for (var i = 0; i < trs.length; i++) {
+      var t = trs[i];
+      var tds = t.querySelectorAll('td');
+      var nameEl = t.querySelector('.driver-name');
+      var badge = t.querySelector('.badge-daemu');
+      rows.push({
+        route: txt(tds[0]), car: txt(tds[1]), origin: txt(tds[2]), time: txt(tds[3]),
+        driver: txt(nameEl), daemu: !!badge, note: txt(t.querySelector('.row-note')),
+        self: t.classList.contains('is-self')
+      });
+    }
+    var sel = d.getElementById('dispDate');
+    var selText = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : null;
+    var opts = [];
+    if (sel) for (var k = 0; k < 4 && k < sel.options.length; k++) opts.push(sel.options[k].text);
+    var views = d.querySelectorAll('.view');
+    var visible = [];
+    for (var j = 0; j < views.length; j++) if (!views[j].hidden) visible.push(views[j].id);
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, hash: w.location.hash,
+      visibleViews: visible,
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth,
+      selValue: sel ? sel.value : null, selText: selText, firstOptions: opts,
+      dispatchDate: txt(d.getElementById('dispatchDate')),
+      dispatchTeam: txt(d.getElementById('dispatchTeam')),
+      dispatchTeamClass: d.getElementById('dispatchTeam') ? d.getElementById('dispatchTeam').className : null,
+      dispatchMemo: txt(d.getElementById('dispatchMemo')),
+      dispatchLeads: txt(d.getElementById('dispatchLeads')),
+      dispatchSummary: txt(d.getElementById('dispatchSummary')),
+      dispatchBreak: txt(d.getElementById('dispatchBreak')),
+      dispPrevDisabled: d.getElementById('dispPrev') ? d.getElementById('dispPrev').disabled : null,
+      dispNextDisabled: d.getElementById('dispNext') ? d.getElementById('dispNext').disabled : null,
+      rowCount: rows.length,
+      rows: rows,
+      chips: Array.prototype.map.call(d.querySelectorAll('#dispatchRouteChips .chip'), function (c) { return c.innerText.trim(); }),
+      has47: rows.some(function (r) { return r.route === '47' || /47/.test(r.route); })
+    };
+  };
+  window.homeInfo = function () {
+    var w = f.contentWindow, d = w.document;
+    var txt = function (e) { return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : null; };
+    return {
+      todayCard: txt(d.getElementById('todayCard')),
+      headerBar: txt(d.querySelector('.header-bar .home-link')),
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth
+    };
+  };
+  window.daemuInfo = function () {
+    var w = f.contentWindow, d = w.document;
+    var txt = function (e) { return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : null; };
+    var rows = [];
+    var els = d.querySelectorAll('#dmIntList > *');
+    for (var i = 0; i < els.length && i < 20; i++) rows.push(txt(els[i]));
+    return {
+      summary: txt(d.getElementById('dmIntSummary')),
+      summaryRight: txt(d.getElementById('dmIntSummaryRight')),
+      range: txt(d.getElementById('dmIntRange')),
+      kicker: txt(d.getElementById('dmIntKicker')),
+      drivingNote: txt(d.getElementById('dmDrivingNote')),
+      cards: rows,
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth
+    };
+  };
+})();
+</script>
+</body></html>
