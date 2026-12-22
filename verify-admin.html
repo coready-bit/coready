@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 관리자모드 삭제 확인 (임시)</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  try {
+    ['이대연','곽상우','admin','adin'].forEach(function (n) { sessionStorage.setItem('mysim_visit_sent:' + n, '1'); });
+  } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 940);
+  var hash = q.get('hash') || 'home';
+  var v = q.get('v') || '';
+  var driver = q.get('driver');
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  var loading = false;
+  function load() {
+    loading = false;
+    f.src = 'index.html?v=' + encodeURIComponent(v) + '&_=' + Date.now() + '#' + hash;
+  }
+  f.addEventListener('load', function () {
+    if (loading) return;
+    try {
+      if (driver != null) {
+        var w = f.contentWindow;
+        var cur = w.localStorage.getItem('mysim_driver_name') || '';
+        if (cur !== driver) {
+          if (driver) w.localStorage.setItem('mysim_driver_name', driver);
+          else w.localStorage.removeItem('mysim_driver_name');
+          w.localStorage.removeItem('mysim_admin_ok');
+          w.localStorage.removeItem('mysim_admin_driver');
+          loading = true;
+          load();
+          return;
+        }
+      }
+    } catch (e) {}
+    window.ready = true;
+  });
+  load();
+  window.nav = function (h) { f.contentWindow.location.hash = h; return f.contentWindow.location.hash; };
+  window.setDriver = function (name) {
+    var w = f.contentWindow;
+    if (name) w.localStorage.setItem('mysim_driver_name', name);
+    else w.localStorage.removeItem('mysim_driver_name');
+    w.localStorage.removeItem('mysim_admin_ok');
+    w.localStorage.removeItem('mysim_admin_driver');
+    hash = 'home'; loading = true; load(); return true;
+  };
+  window.fillLogin = function (text, clickIt) {
+    var d = f.contentWindow.document;
+    var inp = d.getElementById('loginName');
+    if (!inp) return 'no-input';
+    inp.value = text;
+    try { inp.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true })); } catch (e) {}
+    if (clickIt) { var b = d.getElementById('loginStart'); if (b) b.click(); }
+    return true;
+  };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var txt = function (e) { return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : null; };
+    var menu = d.getElementById('visitsMenuCard');
+    var vis = d.getElementById('visits');
+    var gate = d.getElementById('loginGate');
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, hash: w.location.hash,
+      driver: w.localStorage.getItem('mysim_driver_name'),
+      legacyAdminOk: w.localStorage.getItem('mysim_admin_ok'),
+      htmlCls: d.documentElement.className,
+      adminMode: d.documentElement.classList.contains('admin-mode'),
+      gateDisplay: gate ? w.getComputedStyle(gate).display : null,
+      loginPwExists: !!d.getElementById('loginPwWrap') || !!d.getElementById('loginPw'),
+      loginErr: txt(d.getElementById('loginErr')),
+      brandTitle: txt(d.getElementById('brandTitle')),
+      brandCompany: txt(d.querySelector('.brand-company')),
+      adminCards: d.querySelectorAll('[id^="admin"]').length,
+      adminBars: d.querySelectorAll('[data-admin-driver-bar]').length,
+      visitsMenuHidden: menu ? menu.hidden : null,
+      visitsMenuDisplay: menu ? w.getComputedStyle(menu).display : null,
+      visitsViewHidden: vis ? vis.hidden : null,
+      guideVisitsHidden: (function(){ var g = d.getElementById('guideVisitsCard'); return g ? g.hidden : null; })(),
+      homeVisible: !d.getElementById('home').hidden,
+      secTitles: (function(){ var out = [], els = d.querySelectorAll('.vis-sec-title'); for (var i = 0; i < els.length; i++) out.push(txt(els[i])); return out; })(),
+      rows: (function(){ var out = [], els = d.querySelectorAll('.vis-row'); for (var i = 0; i < els.length; i++) out.push(txt(els[i])); return out; })(),
+      summary: txt(d.querySelector('.vis-total')),
+      selfLine: txt(d.querySelector('.vis-self-line')),
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth,
+      docH: d.documentElement.scrollHeight
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+})();
+</script>
+</body></html>
