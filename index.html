@@ -8325,7 +8325,8 @@
             '<span class="early-badge is-ontime' + (items.length ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + EARLY_SEC + '초 간격 자동 확인') : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
-          '<div class="early-sub is-ontime-crit">기준 5분 빠름 ~ 15분 늦음 (종점 부근) · 기사별 누적 건수순</div>' +
+          '<div class="early-sub is-ontime-crit">기준 · 5분 빠름 ~ 15분 늦음 (종점 부근)</div>' +
+          '<div class="early-sub is-ontime-crit">집계 · 기사별 누적 건수순</div>' +
           (isToday ? ('<button type="button" class="early-refresh-btn" data-ontime-refresh' + (scanning ? ' disabled' : '') + '>' + (scanning ? '<span class="early-spin" aria-hidden="true"></span>확인 중…' : '지금 다시 확인') + '</button>') : '') +
           (earlyState.error ? '<div class="early-err">' + esc(earlyState.error) + '</div>' : '') +
         '</div>';
