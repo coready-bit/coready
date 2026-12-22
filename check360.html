@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 900);
+  var hash = q.get('hash') || 'timetable';
+  var v = q.get('v') || '0723732';
+  var driver = q.get('driver') || '이대연';
+  var f = document.getElementById('f');
+  f.style.width = '360px';
+  f.style.height = hpx + 'px';
+  f.addEventListener('load', function () {
+    try {
+      var w = f.contentWindow;
+      if (w.localStorage.getItem('mysim_driver_name') !== driver) {
+        w.localStorage.setItem('mysim_driver_name', driver);
+        f.src = 'index.html?v=' + v + '&_=' + Date.now() + '#' + hash;
+        return;
+      }
+    } catch (e) {}
+    window.ready = true;
+  });
+  f.src = 'index.html?v=' + v + '&_=' + Date.now() + '#' + hash;
+  window.nav = function (h) { f.contentWindow.location.hash = h; return f.contentWindow.location.hash; };
+  window.ttSelect = function (route, car) {
+    var d = f.contentWindow.document;
+    var rbtn = d.querySelector('#ttRouteChips button[data-route="' + route + '"]');
+    if (rbtn) rbtn.click();
+    var cbtn = d.querySelector('#ttCarChips button[data-car="' + car + '"]');
+    if (cbtn) cbtn.click();
+    return { route: !!rbtn, car: !!cbtn };
+  };
+  window.ttDay = function (day) {
+    var d = f.contentWindow.document;
+    var b = d.querySelector('#ttDayTabs button[data-day="' + day + '"]');
+    if (b) b.click();
+    return !!b;
+  };
+  window.ttInfo = function () {
+    var w = f.contentWindow, d = w.document;
+    var txt = function (e) { return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : null; };
+    var active = function (sel) { var e = d.querySelector(sel + '.is-active'); return e ? txt(e) : null; };
+    var legs = d.querySelectorAll('#ttBody .tt-leg, #ttBody li');
+    var legTexts = [];
+    for (var i = 0; i < legs.length; i++) legTexts.push(txt(legs[i]));
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, hash: w.location.hash,
+      driver: w.localStorage.getItem('mysim_driver_name'),
+      day: active('#ttDayTabs button'),
+      route: active('#ttRouteChips button'),
+      car: active('#ttCarChips button'),
+      carHint: txt(d.getElementById('ttCarHint')),
+      title: txt(d.getElementById('ttTitle')),
+      sub: txt(d.getElementById('ttSub')),
+      dir0: txt(d.getElementById('ttDir0')),
+      dir1: txt(d.getElementById('ttDir1')),
+      legs: legTexts.slice(0, 20),
+      legCount: legs.length,
+      hOverflow: d.documentElement.scrollWidth > w.innerWidth,
+      docH: d.documentElement.scrollHeight
+    };
+  };
+  window.scrollInner = function (y) { f.contentWindow.scrollTo(0, y); return f.contentWindow.scrollY; };
+})();
+</script>
+</body></html>
