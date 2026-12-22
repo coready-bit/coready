@@ -2586,32 +2586,32 @@
     .log-detail { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
     .log-detail[hidden] { display: none; }
     .log-detail-head { display: flex; align-items: center; gap: 5px 6px; flex-wrap: wrap; }
-    /* 운행이력 상세: 회차별 운행 상세 */
-    .trip-section { margin-top: 10px; }
-    .trip-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .trip-section-title { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
-    .trip-section-count { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
-    .trip-list { display: flex; flex-direction: column; gap: 6px; }
-    .trip-item {
+    /* 운행이력 상세: 회차별 운행 상세 (시간표 카드의 .trip-* 클래스와 겹치지 않게 rec-trip-* 사용) */
+    .rec-trip-section { margin-top: 10px; }
+    .rec-trip-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .rec-trip-section-title { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .rec-trip-section-count { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .rec-trip-list { display: flex; flex-direction: column; gap: 6px; }
+    .rec-trip-item {
       display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 7px;
       padding: 8px 9px; border-radius: 12px; background: var(--row-alt); border: 1px solid var(--line);
     }
-    .trip-round {
+    .rec-trip-round {
       grid-column: 1; grid-row: 1; align-self: start; justify-self: start;
       padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
       font-size: 10.5px; font-weight: 800; line-height: 1.3; white-space: nowrap;
     }
-    .trip-legs { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .trip-leg { min-width: 0; }
-    .trip-leg-main { display: flex; align-items: baseline; gap: 0 5px; min-width: 0; }
-    .trip-leg-kind { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--sub); }
-    .trip-leg-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: var(--text); word-break: keep-all; }
-    .trip-leg-min { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .trip-leg-min.is-none { font-size: 10.5px; font-weight: 700; color: var(--sub); }
-    .trip-leg-time { margin-top: 1px; font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.4; font-variant-numeric: tabular-nums; }
-    .trip-extra { grid-column: 2; margin: 4px 0 0; font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; }
-    .trip-extra b { color: var(--text); font-weight: 800; }
-    .trip-empty { margin: 0; padding: 10px; border-radius: 12px; background: var(--row-alt); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; color: var(--sub); text-align: center; }
+    .rec-trip-legs { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .rec-trip-leg { display: block; min-width: 0; margin: 0; }
+    .rec-trip-leg-main { display: flex; align-items: baseline; gap: 0 5px; min-width: 0; }
+    .rec-trip-leg-kind { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--sub); }
+    .rec-trip-leg-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: var(--text); word-break: keep-all; }
+    .rec-trip-leg-min { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rec-trip-leg-min.is-none { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .rec-trip-leg-time { margin-top: 1px; font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .rec-trip-extra { grid-column: 2; margin: 4px 0 0; font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+    .rec-trip-extra b { color: var(--text); font-weight: 800; }
+    .rec-trip-empty { margin: 0; padding: 10px; border-radius: 12px; background: var(--row-alt); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; color: var(--sub); text-align: center; }
     .log-empty {
       margin-top: 10px; padding: 26px 16px; text-align: center; font-size: 13px; font-weight: 600; color: var(--sub);
       background: var(--card); border: 1px solid var(--line); border-radius: 20px;
@@ -5648,40 +5648,40 @@
       function recTripLegHtml(kind, name, dep, arr, min, emptyLabel) {
         var hasDep = !!dep, hasArr = !!arr, hasTime = hasDep || hasArr;
         var minHtml = '';
-        if (min != null && hasTime) minHtml = '<span class="trip-leg-min">' + esc(String(min)) + '분</span>';
-        else if (!hasTime) minHtml = '<span class="trip-leg-min is-none">' + esc(emptyLabel) + '</span>';
-        return '<div class="trip-leg">' +
-          '<div class="trip-leg-main">' +
-            '<span class="trip-leg-kind">' + esc(kind) + '</span>' +
-            '<span class="trip-leg-name">' + esc(name || '—') + '</span>' +
+        if (min != null && hasTime) minHtml = '<span class="rec-trip-leg-min">' + esc(String(min)) + '분</span>';
+        else if (!hasTime) minHtml = '<span class="rec-trip-leg-min is-none">' + esc(emptyLabel) + '</span>';
+        return '<div class="rec-trip-leg">' +
+          '<div class="rec-trip-leg-main">' +
+            '<span class="rec-trip-leg-kind">' + esc(kind) + '</span>' +
+            '<span class="rec-trip-leg-name">' + esc(name || '—') + '</span>' +
             minHtml +
           '</div>' +
           (hasTime
-            ? '<div class="trip-leg-time">출발 ' + (hasDep ? esc(dep) : '—') + ' → 도착 ' + (hasArr ? esc(arr) : '—') + '</div>'
+            ? '<div class="rec-trip-leg-time">출발 ' + (hasDep ? esc(dep) : '—') + ' → 도착 ' + (hasArr ? esc(arr) : '—') + '</div>'
             : '') +
         '</div>';
       }
 
       function recTripsHtml(date) {
         var trips = recTripsForDate(date);
-        var head = '<div class="trip-section-head">' +
-          '<span class="trip-section-title">회차별 운행 상세</span>' +
-          (trips.length ? '<span class="trip-section-count">' + trips.length + '회차</span>' : '') +
+        var head = '<div class="rec-trip-section-head">' +
+          '<span class="rec-trip-section-title">회차별 운행 상세</span>' +
+          (trips.length ? '<span class="rec-trip-section-count">' + trips.length + '회차</span>' : '') +
         '</div>';
         if (!trips.length) {
-          return '<div class="trip-section">' + head +
-            '<p class="trip-empty">회차별 상세 기록이 없습니다.</p></div>';
+          return '<div class="rec-trip-section">' + head +
+            '<p class="rec-trip-empty">회차별 상세 기록이 없습니다.</p></div>';
         }
-        return '<div class="trip-section">' + head +
-          '<div class="trip-list">' + trips.map(function (t) {
+        return '<div class="rec-trip-section">' + head +
+          '<div class="rec-trip-list">' + trips.map(function (t) {
             var extra = '';
-            if (t.note) extra += '<p class="trip-extra">' + esc(t.note) + '</p>';
+            if (t.note) extra += '<p class="rec-trip-extra">' + esc(t.note) + '</p>';
             (t.memos || []).forEach(function (m) {
-              if (m) extra += '<p class="trip-extra"><b>메모</b> · ' + esc(m) + '</p>';
+              if (m) extra += '<p class="rec-trip-extra"><b>메모</b> · ' + esc(m) + '</p>';
             });
-            return '<div class="trip-item">' +
-              '<span class="trip-round">' + esc(String(t.round)) + '회차</span>' +
-              '<div class="trip-legs">' +
+            return '<div class="rec-trip-item">' +
+              '<span class="rec-trip-round">' + esc(String(t.round)) + '회차</span>' +
+              '<div class="rec-trip-legs">' +
                 recTripLegHtml('기점', t.origin, t.oDep, t.oArr, t.oMin, '기록 없음') +
                 recTripLegHtml('종점', t.dest, t.dDep, t.dArr, t.dMin, '편도') +
               '</div>' +
