@@ -2042,23 +2042,6 @@
 
     .day-meta b { color: var(--text); font-weight: 800; }
 
-    .photo-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      margin-left: auto;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 800;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .photo-link:active { transform: scale(.96); }
-
     .day-note {
       margin: 9px 0 0;
       padding: 8px 10px;
@@ -2603,6 +2586,32 @@
     .log-detail { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
     .log-detail[hidden] { display: none; }
     .log-detail-head { display: flex; align-items: center; gap: 5px 6px; flex-wrap: wrap; }
+    /* 운행이력 상세: 회차별 운행 상세 */
+    .trip-section { margin-top: 10px; }
+    .trip-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .trip-section-title { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .trip-section-count { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .trip-list { display: flex; flex-direction: column; gap: 6px; }
+    .trip-item {
+      display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 7px;
+      padding: 8px 9px; border-radius: 12px; background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .trip-round {
+      grid-column: 1; grid-row: 1; align-self: start; justify-self: start;
+      padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      font-size: 10.5px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+    }
+    .trip-legs { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .trip-leg { min-width: 0; }
+    .trip-leg-main { display: flex; align-items: baseline; gap: 0 5px; min-width: 0; }
+    .trip-leg-kind { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--sub); }
+    .trip-leg-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: var(--text); word-break: keep-all; }
+    .trip-leg-min { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .trip-leg-min.is-none { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .trip-leg-time { margin-top: 1px; font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .trip-extra { grid-column: 2; margin: 4px 0 0; font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+    .trip-extra b { color: var(--text); font-weight: 800; }
+    .trip-empty { margin: 0; padding: 10px; border-radius: 12px; background: var(--row-alt); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; color: var(--sub); text-align: center; }
     .log-empty {
       margin-top: 10px; padding: 26px 16px; text-align: center; font-size: 13px; font-weight: 600; color: var(--sub);
       background: var(--card); border: 1px solid var(--line); border-radius: 20px;
@@ -5629,6 +5638,59 @@
         return '연식 미확인';
       }
 
+      /* 회차별 운행 상세: RECORDS.trips에서 그 날짜 회차를 회차 번호순으로 */
+      function recTripsForDate(date) {
+        var all = (typeof RECORDS !== 'undefined' && RECORDS && RECORDS.trips) ? RECORDS.trips : [];
+        return all.filter(function (t) { return t && t.date === date; })
+          .sort(function (a, b) { return Number(a.round) - Number(b.round); });
+      }
+
+      function recTripLegHtml(kind, name, dep, arr, min, emptyLabel) {
+        var hasDep = !!dep, hasArr = !!arr, hasTime = hasDep || hasArr;
+        var minHtml = '';
+        if (min != null && hasTime) minHtml = '<span class="trip-leg-min">' + esc(String(min)) + '분</span>';
+        else if (!hasTime) minHtml = '<span class="trip-leg-min is-none">' + esc(emptyLabel) + '</span>';
+        return '<div class="trip-leg">' +
+          '<div class="trip-leg-main">' +
+            '<span class="trip-leg-kind">' + esc(kind) + '</span>' +
+            '<span class="trip-leg-name">' + esc(name || '—') + '</span>' +
+            minHtml +
+          '</div>' +
+          (hasTime
+            ? '<div class="trip-leg-time">출발 ' + (hasDep ? esc(dep) : '—') + ' → 도착 ' + (hasArr ? esc(arr) : '—') + '</div>'
+            : '') +
+        '</div>';
+      }
+
+      function recTripsHtml(date) {
+        var trips = recTripsForDate(date);
+        var head = '<div class="trip-section-head">' +
+          '<span class="trip-section-title">회차별 운행 상세</span>' +
+          (trips.length ? '<span class="trip-section-count">' + trips.length + '회차</span>' : '') +
+        '</div>';
+        if (!trips.length) {
+          return '<div class="trip-section">' + head +
+            '<p class="trip-empty">회차별 상세 기록이 없습니다.</p></div>';
+        }
+        return '<div class="trip-section">' + head +
+          '<div class="trip-list">' + trips.map(function (t) {
+            var extra = '';
+            if (t.note) extra += '<p class="trip-extra">' + esc(t.note) + '</p>';
+            (t.memos || []).forEach(function (m) {
+              if (m) extra += '<p class="trip-extra"><b>메모</b> · ' + esc(m) + '</p>';
+            });
+            return '<div class="trip-item">' +
+              '<span class="trip-round">' + esc(String(t.round)) + '회차</span>' +
+              '<div class="trip-legs">' +
+                recTripLegHtml('기점', t.origin, t.oDep, t.oArr, t.oMin, '기록 없음') +
+                recTripLegHtml('종점', t.dest, t.dDep, t.dArr, t.dMin, '편도') +
+              '</div>' +
+              extra +
+            '</div>';
+          }).join('') + '</div>' +
+        '</div>';
+      }
+
       function recDayCardHtml(d) {
         var detailId = 'logDetail' + String(d.date || '').replace(/[^0-9]/g, '');
         var condHtml = d.cond != null
@@ -5658,9 +5720,9 @@
               '<div class="day-cell"><span class="day-cell-label">카드거래</span><span class="day-cell-value">' + cardVal + '</span><span class="day-cell-sub">' + esc(cardSub) + '</span></div>' +
               '<div class="day-cell"><span class="day-cell-label">회차</span><span class="day-cell-value">' + esc(d.trips) + '<small>편</small></span><span class="day-cell-sub">편도 ' + esc(d.legs) + ' · 회차표 ' + esc(d.tripSheet || '—') + '</span></div>' +
             '</div>' +
+            recTripsHtml(d.date) +
             '<div class="day-meta">' +
               '<span>비품·점검 <b>' + esc(d.check || '—') + '</b></span>' +
-              (d.photoUrl ? '<a class="photo-link" href="' + esc(d.photoUrl) + '" target="_blank" rel="noopener">원본사진 보기 ↗</a>' : '') +
             '</div>' +
             (d.note ? '<p class="day-note"><b>특이사항</b> · ' + esc(d.note) + '</p>' : '') +
             (d.memos && d.memos.length ? d.memos.map(function (m) { return '<p class="day-memo"><b>메모</b> · ' + esc(m) + '</p>'; }).join('') : '') +
