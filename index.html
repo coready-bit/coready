@@ -3280,6 +3280,33 @@
     .early-drv-group .early-card { padding: 9px 10px; border-radius: 12px; }
     .early-drv-group .early-card-title { font-size: 13.5px; }
 
+    /* ══ 시간준수 (#ontime) ══ */
+    .menu-card.menu-card-full[data-accent="emerald"] { border-color: rgba(5, 150, 105, .28); }
+    @media (prefers-color-scheme: dark) {
+      .menu-card.menu-card-full[data-accent="emerald"] { border-color: rgba(110, 231, 183, .32); }
+    }
+    .early-summary.is-ontime-sum::before { background: linear-gradient(90deg, var(--ontime), #34d399); }
+    .early-summary.is-ontime-sum .sheet-kicker { color: var(--ontime); }
+    .early-badge.is-ontime { background: var(--ontime); }
+    .early-badge.is-ontime.is-zero { background: var(--row-alt); color: var(--sub); border: 1px solid var(--line); }
+    .early-sub.is-ontime-crit { margin-top: 3px; font-weight: 700; color: var(--text); }
+    .punctual-drv-head {
+      width: 100%; margin: 0; border: 0; font-family: inherit; text-align: left; color: var(--text);
+      cursor: pointer; touch-action: manipulation;
+    }
+    .early-drv-head.is-punctual { background: var(--ontime-soft); }
+    .punctual-drv-head:active .early-drv-name { opacity: .7; }
+    .early-card.is-punctual { background: var(--ontime-soft); border-color: rgba(13, 148, 136, .24); }
+    @media (prefers-color-scheme: dark) {
+      .early-card.is-punctual { border-color: rgba(94, 234, 212, .3); }
+    }
+    .early-diff.is-punctual-diff.is-fast { color: #2563eb; }
+    .early-diff.is-punctual-diff.is-exact { color: var(--ontime); }
+    .early-diff.is-punctual-diff.is-slow { color: var(--late); }
+    @media (prefers-color-scheme: dark) {
+      .early-diff.is-punctual-diff.is-fast { color: #93c5fd; }
+    }
+
     /* ══ 관리자 모드 ══ */
     html.admin-mode .brand-company { font-size: 18px; }
     html.admin-mode .brand-title { font-size: 15.5px; letter-spacing: -0.045em; }
@@ -3665,6 +3692,11 @@
           <span class="menu-label">조기감시</span>
           <span class="menu-sub">조기도착 · 정착 · 연착 감시</span>
         </a>
+        <a class="menu-card menu-card-full" data-accent="emerald" href="#ontime" aria-label="시간준수 열기">
+          <span class="menu-icon" aria-hidden="true">🏅</span>
+          <span class="menu-label">시간준수</span>
+          <span class="menu-sub">5분 빠름 ~ 15분 늦음 · 건수순</span>
+        </a>
         <a class="menu-card menu-card-full" data-accent="indigo" href="#guide" aria-label="기능설명 열기">
           <span class="menu-icon" aria-hidden="true">📖</span>
           <span class="menu-label">기능설명</span>
@@ -3913,6 +3945,16 @@
       <div id="earlyContent"><div class="early-empty">조기감시를 준비하는 중…</div></div>
     </section>
 
+    <!-- 시간준수 (종점 부근 5분 빠름 ~ 15분 늦음) -->
+    <section class="view" id="ontime" data-title="시간준수" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">🏅 시간준수</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <div id="ontimeContent"><div class="early-empty">시간준수를 준비하는 중…</div></div>
+    </section>
+
     <!-- 날씨 -->
     <section class="view" id="weather" data-title="날씨" hidden>
       <div class="view-bar">
@@ -4127,6 +4169,13 @@
           <div class="guide-body">
             <h3 class="guide-name">조기감시</h3>
             <p class="guide-desc">종점 부근 10~40분 <span class="gw">조기도착</span> 감지, <span class="gw">정착·연착</span> 포함 60일 누적, 기사별 최대 차이순 조회</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="emerald">
+          <span class="guide-ico" aria-hidden="true">🏅</span>
+          <div class="guide-body">
+            <h3 class="guide-name">시간준수</h3>
+            <p class="guide-desc">종점 부근 <span class="gw">5분 빠름~15분 늦음</span> 건수순 누적, <span class="gw">상위 메달</span> · 60일 보관</p>
           </div>
         </article>
         <article class="guide-card">
@@ -4483,6 +4532,7 @@
         document.title = title ? title + ' · 마이심복' : '마이심복';
         if (id === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (id === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
+        if (id === 'ontime' && typeof renderOnTimeTab === 'function') renderOnTimeTab();
         if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
         if (id === 'meal' && typeof renderMealTab === 'function') renderMealTab();
         if (id === 'daemu' && typeof refreshDaemuNow === 'function') refreshDaemuNow();
@@ -7286,6 +7336,28 @@
       var EARLY_LATE_MIN = -3;     /* 종점 부근 연착 기준: 3분 초과 늦음 */
       var EARLY_ROUTES = ['13', '31', '40', '63', '64', '68', '69', '70', '70-1', '71', '74', '75', '77', '94', '170', '177'];
 
+      /* 시간준수(#ontime): 종점 부근에서 5분 빠름(diffMin<=5) ~ 15분 늦음(diffMin>=-15) */
+      var PUNCTUAL_FAST_LIMIT = 5;
+      var PUNCTUAL_LATE_LIMIT = 15;
+      var punctualState = { filter: 'all', viewDay: null, collapsed: {} };
+      function punctualEligible(it) {
+        if (!it || it.error) return false;
+        if (String(it.route) === '47') return false;
+        if (it.phase !== 'near') return false;
+        if (it.diffMin == null || it.diffMin === '') return false;
+        var d = Number(it.diffMin);
+        if (!isFinite(d)) return false;
+        return d >= -PUNCTUAL_LATE_LIMIT && d <= PUNCTUAL_FAST_LIMIT;
+      }
+      function punctualStoredOk(it) {
+        if (!it || it.error) return false;
+        if (String(it.route) === '47') return false;
+        if (it.diffMin == null || it.diffMin === '') return false;
+        var d = Number(it.diffMin);
+        if (!isFinite(d)) return false;
+        return d >= -PUNCTUAL_LATE_LIMIT && d <= PUNCTUAL_FAST_LIMIT;
+      }
+
       var earlyState = {
         filter: 'all',
         viewDay: null,   /* 조회 중인 날짜(YYYY-MM-DD) — null이면 오늘 */
@@ -7324,7 +7396,7 @@
         min = ((Math.round(min) % 1440) + 1440) % 1440;
         return earlyPad2(Math.floor(min / 60)) + ':' + earlyPad2(min % 60);
       }
-      function earlyEmptyDay() { return { items: [], ontimeMap: {}, lateMap: {} }; }
+      function earlyEmptyDay() { return { items: [], ontimeMap: {}, lateMap: {}, punctualMap: {} }; }
       function earlySaveDays(days) {
         try { localStorage.setItem(EARLY_DAYS_KEY, JSON.stringify(days)); } catch (e) {}
       }
@@ -7367,6 +7439,7 @@
           if (lb.items.length > 200) lb.items = lb.items.slice(0, 200);
           var lpm = earlyPurge47Map(lb.ontimeMap); if (lpm.missing || lpm.changed) lb.ontimeMap = lpm.map;
           lpm = earlyPurge47Map(lb.lateMap); if (lpm.missing || lpm.changed) lb.lateMap = lpm.map;
+          lpm = earlyPurge47Map(lb.punctualMap); if (lpm.missing || lpm.changed) lb.punctualMap = lpm.map;
           changed = true;
           try { localStorage.removeItem(EARLY_LOG_KEY); } catch (e) {}
         }
@@ -7390,6 +7463,13 @@
           if (pm.missing || pm.changed) { bk.ontimeMap = pm.map; changed = true; }
           pm = earlyPurge47Map(bk.lateMap);
           if (pm.missing || pm.changed) { bk.lateMap = pm.map; changed = true; }
+          /* 시간준수 누적(punctualMap): 없으면 만들고, 47번·범위 밖·값 없는 기록은 정리 */
+          if (!bk.punctualMap || typeof bk.punctualMap !== 'object' || Object.prototype.toString.call(bk.punctualMap) === '[object Array]') { bk.punctualMap = {}; changed = true; }
+          pm = earlyPurge47Map(bk.punctualMap);
+          if (pm.missing || pm.changed) { bk.punctualMap = pm.map; changed = true; }
+          Object.keys(bk.punctualMap).forEach(function (k) {
+            if (!punctualStoredOk(bk.punctualMap[k])) { delete bk.punctualMap[k]; changed = true; }
+          });
         });
 
         /* 최대 60일 보관 — 오래된 날짜부터 정리 */
@@ -7406,8 +7486,8 @@
         var days = earlyLoadDays();
         day = day || earlyOpDay();
         var bk = days[day];
-        if (!bk) return { day: day, items: [], ontimeMap: {}, lateMap: {} };
-        return { day: day, items: bk.items || [], ontimeMap: bk.ontimeMap || {}, lateMap: bk.lateMap || {} };
+        if (!bk) return { day: day, items: [], ontimeMap: {}, lateMap: {}, punctualMap: {} };
+        return { day: day, items: bk.items || [], ontimeMap: bk.ontimeMap || {}, lateMap: bk.lateMap || {}, punctualMap: bk.punctualMap || {} };
       }
       var EARLY_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
       function earlyDayWeekday(day) {
@@ -7663,6 +7743,7 @@
         if (Object.prototype.toString.call(log.items) !== '[object Array]') log.items = [];
         if (!log.ontimeMap || typeof log.ontimeMap !== 'object' || Object.prototype.toString.call(log.ontimeMap) === '[object Array]') log.ontimeMap = {};
         if (!log.lateMap || typeof log.lateMap !== 'object' || Object.prototype.toString.call(log.lateMap) === '[object Array]') log.lateMap = {};
+        if (!log.punctualMap || typeof log.punctualMap !== 'object' || Object.prototype.toString.call(log.punctualMap) === '[object Array]') log.punctualMap = {};
         var day = todayDay;
         var map = {};
         log.items.forEach(function (it) { if (it && it.key) map[it.key] = it; });
@@ -7685,6 +7766,23 @@
             var mkey = [day, it.verdict, it.route, it.trip, it.round, it.dir, it.car4].join('|');
             var tgt = (it.verdict === 'ontime') ? log.ontimeMap : log.lateMap;
             if (!tgt[mkey]) { tgt[mkey] = String(it.route); changed = true; }
+          }
+          /* 시간준수(#ontime): 종점 부근 5분 빠름 ~ 15분 늦음이면 회차별 1건으로 누적(최신 값으로 갱신) */
+          if (punctualEligible(it)) {
+            var pkey = [day, 'punctual', it.route, it.trip, it.round, it.dir, it.car4].join('|');
+            var pnew = {
+              key: pkey, day: day, ts: now.getTime(), time: earlyHm(now),
+              route: it.route, trip: it.trip, round: it.round, dir: it.dir, car4: it.car4,
+              driver: it.driver, daemu: it.daemu, to: it.to, stopName: it.stopName,
+              schedArr: it.arr, estTime: earlyMinToHm(it.estMin), diffMin: it.diffMin
+            };
+            var pold = log.punctualMap[pkey];
+            if (!pold || pold.day !== pnew.day || pold.driver !== pnew.driver || pold.daemu !== pnew.daemu ||
+                pold.to !== pnew.to || pold.stopName !== pnew.stopName || pold.schedArr !== pnew.schedArr ||
+                pold.estTime !== pnew.estTime || pold.diffMin !== pnew.diffMin) {
+              log.punctualMap[pkey] = pnew;
+              changed = true;
+            }
           }
         });
         if (!changed) return log;
@@ -8023,6 +8121,7 @@
         earlyState.scanning = true;
         earlyState.error = '';
         renderEarly();
+        if (currentId() === 'ontime') renderOnTime();
         var ref = liveRefDispatch();
         var tasks = EUL_LINES.map(function (ent) {
           return function () {
@@ -8075,16 +8174,239 @@
           bisState.lastUpdate = now;
           earlyCommitLog(result.items, now);
           if (currentId() === 'early') renderEarly();
+          if (currentId() === 'ontime') renderOnTime();
         }).catch(function (e) {
           earlyState.scanning = false;
           earlyState.error = bisErrText(e);
           if (currentId() === 'early') renderEarly();
+          if (currentId() === 'ontime') renderOnTime();
         });
       }
 
       function renderEarlyTab() {
         renderEarly();
         if (!earlyState.scanning) earlyScan(false);
+      }
+
+      /* =========================================================
+         시간준수 탭 (#ontime) — 종점 부근 5분 빠름 ~ 15분 늦음 누적
+         - BIS 스캔·저장소(mysim_early_days_v1)는 조기감시와 공유(earlyScan → earlyCommitLog)
+         - 기사별 누적 건수 많은 순 → 평균 절대 오차 작은 순 → 최근 순, 상위 3명 🥇🥈🥉
+         ========================================================= */
+      function punctualDiffText(diff) {
+        var d = Number(diff) || 0;
+        if (d > 0) return d + '분 빠름';
+        if (d < 0) return (-d) + '분 늦음';
+        return '정시';
+      }
+      function punctualDiffClass(diff) {
+        var d = Number(diff) || 0;
+        if (d > 0) return 'is-fast';
+        if (d < 0) return 'is-slow';
+        return 'is-exact';
+      }
+      function punctualCardHtml(it) {
+        var roundText = (it.round !== '' && it.round != null) ? ' ' + it.round + '회차' : '';
+        var title = it.route + '번 ' + it.trip + '편' + roundText + ' · ' + esc(it.car4) + '호 <small>· ' + esc(it.time) + '</small>';
+        var diffLine = punctualDiffText(it.diffMin);
+        var timesLine = '시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime);
+        return '<article class="early-card is-punctual">' +
+          '<div class="early-card-l">' +
+            '<div class="early-card-title">' + title + '</div>' +
+            '<div class="early-card-route">' + esc(it.to) + ' 방면 · ' + esc(it.stopName) + '</div>' +
+          '</div>' +
+          '<div class="early-card-r">' +
+            '<div class="early-diff is-punctual-diff ' + punctualDiffClass(it.diffMin) + '">' + esc(diffLine) + '</div>' +
+            '<div class="early-times">' + timesLine + '</div>' +
+          '</div>' +
+        '</article>';
+      }
+      /* 기사별 묶음: 누적 건수 내림차순 → 평균 절대 오차 오름차순 → 최근 시각 내림차순 */
+      function punctualDriverGroups(items) {
+        var map = {}, order = [];
+        items.forEach(function (it) {
+          var name = earlyLogDriverName(it);
+          var g = map[name];
+          if (!g) {
+            g = map[name] = { name: name, items: [], count: 0, sumAbs: 0, avgAbs: 0, lastTs: 0, daemuYes: 0, daemuNo: 0, daemu: false };
+            order.push(name);
+          }
+          g.items.push(it);
+          var d = Number(it.diffMin) || 0;
+          g.sumAbs += Math.abs(d);
+          if ((it.ts || 0) > g.lastTs) g.lastTs = it.ts || 0;
+          if (earlyItemDaemu(it)) g.daemuYes++; else g.daemuNo++;
+        });
+        var groups = order.map(function (n) { return map[n]; });
+        groups.forEach(function (g) {
+          g.count = g.items.length;
+          g.avgAbs = g.count ? g.sumAbs / g.count : 0;
+          g.daemu = g.daemuYes >= g.daemuNo && g.daemuYes > 0;
+          g.items.sort(function (a, b) {
+            if ((b.ts || 0) !== (a.ts || 0)) return (b.ts || 0) - (a.ts || 0);
+            return (Number(b.diffMin) || 0) - (Number(a.diffMin) || 0);
+          });
+        });
+        groups.sort(function (a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          if (a.avgAbs !== b.avgAbs) return a.avgAbs - b.avgAbs;
+          return b.lastTs - a.lastTs;
+        });
+        return groups;
+      }
+      function punctualGroupsHtml(items, dayKey) {
+        var groups = punctualDriverGroups(items);
+        var medalRank = 0;
+        return '<div class="early-drv-list">' + groups.map(function (g) {
+          var medal = '';
+          var rank = 0;
+          if (g.name !== EARLY_LOG_UNKNOWN && medalRank < EARLY_LOG_MEDALS.length) {
+            medalRank++;
+            rank = medalRank;
+            medal = '<span class="early-medal" aria-label="시간준수 ' + rank + '위" title="시간준수 ' + rank + '위 기사">' + EARLY_LOG_MEDALS[rank - 1] + '</span>';
+          }
+          var badge = (g.name === EARLY_LOG_UNKNOWN) ? '' : earlyDriverBadgeHtml(g.name, g.daemu);
+          var ckey = dayKey + '|' + g.name;
+          var collapsed = !!punctualState.collapsed[ckey];
+          var avgTxt = (Math.round(g.avgAbs * 10) / 10).toFixed(1);
+          return '<div class="early-drv-group is-punctual">' +
+            '<button type="button" class="early-drv-head is-punctual punctual-drv-head" data-ontime-toggle-group="' + esc(ckey) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '">' +
+              '<span class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + '</span>' +
+              '<span class="early-drv-meta" title="평균 절대 오차 ' + avgTxt + '분"><b>' + g.count + '</b>건 ' + (collapsed ? '▾' : '▴') + '</span>' +
+            '</button>' +
+            (collapsed ? '' : '<div class="early-list early-drv-cards">' + g.items.map(function (it) { return punctualCardHtml(it); }).join('') + '</div>') +
+          '</div>';
+        }).join('') + '</div>';
+      }
+      function renderOnTime() {
+        var box = $('ontimeContent');
+        if (!box) return;
+        var days = earlyLoadDays();
+        var todayDay = earlyOpDay();
+        var dayList = Object.keys(days);
+        if (dayList.indexOf(todayDay) < 0) dayList.push(todayDay);
+        dayList.sort().reverse();
+        var viewDay = punctualState.viewDay || todayDay;
+        if (dayList.indexOf(viewDay) < 0) { viewDay = todayDay; punctualState.viewDay = null; }
+        var isToday = (viewDay === todayDay);
+        var log = days[viewDay] || earlyEmptyDay();
+        var pmap = log.punctualMap || {};
+        var items = [];
+        Object.keys(pmap).forEach(function (k) {
+          var it = pmap[k];
+          if (!punctualStoredOk(it)) return;
+          if (punctualState.filter !== 'all' && String(it.route) !== String(punctualState.filter)) return;
+          items.push(it);
+        });
+        items.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        var scanning = earlyState.scanning;
+        var scanned = earlyState.scannedOnce;
+        var stampText = earlyState.lastScan ? earlyStamp(earlyState.lastScan) + ' 기준' : '실시간 확인 중';
+        var badgeText = (isToday ? '오늘' : viewDay) + ' 누적 ' + items.length + '건';
+        var html = '';
+
+        /* 날짜 선택 바 */
+        var curIdx = dayList.indexOf(viewDay);
+        var olderDay = (curIdx >= 0 && curIdx < dayList.length - 1) ? dayList[curIdx + 1] : '';
+        var newerDay = (curIdx > 0) ? dayList[curIdx - 1] : '';
+        html += '<div class="early-daybar" role="group" aria-label="날짜 선택">' +
+          '<button type="button" class="early-day-btn" data-ontime-day-step="-1" aria-label="이전 날짜(더 오래된 날짜)"' + (olderDay ? '' : ' disabled') + '>◀</button>' +
+          '<select class="early-day-select" data-ontime-day-select aria-label="기록 날짜 선택">' +
+            dayList.map(function (d) {
+              return '<option value="' + esc(d) + '"' + (d === viewDay ? ' selected' : '') + '>' + esc(earlyDayFull(d, todayDay)) + '</option>';
+            }).join('') +
+          '</select>' +
+          '<button type="button" class="early-day-btn" data-ontime-day-step="1" aria-label="다음 날짜(더 최근 날짜)"' + (newerDay ? '' : ' disabled') + '>▶</button>' +
+        '</div>';
+
+        html += '<div class="card early-summary is-ontime-sum">' +
+          '<div class="early-sum-top">' +
+            '<span class="sheet-kicker">🏅 시간준수</span>' +
+            '<span class="early-badge is-ontime' + (items.length ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
+          '</div>' +
+          '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + EARLY_SEC + '초 간격 자동 확인') : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
+          '<div class="early-sub is-ontime-crit">기준 5분 빠름 ~ 15분 늦음 (종점 부근) · 기사별 누적 건수순</div>' +
+          (isToday ? ('<button type="button" class="early-refresh-btn" data-ontime-refresh' + (scanning ? ' disabled' : '') + '>' + (scanning ? '<span class="early-spin" aria-hidden="true"></span>확인 중…' : '지금 다시 확인') + '</button>') : '') +
+          (earlyState.error ? '<div class="early-err">' + esc(earlyState.error) + '</div>' : '') +
+        '</div>';
+
+        html += '<div class="chip-wrap early-chips" role="group" aria-label="노선 필터">' +
+          '<button type="button" class="chip' + (punctualState.filter === 'all' ? ' is-active' : '') + '" data-ontime-filter="all">전체</button>' +
+          EARLY_ROUTES.map(function (r) {
+            return '<button type="button" class="chip' + (String(punctualState.filter) === r ? ' is-active' : '') + '" data-ontime-filter="' + esc(r) + '">' + esc(r) + '</button>';
+          }).join('') +
+        '</div>';
+
+        if (!isToday) html += '<div class="early-past-note">' + esc(earlyDayFull(viewDay, todayDay)) + '에 저장된 시간준수 기록입니다 · 실시간 감지는 오늘 날짜에서 표시됩니다.</div>';
+
+        html += '<section class="early-sec" aria-label="기사별 시간준수 누적">' +
+          '<div class="early-sec-head"><h3 class="early-sec-title">기사별 누적</h3><span class="early-sec-meta">총 ' + items.length + '건 · 건수순</span></div>';
+        if (items.length) html += punctualGroupsHtml(items, viewDay);
+        else if (isToday && !scanned && scanning) html += '<div class="early-empty">' + EUL_LINES.length + '개 노선 실시간 위치를 확인하는 중…</div>';
+        else html += '<div class="early-log-none">기록 없음</div>';
+        html += '</section>';
+
+        box.innerHTML = html;
+      }
+
+      function renderOnTimeTab() {
+        renderOnTime();
+        if (!earlyState.scanning) earlyScan(false);
+      }
+
+      function initOnTime() {
+        earlyLoadDays();
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          if (t.closest('[data-ontime-refresh]')) { earlyScan(true); return; }
+          var stepBtn = t.closest('[data-ontime-day-step]');
+          if (stepBtn && !stepBtn.disabled) {
+            var step = Number(stepBtn.getAttribute('data-ontime-day-step')) || 0;
+            var ddays = earlyLoadDays();
+            var tday = earlyOpDay();
+            var list = Object.keys(ddays);
+            if (list.indexOf(tday) < 0) list.push(tday);
+            list.sort().reverse();
+            var cur = punctualState.viewDay || tday;
+            var idx = list.indexOf(cur);
+            if (idx < 0) idx = 0;
+            var next = idx - step;
+            if (next < 0) next = 0;
+            if (next >= list.length) next = list.length - 1;
+            punctualState.viewDay = (list[next] === tday) ? null : list[next];
+            renderOnTime();
+            return;
+          }
+          var chip = t.closest('[data-ontime-filter]');
+          if (chip) {
+            punctualState.filter = chip.getAttribute('data-ontime-filter') || 'all';
+            renderOnTime();
+            return;
+          }
+          var gh = t.closest('[data-ontime-toggle-group]');
+          if (gh) {
+            var gk = gh.getAttribute('data-ontime-toggle-group') || '';
+            punctualState.collapsed[gk] = !punctualState.collapsed[gk];
+            renderOnTime();
+            return;
+          }
+        });
+        document.addEventListener('change', function (e) {
+          var t = e.target;
+          if (!t || !t.getAttribute) return;
+          if (t.getAttribute('data-ontime-day-select') !== null) {
+            var v = t.value || '';
+            punctualState.viewDay = (!v || v === earlyOpDay()) ? null : v;
+            renderOnTime();
+          }
+        });
+        setInterval(function () {
+          if (currentId() !== 'ontime' || earlyState.scanning) return;
+          if (document.visibilityState && document.visibilityState !== 'visible') return;
+          if (earlyState.cooldownUntil && Date.now() < earlyState.cooldownUntil) return;
+          earlyScan(false);
+        }, EARLY_SEC * 1000);
       }
 
       function initEarly() {
@@ -10080,6 +10402,7 @@
         initRecords();
         initLive();
         initEarly();
+        initOnTime();
         initWeather();
         initMeal();
         initWorkCal();
@@ -10120,6 +10443,7 @@
         if (lpInited) lpResetForDriver();
         if (currentId() === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (currentId() === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
+        if (currentId() === 'ontime' && typeof renderOnTimeTab === 'function') renderOnTimeTab();
         if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (currentId() === 'home' && !isAdmin() && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
       }
