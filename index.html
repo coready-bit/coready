@@ -4210,7 +4210,7 @@
           <span class="guide-ico" aria-hidden="true">🏅</span>
           <div class="guide-body">
             <h3 class="guide-name">시간준수</h3>
-            <p class="guide-desc">종점 부근 <span class="gw">5분 빠름~15분 늦음</span> 건수순 누적, <span class="gw">상위 메달</span> · 서버 자동 수집 · 60일 보관</p>
+            <p class="guide-desc">종점 부근 <span class="gw">5분 빠름~15분 늦음</span> 건수순 누적(<span class="gw">조기도착 기사 제외</span>), <span class="gw">상위 메달</span> · 서버 자동 수집 · 60일 보관</p>
           </div>
         </article>
         <article class="guide-card" data-accent="gold" id="guideVisitsCard" hidden>
@@ -7546,6 +7546,47 @@
         if (!isFinite(d)) return false;
         return d >= -PUNCTUAL_LATE_LIMIT && d <= PUNCTUAL_FAST_LIMIT;
       }
+      /* 기사 이름 비교 키 — 앞뒤 공백과 대무 표시 # 를 떼고 비교한다. 공란·미정·기사 미상은 '' (미상) */
+      function earlyDriverMatchKey(name) {
+        var nm = String(name == null ? '' : name).trim().replace(/#/g, '').trim();
+        if (!nm || nm === '미정' || nm === EARLY_LOG_UNKNOWN) return '';
+        return nm;
+      }
+      /* 시간준수 집계에서 뺄 조기도착 기사 — 그 날짜 log.items 중 유효한 조기도착(type arrive)에
+         이름이 있는 기사만. 이름 없는 '기사 미상' 항목은 서로 다른 차량이므로 싸잡아 제외하지 않는다.
+         원본 데이터(items·punctualMap)는 건드리지 않고 표시·집계 시에만 걸러 낸다. */
+      function punctualEarlyDriverSet(log) {
+        var set = {};
+        var items = (log && Array.isArray(log.items)) ? log.items : [];
+        items.forEach(function (it) {
+          if (!it || it.type !== 'arrive') return;
+          if (String(it.route) === '47') return;
+          if (it.diffMin == null || it.diffMin === '' || !isFinite(Number(it.diffMin))) return;
+          var d = Number(it.diffMin);
+          if (d < EARLY_EARLY_MIN || d > EARLY_MAX_MIN) return;
+          var key = earlyDriverMatchKey(it.driver);
+          if (key) set[key] = true;
+        });
+        return set;
+      }
+      /* 날짜 버킷의 시간준수 표시 목록 — 조기도착 기록이 있는 기사는 같은 날 시간준수 기록이 있어도 전부 뺀다 */
+      function punctualDayView(log, filter) {
+        var pmap = (log && log.punctualMap) || {};
+        var showAll = (filter == null || filter === 'all');
+        var earlySet = punctualEarlyDriverSet(log);
+        var excludedDrivers = {}, excludedCount = 0;
+        var items = [];
+        Object.keys(pmap).forEach(function (k) {
+          var it = pmap[k];
+          if (!punctualStoredOk(it)) return;
+          if (!showAll && String(it.route) !== String(filter)) return;
+          var key = earlyDriverMatchKey(it.driver);
+          if (key && earlySet[key]) { excludedCount++; excludedDrivers[key] = true; return; }
+          items.push(it);
+        });
+        items.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        return { items: items, earlySet: earlySet, excludedCount: excludedCount, excludedDrivers: Object.keys(excludedDrivers) };
+      }
 
       var earlyState = {
         filter: 'all',
@@ -8313,7 +8354,7 @@
       }
       var EARLY_LOG_UNKNOWN = '기사 미상';
       function earlyLogDriverName(it) {
-        var nm = String(it && it.driver != null ? it.driver : '').trim();
+        var nm = String(it && it.driver != null ? it.driver : '').trim().replace(/#/g, '').trim();
         return (nm && nm !== '미정') ? nm : EARLY_LOG_UNKNOWN;
       }
       /* 기사별 묶음
@@ -8710,15 +8751,9 @@
         if (!log.items) log.items = [];
         var serverToday = earlyServerTodayBucket();
         var serverModeToday = !!(isToday && earlyServer.ok && serverToday && (serverToday.lastScan || serverToday.scanCount));
-        var pmap = log.punctualMap || {};
-        var items = [];
-        Object.keys(pmap).forEach(function (k) {
-          var it = pmap[k];
-          if (!punctualStoredOk(it)) return;
-          if (punctualState.filter !== 'all' && String(it.route) !== String(punctualState.filter)) return;
-          items.push(it);
-        });
-        items.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        var dayView = punctualDayView(log, punctualState.filter);
+        var items = dayView.items;
+        var excludedDriverCount = dayView.excludedDrivers.length;
         var scanning = earlyState.scanning || earlyServer.loading;
         var scanned = earlyState.scannedOnce || (isToday && serverModeToday);
         var liveScanAt = (isToday && serverModeToday && serverToday.lastScan) ? new Date(serverToday.lastScan) : earlyState.lastScan;
@@ -8747,6 +8782,7 @@
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : EARLY_SEC + '초 간격 자동 확인')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
           '<div class="early-sub is-ontime-crit">기준 · 5분 빠름 ~ 15분 늦음 (종점 부근)</div>' +
+          '<div class="early-sub is-ontime-crit">제외 · 조기도착 있는 기사' + (excludedDriverCount ? ' · ' + excludedDriverCount + '명 제외' : '') + '</div>' +
           '<div class="early-sub is-ontime-crit">집계 · 기사별 누적 건수순</div>' +
           (isToday ? ('<button type="button" class="early-refresh-btn" data-ontime-refresh' + (scanning ? ' disabled' : '') + '>' + (scanning ? '<span class="early-spin" aria-hidden="true"></span>확인 중…' : '지금 다시 확인') + '</button>') : '') +
           (earlyState.error ? '<div class="early-err">' + esc(earlyState.error) + '</div>' : '') +
