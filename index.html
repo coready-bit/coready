@@ -3616,6 +3616,82 @@
     .guide-desc { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--sub); line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
     .guide-desc .gw { white-space: nowrap; }
 
+    /* ══ 접속수 순위 (#visits · 이대연 전용) ══ */
+    :root {
+      --visits: #b45309;
+      --visits-soft: #fef3c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --visits: #fcd34d; --visits-soft: rgba(252, 211, 77, .16); }
+    }
+    .menu-card.menu-card-full[data-accent="gold"] { border-color: rgba(180, 83, 9, .28); }
+    @media (prefers-color-scheme: dark) {
+      .menu-card.menu-card-full[data-accent="gold"] { border-color: rgba(252, 211, 77, .32); }
+    }
+    .vis-summary {
+      position: relative; margin-bottom: 12px; padding: 14px 15px 13px;
+      border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .vis-summary::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--visits), #f59e0b);
+    }
+    .vis-sum-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vis-sum-top .sheet-kicker { color: var(--visits); white-space: nowrap; }
+    .vis-refresh-btn {
+      flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--visits);
+      background: var(--card); color: var(--visits); font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    }
+    .vis-refresh-btn:active { transform: scale(.97); }
+    .vis-refresh-btn[disabled] { opacity: .65; cursor: default; }
+    .vis-total { margin-top: 7px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+    .vis-total b { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .vis-total small { font-size: 12.5px; font-weight: 700; color: var(--sub); margin-left: 2px; }
+    .vis-self-line { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); line-height: 1.4; }
+    .vis-self-line b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .vis-stamp { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--sub); }
+    .vis-sec { margin-bottom: 15px; }
+    .vis-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px 7px; }
+    .vis-sec-title { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .vis-sec-meta { font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .vis-list { display: flex; flex-direction: column; gap: 7px; }
+    .vis-row {
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm);
+    }
+    .vis-row.is-top { border-color: rgba(180, 83, 9, .24); }
+    @media (prefers-color-scheme: dark) {
+      .vis-row.is-top { border-color: rgba(252, 211, 77, .3); }
+    }
+    .vis-rank {
+      width: 27px; height: 27px; flex: 0 0 27px; display: flex; align-items: center; justify-content: center;
+      border-radius: 9px; background: var(--row-alt); color: var(--sub);
+      font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .vis-rank.r1 { background: #d97706; color: #fff; }
+    .vis-rank.r2 { background: #64748b; color: #fff; }
+    .vis-rank.r3 { background: #a16207; color: #fff; }
+    .vis-rank.is-medal { font-size: 15px; }
+    .vis-main { flex: 1; min-width: 0; }
+    .vis-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .vis-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .vis-count {
+      margin-left: auto; font-size: 15px; font-weight: 900; letter-spacing: -0.02em;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .vis-count small { font-size: 11px; font-weight: 800; color: var(--sub); margin-left: 1px; }
+    .vis-bar {
+      height: 9px; margin-top: 5px; border-radius: 999px; background: var(--row-alt);
+      border: 1px solid var(--line); overflow: hidden;
+    }
+    .vis-bar i {
+      display: block; height: 100%; border-radius: 999px; min-width: 3px;
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+    .vis-row.is-other .vis-bar i { background: var(--sub); opacity: .5; }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -3729,6 +3805,11 @@
           <span class="menu-icon" aria-hidden="true">📖</span>
           <span class="menu-label">기능설명</span>
           <span class="menu-sub">메뉴별 한 줄 요약</span>
+        </a>
+        <a class="menu-card menu-card-full" data-accent="gold" id="visitsMenuCard" href="#visits" aria-label="접속수 순위 열기" hidden>
+          <span class="menu-icon" aria-hidden="true">👑</span>
+          <span class="menu-label">접속수</span>
+          <span class="menu-sub">기사 접속수 순위 · 이대연 전용</span>
         </a>
       </nav>
 
@@ -3983,6 +4064,16 @@
       <div id="ontimeContent"><div class="early-empty">시간준수를 준비하는 중…</div></div>
     </section>
 
+    <!-- 접속수 순위 (이대연 · admin 전용) -->
+    <section class="view" id="visits" data-title="접속수" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">👑 접속수</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <div id="visitsContent"><div class="early-empty">접속수 순위를 불러오는 중…</div></div>
+    </section>
+
     <!-- 날씨 -->
     <section class="view" id="weather" data-title="날씨" hidden>
       <div class="view-bar">
@@ -4204,6 +4295,13 @@
           <div class="guide-body">
             <h3 class="guide-name">시간준수</h3>
             <p class="guide-desc">종점 부근 <span class="gw">5분 빠름~15분 늦음</span> 건수순 누적, <span class="gw">상위 메달</span> · 60일 보관</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="gold" id="guideVisitsCard" hidden>
+          <span class="guide-ico" aria-hidden="true">👑</span>
+          <div class="guide-body">
+            <h3 class="guide-name">접속수 <small>이대연 전용</small></h3>
+            <p class="guide-desc">기사별 접속수 많은 순 순위 (<span class="gw">이대연</span>은 순위 밖), 내 접속수는 따로 표시</p>
           </div>
         </article>
         <article class="guide-card">
@@ -4554,6 +4652,10 @@
         if (!appInited) return;
         var h = parseHash();
         var id = h.view;
+        if (id === 'visits' && !canSeeVisits()) {
+          try { history.replaceState(null, '', '#home'); } catch (e) {}
+          id = 'home';
+        }
         for (var i = 0; i < views.length; i++) views[i].hidden = views[i].id !== id;
         var active = document.getElementById(id);
         var title = active.getAttribute('data-title');
@@ -4566,6 +4668,7 @@
         if (id === 'daemu' && typeof refreshDaemuNow === 'function') refreshDaemuNow();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
+        if (id === 'visits' && typeof renderVisitsTab === 'function') renderVisitsTab();
         if (id === 'home' && !isAdmin() && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
         if (id === 'home') { if (isAdmin()) refreshAdminMsgs(); else refreshDriverMsgs(); }
         window.scrollTo(0, 0);
@@ -9853,6 +9956,7 @@
         for (var k = 0; k < bars.length; k++) bars[k].hidden = !adm;
         if (adm) renderAdminHome();
         else renderDriverMsgBanner();
+        syncVisitsUi();
       }
       function renderAdminDriverBars() {
         var opts = DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
@@ -10070,6 +10174,160 @@
         if (comp) comp.textContent = adm ? '👑 을로운수' : '을로운수';
         if (el) el.textContent = adm ? '마이심복 · 관리자 모드' : (SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복');
         document.documentElement.classList.toggle('admin-mode', adm);
+      }
+
+      /* =========================================================
+         접속수 순위 (#visits · 이대연/admin 전용)
+         - Vercel 서버 /api/visit (Upstash Redis 누적)
+         - 방문 카운트는 상단 배지 없이 세션당 1회만 조용히 누적(POST)
+         - 순위: 나(이대연)는 빼고 다른 기사만 접속수 내림차순 · 동률 가나다순
+         ========================================================= */
+      var VISIT_API = 'https://mysim-api.vercel.app/api/visit';
+      var visitsState = { loading: false, loaded: false, error: '', all: {}, stamp: 0 };
+
+      function canSeeVisits() { return SELF_NAME === '이대연' || isAdmin(); }
+      function visitSessionKey(name) { return 'mysim_visit_sent:' + name; }
+      function countVisitSilent() {
+        var name = SELF_NAME || '';
+        if (!name) return;
+        var sent = false;
+        try { sent = sessionStorage.getItem(visitSessionKey(name)) === '1'; } catch (e) {}
+        if (sent) return;
+        fetch(VISIT_API + '?name=' + encodeURIComponent(name), { method: 'POST' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || !j.ok) return;
+            try { sessionStorage.setItem(visitSessionKey(name), '1'); } catch (e) {}
+          }).catch(function () {});
+      }
+      function syncVisitsUi() {
+        var ok = canSeeVisits();
+        var card = $('visitsMenuCard');
+        if (card) card.hidden = !ok;
+        var gc = $('guideVisitsCard');
+        if (gc) gc.hidden = !ok;
+        if (!ok && currentId() === 'visits') {
+          try { location.hash = '#home'; } catch (e) {}
+        }
+      }
+      function visitsSortList(list) {
+        return list.slice().sort(function (a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          return String(a.name).localeCompare(String(b.name), 'ko');
+        });
+      }
+      /* all 맵을 순위 대상 기사 / 순위 제외(이대연) / 기타 계정으로 나눈다 */
+      function visitsSplit(all) {
+        var drivers = [], others = [], selfCount = 0;
+        Object.keys(all || {}).forEach(function (rawName) {
+          var name = String(rawName);
+          var count = Number(all[rawName]) || 0;
+          if (name === '이대연') { selfCount = count; return; }
+          if (DRIVER_NAMES.indexOf(normDriverName(name)) >= 0) drivers.push({ name: name, count: count });
+          else others.push({ name: name, count: count });
+        });
+        return { drivers: visitsSortList(drivers), others: visitsSortList(others), selfCount: selfCount };
+      }
+      function visitsRowHtml(r, rank, max, isOther) {
+        var medal = (!isOther && rank <= 3) ? ['🥇', '🥈', '🥉'][rank - 1] : '';
+        var rankCls = (!isOther && rank <= 3) ? ('r' + rank + ' is-medal') : '';
+        var pct = max > 0 ? Math.max(0, Math.min(100, r.count / max * 100)) : 0;
+        var badge = isOther ? '' : (dmDriverByName(r.name)
+          ? '<span class="badge-daemu">대무</span>'
+          : '<span class="badge-fixed">고정</span>');
+        return '<div class="vis-row' + (isOther ? ' is-other' : '') + (rank <= 3 && !isOther ? ' is-top' : '') + '">' +
+          '<span class="vis-rank ' + rankCls + '" aria-label="' + rank + '위">' + (medal || rank) + '</span>' +
+          '<div class="vis-main">' +
+            '<div class="vis-top">' +
+              '<span class="vis-name">' + esc(r.name) + '</span>' + badge +
+              '<span class="vis-count">' + r.count.toLocaleString('ko-KR') + '<small>회</small></span>' +
+            '</div>' +
+            '<div class="vis-bar" aria-hidden="true"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+          '</div>' +
+        '</div>';
+      }
+      function visitsListHtml(list, isOther) {
+        var max = list.length ? list[0].count : 0;
+        return '<div class="vis-list">' + list.map(function (r, idx) {
+          return visitsRowHtml(r, idx + 1, max, isOther);
+        }).join('') + '</div>';
+      }
+      function visitsStampText() {
+        if (!visitsState.stamp) return '';
+        return earlyHm(new Date(visitsState.stamp)) + ' 기준';
+      }
+      function renderVisits() {
+        var box = $('visitsContent');
+        if (!box || !canSeeVisits()) return;
+        var split = visitsSplit(visitsState.all);
+        var total = 0;
+        split.drivers.forEach(function (r) { total += r.count; });
+        var otherTotal = 0;
+        split.others.forEach(function (r) { otherTotal += r.count; });
+        var html = '';
+        html += '<div class="card vis-summary">' +
+          '<div class="vis-sum-top">' +
+            '<span class="sheet-kicker">👑 기사 접속수 순위</span>' +
+            '<button type="button" class="vis-refresh-btn" data-visits-refresh' + (visitsState.loading ? ' disabled' : '') + '>' +
+              (visitsState.loading ? '<span class="early-spin" aria-hidden="true"></span>불러오는 중…' : '🔄 새로고침') +
+            '</button>' +
+          '</div>' +
+          '<div class="vis-total">총 접속 <b>' + total.toLocaleString('ko-KR') + '</b>회 · 접속 기사 <b>' + split.drivers.length + '</b>명</div>' +
+          '<div class="vis-self-line">순위 제외 · 내 접속수(이대연) <b>' + split.selfCount.toLocaleString('ko-KR') + '</b>회</div>' +
+          (visitsState.stamp ? '<div class="vis-stamp">' + esc(visitsStampText()) + '</div>' : '') +
+          (visitsState.error ? '<div class="early-err">' + esc(visitsState.error) + '</div>' : '') +
+        '</div>';
+
+        html += '<section class="vis-sec" aria-label="기사 접속수 순위">' +
+          '<div class="vis-sec-head"><h3 class="vis-sec-title">기사 접속수 순위</h3><span class="vis-sec-meta">이대연 제외 · 많은 순</span></div>';
+        if (split.drivers.length) html += visitsListHtml(split.drivers, false);
+        else if (visitsState.loading || !visitsState.loaded) html += '<div class="early-empty">접속수 순위를 불러오는 중…</div>';
+        else html += '<div class="early-empty">아직 접속 기록이 없습니다.</div>';
+        html += '</section>';
+
+        if (split.others.length) {
+          html += '<section class="vis-sec" aria-label="기타 계정">' +
+            '<div class="vis-sec-head"><h3 class="vis-sec-title">기타 계정</h3><span class="vis-sec-meta">' + split.others.length + '개 · ' + otherTotal.toLocaleString('ko-KR') + '회</span></div>' +
+            visitsListHtml(split.others, true) +
+          '</section>';
+        }
+        box.innerHTML = html;
+      }
+      function fetchVisits() {
+        if (visitsState.loading) return;
+        visitsState.loading = true;
+        visitsState.error = '';
+        renderVisits();
+        fetch(VISIT_API + '?_=' + Date.now(), { method: 'GET', cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
+            visitsState.all = j.all || {};
+            visitsState.loaded = true;
+            visitsState.stamp = Date.now();
+            visitsState.loading = false;
+            if (currentId() === 'visits') renderVisits();
+          })
+          .catch(function () {
+            visitsState.loading = false;
+            visitsState.error = '접속수를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+            if (currentId() === 'visits') renderVisits();
+          });
+      }
+      function renderVisitsTab() {
+        if (!canSeeVisits()) return;
+        renderVisits();
+        fetchVisits();
+      }
+      function initVisits() {
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          if (t.closest('[data-visits-refresh]')) {
+            if (!canSeeVisits()) return;
+            fetchVisits();
+          }
+        });
       }
 
       /* =========================================================
@@ -10493,6 +10751,7 @@
         wcStore = wcLoadStore();
         wcMapsCache = null;
         renderBrandTitle();
+        countVisitSilent();
         syncAdminUi();
         initDispatch();
         renderTodayCard();
@@ -10511,11 +10770,13 @@
         initMeal();
         initWorkCal();
         initLogPrint();
+        initVisits();
         renderView();
       }
 
       function applyDriver() {
         renderBrandTitle();
+        countVisitSilent();
         wcStore = wcLoadStore();
         wcMapsCache = null;
         wcState.month = '';
@@ -10549,6 +10810,7 @@
         if (currentId() === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
         if (currentId() === 'ontime' && typeof renderOnTimeTab === 'function') renderOnTimeTab();
         if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
+        if (currentId() === 'visits' && typeof renderVisitsTab === 'function') renderVisitsTab();
         if (currentId() === 'home' && !isAdmin() && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
       }
 
