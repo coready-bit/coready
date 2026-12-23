@@ -3096,6 +3096,7 @@
     }
     .wc-cell.is-worked { background: var(--accent-soft); border-color: var(--accent); }
     .wc-cell.is-scheduled { background: var(--card); border: 1.5px dashed var(--accent); }
+    .wc-cell.is-estimated { background: #ecfdf5; border: 1.5px dotted #10b981; }
     .wc-cell.is-off { background: transparent; border: 1.5px dashed var(--line); color: var(--sub); }
     .wc-cell.is-off .wc-daynum { text-decoration: line-through; opacity: .65; }
     .wc-cell.is-today { box-shadow: 0 0 0 2px #f59e0b; }
@@ -3109,6 +3110,11 @@
     }
     .wc-badge.is-sched { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
     .wc-badge.is-manual { background: #059669; }
+    .wc-est-tag {
+      display: inline-block; padding: 1px 4px; border-radius: 5px;
+      background: #059669; color: #fff; font-size: 8.5px; font-weight: 800;
+      line-height: 1.35; letter-spacing: -0.02em; white-space: nowrap;
+    }
     .wc-car {
       font-size: 8px; font-weight: 800; color: var(--sub); line-height: 1.1;
       letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -3119,6 +3125,7 @@
     @media (prefers-color-scheme: dark) {
       .wc-weekday.is-sun, .wc-cell.is-sun .wc-daynum { color: #f87171; }
       .wc-weekday.is-sat, .wc-cell.is-sat .wc-daynum { color: #93c5fd; }
+      .wc-cell.is-estimated { background: rgba(16, 185, 129, .16); border-color: #34d399; }
     }
     .wc-legend {
       display: flex; justify-content: center; flex-wrap: wrap; gap: 5px 12px;
@@ -3129,6 +3136,7 @@
     .wc-leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
     .wc-leg-dot.is-worked { background: var(--accent-soft); border: 1.5px solid var(--accent); }
     .wc-leg-dot.is-scheduled { background: var(--card); border: 1.5px dashed var(--accent); }
+    .wc-leg-dot.is-estimated { background: #ecfdf5; border: 1.5px dotted #10b981; }
     .wc-leg-dot.is-off { background: transparent; border: 1.5px dashed var(--sub); }
     .wc-detail { padding: 14px 15px 13px; display: flex; flex-direction: column; gap: 8px; }
     .wc-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -3155,7 +3163,12 @@
     .wc-act.is-off-on { border-color: var(--sub); background: var(--row-alt); color: var(--sub); }
     .wc-pill-worked { background: var(--accent); color: #fff; }
     .wc-pill-sched { background: transparent; border: 1px dashed var(--accent); color: var(--accent); }
+    .wc-pill-est { background: #ecfdf5; border: 1px dotted #10b981; color: #047857; }
     .wc-pill-off { background: var(--row-alt); border: 1px solid var(--line); color: var(--sub); }
+    @media (prefers-color-scheme: dark) {
+      .wc-pill-est { background: rgba(16, 185, 129, .16); color: #6ee7b7; border-color: #34d399; }
+      .wc-leg-dot.is-estimated { background: rgba(16, 185, 129, .16); border-color: #34d399; }
+    }
     .wc-foot-note {
       margin: 12px 4px 2px; text-align: center;
       font-size: 10.5px; font-weight: 700; color: var(--sub);
@@ -3251,6 +3264,25 @@
     .wc-ms-empty {
       margin: 0; font-size: 12px; font-weight: 700; color: var(--sub);
       line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all;
+    }
+    /* ══ 격일 페이스 (예상 근무) ══ */
+    .wc-pace {
+      border-top: 1px dashed var(--line); padding-top: 9px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .wc-pace-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+    .wc-pace-title { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; }
+    .wc-pace-meta { font-size: 10px; font-weight: 700; color: var(--sub); letter-spacing: -0.02em; }
+    .wc-pace-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+    .wc-pace-big { font-size: 20px; font-weight: 800; line-height: 1.15; color: #047857; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wc-pace-big small { font-size: 11.5px; font-weight: 800; margin-left: 1px; }
+    .wc-pace-break { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: -0.02em; }
+    .wc-pace-sum { font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.4; }
+    .wc-pace-sum b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .wc-pace-sum b.is-est { color: #047857; }
+    .wc-pace-days { font-size: 10.5px; font-weight: 700; color: var(--sub); line-height: 1.5; letter-spacing: -0.02em; word-break: break-word; }
+    @media (prefers-color-scheme: dark) {
+      .wc-pace-big, .wc-pace-sum b.is-est { color: #6ee7b7; }
     }
     @media (prefers-color-scheme: dark) {
       .wc-ms-rank-no { color: #0b1220; }
@@ -4459,6 +4491,7 @@
         <div class="wc-legend" aria-hidden="true">
           <span class="wc-leg"><i class="wc-leg-dot is-worked"></i>근무</span>
           <span class="wc-leg"><i class="wc-leg-dot is-scheduled"></i>배정 예정</span>
+          <span class="wc-leg"><i class="wc-leg-dot is-estimated"></i>예상 근무</span>
           <span class="wc-leg"><i class="wc-leg-dot is-off"></i>휴무</span>
         </div>
       </div>
@@ -10632,9 +10665,78 @@
         var a = wcAutoInfo(iso);
         var manual = !!wcStore.work[iso];
         var off = !!wcStore.off[iso];
-        if (iso > today) return a.hasAuto ? 'scheduled' : (off ? 'off' : 'none');
+        if (iso > today) {
+          if (a.hasAuto) return 'scheduled';
+          if (off) return 'off';
+          if (wcEstimateDay(iso, today)) return 'estimated';
+          return 'none';
+        }
         if (a.hasAuto || manual) return 'worked';
         return off ? 'off' : 'none';
+      }
+      /* ── 격일제 예상 근무 (배차 확정 전 미래 날짜) ──
+         앵커 = 그 기사의 가장 최근 확정 근무·배차일(배차표·운행일지·근무 체크 포함)
+         앵커에서 짝수 일차(diffDays > 0 && diffDays % 2 === 0)이고,
+         아직 배차표에 없고(hasAuto=false) 휴무로 표시하지 않은 미래 날짜만 '예상 근무'로 본다. */
+      var WC_FIXED_SOLAR_HOLIDAYS = {
+        '01-01': '신정', '03-01': '삼일절', '05-05': '어린이날', '06-06': '현충일',
+        '08-15': '광복절', '10-03': '개천절', '10-09': '한글날', '12-25': '성탄절'
+      };
+      function wcIsoSerial(iso) {
+        var p = String(iso).split('-');
+        return Math.round(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) / 86400000);
+      }
+      function wcDayDiff(fromIso, toIso) { return wcIsoSerial(toIso) - wcIsoSerial(fromIso); }
+      function wcEstimateAnchor() {
+        var maps = wcMaps();
+        var anchor = '', k;
+        for (k in maps.hist) {
+          if (Object.prototype.hasOwnProperty.call(maps.hist, k) && maps.hist[k] && maps.hist[k].length && k > anchor) anchor = k;
+        }
+        for (k in maps.recs) {
+          if (Object.prototype.hasOwnProperty.call(maps.recs, k) && maps.recs[k] && k > anchor) anchor = k;
+        }
+        for (k in wcStore.work) {
+          if (Object.prototype.hasOwnProperty.call(wcStore.work, k) && wcStore.work[k] && k > anchor) anchor = k;
+        }
+        return anchor;
+      }
+      function wcIsEstDay(iso, today, anchor) {
+        if (!iso || !anchor || iso <= today) return false;
+        var d = wcDayDiff(anchor, iso);
+        return d > 0 && d % 2 === 0;
+      }
+      function wcEstimateDay(iso, today) {
+        if (!iso || !today || iso <= today) return false;
+        var a = wcAutoInfo(iso);
+        if (a.hasAuto || wcStore.off[iso]) return false;
+        return wcIsEstDay(iso, today, wcEstimateAnchor());
+      }
+      function wcSolarHoliday(iso) {
+        return WC_FIXED_SOLAR_HOLIDAYS[String(iso).slice(5, 10)] || '';
+      }
+      function wcEstimateMonth(ym, today) {
+        var p = String(ym).split('-'), y = Number(p[0]), m = Number(p[1]);
+        var lastDay = new Date(y, m, 0).getDate();
+        var anchor = wcEstimateAnchor();
+        var out = { ym: ym, anchor: anchor, applicable: ym >= String(today).slice(0, 7),
+          count: 0, days: [], weekday: 0, sat: 0, sunHol: 0, holidays: [] };
+        if (!anchor || !out.applicable) return out;
+        for (var d = 1; d <= lastDay; d++) {
+          var iso = wcIsoOf(y, m, d);
+          if (iso <= today || !wcIsEstDay(iso, today, anchor)) continue;
+          var a = wcAutoInfo(iso);
+          if (a.hasAuto || wcStore.off[iso]) continue;
+          out.days.push(iso);
+          out.count++;
+          var wd = new Date(y, m - 1, d).getDay();
+          var hol = wcSolarHoliday(iso);
+          if (hol && out.holidays.indexOf(hol) < 0) out.holidays.push(hol);
+          if (wd === 0 || hol) out.sunHol++;
+          else if (wd === 6) out.sat++;
+          else out.weekday++;
+        }
+        return out;
       }
       function wcRoutesFor(iso) {
         var a = wcAutoInfo(iso), out = [];
@@ -10702,7 +10804,7 @@
         var p = ym.split('-'), y = Number(p[0]), m = Number(p[1]);
         var lastDay = new Date(y, m, 0).getDate();
         var curYm = today.slice(0, 7);
-        var worked = 0, scheduled = 0, remainTotal = 0, offInRemain = 0, avail = 0;
+        var worked = 0, scheduled = 0, remainTotal = 0, offInRemain = 0, avail = 0, est = null;
         for (var d = 1; d <= lastDay; d++) {
           var iso = wcIsoOf(y, m, d);
           var a = wcAutoInfo(iso);
@@ -10714,31 +10816,37 @@
           }
         }
         if (ym >= curYm) {
-          var states = [], startDay = ym === curYm ? Number(today.slice(8, 10)) : 1;
-          var prevWorked = wcFixedWork(wcPrevIso(wcIsoOf(y, m, startDay)), today);
-          for (var dd = startDay; dd <= lastDay; dd++) {
-            var dIso = wcIsoOf(y, m, dd);
-            var da = wcAutoInfo(dIso);
-            var manualDay = !!wcStore.work[dIso];
-            var offDay = !!wcStore.off[dIso];
-            if (dIso <= today && (da.hasAuto || manualDay)) {
-              // 오늘 이미 근무(배정·근무 체크)면 남은 날에서 빼고, 내일은 격일제상 근무 불가로 이어진다
-              prevWorked = true;
-              continue;
+          est = wcEstimateMonth(ym, today);
+          if (est.anchor) {
+            /* 앵커가 있으면 격일 페이스(확정 예정 + 예상 근무)를 예상 일수로 쓴다 — 휴무 표시한 예상일은 빠진다 */
+            avail = scheduled + est.count;
+          } else {
+            var states = [], startDay = ym === curYm ? Number(today.slice(8, 10)) : 1;
+            var prevWorked = wcFixedWork(wcPrevIso(wcIsoOf(y, m, startDay)), today);
+            for (var dd = startDay; dd <= lastDay; dd++) {
+              var dIso = wcIsoOf(y, m, dd);
+              var da = wcAutoInfo(dIso);
+              var manualDay = !!wcStore.work[dIso];
+              var offDay = !!wcStore.off[dIso];
+              if (dIso <= today && (da.hasAuto || manualDay)) {
+                // 오늘 이미 근무(배정·근무 체크)면 남은 날에서 빼고, 내일은 격일제상 근무 불가로 이어진다
+                prevWorked = true;
+                continue;
+              }
+              remainTotal++;
+              if (da.hasAuto) {
+                states.push('fixed');
+              } else if (offDay) {
+                offInRemain++;
+                states.push('blocked');
+              } else {
+                states.push('free');
+              }
             }
-            remainTotal++;
-            if (da.hasAuto) {
-              states.push('fixed');
-            } else if (offDay) {
-              offInRemain++;
-              states.push('blocked');
-            } else {
-              states.push('free');
-            }
+            avail = wcAltMax(states, prevWorked);
           }
-          avail = wcAltMax(states, prevWorked);
         }
-        return { ym: ym, worked: worked, scheduled: scheduled, remainTotal: remainTotal, offInRemain: offInRemain, avail: avail };
+        return { ym: ym, worked: worked, scheduled: scheduled, remainTotal: remainTotal, offInRemain: offInRemain, avail: avail, est: est };
       }
       function renderWorkCalSummary(s, today) {
         var box = $('wcSummary');
@@ -10765,7 +10873,7 @@
           else if (total >= WC_FULL_DAYS) status = '✅ 격일제 기준 만근 가능 · 예상 총 ' + total + '일 (여유 ' + (total - WC_FULL_DAYS) + '일)';
           else { status = '⚠️ 격일제 기준 최대 ' + total + '일 · 만근까지 ' + (WC_FULL_DAYS - total) + '일 부족'; statusCls = 'is-warn'; }
         } else {
-          status = '다음 달 예정 배정 ' + s.scheduled + '일 · 격일제 기준 최대 ' + total + '일';
+          status = '다음 달 예정 배정 ' + s.scheduled + '일 · 격일제 기준 ' + (s.est && s.est.anchor ? '예상 ' : '최대 ') + total + '일';
           statusCls = 'is-done';
         }
         var schedText = s.scheduled ? '확정 예정 ' + s.scheduled + '일' : '확정 예정 없음';
@@ -10889,12 +10997,50 @@
         }
         return out;
       }
-      function wcMonthlyHtml(rep) {
+      function wcPaceDaysText(days, withMonth) {
+        var out = [];
+        for (var i = 0; i < days.length; i++) {
+          var iso = days[i];
+          var dt = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+          var hol = wcSolarHoliday(iso);
+          var dnum = Number(iso.slice(8, 10));
+          var tag;
+          if (withMonth) tag = (i === 0 ? Number(iso.slice(5, 7)) + '/' : '') + dnum + '(' + WD_KO[dt.getDay()] + (hol ? '·' + hol : '') + ')';
+          else tag = String(dnum) + (hol ? '(' + hol + ')' : '');
+          out.push(tag);
+        }
+        return out.join('·');
+      }
+      function wcPaceHtml(rep, est) {
+        if (!est || !est.anchor || !est.applicable) return '';
+        if (!est.count && !(rep && rep.workDays > 0)) return '';
+        var ap = est.anchor.split('-');
+        var adt = new Date(Number(ap[0]), Number(ap[1]) - 1, Number(ap[2]));
+        var anchorLbl = Number(ap[1]) + '/' + Number(ap[2]) + '(' + WD_KO[adt.getDay()] + ')';
+        var brk = '평일 ' + est.weekday + ' · 토 ' + est.sat + ' · 일/공휴일 ' + est.sunHol;
+        var h = '<div class="wc-pace">' +
+          '<div class="wc-pace-head"><span class="wc-pace-title">📅 격일 페이스</span>' +
+          '<span class="wc-pace-meta">최근 확정 근무 ' + esc(anchorLbl) + ' 기준</span></div>';
+        if (rep && rep.workDays > 0) {
+          var total = rep.workDays + est.count;
+          h += '<div class="wc-pace-main"><span class="wc-pace-sum">확정 <b>' + rep.workDays + '일</b> + 예상 <b class="is-est">+' + est.count + '일</b> = <b>' + total + '일</b> 페이스</span></div>' +
+            '<div class="wc-pace-break">예상 ' + est.count + '일 · ' + esc(brk) + '</div>';
+          if (est.count) h += '<div class="wc-pace-days">' + esc(wcPaceDaysText(est.days, true)) + '</div>';
+        } else {
+          h += '<div class="wc-pace-main"><b class="wc-pace-big">예상 ' + est.count + '<small>일</small></b>' +
+            '<span class="wc-pace-break">' + esc(brk) + '</span></div>';
+          if (est.count) h += '<div class="wc-pace-days">' + esc(wcPaceDaysText(est.days, false)) + '</div>';
+        }
+        h += '</div>';
+        return h;
+      }
+      function wcMonthlyHtml(rep, est) {
         if (!rep || !rep.who) return '';
         var ml = ymLabel(rep.ym);
+        var pace = (typeof wcPaceHtml === 'function') ? wcPaceHtml(rep, est) : '';
         if (!rep.hasTable && !rep.record) {
           return '<div class="wc-ms-head"><span class="wc-ms-title">📊 ' + esc(ml) + ' 월간 운행 요약</span></div>' +
-            '<p class="wc-ms-empty">' + esc(ml) + '은 배차표가 아직 없습니다.</p>';
+            '<p class="wc-ms-empty">' + esc(ml) + '은 배차표가 아직 없습니다.</p>' + pace;
         }
         var h = '<div class="wc-ms-head"><span class="wc-ms-title">📊 ' + esc(ml) + ' 월간 운행 요약</span>' +
           '<span class="wc-ms-who">' + esc(rep.who) + ' · 배차표 기준</span></div>';
@@ -10903,7 +11049,7 @@
           '<div class="wc-ms-cell"><span class="wc-ms-label">대무 / 고정</span><b class="wc-ms-val">' + rep.daemu + '<small> / ' + rep.fixed + '</small></b><span class="wc-ms-sub">대무 ' + rep.daemu + '회 · 고정 ' + rep.fixed + '회</span></div>' +
           '<div class="wc-ms-cell"><span class="wc-ms-label">휴무</span><b class="wc-ms-val">' + rep.offDays + '<small>일</small></b><span class="wc-ms-sub">배차표 있음 · 배정 없음</span></div>' +
           '<div class="wc-ms-cell"><span class="wc-ms-label">미확인</span><b class="wc-ms-val">' + rep.unknownDays + '<small>일</small></b><span class="wc-ms-sub">배차표 없음 ' + rep.noTableDays + '일' + (rep.partialUnknown ? ' · 부분 배차표 ' + rep.partialUnknown + '일' : '') + '</span></div>' +
-        '</div>';
+        '</div>' + pace;
         if (!rep.workDays) {
           h += '<p class="wc-ms-empty">이 달은 배차표에 내 배정이 없습니다.</p>';
         }
@@ -10949,7 +11095,8 @@
         if (!box) return;
         var recs = (who === '이대연') ? RECORDS : null;
         var rep = wcMonthReport(who, wcState.month, HISTORY, recs, BUS_FLEET);
-        box.innerHTML = wcMonthlyHtml(rep);
+        var est = wcEstimateMonth(wcState.month, wcTodayIso());
+        box.innerHTML = wcMonthlyHtml(rep, est);
       }
       function wcCellHtml(iso, dayNum, today, selected) {
         var dt = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
@@ -10971,6 +11118,8 @@
           } else if (kind === 'worked') {
             badges = '<span class="wc-badges"><span class="wc-badge is-manual">근무</span></span>';
           }
+        } else if (kind === 'estimated') {
+          badges = '<span class="wc-badges"><span class="wc-est-tag">예상</span></span>';
         } else if (kind === 'off') {
           badges = '<span class="wc-off-tag">휴무</span>';
         }
@@ -10979,7 +11128,7 @@
           var car4 = wcCarsFor(iso);
           if (car4) carTag = '<span class="wc-car">' + esc(car4) + '</span>';
         }
-        var kindKo = kind === 'worked' ? '근무' : kind === 'scheduled' ? '배정 예정' : kind === 'off' ? '휴무' : '기록 없음';
+        var kindKo = kind === 'worked' ? '근무' : kind === 'scheduled' ? '배정 예정' : kind === 'estimated' ? '예상 근무' : kind === 'off' ? '휴무' : '기록 없음';
         return '<button type="button" class="' + cls.join(' ') + '" data-wc-date="' + iso + '" aria-label="' + esc(mdLabel(iso) + ' ' + kindKo) + '"' + (iso === selected ? ' aria-pressed="true"' : '') + '>' +
           '<span class="wc-daynum">' + dayNum + '</span>' + badges + carTag + '</button>';
       }
@@ -11009,6 +11158,7 @@
         var pill;
         if (kind === 'worked') pill = '<span class="pill wc-pill-worked">근무 완료</span>';
         else if (kind === 'scheduled') pill = '<span class="pill wc-pill-sched">배정 예정</span>';
+        else if (kind === 'estimated') pill = '<span class="pill wc-pill-est">예상 근무</span>';
         else if (kind === 'off') pill = '<span class="pill wc-pill-off">휴무</span>';
         else pill = '<span class="pill pill-trip">기록 없음</span>';
         var html = '<div class="wc-detail-head"><span class="wc-detail-date">' + dateLbl + '</span>' + pill + '</div>';
@@ -11038,6 +11188,17 @@
         if (kind === 'off') {
           html += '<p class="wc-detail-note">휴무로 표시한 날입니다. 예상근무 가능 일수에서 빠집니다.</p>' +
             '<div class="wc-detail-actions"><button type="button" class="wc-act is-off-on" data-wc-action="off" data-wc-date="' + iso + '">휴무 해제</button></div>';
+          return html;
+        }
+        if (kind === 'estimated') {
+          var anchorIso = wcEstimateAnchor();
+          var anchorTxt = '';
+          if (anchorIso) {
+            var adt = new Date(Number(anchorIso.slice(0, 4)), Number(anchorIso.slice(5, 7)) - 1, Number(anchorIso.slice(8, 10)));
+            anchorTxt = ' 최근 확정 근무일 ' + mdLabel(anchorIso) + '(' + WD_KO[adt.getDay()] + ')에서 이틀 간격으로 계산한 날입니다.';
+          }
+          html += '<p class="wc-detail-note"><b>예상 근무 (격일 기준 · 배차 확정 전)</b> ·' + esc(anchorTxt) + '</p>' +
+            '<div class="wc-detail-actions"><button type="button" class="wc-act" data-wc-action="off" data-wc-date="' + iso + '">휴무로 표시</button></div>';
           return html;
         }
         var note;
