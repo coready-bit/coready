@@ -350,28 +350,30 @@
         calc(16px + env(safe-area-inset-left));
     }
 
-    /* ── 메인 메뉴 (5열 슬림 타일) ───────────── */
+    /* ── 메인 메뉴 (전체 3열 슬림 타일 통일) ───────────── */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
       margin-bottom: 12px;
     }
 
     .menu-card {
+      grid-column: span 2;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      min-height: 54px;
-      padding: 8px 1px 7px;
+      gap: 3px;
+      min-height: 49px;
+      padding: 5px 4px 5px;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       box-shadow: var(--shadow-sm);
       text-decoration: none;
+      overflow: hidden;
       transition: transform .14s ease, box-shadow .14s ease;
     }
 
@@ -380,16 +382,16 @@
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 7px;
       background: var(--accent-soft);
-      font-size: 14px;
+      font-size: 12px;
       line-height: 1;
     }
 
     .menu-card .menu-label {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.2;
@@ -2455,11 +2457,7 @@
     /* ══ 최하단 상세 설명(계산 기준·출처) 숨김 ══ */
     .footnote, .tt-method { display: none !important; }
 
-    /* ══ 메인 메뉴 6타일 3×2 + 하단 2열(날씨·근무 달력) ══ */
-    .menu-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-    .menu-card { grid-column: span 2; gap: 2px; min-height: 42px; padding: 5px 4px 4px; border-radius: 12px; }
-    .menu-card .menu-icon { width: 20px; height: 20px; font-size: 12px; border-radius: 7px; }
-    .menu-card .menu-label { font-size: 11.5px; }
+    /* ══ 메인 메뉴 포인트 컬러 (하늘색·장미색) ══ */
     .menu-card[data-accent="sky"] { --accent: #0284c7; --accent-soft: #e0f2fe; }
     .menu-card[data-accent="rose"] { --accent: #e11d48; --accent-soft: #ffe4e6; }
     @media (prefers-color-scheme: dark) {
@@ -3496,31 +3494,6 @@
     @media (prefers-color-scheme: dark) {
       .menu-card[data-accent="red"] { --accent: #f87171; --accent-soft: rgba(248, 113, 113, .18); }
     }
-    .menu-card.menu-card-full {
-      position: relative;
-      grid-column: span 6;
-      flex-direction: row;
-      justify-content: flex-start;
-      gap: 8px;
-      min-height: 36px;
-      padding: 5px 28px 5px 10px;
-      border-radius: 12px;
-      border-color: rgba(220, 38, 38, .26);
-      background: linear-gradient(90deg, var(--accent-soft), var(--card) 62%);
-    }
-    @media (prefers-color-scheme: dark) {
-      .menu-card.menu-card-full { border-color: rgba(248, 113, 113, .3); }
-    }
-    .menu-card.menu-card-full .menu-icon { width: 20px; height: 20px; font-size: 12px; border-radius: 7px; background: var(--card); }
-    .menu-card.menu-card-full .menu-label { font-size: 12.5px; color: var(--text); }
-    .menu-card.menu-card-full .menu-sub {
-      min-width: 0; font-size: 11px; font-weight: 700; color: var(--sub);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .menu-card.menu-card-full::after {
-      content: "›"; position: absolute; right: 13px; top: 50%; transform: translateY(-52%);
-      font-size: 19px; font-weight: 800; color: var(--accent); line-height: 1;
-    }
 
     .early-daybar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
     .early-day-btn {
@@ -3692,10 +3665,6 @@
     .early-drv-group .early-card-title { font-size: 13.5px; }
 
     /* ══ 시간준수 (#ontime) ══ */
-    .menu-card.menu-card-full[data-accent="emerald"] { border-color: rgba(5, 150, 105, .28); }
-    @media (prefers-color-scheme: dark) {
-      .menu-card.menu-card-full[data-accent="emerald"] { border-color: rgba(110, 231, 183, .32); }
-    }
     .early-summary.is-ontime-sum::before { background: linear-gradient(90deg, var(--ontime), #34d399); }
     .early-summary.is-ontime-sum .sheet-kicker { color: var(--ontime); }
     .early-badge.is-ontime { background: var(--ontime); }
@@ -3854,10 +3823,6 @@
     @media (prefers-color-scheme: dark) {
       .menu-card[data-accent="indigo"] { --accent: #a5b4fc; --accent-soft: rgba(129, 140, 248, .18); }
     }
-    .menu-card.menu-card-full[data-accent="indigo"] { border-color: rgba(79, 70, 229, .26); }
-    @media (prefers-color-scheme: dark) {
-      .menu-card.menu-card-full[data-accent="indigo"] { border-color: rgba(165, 180, 252, .3); }
-    }
     .guide-list { display: flex; flex-direction: column; gap: 7px; }
     .guide-card {
       --g: var(--accent); --g-soft: var(--accent-soft);
@@ -3908,10 +3873,6 @@
     }
     @media (prefers-color-scheme: dark) {
       :root { --visits: #fcd34d; --visits-soft: rgba(252, 211, 77, .16); }
-    }
-    .menu-card.menu-card-full[data-accent="gold"] { border-color: rgba(180, 83, 9, .28); }
-    @media (prefers-color-scheme: dark) {
-      .menu-card.menu-card-full[data-accent="gold"] { border-color: rgba(252, 211, 77, .32); }
     }
     .vis-summary {
       position: relative; margin-bottom: 12px; padding: 14px 15px 13px;
@@ -4171,30 +4132,25 @@
           <span class="menu-icon" aria-hidden="true">📅</span>
           <span class="menu-label">근무 달력</span>
         </a>
-        <a class="menu-card menu-card-full" data-accent="red" href="#early" aria-label="조착레이더 열기">
+        <a class="menu-card" data-accent="red" href="#early" aria-label="조착레이더 열기">
           <span class="menu-icon" aria-hidden="true">⏱️</span>
           <span class="menu-label">조착레이더</span>
-          <span class="menu-sub">조기도착 · 정착 · 지연도착 감시</span>
         </a>
-        <a class="menu-card menu-card-full" data-accent="emerald" href="#ontime" aria-label="시간준수 열기">
+        <a class="menu-card" data-accent="emerald" href="#ontime" aria-label="시간준수 열기">
           <span class="menu-icon" aria-hidden="true">🏅</span>
           <span class="menu-label">시간준수</span>
-          <span class="menu-sub">5분 빠름 ~ 15분 늦음 · 건수순</span>
         </a>
-        <a class="menu-card menu-card-full" data-accent="indigo" href="#guide" aria-label="기능설명 열기">
+        <a class="menu-card" data-accent="indigo" href="#guide" aria-label="기능설명 열기">
           <span class="menu-icon" aria-hidden="true">📖</span>
           <span class="menu-label">기능설명</span>
-          <span class="menu-sub">메뉴별 한 줄 요약</span>
         </a>
-        <a class="menu-card menu-card-full" data-accent="gold" id="visitsMenuCard" href="#visits" aria-label="접속수 순위 열기" hidden>
+        <a class="menu-card" data-accent="gold" id="visitsMenuCard" href="#visits" aria-label="접속수 순위 열기" hidden>
           <span class="menu-icon" aria-hidden="true">👑</span>
           <span class="menu-label">접속수</span>
-          <span class="menu-sub">기사 접속수 순위 · 이대연 전용</span>
         </a>
-        <a class="menu-card menu-card-full" data-accent="gold" id="salaryMenuCard" href="#salary" aria-label="예상 급여 계산기 열기">
+        <a class="menu-card" data-accent="gold" id="salaryMenuCard" href="#salary" aria-label="예상 급여 계산기 열기">
           <span class="menu-icon" aria-hidden="true">💰</span>
           <span class="menu-label">예상 급여</span>
-          <span class="menu-sub">을로운수 공식 예상 월급·수당</span>
         </a>
       </nav>
 
