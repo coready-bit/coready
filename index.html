@@ -3972,6 +3972,84 @@
       background: linear-gradient(90deg, #f59e0b, #d97706);
     }
 
+    /* ══ 예상 급여·수당 계산기 (#salary · 이대연 전용) ══ */
+    :root {
+      --sal: #b45309;
+      --sal-soft: #fef3c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --sal: #fcd34d; --sal-soft: rgba(252, 211, 77, .16); }
+    }
+    .sal-form-card, .sal-result-card {
+      position: relative; margin-bottom: 12px; padding: 14px 15px 13px;
+      border-radius: 22px; box-shadow: var(--shadow);
+    }
+    .sal-result-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--sal), #f59e0b);
+    }
+    .sal-res-top, .sal-form-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sal-form-head .sheet-kicker, .sal-res-top .sheet-kicker { color: var(--sal); }
+    .sal-saved, .sal-mode-tag { font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .sal-gross {
+      margin-top: 6px; font-size: 28px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.15;
+      font-variant-numeric: tabular-nums; color: var(--text); word-break: break-all;
+    }
+    .sal-gross small { margin-left: 2px; font-size: 14px; font-weight: 800; color: var(--sub); }
+    .sal-gross.is-empty { font-size: 20px; color: var(--sub); }
+    .sal-net { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+    .sal-net-label { font-size: 12px; font-weight: 800; color: var(--sal); }
+    .sal-net-val {
+      margin-top: 2px; font-size: 23px; font-weight: 900; letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums; word-break: break-all;
+    }
+    .sal-net-val small { margin-left: 2px; font-size: 13px; font-weight: 800; color: var(--sub); }
+    .sal-break { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .sal-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 12px; background: var(--row-alt);
+    }
+    .sal-row-main { min-width: 0; }
+    .sal-row-name { display: block; font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .sal-row-sub {
+      display: block; margin-top: 1px; font-size: 11px; font-weight: 600; color: var(--sub);
+      line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sal-row-val { flex: 0 0 auto; font-size: 14.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sal-row.is-minus .sal-row-val { color: #dc2626; }
+    @media (prefers-color-scheme: dark) { .sal-row.is-minus .sal-row-val { color: #f87171; } }
+    .sal-row.is-sum .sal-row-val { color: var(--sal); }
+    .sal-note {
+      margin: 10px 0 0; font-size: 11px; font-weight: 600; color: var(--sub);
+      line-height: 1.45; word-break: keep-all;
+    }
+    .sal-guide {
+      margin: 8px 0 0; padding: 9px 11px; border-radius: 12px; background: var(--sal-soft);
+      font-size: 12px; font-weight: 700; color: var(--sal); line-height: 1.45; word-break: keep-all;
+    }
+    .sal-month-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .sal-month-btn {
+      flex: 0 0 auto; min-width: 38px; height: 34px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--row-alt); color: var(--text); font-family: inherit; font-size: 18px; font-weight: 800;
+      line-height: 1; cursor: pointer; touch-action: manipulation;
+    }
+    .sal-month-btn[disabled] { opacity: .35; cursor: default; }
+    .sal-month-label { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .sal-auto-line { margin-top: 7px; font-size: 11.5px; font-weight: 700; color: var(--sub); line-height: 1.45; }
+    .sal-auto-line b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sal-mode-seg { margin-top: 10px; }
+    .sal-form-card .sal-field { display: block; margin-top: 10px; }
+    .sal-label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; color: var(--sub); }
+    .sal-input {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--row-alt); color: var(--text); font-family: inherit; font-size: 16px;
+      font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .sal-input:focus { outline: 2px solid var(--sal); outline-offset: 1px; }
+    .sal-input::placeholder { color: var(--sub); font-weight: 600; opacity: .75; font-size: 14px; }
+    .sal-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sal-hint { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.4; }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -4103,6 +4181,11 @@
           <span class="menu-icon" aria-hidden="true">👑</span>
           <span class="menu-label">접속수</span>
           <span class="menu-sub">기사 접속수 순위 · 이대연 전용</span>
+        </a>
+        <a class="menu-card menu-card-full" data-accent="gold" id="salaryMenuCard" href="#salary" aria-label="예상 급여 계산기 열기" hidden>
+          <span class="menu-icon" aria-hidden="true">💰</span>
+          <span class="menu-label">예상 급여</span>
+          <span class="menu-sub">예상 월급·수당 계산 · 이대연 전용</span>
         </a>
       </nav>
 
@@ -4335,6 +4418,16 @@
       <div id="visitsContent"><div class="early-empty">접속수 순위를 불러오는 중…</div></div>
     </section>
 
+    <!-- 예상 급여·수당 계산기 (이대연 전용) -->
+    <section class="view" id="salary" data-title="예상 급여" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">💰 예상 급여</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <div id="salaryContent"><div class="early-empty">예상 급여를 준비하는 중…</div></div>
+    </section>
+
     <!-- 날씨 -->
     <section class="view" id="weather" data-title="날씨" hidden>
       <div class="view-bar">
@@ -4555,6 +4648,13 @@
           <div class="guide-body">
             <h3 class="guide-name">접속수 <small>이대연 전용</small></h3>
             <p class="guide-desc">기사별 접속수 많은 순 순위 (<span class="gw">이대연</span>은 순위 밖), 내 접속수는 따로 표시</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="gold" id="guideSalaryCard" hidden>
+          <span class="guide-ico" aria-hidden="true">💰</span>
+          <div class="guide-body">
+            <h3 class="guide-name">예상 급여 <small>이대연 전용</small></h3>
+            <p class="guide-desc">배차·운행일지 연동 <span class="gw">예상 월급·수당</span> 계산기, 단가·공제율 직접 입력 저장</p>
           </div>
         </article>
         <article class="guide-card">
@@ -5070,6 +5170,13 @@
         var item = panel.querySelector('[data-src-id="visitsMenuCard"]');
         if (item) item.hidden = src.hidden;
       }
+      function navMenuSyncSalary() {
+        var src = $('salaryMenuCard');
+        var panel = $('navMenuPanel');
+        if (!src || !panel) return;
+        var item = panel.querySelector('[data-src-id="salaryMenuCard"]');
+        if (item) item.hidden = src.hidden;
+      }
       function buildNavMenuPanel() {
         var panel = $('navMenuPanel');
         var home = $('homeMenu');
@@ -5099,6 +5206,7 @@
         if (navMenuOpen && btn) {
           buildNavMenuPanel();
           navMenuSyncVisits();
+          navMenuSyncSalary();
           var cur = currentId();
           var items = panel.querySelectorAll('.menu-card');
           for (i = 0; i < items.length; i++) {
@@ -5189,6 +5297,10 @@
           try { history.replaceState(null, '', '#home'); } catch (e) {}
           id = 'home';
         }
+        if (id === 'salary' && !canSeeSalary()) {
+          try { history.replaceState(null, '', '#home'); } catch (e) {}
+          id = 'home';
+        }
         for (var i = 0; i < views.length; i++) views[i].hidden = views[i].id !== id;
         var active = document.getElementById(id);
         var title = active.getAttribute('data-title');
@@ -5202,6 +5314,7 @@
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (id === 'visits' && typeof renderVisitsTab === 'function') renderVisitsTab();
+        if (id === 'salary' && typeof renderSalaryTab === 'function') renderSalaryTab();
         if (id === 'home') setHomeMenuOpen(false);
         if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
         if (id === 'home') refreshDriverMsgs();
@@ -11378,6 +11491,347 @@
       }
 
       /* =========================================================
+         예상 급여·수당 계산기 (#salary · 이대연 전용)
+         - 배차표(HISTORY) 근무일수 + 운행일지(RECORDS) 승무시간 자동 연동
+         - 단가는 사용자가 직접 입력·저장(localStorage mysim_salary_cfg_v1)
+         - 모르는 시급·일당은 지어내지 않는다: 기본 0원 → 안내만 표시
+         ========================================================= */
+      var SALARY_STORE_KEY = 'mysim_salary_cfg_v1';
+      var salaryState = { month: '' };
+
+      function canSeeSalary() { return SELF_NAME === '이대연'; }
+
+      function salaryDefaults() {
+        return { mode: 'hourly', base: 0, dayHours: 8, overtimeRate: 1.5, extra: 0, deductPct: 0, workDays: null };
+      }
+      function salaryNum(v, fallback) {
+        if (v === null || v === undefined || v === '') return fallback;
+        var n = Number(v);
+        if (!isFinite(n) || n < 0) return fallback;
+        return n;
+      }
+      function salarySanitizeCfg(raw) {
+        var d = salaryDefaults();
+        var o = (raw && typeof raw === 'object') ? raw : {};
+        var out = salaryDefaults();
+        out.mode = o.mode === 'daily' ? 'daily' : (o.mode === 'hourly' ? 'hourly' : d.mode);
+        out.base = salaryNum(o.base, d.base);
+        out.dayHours = salaryNum(o.dayHours, d.dayHours);
+        out.overtimeRate = salaryNum(o.overtimeRate, d.overtimeRate);
+        out.extra = salaryNum(o.extra, d.extra);
+        out.deductPct = Math.min(100, salaryNum(o.deductPct, d.deductPct));
+        if (o.workDays === null || o.workDays === undefined || o.workDays === '') out.workDays = null;
+        else {
+          var wd = Number(o.workDays);
+          out.workDays = (isFinite(wd) && wd >= 0) ? Math.floor(wd) : null;
+        }
+        return out;
+      }
+      function salaryLoadCfg() {
+        try {
+          return salarySanitizeCfg(JSON.parse(localStorage.getItem(SALARY_STORE_KEY) || 'null'));
+        } catch (e) { return salaryDefaults(); }
+      }
+      function salarySaveCfg(cfg) {
+        try { localStorage.setItem(SALARY_STORE_KEY, JSON.stringify(salarySanitizeCfg(cfg))); } catch (e) {}
+      }
+      /* 입력값 → 설정값 (빈칸 처리 포함) */
+      function salaryFieldValue(field, raw) {
+        var s = String(raw == null ? '' : raw).trim().replace(/,/g, '');
+        if (field === 'mode') return raw === 'daily' ? 'daily' : 'hourly';
+        if (field === 'workDays') {
+          if (s === '') return null;
+          var wd = Number(s);
+          return (isFinite(wd) && wd >= 0) ? Math.floor(wd) : null;
+        }
+        if (field === 'dayHours' && s === '') return 8;
+        if (field === 'overtimeRate' && s === '') return 1.5;
+        var n = s === '' ? 0 : Number(s);
+        if (!isFinite(n) || n < 0) n = 0;
+        if (field === 'deductPct' && n > 100) n = 100;
+        return n;
+      }
+      function salaryCurMonth() { return wcTodayIso().slice(0, 7); }
+      function salaryMonthList(history, today) {
+        var set = {};
+        ((history && history.dates) || []).forEach(function (e) {
+          if (e && e.date) set[String(e.date).slice(0, 7)] = true;
+        });
+        var cur = String(today || salaryCurMonth()).slice(0, 7);
+        if (cur) set[cur] = true;
+        return Object.keys(set).sort();
+      }
+      function salaryShiftMonth(ym, delta, history) {
+        var list = salaryMonthList(history, salaryCurMonth());
+        var cur = ym || salaryCurMonth();
+        if (list.indexOf(cur) < 0) { list.push(cur); list.sort(); }
+        var i = list.indexOf(cur);
+        var j = Math.max(0, Math.min(list.length - 1, i + (Number(delta) || 0)));
+        return list[j];
+      }
+      /* 선택 달의 실제 배차·운행일지 집계 (운행일지 RECORDS 는 이대연 본인만) */
+      function salaryMonthStats(ym, history, records, who) {
+        var out = { ym: ym || '', dispatchDays: 0, recordDays: 0, driveDays: 0, driveMinTotal: 0, driveAvgMin: null, workDays: 0 };
+        if (!ym) return out;
+        var driver = String(who || '');
+        if (!driver) return out;
+        var workSet = {};
+        var dates = (history && history.dates) || [];
+        for (var i = 0; i < dates.length; i++) {
+          var e = dates[i];
+          if (!e || !e.date || String(e.date).slice(0, 7) !== ym) continue;
+          var rows = dMapRows(e.rows || []);
+          for (var j = 0; j < rows.length; j++) {
+            if (rows[j].driver === driver) {
+              out.dispatchDays++;
+              workSet[e.date] = true;
+              break;
+            }
+          }
+        }
+        if (driver === '이대연' && records && records.days && records.days.length) {
+          var total = 0, n = 0, dn = 0;
+          for (var k = 0; k < records.days.length; k++) {
+            var d = records.days[k];
+            if (!d || !d.date || String(d.date).slice(0, 7) !== ym) continue;
+            n++;
+            workSet[d.date] = true;
+            var dm = Number(d.driveMin);
+            if (isFinite(dm) && dm > 0) { total += dm; dn++; }
+          }
+          out.recordDays = n;
+          out.driveDays = dn;
+          out.driveMinTotal = total;
+          if (dn > 0) out.driveAvgMin = Math.round(total / dn);
+        }
+        out.workDays = Object.keys(workSet).length;
+        return out;
+      }
+      function salaryResolveWorkDays(cfg, stats) {
+        if (cfg && cfg.workDays !== null && cfg.workDays !== undefined && cfg.workDays !== '') {
+          var n = Number(cfg.workDays);
+          if (isFinite(n) && n >= 0) return Math.floor(n);
+        }
+        return (stats && stats.workDays) || 0;
+      }
+      /* 순수 계산: 시급=기본급(시급×시간×일)+연장(실제 평균 승무시간−기본시간 × 배율 × 일), 일당=일당×일 */
+      function salaryCalc(cfg, stats) {
+        var c = salarySanitizeCfg(cfg);
+        var st = stats || {};
+        var workDays = salaryResolveWorkDays(c, st);
+        var valid = c.base > 0 && workDays > 0;
+        var basePay = 0, overtimeMinPerDay = 0, overtimeHoursPerDay = 0, overtimePay = 0;
+        var overtimeAvailable = false, overtimeNote = '';
+        if (c.mode === 'hourly') {
+          basePay = c.base * c.dayHours * workDays;
+          if ((st.recordDays || 0) > 0 && st.driveAvgMin != null) {
+            overtimeAvailable = true;
+            overtimeMinPerDay = Math.max(0, (Number(st.driveAvgMin) || 0) - c.dayHours * 60);
+            overtimeHoursPerDay = overtimeMinPerDay / 60;
+            overtimePay = c.base * c.overtimeRate * overtimeHoursPerDay * workDays;
+          } else {
+            overtimeNote = '운행일지 승무시간 기록이 없어 연장수당은 계산하지 않았습니다.';
+          }
+        } else {
+          basePay = c.base * workDays;
+          overtimeNote = '일당 기준이라 연장수당은 따로 계산하지 않습니다.';
+        }
+        var extraPay = c.extra;
+        var gross = valid ? (basePay + overtimePay + extraPay) : 0;
+        var deduction = (valid && c.deductPct > 0) ? Math.round(gross * c.deductPct / 100) : 0;
+        var net = gross - deduction;
+        return {
+          mode: c.mode, valid: valid, base: c.base, dayHours: c.dayHours, overtimeRate: c.overtimeRate,
+          extraPay: Math.round(extraPay), deductPct: c.deductPct, workDays: workDays,
+          autoWorkDays: st.workDays || 0, customWorkDays: c.workDays !== null,
+          basePay: Math.round(basePay), overtimePay: Math.round(overtimePay),
+          overtimeAvailable: overtimeAvailable, overtimeMinPerDay: Math.round(overtimeMinPerDay),
+          overtimeHoursPerDay: overtimeHoursPerDay, overtimeNote: overtimeNote,
+          gross: Math.round(gross), deduction: Math.round(deduction), net: Math.round(net),
+          recordDays: st.recordDays || 0, dispatchDays: st.dispatchDays || 0,
+          driveAvgMin: st.driveAvgMin == null ? null : st.driveAvgMin
+        };
+      }
+      function salaryInputVal(field, cfg) {
+        var c = salarySanitizeCfg(cfg);
+        if (field === 'workDays') return c.workDays === null ? '' : String(c.workDays);
+        if (field === 'base' || field === 'extra' || field === 'deductPct') return c[field] > 0 ? String(c[field]) : '';
+        return String(c[field]);
+      }
+      function salRowHtml(name, sub, val, cls) {
+        var v = Number(val);
+        if (!isFinite(v) || v < 0) v = 0;
+        return '<div class="sal-row ' + (cls || '') + '">' +
+          '<div class="sal-row-main"><span class="sal-row-name">' + esc(name) + '</span>' +
+            (sub ? '<span class="sal-row-sub">' + esc(sub) + '</span>' : '') + '</div>' +
+          '<span class="sal-row-val">' + fmtInt(Math.round(v)) + '원</span>' +
+        '</div>';
+      }
+      function salaryAutoLineHtml(stats) {
+        var st = stats || {};
+        var s = '배차표 <b>' + (st.dispatchDays || 0) + '일</b> · 운행일지 <b>' + (st.recordDays || 0) + '일</b>';
+        if ((st.recordDays || 0) > 0 && st.driveAvgMin != null) {
+          s += ' · 평균 승무 <b>' + esc(hmKoFromMin(st.driveAvgMin)) + '</b>';
+        } else {
+          s += ' · 운행일지 승무시간 기록 없음';
+        }
+        return '<div class="sal-auto-line">' + s + '</div>';
+      }
+      function salaryResultHtml(calc) {
+        var c = calc || {};
+        var modeLabel = c.mode === 'daily' ? '일당 기준' : '시급 기준';
+        var daysLabel = (c.workDays || 0) + '일 · ' + (c.customWorkDays ? '직접 입력' : '자동');
+        var h = '<div class="card sal-result-card">' +
+          '<div class="sal-res-top"><span class="sheet-kicker">💰 예상 세전 합계</span>' +
+            '<span class="sal-mode-tag">' + modeLabel + ' · ' + daysLabel + '</span></div>';
+        if (!c.valid) {
+          h += '<div class="sal-gross is-empty">—</div>';
+          var guide = (c.base > 0)
+            ? '예상 근무일수가 0일이라 계산할 수 없습니다. 근무일수를 입력해 보세요.'
+            : '기본 단가(시급·일당)를 입력하면 예상 급여가 계산됩니다.';
+          h += '<div class="sal-guide">' + guide + '</div>';
+          return h + '<p class="sal-note">단가·공제율 기반 단순 추정치입니다. 실제 급여명세서와 다를 수 있어요.</p></div>';
+        }
+        h += '<div class="sal-gross">' + fmtInt(Math.round(c.gross)) + '<small>원</small></div>';
+        h += '<div class="sal-break">';
+        var baseSub = c.mode === 'hourly'
+          ? '시급 ' + fmtInt(c.base) + '원 × ' + c.dayHours + '시간 × ' + c.workDays + '일'
+          : '일당 ' + fmtInt(c.base) + '원 × ' + c.workDays + '일';
+        h += salRowHtml('기본급', baseSub, c.basePay, '');
+        if (c.mode === 'hourly' && c.overtimeAvailable) {
+          var otSub = '평균 승무 ' + hmKoFromMin(c.driveAvgMin) + ' − ' + c.dayHours + '시간 = ' + hmKoFromMin(c.overtimeMinPerDay) +
+            ' × ' + c.overtimeRate + '배 × ' + c.workDays + '일';
+          h += salRowHtml('연장 추정', otSub, c.overtimePay, '');
+        } else {
+          h += salRowHtml('연장 추정', c.overtimeNote, 0, '');
+        }
+        h += salRowHtml('고정/추가 수당', '만근·식대 등 합계', c.extraPay, '');
+        h += '</div>';
+        if (c.deductPct > 0) {
+          h += '<div class="sal-break">' + salRowHtml('공제 추정', '세전 합계의 ' + c.deductPct + '% (4대보험·세금)', c.deduction, 'is-minus') + '</div>';
+          h += '<div class="sal-net"><div class="sal-net-label">예상 실수령액</div>' +
+            '<div class="sal-net-val">' + fmtInt(Math.round(c.net)) + '<small>원</small></div></div>';
+        }
+        h += '<p class="sal-note">단가·공제율 기반 단순 추정치입니다. 실제 급여명세서와 다를 수 있어요.</p></div>';
+        return h;
+      }
+      function salaryFormHtml(cfg, stats, ym, hasPrev, hasNext) {
+        var c = salarySanitizeCfg(cfg);
+        var st = stats || {};
+        var autoDays = st.workDays || 0;
+        var h = '<div class="card sal-form-card">' +
+          '<div class="sal-form-head"><span class="sheet-kicker">✏️ 단가 입력</span><span class="sal-saved">입력 즉시 자동 저장</span></div>' +
+          '<div class="sal-month-row">' +
+            '<button type="button" class="sal-month-btn" data-sal-month="-1" aria-label="이전 달"' + (hasPrev ? '' : ' disabled') + '>‹</button>' +
+            '<b class="sal-month-label">' + esc(ymLabel(ym)) + '</b>' +
+            '<button type="button" class="sal-month-btn" data-sal-month="1" aria-label="다음 달"' + (hasNext ? '' : ' disabled') + '>›</button>' +
+          '</div>' +
+          salaryAutoLineHtml(st) +
+          '<div class="seg sal-mode-seg" role="group" aria-label="계산 방식">' +
+            '<button type="button" class="seg-btn' + (c.mode === 'hourly' ? ' is-active' : '') + '" data-sal-mode="hourly" aria-pressed="' + (c.mode === 'hourly' ? 'true' : 'false') + '">시급 기준</button>' +
+            '<button type="button" class="seg-btn' + (c.mode === 'daily' ? ' is-active' : '') + '" data-sal-mode="daily" aria-pressed="' + (c.mode === 'daily' ? 'true' : 'false') + '">일당 기준</button>' +
+          '</div>' +
+          '<label class="sal-field" for="salBase"><span class="sal-label" id="salBaseLabel">' + (c.mode === 'hourly' ? '기본 단가 (시급, 원)' : '기본 단가 (일당, 원)') + '</span>' +
+            '<input class="sal-input" id="salBase" type="number" inputmode="numeric" min="0" step="100" data-sal-field="base" placeholder="단가 입력" value="' + esc(salaryInputVal('base', c)) + '"></label>' +
+          '<div class="sal-grid2 sal-hourly-only"' + (c.mode === 'daily' ? ' hidden' : '') + '>' +
+            '<label class="sal-field" for="salDayHours"><span class="sal-label">일 기본 근무시간 (시간)</span>' +
+              '<input class="sal-input" id="salDayHours" type="number" inputmode="decimal" min="0" step="0.5" data-sal-field="dayHours" placeholder="8" value="' + esc(salaryInputVal('dayHours', c)) + '"></label>' +
+            '<label class="sal-field" for="salOtRate"><span class="sal-label">연장수당 배율 (배)</span>' +
+              '<input class="sal-input" id="salOtRate" type="number" inputmode="decimal" min="0" step="0.1" data-sal-field="overtimeRate" placeholder="1.5" value="' + esc(salaryInputVal('overtimeRate', c)) + '"></label>' +
+          '</div>' +
+          '<div class="sal-grid2">' +
+            '<label class="sal-field" for="salExtra"><span class="sal-label">고정/추가 수당 합계 (원)</span>' +
+              '<input class="sal-input" id="salExtra" type="number" inputmode="numeric" min="0" step="1000" data-sal-field="extra" placeholder="0" value="' + esc(salaryInputVal('extra', c)) + '"></label>' +
+            '<label class="sal-field" for="salDeduct"><span class="sal-label">공제율 (%)</span>' +
+              '<input class="sal-input" id="salDeduct" type="number" inputmode="decimal" min="0" max="100" step="0.1" data-sal-field="deductPct" placeholder="0" value="' + esc(salaryInputVal('deductPct', c)) + '"></label>' +
+          '</div>' +
+          '<label class="sal-field" for="salWorkDays"><span class="sal-label">예상 근무일수 (일)</span>' +
+            '<input class="sal-input" id="salWorkDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="workDays" placeholder="자동 ' + autoDays + '일" value="' + esc(salaryInputVal('workDays', c)) + '">' +
+            '<span class="sal-hint">비워두면 배차·운행일지 기준 ' + autoDays + '일 자동 반영 · 직접 조정 가능</span></label>' +
+          '<p class="sal-note">공제율을 입력하면 4대보험·세금 추정액을 뺀 세후 추정액도 함께 표시됩니다.</p>' +
+        '</div>';
+        return h;
+      }
+      function salaryViewHtml(cfg, stats, ym, hasPrev, hasNext) {
+        return salaryFormHtml(cfg, stats, ym, hasPrev, hasNext) +
+          '<div id="salaryResult">' + salaryResultHtml(salaryCalc(cfg, stats)) + '</div>';
+      }
+      function syncSalaryUi() {
+        var ok = canSeeSalary();
+        var card = $('salaryMenuCard');
+        if (card) card.hidden = !ok;
+        navMenuSyncSalary();
+        var gc = $('guideSalaryCard');
+        if (gc) gc.hidden = !ok;
+        if (!ok && currentId() === 'salary') {
+          try { location.hash = '#home'; } catch (e) {}
+        }
+      }
+      function salaryRefreshResult() {
+        var res = $('salaryResult');
+        if (!res) return;
+        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, SELF_NAME);
+        res.innerHTML = salaryResultHtml(salaryCalc(salaryCfg, stats));
+      }
+      function salarySyncModeUi() {
+        var box = $('salaryContent');
+        if (!box) return;
+        var segs = box.querySelectorAll('[data-sal-mode]');
+        for (var i = 0; i < segs.length; i++) {
+          var on = segs[i].getAttribute('data-sal-mode') === salaryCfg.mode;
+          segs[i].classList.toggle('is-active', on);
+          segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        var hc = box.querySelectorAll('.sal-hourly-only');
+        for (var j = 0; j < hc.length; j++) hc[j].hidden = salaryCfg.mode === 'daily';
+        var lbl = $('salBaseLabel');
+        if (lbl) lbl.textContent = salaryCfg.mode === 'hourly' ? '기본 단가 (시급, 원)' : '기본 단가 (일당, 원)';
+      }
+      function renderSalaryTab() {
+        if (!canSeeSalary()) return;
+        var box = $('salaryContent');
+        if (!box) return;
+        var list = salaryMonthList(HISTORY, salaryCurMonth());
+        if (!salaryState.month) salaryState.month = salaryCurMonth();
+        if (list.indexOf(salaryState.month) < 0) { list.push(salaryState.month); list.sort(); }
+        var idx = list.indexOf(salaryState.month);
+        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, SELF_NAME);
+        box.innerHTML = salaryViewHtml(salaryCfg, stats, salaryState.month, idx > 0, idx < list.length - 1);
+      }
+      function initSalary() {
+        document.addEventListener('input', function (e) {
+          var t = e.target;
+          if (!t || !t.getAttribute || !canSeeSalary()) return;
+          var field = t.getAttribute('data-sal-field');
+          if (!field) return;
+          salaryCfg[field] = salaryFieldValue(field, t.value);
+          salarySaveCfg(salaryCfg);
+          salaryRefreshResult();
+        });
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          var modeBtn = t.closest('[data-sal-mode]');
+          if (modeBtn) {
+            if (!canSeeSalary()) return;
+            salaryCfg.mode = salaryFieldValue('mode', modeBtn.getAttribute('data-sal-mode'));
+            salarySaveCfg(salaryCfg);
+            salarySyncModeUi();
+            salaryRefreshResult();
+            return;
+          }
+          var monthBtn = t.closest('[data-sal-month]');
+          if (monthBtn) {
+            if (!canSeeSalary() || monthBtn.disabled) return;
+            var delta = Number(monthBtn.getAttribute('data-sal-month')) || 0;
+            salaryState.month = salaryShiftMonth(salaryState.month || salaryCurMonth(), delta, HISTORY);
+            renderSalaryTab();
+          }
+        });
+      }
+      var salaryCfg = salaryLoadCfg();
+
+      /* =========================================================
          관리자 → 기사 메시지 (Vercel 서버 /api/msg · Upstash Redis)
          ========================================================= */
       var MSG_API = 'https://mysim-api.vercel.app/api/msg';
@@ -11679,6 +12133,7 @@
         renderBrandTitle();
         countVisitSilent();
         syncVisitsUi();
+        syncSalaryUi();
         renderDriverMsgBanner();
         initDispatch();
         renderTodayCard();
@@ -11697,6 +12152,7 @@
         initWorkCal();
         initLogPrint();
         initVisits();
+        initSalary();
         renderView();
       }
 
@@ -11707,6 +12163,7 @@
         wcMapsCache = null;
         wcState.month = '';
         wcState.selected = '';
+        salaryState.month = '';
         rState.month = null;
         dmState.q = '';
         dmState.group = 'all';
@@ -11717,6 +12174,7 @@
           gb[i].classList.toggle('is-active', gb[i].getAttribute('data-group') === 'all');
         }
         syncVisitsUi();
+        syncSalaryUi();
         renderRosterTable();
         renderDispatch();
         renderTodayCard();
@@ -11735,6 +12193,7 @@
         if (currentId() === 'ontime' && typeof renderOnTimeTab === 'function') renderOnTimeTab();
         if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (currentId() === 'visits' && typeof renderVisitsTab === 'function') renderVisitsTab();
+        if (currentId() === 'salary' && typeof renderSalaryTab === 'function') renderSalaryTab();
         if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
       }
 
