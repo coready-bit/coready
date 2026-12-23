@@ -2798,6 +2798,66 @@
     .bis-btn.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
     .bis-btn:disabled { opacity: .5; }
 
+    /* ══ BIS 연동 카드 공통 뱃지 (녹색 네온사인 pill) ══ */
+    .bis-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      color: #047857;
+      border: 1px solid #34d399;
+      box-shadow: 0 0 5px rgba(34, 197, 94, .45), 0 0 11px rgba(34, 197, 94, .18), inset 0 0 6px rgba(134, 239, 172, .75);
+      text-shadow: 0 0 6px rgba(34, 197, 94, .35);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      line-height: 1.35;
+      vertical-align: middle;
+    }
+    .bis-live-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 4px #22c55e, 0 0 8px rgba(34, 197, 94, .8);
+      flex: 0 0 auto;
+      animation: bis-live-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes bis-live-pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 4px #22c55e, 0 0 8px rgba(34, 197, 94, .8); }
+      50% { opacity: .55; box-shadow: 0 0 2px #22c55e, 0 0 4px rgba(34, 197, 94, .45); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bis-live-badge::before { animation: none; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .bis-live-badge {
+        background: linear-gradient(180deg, rgba(34, 197, 94, .16) 0%, rgba(34, 197, 94, .08) 100%);
+        color: #86efac;
+        border-color: rgba(74, 222, 128, .85);
+        box-shadow: 0 0 7px rgba(74, 222, 128, .50), 0 0 15px rgba(34, 197, 94, .26), inset 0 0 6px rgba(74, 222, 128, .22);
+        text-shadow: 0 0 7px rgba(74, 222, 128, .65);
+      }
+      .bis-live-badge::before { background: #4ade80; }
+      @keyframes bis-live-pulse {
+        0%, 100% { opacity: 1; box-shadow: 0 0 4px #4ade80, 0 0 9px rgba(74, 222, 128, .85); }
+        50% { opacity: .55; box-shadow: 0 0 2px #4ade80, 0 0 5px rgba(74, 222, 128, .45); }
+      }
+    }
+    .bis-live-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .early-card-title .bis-live-badge { margin-right: 4px; }
+
     /* ══ 홈 앞차·뒷차 BIS 표시 ══ */
     .nb-bis { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); }
     .nb-bis-top { display: flex; align-items: center; gap: 3px 7px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; }
@@ -3741,7 +3801,7 @@
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
       background: linear-gradient(90deg, var(--early), #fb923c);
     }
-    .early-sum-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .early-sum-top { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
     .early-sum-top .sheet-kicker { color: var(--early); white-space: nowrap; }
     .early-badge {
       flex: 0 0 auto; display: inline-flex; align-items: center;
@@ -4705,7 +4765,7 @@
 
       <div class="card live-head" id="liveHead">
         <div class="live-head-top">
-          <span class="sheet-kicker">📍 광주 BIS 실시간 버스 위치</span>
+          <div class="bis-live-title"><span class="sheet-kicker">📍 광주 BIS 실시간 버스 위치</span><span class="bis-live-badge">BIS 연동화</span></div>
           <div class="bis-bar" id="liveBisBar"></div>
         </div>
         <div class="live-section-label">을로운수 운행 노선</div>
@@ -7959,6 +8019,7 @@
             '<span class="live-line-name">' + esc(ln.LINE_NAME) + '</span>' +
             (isEulLineName(ln.LINE_NAME) ? '<span class="live-line-kind">을로운수 운행</span>' : '') +
             '<span class="live-line-kind">' + buses.length + '대 운행 중</span>' +
+            '<span class="bis-live-badge">BIS 연동화</span>' +
           '</div>' +
           (ln.DIR_UP_NAME || ln.DIR_DOWN_NAME ? '<div class="live-line-dir">' + esc(ln.DIR_UP_NAME || '') + ' ↔ ' + esc(ln.DIR_DOWN_NAME || '') + '</div>' : '') +
           (ln.FIRST_RUN_TIME ? '<div class="live-line-meta">첫차 ' + esc(ln.FIRST_RUN_TIME) + ' · 막차 ' + esc(ln.LAST_RUN_TIME) + (ln.RUN_INTERVAL ? ' · 배차 ' + esc(ln.RUN_INTERVAL) + '분' : '') + ' · 전체 ' + stations.length + '정류장</div>' : '') +
@@ -8038,6 +8099,7 @@
           html += '<article class="bus-card' + (isMine ? ' is-self-car' : '') + '">' +
             '<div class="bus-head">' +
               '<span class="bus-carno">' + esc(b.carno || b.car4 + '호') + '<small>' + esc(b.car4) + '호</small></span>' +
+              '<span class="bis-live-badge">BIS 연동화</span>' +
               '<span class="bus-tags">' + tags + '</span>' +
             '</div>' +
             assign +
@@ -8299,7 +8361,7 @@
         var dateText = isTodayNow ? '오늘' : kDateShort(dateIso);
         return '<section class="my-sched" aria-label="' + esc(tripText + ' ' + dayText + ' 시간표') + '">' +
           '<div class="my-sched-head">' +
-            '<span class="my-sched-title">내 편수 전체 시간표</span>' +
+            '<div class="bis-live-title"><span class="my-sched-title">내 편수 전체 시간표</span><span class="bis-live-badge">BIS 연동화</span></div>' +
             '<span class="my-sched-sub">' + esc(tripText + ' · ' + dayText + ' · ' + dateText) + '</span>' +
           '</div>' +
           '<div class="sch-prog' + (live ? ' is-live' : '') + '">' +
@@ -8958,7 +9020,7 @@
         if (!basis || !basis.rows.length) {
           box.hidden = false;
           box.innerHTML = '<div class="nb-head">' +
-            '<h2 class="nb-title">앞차 · 뒷차</h2>' +
+            '<div class="bis-live-title"><h2 class="nb-title">앞차 · 뒷차</h2><span class="bis-live-badge">BIS 연동화</span></div>' +
             '<span class="nb-sub">기준 배차 없음</span>' +
             '</div>' + (hasKey ? '' : bisKeyCardHtml('nbBisKeyInput'));
           return;
@@ -8972,7 +9034,7 @@
 
         box.hidden = false;
         var html = '<div class="nb-head">' +
-          '<h2 class="nb-title">앞차 · 뒷차</h2>' +
+          '<div class="bis-live-title"><h2 class="nb-title">앞차 · 뒷차</h2><span class="bis-live-badge">BIS 연동화</span></div>' +
           '<span class="nb-sub">' + esc(subTxt) + '</span>' +
           '</div>';
 
@@ -10077,7 +10139,7 @@
           timesText = '시간표 ' + esc(it.arr) + ' → BIS 실위치 ' + esc(earlyMinToHm(it.estMin));
           return '<article class="early-card is-early">' +
             '<div class="early-card-l">' +
-              '<div class="early-card-title">' + title + '</div>' +
+              '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
               '<div class="early-card-driver">' + driver + '</div>' +
               '<div class="early-card-route">' + routeLine + '</div>' +
             '</div>' +
@@ -10116,7 +10178,7 @@
         }
         return '<article class="early-card">' +
           '<div class="early-card-l">' +
-            '<div class="early-card-title">' + title + '</div>' +
+            '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
             '<div class="early-card-driver">' + driver + '</div>' +
             '<div class="early-card-route">' + routeLine + '</div>' +
           '</div>' +
@@ -10136,7 +10198,7 @@
         var timesLine = '시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime);
         return '<article class="early-card ' + tone + '">' +
           '<div class="early-card-l">' +
-            '<div class="early-card-title">' + title + '</div>' +
+            '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
             '<div class="early-card-route">' + esc(it.to) + ' 방면 · ' + esc(it.stopName) + '</div>' +
           '</div>' +
           '<div class="early-card-r">' +
@@ -10304,7 +10366,7 @@
 
         html += '<div class="card early-summary">' +
           '<div class="early-sum-top">' +
-            '<span class="sheet-kicker">⏱️ 조착레이더</span>' +
+            '<div class="bis-live-title"><span class="sheet-kicker">⏱️ 조착레이더</span><span class="bis-live-badge">BIS 연동화</span></div>' +
             '<span class="early-badge' + (logCardCount ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : EARLY_SEC + '초 간격 자동 확인')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
@@ -10464,7 +10526,7 @@
         var timesLine = '시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime);
         return '<article class="early-card is-punctual">' +
           '<div class="early-card-l">' +
-            '<div class="early-card-title">' + title + '</div>' +
+            '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
             '<div class="early-card-route">' + esc(it.to) + ' 방면 · ' + esc(it.stopName) + '</div>' +
           '</div>' +
           '<div class="early-card-r">' +
@@ -10570,7 +10632,7 @@
 
         html += '<div class="card early-summary is-ontime-sum">' +
           '<div class="early-sum-top">' +
-            '<span class="sheet-kicker">🏅 시간준수</span>' +
+            '<div class="bis-live-title"><span class="sheet-kicker">🏅 시간준수</span><span class="bis-live-badge">BIS 연동화</span></div>' +
             '<span class="early-badge is-ontime' + (items.length ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : EARLY_SEC + '초 간격 자동 확인')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
