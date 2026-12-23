@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 마이심복 근무달력 휴가 입력 확인 (임시)</title>
+<style>html,body{margin:0;background:#222;overflow:hidden}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  /* 임시 검증 프레임: 360px 화면 확인용 (검수 후 삭제) */
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 900);
+  var hash = q.get('hash') || 'calendar';
+  var v = q.get('v') || '';
+  var driver = q.get('driver') || '이대연';
+  var clearMode = q.get('clear') || '';
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  var applied = false;
+  function load() { f.src = 'index.html?v=' + encodeURIComponent(v) + '&_=' + Date.now() + '#' + hash; }
+  f.addEventListener('load', function () {
+    try {
+      var w = f.contentWindow;
+      if (!applied) {
+        if (clearMode === 'all') { w.localStorage.removeItem('mysim_workcal_v1'); w.localStorage.removeItem('mysim_workcal_v1_' + driver); }
+        else if (clearMode === 'driver') { w.localStorage.removeItem('mysim_workcal_v1_' + driver); }
+        if (w.localStorage.getItem('mysim_driver_name') !== driver) {
+          w.localStorage.setItem('mysim_driver_name', driver);
+          applied = true;
+          load();
+          return;
+        }
+        applied = true;
+      }
+    } catch (e) {}
+    window.ready = true;
+  });
+  load();
+  function doc() { return f.contentDocument; }
+  window.scrollToY = function (y) { f.contentWindow.scrollTo(0, y); };
+  window.clickId = function (id) { var el = doc().getElementById(id); if (el) el.click(); };
+  window.clickSel = function (sel) { var el = doc().querySelector(sel); if (el) el.click(); };
+  window.shiftMonth = function (delta) { for (var i = 0; i < Math.abs(delta); i++) window.clickId(delta > 0 ? 'wcNext' : 'wcPrev'); };
+  window.clickCell = function (iso) { window.clickSel('#wcGrid [data-wc-date="' + iso + '"]'); };
+  window.setDate = function (id, val) {
+    var el = doc().getElementById(id);
+    if (!el) return null;
+    el.value = val;
+    try { el.dispatchEvent(new f.contentWindow.Event('change', { bubbles: true })); } catch (e) {}
+    return el.value;
+  };
+  window.getDate = function (id) { var el = doc().getElementById(id); return el ? el.value : null; };
+  window.clickAdd = function () { window.clickId('wcVacAdd'); };
+  window.clickDel = function (id) { window.clickSel('#wcVacList [data-wc-vac-del="' + id + '"]'); };
+  window.clearDriverStore = function () {
+    try { f.contentWindow.localStorage.removeItem('mysim_workcal_v1_' + driver); f.contentWindow.localStorage.removeItem('mysim_workcal_v1'); } catch (e) {}
+    f.contentWindow.location.reload();
+  };
+  window.storeRaw = function (key) {
+    try { return f.contentWindow.localStorage.getItem(key || 'mysim_workcal_v1'); } catch (e) { return null; }
+  };
+  window.info = function () {
+    var w = f.contentWindow, d = doc();
+    function txt(id) { var el = d.getElementById(id); return el ? el.textContent.replace(/\s+/g, ' ').trim() : null; }
+    function rect(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top + w.scrollY), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom + w.scrollY) }; }
+    var cells = d.querySelectorAll('#wcGrid .wc-cell:not(.is-empty)');
+    var est = [], offs = [], vacs = [], sched = [];
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i], iso = c.getAttribute('data-wc-date');
+      var t = c.textContent.replace(/\s+/g, ' ').trim();
+      if (c.classList.contains('is-estimated')) est.push(iso.slice(8) + ':' + t);
+      if (c.classList.contains('is-off')) offs.push(iso.slice(8) + ':' + t);
+      if (c.classList.contains('is-vacation')) vacs.push(iso.slice(8) + ':' + t + '|' + c.getAttribute('aria-label'));
+      if (c.classList.contains('is-scheduled')) sched.push(iso.slice(8) + ':' + t);
+    }
+    var over = [];
+    var all = d.querySelectorAll('#calendar *');
+    for (var j = 0; j < all.length; j++) {
+      var rr = all[j].getBoundingClientRect();
+      if (rr.width > 0 && (rr.right > 360.6 || rr.left < -0.6)) over.push((all[j].className || all[j].id || all[j].tagName) + ':' + Math.round(rr.left) + '~' + Math.round(rr.right));
+    }
+    var pace = d.querySelector('.wc-pace');
+    var rows = [];
+    var rowEls = d.querySelectorAll('#wcVacList .wc-vac-row');
+    for (var k = 0; k < rowEls.length; k++) rows.push(rowEls[k].textContent.replace(/\s+/g, ' ').trim());
+    var addBtn = d.getElementById('wcVacAdd');
+    var startEl = d.getElementById('wcVacStart'), endEl = d.getElementById('wcVacEnd');
+    var listEl = d.getElementById('wcVacList');
+    var cardEl = d.getElementById('wcVacCard');
+    var detailEl = d.getElementById('wcDetail');
+    return {
+      innerW: w.innerWidth, innerH: w.innerHeight, scrollY: Math.round(w.scrollY),
+      hash: w.location.hash, stored: w.localStorage.getItem('mysim_driver_name'),
+      storeMain: w.localStorage.getItem('mysim_workcal_v1'),
+      storeDriver: w.localStorage.getItem('mysim_workcal_v1_' + driver),
+      docScrollW: d.documentElement.scrollWidth, docScrollH: d.documentElement.scrollHeight,
+      overflowX: d.documentElement.scrollWidth > d.documentElement.clientWidth,
+      calendarOverflow: over.slice(0, 12), calendarOverflowCount: over.length,
+      monthLabel: txt('wcMonthLabel'),
+      summaryText: txt('wcSummary'),
+      monthlyText: txt('wcMonthly'),
+      detailText: txt('wcDetail'),
+      listText: listEl ? listEl.textContent.replace(/\s+/g, ' ').trim() : null,
+      listHtml: listEl ? listEl.innerHTML : null,
+      vacRows: rows,
+      errText: txt('wcVacErr'), errHidden: d.getElementById('wcVacErr') ? d.getElementById('wcVacErr').hidden : null,
+      startVal: startEl ? startEl.value : null, endVal: endEl ? endEl.value : null,
+      addBtnRect: rect(addBtn), cardRect: rect(cardEl), listRect: rect(listEl), detailRect: rect(detailEl),
+      startRect: rect(startEl), endRect: rect(endEl),
+      paceText: pace ? pace.textContent.replace(/\s+/g, ' ').trim() : null,
+      estCells: est, offCells: offs, vacCells: vacs, schedCells: sched,
+      legendText: (function () { var lg = d.querySelector('.wc-legend'); return lg ? lg.textContent.replace(/\s+/g, ' ').trim() : null; })()
+    };
+  };
+})();
+</script>
+</body></html>
