@@ -185,21 +185,25 @@
     .brand-flag {
       grid-column: 2;
       grid-row: 1;
-      align-self: center;
+      align-self: stretch;
       position: relative;
       display: flex;
       align-items: flex-start;
       justify-content: flex-start;
-      height: 36px;
+      min-height: 36px;
+      margin-right: 13px;   /* 깃대를 왼쪽으로 — 오른쪽 버스와 간격 확보 */
       padding-left: 0;
       pointer-events: none;
     }
 
+    /* 깃대 봉은 간판 내용 높이를 꽉 채우고, 아래 여백(10px)까지 뻗어
+       간판 카드의 맨 아래 테두리(바닥)에 닿는다 */
     .flag-pole {
       position: relative;
       flex: 0 0 auto;
+      align-self: stretch;
       width: 2px;
-      height: 36px;
+      margin-bottom: -10px;
       border-radius: 999px;
       background: linear-gradient(180deg, #2d7a47 0%, #1f5a33 100%);
     }
@@ -220,11 +224,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 42px;
+      width: 33px;
       height: 30px;
-      margin-top: 2px;
+      margin-top: 3px;
       margin-left: 0;
-      padding: 0 2px;
+      padding: 0 1px;
       background: #ffffff;
       border: 1px solid rgba(45, 122, 71, .35);
       border-left: 0;
@@ -246,8 +250,8 @@
     }
 
     .flag-logo {
-      width: 36px;
-      height: auto;
+      height: 28px;
+      width: auto;
       display: block;
       transform: skewY(-1deg);
     }
@@ -3133,6 +3137,12 @@
     }
     .wc-badge.is-sched { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
     .wc-badge.is-manual { background: #059669; }
+    .wc-car {
+      font-size: 8px; font-weight: 800; color: var(--sub); line-height: 1.1;
+      letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .wc-cell.is-worked .wc-car { color: var(--accent); opacity: .9; }
+    .wc-cell.is-scheduled .wc-car { color: var(--accent); opacity: .75; }
     .wc-off-tag { font-size: 8.5px; font-weight: 800; color: var(--sub); line-height: 1.3; }
     @media (prefers-color-scheme: dark) {
       .wc-weekday.is-sun, .wc-cell.is-sun .wc-daynum { color: #f87171; }
@@ -3178,6 +3188,100 @@
       margin: 12px 4px 2px; text-align: center;
       font-size: 10.5px; font-weight: 700; color: var(--sub);
       line-height: 1.4; letter-spacing: -0.02em; word-break: keep-all;
+    }
+
+    /* ══ 월간 운행 요약 (차량 표시) ══ */
+    .wc-monthly {
+      padding: 14px 14px 13px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .wc-ms-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 4px 8px; flex-wrap: wrap;
+    }
+    .wc-ms-title {
+      font-size: 15px; font-weight: 800; letter-spacing: -0.02em;
+      color: var(--text); line-height: 1.25;
+    }
+    .wc-ms-who {
+      font-size: 10.5px; font-weight: 800; color: var(--sub);
+      letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .wc-ms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .wc-ms-cell {
+      min-width: 0; padding: 9px 10px 8px; border-radius: 13px;
+      background: var(--row-alt); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .wc-ms-cell.is-key { background: var(--accent-soft); border-color: var(--accent); }
+    .wc-ms-label {
+      font-size: 10.5px; font-weight: 800; color: var(--sub);
+      letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .wc-ms-cell.is-key .wc-ms-label { color: var(--accent); }
+    .wc-ms-val {
+      font-size: 20px; font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .wc-ms-val small { font-size: 11.5px; font-weight: 800; color: var(--sub); margin-left: 1px; }
+    .wc-ms-cell.is-key .wc-ms-val small { color: var(--accent); }
+    .wc-ms-sub {
+      font-size: 9.5px; font-weight: 700; color: var(--sub);
+      line-height: 1.3; letter-spacing: -0.02em; word-break: keep-all;
+    }
+    .wc-ms-sec {
+      border-top: 1px dashed var(--line); padding-top: 9px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .wc-ms-sec-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+    }
+    .wc-ms-sec-title {
+      font-size: 12.5px; font-weight: 800; color: var(--text);
+      letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .wc-ms-sec-meta {
+      font-size: 10px; font-weight: 700; color: var(--sub);
+      letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .wc-ms-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .wc-ms-rank-row {
+      display: flex; align-items: center; gap: 6px; min-width: 0;
+      padding: 6px 8px; border-radius: 10px;
+      background: var(--row-alt); border: 1px solid var(--line);
+      font-size: 12px; font-weight: 700;
+    }
+    .wc-ms-rank-no {
+      flex: 0 0 auto; width: 17px; height: 17px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .wc-ms-rank-main {
+      flex: 0 0 auto; font-size: 13px; font-weight: 800; color: var(--text);
+      letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .wc-ms-rank-sub {
+      flex: 1 1 auto; min-width: 0; font-size: 10.5px; font-weight: 700;
+      color: var(--sub); letter-spacing: -0.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wc-ms-rank-cnt {
+      flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--accent);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .wc-ms-rec-line {
+      margin: 0; font-size: 12px; font-weight: 700; color: var(--sub);
+      line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all;
+    }
+    .wc-ms-rec-line b { color: var(--text); font-weight: 800; }
+    .wc-ms-rec-note { font-size: 10px; font-weight: 700; color: var(--sub); margin-left: 3px; white-space: nowrap; }
+    .wc-ms-empty {
+      margin: 0; font-size: 12px; font-weight: 700; color: var(--sub);
+      line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all;
+    }
+    @media (prefers-color-scheme: dark) {
+      .wc-ms-rank-no { color: #0b1220; }
     }
 
     /* ══ 일지출력 (친절·안전 운행 일지) ══ */
@@ -3928,7 +4032,7 @@
         </span>
         <span class="brand-flag" aria-hidden="true">
           <span class="flag-pole"></span>
-          <span class="flag-cloth"><img class="flag-logo" src="eulrowon-logo.png" alt=""></span>
+          <span class="flag-cloth"><img class="flag-logo" src="eulrowon-mark.png" alt=""></span>
         </span>
         <img class="brand-bus" src="bus-banner.png" alt="94번 마이심복 버스">
       </a>
@@ -4287,6 +4391,8 @@
           <span class="wc-leg"><i class="wc-leg-dot is-off"></i>휴무</span>
         </div>
       </div>
+
+      <div class="card wc-monthly" id="wcMonthly" aria-label="월간 운행 요약"></div>
 
       <div class="card wc-detail" id="wcDetail" aria-live="polite"></div>
       <p class="wc-foot-note">배차표 연동이라 실제와 다를 수 있습니다.</p>
@@ -10214,6 +10320,20 @@
         }
         return out;
       }
+      /* 달력 칸에 작게 붙는 차량 끝번호 4자리 (여러 대면 첫 대+) */
+      function wcCarsFor(iso) {
+        var a = wcAutoInfo(iso), out = [];
+        a.rows.forEach(function (r) {
+          var c = car4Of(r.car) || String(r.car || '');
+          if (c && out.indexOf(c) < 0) out.push(c);
+        });
+        if (!out.length && a.rec && a.rec.car) {
+          var rc = car4Of(a.rec.car);
+          if (rc) out.push(rc);
+        }
+        if (!out.length) return '';
+        return out.length > 1 ? out[0] + '+' : out[0];
+      }
       // 격일제(연속 이틀 근무 불가) 기준: 그 날이 실제 근무로 고정된 날인지
       function wcFixedWork(iso, today) {
         var a = wcAutoInfo(iso);
@@ -10331,6 +10451,178 @@
           '<div class="wc-progress-note"><span>만근 <b>' + WC_FULL_DAYS + '일</b> 중 <b>' + s.worked + '일</b> (' + pct + '%)</span><span>' + esc(schedText) + '</span></div>' +
           '<div class="wc-status ' + statusCls + '">' + esc(status) + '</div>';
       }
+
+      /* =========================================================
+         월간 운행·근무 요약 (차량 표시) — HISTORY 배차표 + RECORDS(이대연만)
+         ========================================================= */
+      /* 차종 요약: BUS_FLEET 모델명에서 제조사 접두어만 떼고 짧게 (미확인은 '') */
+      function wcCarModelShort(car, fleet) {
+        var c4 = car4Of(car);
+        var v = ((fleet && fleet.vehicles) || {})[c4];
+        var model = v && v.model ? String(v.model) : '';
+        if (!model) return '';
+        return model.replace(/^(현대자동차|현대|자일대우버스|자일대우|대우버스|대우|우진산전|기아|KG모빌리티)\s+/i, '').replace(/^NEW\s+/i, '').trim();
+      }
+      /* 월간 집계 순수 함수
+         who: 로그인 기사, ym: 'YYYY-MM', history: HISTORY.dates,
+         records: '이대연'일 때만 RECORDS (다른 기사에게는 넘기지 않는다), fleet: BUS_FLEET */
+      function wcMonthReport(who, ym, history, records, fleet) {
+        var out = {
+          who: who || '', ym: ym || '', hasTable: false,
+          workDays: 0, daemu: 0, fixed: 0,
+          offDays: 0, partialUnknown: 0, noTableDays: 0, unknownDays: 0,
+          vehicles: [], routes: [],
+          vehicleCount: 0, vehicleRuns: 0, routeCount: 0, routeRuns: 0,
+          record: null
+        };
+        if (!who || !ym) return out;
+        var dates = (history && history.dates) || [];
+        var byDate = {}, i, j;
+        for (i = 0; i < dates.length; i++) {
+          var e = dates[i];
+          if (e && e.date && String(e.date).slice(0, 7) === ym) byDate[e.date] = e;
+        }
+        out.hasTable = Object.keys(byDate).length > 0;
+
+        /* 전체 이력에서 이 기사가 대무(#)만 봤는지 — 부분 배차표(대무 발췌)가
+           이 기사를 담고 있는지 판단하는 데만 쓴다 */
+        var daemuEver = false, fixedEver = false;
+        for (i = 0; i < dates.length; i++) {
+          var all = dMapRows((dates[i] && dates[i].rows) || []);
+          for (j = 0; j < all.length; j++) {
+            if (all[j].driver !== who) continue;
+            if (all[j].daemu) daemuEver = true; else fixedEver = true;
+          }
+        }
+        var daemuOnly = daemuEver && !fixedEver;
+
+        var vehMap = {}, routeMap = {};
+        var p = ym.split('-'), y = Number(p[0]), m = Number(p[1]);
+        var lastDay = new Date(y, m, 0).getDate();
+        for (var d = 1; d <= lastDay; d++) {
+          var iso = wcIsoOf(y, m, d);
+          var entry = byDate[iso] || null;
+          if (!entry) { out.noTableDays++; continue; }
+          var rows = dMapRows(entry.rows || []).filter(function (r) { return r.driver === who; });
+          if (!rows.length) {
+            /* 배차표는 있는데 내 배정이 없는 날 — 전사 배차표(또는 대무 전용 기사에게
+               전부를 담는 대무 발췌)일 때만 휴무로 본다. 부분 발췌는 확인 불가 → 미확인 */
+            if (entry.full === true || daemuOnly) out.offDays++;
+            else out.partialUnknown++;
+            continue;
+          }
+          out.workDays++;
+          for (j = 0; j < rows.length; j++) {
+            var r = rows[j];
+            if (r.daemu) out.daemu++; else out.fixed++;
+            var c4 = car4Of(r.car) || String(r.car || '');
+            if (c4) {
+              var v = vehMap[c4] || (vehMap[c4] = { car: c4, model: wcCarModelShort(c4, fleet), count: 0, lastDate: '' });
+              v.count++;
+              if (iso > v.lastDate) v.lastDate = iso;
+            }
+            var rt = String(r.route || '');
+            if (rt) {
+              var ro = routeMap[rt] || (routeMap[rt] = { route: rt, count: 0, trips: [], lastDate: '' });
+              ro.count++;
+              if (iso > ro.lastDate) ro.lastDate = iso;
+              var tn = Number(r.trip);
+              if (!isNaN(tn) && ro.trips.indexOf(tn) < 0) ro.trips.push(tn);
+            }
+          }
+        }
+        function wcRankSort(a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          if (a.lastDate !== b.lastDate) return a.lastDate < b.lastDate ? 1 : -1;
+          var ka = String(a.route != null ? a.route : a.car);
+          var kb = String(b.route != null ? b.route : b.car);
+          return ka < kb ? -1 : (ka > kb ? 1 : 0);
+        }
+        out.vehicles = Object.keys(vehMap).map(function (k) { return vehMap[k]; }).sort(wcRankSort);
+        out.routes = Object.keys(routeMap).map(function (k) { return routeMap[k]; }).sort(wcRankSort);
+        out.routes.forEach(function (ro) { ro.trips.sort(function (a, b) { return a - b; }); });
+        out.vehicleCount = out.vehicles.length;
+        out.vehicleRuns = out.vehicles.reduce(function (s, v) { return s + v.count; }, 0);
+        out.routeCount = out.routes.length;
+        out.routeRuns = out.routes.reduce(function (s, ro) { return s + ro.count; }, 0);
+        out.unknownDays = out.noTableDays + out.partialUnknown;
+
+        /* 운행일지(RECORDS)는 이대연 본인 화면에만 — 다른 기사에게는 절대 노출금지 */
+        if (who === '이대연' && records && records.days && records.days.length) {
+          var rd = records.days.filter(function (day) { return day && String(day.date || '').slice(0, 7) === ym; });
+          if (rd.length) {
+            var km = 0, card = 0, cardDays = 0;
+            rd.forEach(function (day) {
+              km += Number(day.km) || 0;
+              if (day.card != null && day.card !== '') { card += Number(day.card) || 0; cardDays++; }
+            });
+            out.record = { days: rd.length, km: km, card: card, cardDays: cardDays };
+          }
+        }
+        return out;
+      }
+      function wcMonthlyHtml(rep) {
+        if (!rep || !rep.who) return '';
+        var ml = ymLabel(rep.ym);
+        if (!rep.hasTable && !rep.record) {
+          return '<div class="wc-ms-head"><span class="wc-ms-title">📊 ' + esc(ml) + ' 월간 운행 요약</span></div>' +
+            '<p class="wc-ms-empty">' + esc(ml) + '은 배차표가 아직 없습니다.</p>';
+        }
+        var h = '<div class="wc-ms-head"><span class="wc-ms-title">📊 ' + esc(ml) + ' 월간 운행 요약</span>' +
+          '<span class="wc-ms-who">' + esc(rep.who) + ' · 배차표 기준</span></div>';
+        h += '<div class="wc-ms-grid">' +
+          '<div class="wc-ms-cell is-key"><span class="wc-ms-label">근무 일수</span><b class="wc-ms-val">' + rep.workDays + '<small>일</small></b><span class="wc-ms-sub">배차표 기준</span></div>' +
+          '<div class="wc-ms-cell"><span class="wc-ms-label">대무 / 고정</span><b class="wc-ms-val">' + rep.daemu + '<small> / ' + rep.fixed + '</small></b><span class="wc-ms-sub">대무 ' + rep.daemu + '회 · 고정 ' + rep.fixed + '회</span></div>' +
+          '<div class="wc-ms-cell"><span class="wc-ms-label">휴무</span><b class="wc-ms-val">' + rep.offDays + '<small>일</small></b><span class="wc-ms-sub">배차표 있음 · 배정 없음</span></div>' +
+          '<div class="wc-ms-cell"><span class="wc-ms-label">미확인</span><b class="wc-ms-val">' + rep.unknownDays + '<small>일</small></b><span class="wc-ms-sub">배차표 없음 ' + rep.noTableDays + '일' + (rep.partialUnknown ? ' · 부분 배차표 ' + rep.partialUnknown + '일' : '') + '</span></div>' +
+        '</div>';
+        if (!rep.workDays) {
+          h += '<p class="wc-ms-empty">이 달은 배차표에 내 배정이 없습니다.</p>';
+        }
+        if (rep.vehicles.length) {
+          h += '<div class="wc-ms-sec">' +
+            '<div class="wc-ms-sec-head"><span class="wc-ms-sec-title">🚌 탑승 차량 TOP 3</span>' +
+            '<span class="wc-ms-sec-meta">전체 ' + rep.vehicleCount + '대 · ' + rep.vehicleRuns + '회</span></div>' +
+            '<ol class="wc-ms-rank">' + rep.vehicles.slice(0, 3).map(function (v, idx) {
+              return '<li class="wc-ms-rank-row">' +
+                '<span class="wc-ms-rank-no">' + (idx + 1) + '</span>' +
+                '<b class="wc-ms-rank-main">' + esc(v.car) + '호</b>' +
+                '<span class="wc-ms-rank-sub">' + esc(v.model || '차종 미확인') + '</span>' +
+                '<span class="wc-ms-rank-cnt">' + v.count + '회</span>' +
+              '</li>';
+            }).join('') + '</ol></div>';
+        }
+        if (rep.routes.length) {
+          h += '<div class="wc-ms-sec">' +
+            '<div class="wc-ms-sec-head"><span class="wc-ms-sec-title">🛣️ 배정 노선 TOP 3</span>' +
+            '<span class="wc-ms-sec-meta">전체 ' + rep.routeCount + '개 노선 · ' + rep.routeRuns + '회</span></div>' +
+            '<ol class="wc-ms-rank">' + rep.routes.slice(0, 3).map(function (rt, idx) {
+              return '<li class="wc-ms-rank-row">' +
+                '<span class="wc-ms-rank-no">' + (idx + 1) + '</span>' +
+                '<b class="wc-ms-rank-main">' + esc(rt.route) + '번</b>' +
+                '<span class="wc-ms-rank-sub">' + (rt.trips.length ? esc(rt.trips.join('·')) + '편' : '') + '</span>' +
+                '<span class="wc-ms-rank-cnt">' + rt.count + '회</span>' +
+              '</li>';
+            }).join('') + '</ol></div>';
+        }
+        if (rep.record) {
+          var rr = rep.record;
+          var miss = rr.cardDays < rr.days ? '<span class="wc-ms-rec-note">카드 미기록 ' + (rr.days - rr.cardDays) + '일</span>' : '';
+          h += '<div class="wc-ms-sec wc-ms-rec">' +
+            '<div class="wc-ms-sec-head"><span class="wc-ms-sec-title">📒 운행일지 등록</span>' +
+            '<span class="wc-ms-sec-meta">' + esc(rep.who) + '</span></div>' +
+            '<p class="wc-ms-rec-line">운행일지 <b>' + rr.days + '일</b> · 총 <b>' + fmtInt(rr.km) + 'km</b> · 카드 <b>' + fmtInt(rr.card) + '건</b>' + miss + '</p>' +
+          '</div>';
+        }
+        return h;
+      }
+      function renderWorkCalMonthly(who) {
+        var box = $('wcMonthly');
+        if (!box) return;
+        var recs = (who === '이대연') ? RECORDS : null;
+        var rep = wcMonthReport(who, wcState.month, HISTORY, recs, BUS_FLEET);
+        box.innerHTML = wcMonthlyHtml(rep);
+      }
       function wcCellHtml(iso, dayNum, today, selected) {
         var dt = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
         var wd = dt.getDay();
@@ -10354,9 +10646,14 @@
         } else if (kind === 'off') {
           badges = '<span class="wc-off-tag">휴무</span>';
         }
+        var carTag = '';
+        if (kind === 'worked' || kind === 'scheduled') {
+          var car4 = wcCarsFor(iso);
+          if (car4) carTag = '<span class="wc-car">' + esc(car4) + '</span>';
+        }
         var kindKo = kind === 'worked' ? '근무' : kind === 'scheduled' ? '배정 예정' : kind === 'off' ? '휴무' : '기록 없음';
         return '<button type="button" class="' + cls.join(' ') + '" data-wc-date="' + iso + '" aria-label="' + esc(mdLabel(iso) + ' ' + kindKo) + '"' + (iso === selected ? ' aria-pressed="true"' : '') + '>' +
-          '<span class="wc-daynum">' + dayNum + '</span>' + badges + '</button>';
+          '<span class="wc-daynum">' + dayNum + '</span>' + badges + carTag + '</button>';
       }
       function wcMonthGridHtml(ym, today, selected) {
         var p = ym.split('-'), y = Number(p[0]), m = Number(p[1]);
@@ -10435,6 +10732,7 @@
         if (label) label.textContent = ymLabel(wcState.month);
         var s = wcMonthSummary(wcState.month, today);
         renderWorkCalSummary(s, today);
+        renderWorkCalMonthly(activeDriver());
         var grid = $('wcGrid');
         if (grid) grid.innerHTML = wcMonthGridHtml(wcState.month, today, wcState.selected);
         var detail = $('wcDetail');
