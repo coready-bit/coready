@@ -33,6 +33,15 @@
       --table-head: #eef3fb;
       --accent: #2563eb;
       --accent-soft: #dbeafe;
+      --fuel-ev: #1d4ed8;
+      --fuel-cng: #111827;
+      --fuel-diesel: #15803d;
+      --fuel-ev-line: rgba(29, 78, 216, .30);
+      --fuel-ev-soft: rgba(29, 78, 216, .07);
+      --fuel-cng-line: rgba(17, 24, 39, .25);
+      --fuel-cng-soft: rgba(17, 24, 39, .05);
+      --fuel-diesel-line: rgba(21, 128, 61, .30);
+      --fuel-diesel-soft: rgba(21, 128, 61, .07);
       --daemu: #7c3aed;
       --daemu-soft: #ede9fe;
       --warn: #b45309;
@@ -54,6 +63,15 @@
         --table-head: #19253c;
         --accent: #60a5fa;
         --accent-soft: rgba(96, 165, 250, .18);
+        --fuel-ev: #60a5fa;
+        --fuel-cng: #f1f5f9;
+        --fuel-diesel: #4ade80;
+        --fuel-ev-line: rgba(96, 165, 250, .40);
+        --fuel-ev-soft: rgba(96, 165, 250, .14);
+        --fuel-cng-line: rgba(241, 245, 249, .30);
+        --fuel-cng-soft: rgba(241, 245, 249, .08);
+        --fuel-diesel-line: rgba(74, 222, 128, .40);
+        --fuel-diesel-soft: rgba(74, 222, 128, .14);
         --daemu: #c4b5fd;
         --daemu-soft: rgba(167, 139, 250, .20);
         --warn: #fbbf24;
@@ -2535,6 +2553,17 @@
       font-size: 10.5px; font-weight: 800; color: var(--accent); vertical-align: 1px; white-space: nowrap;
     }
     .today-card.is-off .veh-tag { color: var(--sub); }
+    /* 차량정보 연료별 폰트 색상: 전기=파랑 · CNG(가스)=검정 · 디젤(경유)=녹색 · 미확인=기본 */
+    .veh-info.veh-fuel-ev { color: var(--fuel-ev); }
+    .veh-info.veh-fuel-ev b { color: var(--fuel-ev); }
+    .veh-info.veh-fuel-cng { color: var(--fuel-cng); }
+    .veh-info.veh-fuel-cng b { color: var(--fuel-cng); }
+    .veh-info.veh-fuel-diesel { color: var(--fuel-diesel); }
+    .veh-info.veh-fuel-diesel b { color: var(--fuel-diesel); }
+    .veh-info.veh-fuel-ev .veh-fuel-tag { color: var(--fuel-ev); border-color: var(--fuel-ev-line); background: var(--fuel-ev-soft); }
+    .veh-info.veh-fuel-cng .veh-fuel-tag { color: var(--fuel-cng); border-color: var(--fuel-cng-line); background: var(--fuel-cng-soft); }
+    .veh-info.veh-fuel-diesel .veh-fuel-tag { color: var(--fuel-diesel); border-color: var(--fuel-diesel-line); background: var(--fuel-diesel-soft); }
+    .veh-info .veh-age-tag { color: var(--sub); border-color: var(--line); background: var(--card); }
     .next-ref { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
     .next-empty { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
     .next-box { display: block; text-decoration: none; color: inherit; }
@@ -7410,14 +7439,24 @@
         }
         return { car4: c4, hasYear: false, fuel: fuel };
       }
+      function vehicleFuelClass(fuel) {
+        var f = String(fuel || '').toUpperCase();
+        if (!f) return '';
+        if (f.indexOf('전기') >= 0 || f.indexOf('EV') >= 0) return 'veh-fuel-ev';
+        if (f.indexOf('CNG') >= 0 || f.indexOf('가스') >= 0 || f.indexOf('LNG') >= 0) return 'veh-fuel-cng';
+        if (f.indexOf('디젤') >= 0 || f.indexOf('경유') >= 0) return 'veh-fuel-diesel';
+        return '';
+      }
       function vehicleHtml(car) {
         var vi = vehicleInfo(car);
+        var fc = vehicleFuelClass(vi.fuel);
+        var cls = 'veh-info' + (fc ? ' ' + fc : '');
         if (vi.hasYear) {
-          return '<b>' + esc(vi.model) + '</b> · ' + esc(vi.year) + '년식' +
-            '<span class="veh-tag">' + esc(vi.age) + '년차</span>' +
-            (vi.fuel ? '<span class="veh-tag">' + esc(vi.fuel) + '</span>' : '');
+          return '<span class="' + cls + '"><b>' + esc(vi.model) + '</b> · ' + esc(vi.year) + '년식' +
+            '<span class="veh-tag veh-age-tag">' + esc(vi.age) + '년차</span>' +
+            (vi.fuel ? '<span class="veh-tag veh-fuel-tag">' + esc(vi.fuel) + '</span>' : '') + '</span>';
         }
-        if (vi.fuel) return '<b>' + esc(vi.fuel) + '</b> · 연식 미확인';
+        if (vi.fuel) return '<span class="' + cls + '"><b>' + esc(vi.fuel) + '</b> · 연식 미확인</span>';
         return '연식 미확인';
       }
       function vehicleShort(car) {
