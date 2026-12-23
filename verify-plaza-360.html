@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 만남의 광장 확인 (임시)</title>
+<style>html,body{margin:0;background:#222;overflow:hidden}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  /* 임시 검증 프레임: 360px 만남의 광장 카드 확인용 (검수 후 삭제) */
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 900);
+  var hash = q.get('hash') || 'home';
+  var v = q.get('v') || '';
+  var driver = q.get('driver') || '이대연';
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  try {
+    if (driver && driver !== 'keep') {
+      localStorage.setItem('mysim_driver_name', driver);
+      /* 접속수 카운트 POST 방지: 이미 이 세션에서 보낸 것으로 표시 */
+      sessionStorage.setItem('mysim_visit_sent:' + driver, '1');
+    }
+  } catch (e) {}
+  f.addEventListener('load', function () { window.ready = true; });
+  f.src = 'index.html?v=' + encodeURIComponent(v) + '&_=' + Date.now() + '#' + hash;
+  window.rect = function (el) {
+    var r = el.getBoundingClientRect();
+    return { x: Math.round(r.left * 10) / 10, y: Math.round(r.top * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, r: Math.round(r.right * 10) / 10, b: Math.round(r.bottom * 10) / 10 };
+  };
+  window.scrollBottom = function () {
+    var w = f.contentWindow, d = w.document;
+    w.scrollTo(0, d.documentElement.scrollHeight);
+    return { sy: w.scrollY, sh: d.documentElement.scrollHeight, ih: w.innerHeight };
+  };
+  window.scrollToPlaza = function (offset) {
+    var w = f.contentWindow, d = w.document;
+    var el = d.getElementById('plazaCard');
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    w.scrollBy(0, r.top - (offset == null ? 10 : offset));
+    return { sy: w.scrollY };
+  };
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    var card = d.getElementById('plazaCard');
+    var btn = d.getElementById('driverChangeBtn');
+    var sched = d.getElementById('schedCard');
+    var cr = card ? rect(card) : null;
+    var br = btn ? rect(btn) : null;
+    var sr = sched ? rect(sched) : null;
+    var title = d.querySelector('.plaza-title');
+    var total = d.querySelector('.plaza-total');
+    var meta = d.querySelector('.plaza-meta');
+    var groups = d.querySelectorAll('.plaza-group');
+    var firstGroup = groups[0];
+    var more = d.querySelector('[data-plaza-more]');
+    var overflows = [];
+    var all = card ? card.querySelectorAll('*') : [];
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (r.width > 0 && (r.right > w.innerWidth + 0.5 || r.left < -0.5)) overflows.push((all[i].className || all[i].tagName) + ':right=' + Math.round(r.right));
+      var cs = w.getComputedStyle(all[i]);
+      if (cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && all[i].scrollWidth > all[i].clientWidth + 1) overflows.push('scroll:' + (all[i].className || all[i].tagName) + ':' + all[i].scrollWidth + '>' + all[i].clientWidth);
+    }
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, hash: w.location.hash,
+      stored: w.localStorage.getItem('mysim_driver_name'),
+      hasDriverClass: d.documentElement.className,
+      docScrollW: d.documentElement.scrollWidth, docScrollH: d.documentElement.scrollHeight,
+      overflowX: d.documentElement.scrollWidth > w.innerWidth,
+      scrollY: w.scrollY,
+      schedRect: sr, cardRect: cr, btnRect: br,
+      gapSchedCard: (sr && cr) ? Math.round((cr.y - sr.b) * 10) / 10 : null,
+      gapCardBtn: (cr && br) ? Math.round((br.y - cr.b) * 10) / 10 : null,
+      title: title ? title.textContent.trim() : null,
+      meta: meta ? meta.textContent.trim() : null,
+      total: total ? total.textContent.trim() : null,
+      groupCount: groups.length,
+      groupCounts: Array.prototype.map.call(groups, function (g) { return g.querySelectorAll('.plaza-ov').length; }),
+      visibleFirstGroup: firstGroup ? Array.prototype.filter.call(firstGroup.querySelectorAll('.plaza-ov'), function (x) { return !x.hidden; }).length : 0,
+      moreText: more ? more.textContent.trim() : null,
+      moreCount: d.querySelectorAll('[data-plaza-more]').length,
+      extraHidden: d.querySelectorAll('.plaza-ov.is-extra[hidden]').length,
+      firstGroupText: firstGroup ? firstGroup.innerText.replace(/\s+/g, ' ').trim().slice(0, 260) : null,
+      cardOverflows: overflows.slice(0, 10),
+      cardText: card ? card.innerText.replace(/\s+/g, ' ').trim().slice(0, 420) : null,
+      btnText: btn ? btn.textContent.trim() : null,
+      visitBadge: (function(){ var b = d.getElementById('brandVisits'); return b ? b.textContent.trim() : null; })()
+    };
+  };
+})();
+</script>
+</body></html>
