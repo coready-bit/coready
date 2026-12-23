@@ -4049,6 +4049,14 @@
     .sal-input::placeholder { color: var(--sub); font-weight: 600; opacity: .75; font-size: 14px; }
     .sal-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .sal-hint { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.4; }
+    .sal-mode-seg .seg-btn { font-size: 12.5px; padding: 9px 4px; letter-spacing: -0.02em; }
+    .sal-past {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px;
+      margin: -2px 4px 12px; font-size: 11px; font-weight: 700; color: var(--sub);
+      line-height: 1.45; font-variant-numeric: tabular-nums;
+    }
+    .sal-past-head { font-weight: 800; }
+    .sal-past-item b { color: var(--text); font-weight: 800; }
 
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
@@ -4185,7 +4193,7 @@
         <a class="menu-card menu-card-full" data-accent="gold" id="salaryMenuCard" href="#salary" aria-label="예상 급여 계산기 열기" hidden>
           <span class="menu-icon" aria-hidden="true">💰</span>
           <span class="menu-label">예상 급여</span>
-          <span class="menu-sub">예상 월급·수당 계산 · 이대연 전용</span>
+          <span class="menu-sub">을로운수 공식 예상 월급·수당 · 이대연 전용</span>
         </a>
       </nav>
 
@@ -4654,7 +4662,7 @@
           <span class="guide-ico" aria-hidden="true">💰</span>
           <div class="guide-body">
             <h3 class="guide-name">예상 급여 <small>이대연 전용</small></h3>
-            <p class="guide-desc">배차·운행일지 연동 <span class="gw">예상 월급·수당</span> 계산기, 단가·공제율 직접 입력 저장</p>
+            <p class="guide-desc">을로운수 9월 급여명세서 공식 <span class="gw">예상 월급·수당</span> 계산 · 시급·일당 직접 계산</p>
           </div>
         </article>
         <article class="guide-card">
@@ -11492,17 +11500,35 @@
 
       /* =========================================================
          예상 급여·수당 계산기 (#salary · 이대연 전용)
-         - 배차표(HISTORY) 근무일수 + 운행일지(RECORDS) 승무시간 자동 연동
-         - 단가는 사용자가 직접 입력·저장(localStorage mysim_salary_cfg_v1)
-         - 모르는 시급·일당은 지어내지 않는다: 기본 0원 → 안내만 표시
+         - 기본 모드: 을로운수 공식 (2026년 9월 급여명세서 계산방법 기준)
+         - 보조 모드: 시급 직접 / 일당 직접 (수동 계산)
+         - 배차표(HISTORY) 근무일수 + 운행일지(RECORDS) 자동 연동
+         - 설정은 localStorage mysim_salary_cfg_v2 에 저장
          ========================================================= */
-      var SALARY_STORE_KEY = 'mysim_salary_cfg_v1';
+      var SALARY_STORE_KEY = 'mysim_salary_cfg_v2';
+      /* 을로운수 공식 기본값 (2026년 9월 급여명세서 기준) */
+      var SALARY_EUL_DEFAULT = {
+        rate: 10320,        /* 기준시급 */
+        weeklyDays: 4,      /* 주휴일수 (월 평균) */
+        paidDays: 1,        /* 유급일수 (9월 명세서 기준) */
+        bonus: 95000,       /* 무사고포상금 */
+        deductPct: 12.6     /* 9월 명세서 실효 공제율 506,880 / 4,026,920 */
+      };
+      /* 과거 실제 실수령액 (참고용 한 줄) */
+      var SALARY_PAST_NET = [['9월', 3520040], ['10월', 3440530], ['11월', 3065890]];
       var salaryState = { month: '' };
 
       function canSeeSalary() { return SELF_NAME === '이대연'; }
 
       function salaryDefaults() {
-        return { mode: 'hourly', base: 0, dayHours: 8, overtimeRate: 1.5, extra: 0, deductPct: 0, workDays: null };
+        return {
+          mode: 'eulrowon',
+          base: SALARY_EUL_DEFAULT.rate, dayHours: 8, overtimeRate: 1.5, extra: 0,
+          deductPct: SALARY_EUL_DEFAULT.deductPct, workDays: null,
+          generalDays: null, holidayDays: 0,
+          weeklyDays: SALARY_EUL_DEFAULT.weeklyDays, paidDays: SALARY_EUL_DEFAULT.paidDays,
+          bonus: SALARY_EUL_DEFAULT.bonus
+        };
       }
       function salaryNum(v, fallback) {
         if (v === null || v === undefined || v === '') return fallback;
@@ -11510,21 +11536,28 @@
         if (!isFinite(n) || n < 0) return fallback;
         return n;
       }
+      function salaryIntOrNull(v) {
+        if (v === null || v === undefined || v === '') return null;
+        var n = Number(v);
+        return (isFinite(n) && n >= 0) ? Math.floor(n) : null;
+      }
       function salarySanitizeCfg(raw) {
         var d = salaryDefaults();
         var o = (raw && typeof raw === 'object') ? raw : {};
         var out = salaryDefaults();
-        out.mode = o.mode === 'daily' ? 'daily' : (o.mode === 'hourly' ? 'hourly' : d.mode);
+        out.mode = (o.mode === 'eulrowon' || o.mode === 'hourly' || o.mode === 'daily') ? o.mode : d.mode;
         out.base = salaryNum(o.base, d.base);
         out.dayHours = salaryNum(o.dayHours, d.dayHours);
         out.overtimeRate = salaryNum(o.overtimeRate, d.overtimeRate);
         out.extra = salaryNum(o.extra, d.extra);
         out.deductPct = Math.min(100, salaryNum(o.deductPct, d.deductPct));
-        if (o.workDays === null || o.workDays === undefined || o.workDays === '') out.workDays = null;
-        else {
-          var wd = Number(o.workDays);
-          out.workDays = (isFinite(wd) && wd >= 0) ? Math.floor(wd) : null;
-        }
+        out.workDays = salaryIntOrNull(o.workDays);
+        out.generalDays = salaryIntOrNull(o.generalDays);
+        var hol = salaryIntOrNull(o.holidayDays);
+        out.holidayDays = hol === null ? d.holidayDays : hol;
+        out.weeklyDays = salaryNum(o.weeklyDays, d.weeklyDays);
+        out.paidDays = salaryNum(o.paidDays, d.paidDays);
+        out.bonus = salaryNum(o.bonus, d.bonus);
         return out;
       }
       function salaryLoadCfg() {
@@ -11538,14 +11571,21 @@
       /* 입력값 → 설정값 (빈칸 처리 포함) */
       function salaryFieldValue(field, raw) {
         var s = String(raw == null ? '' : raw).trim().replace(/,/g, '');
-        if (field === 'mode') return raw === 'daily' ? 'daily' : 'hourly';
-        if (field === 'workDays') {
+        if (field === 'mode') return (raw === 'daily' || raw === 'hourly' || raw === 'eulrowon') ? raw : 'eulrowon';
+        if (field === 'workDays' || field === 'generalDays') {
           if (s === '') return null;
           var wd = Number(s);
           return (isFinite(wd) && wd >= 0) ? Math.floor(wd) : null;
         }
+        if (field === 'holidayDays') {
+          if (s === '') return 0;
+          var hd = Number(s);
+          return (isFinite(hd) && hd >= 0) ? Math.floor(hd) : 0;
+        }
         if (field === 'dayHours' && s === '') return 8;
         if (field === 'overtimeRate' && s === '') return 1.5;
+        if (field === 'weeklyDays' && s === '') return SALARY_EUL_DEFAULT.weeklyDays;
+        if (field === 'paidDays' && s === '') return SALARY_EUL_DEFAULT.paidDays;
         var n = s === '' ? 0 : Number(s);
         if (!isFinite(n) || n < 0) n = 0;
         if (field === 'deductPct' && n > 100) n = 100;
@@ -11614,10 +11654,56 @@
         }
         return (stats && stats.workDays) || 0;
       }
-      /* 순수 계산: 시급=기본급(시급×시간×일)+연장(실제 평균 승무시간−기본시간 × 배율 × 일), 일당=일당×일 */
+      /* 을로운수 공식: 일반 근무일수(비면 자동 근무일수 − 휴일근로일수) */
+      function salaryResolveGeneralDays(cfg, stats) {
+        var auto = ((stats && stats.workDays) || 0);
+        var hol = (cfg && cfg.holidayDays) || 0;
+        if (cfg && cfg.generalDays !== null && cfg.generalDays !== undefined) return cfg.generalDays;
+        return Math.max(0, auto - hol);
+      }
+      /* 을로운수 공식 (2026년 9월 급여명세서 계산방법):
+         일반 1일 = 기본 8h + 연장 8.5h×1.5 + 야간 2.5h×0.5 = 22 × 기준시급
+         휴일 1일 = 초과 (16.5×1.5 + 2.5×0.5) = 26 × 기준시급 + 통상유급 12.5h = 38.5 × 기준시급
+         주휴수당 = 주휴일수 × 8 × 기준시급, 유급수당 = 유급일수 × 8 × 기준시급, 무사고포상금 고정 */
+      function salaryEulCalc(c, st) {
+        var gen = salaryResolveGeneralDays(c, st);
+        var hol = c.holidayDays || 0;
+        var rate = c.base;
+        var autoWorkDays = (st && st.workDays) || 0;
+        var valid = rate > 0 && (gen + hol) > 0;
+        var basePay = Math.round(8 * rate) * gen;
+        var overtimePay = Math.round(8.5 * rate * 1.5) * gen;
+        var nightPay = Math.round(2.5 * rate * 0.5) * gen;
+        var holidayExtraPay = Math.round(26 * rate) * hol;
+        var holidayPaidPay = Math.round(12.5 * rate) * hol;
+        var weeklyPay = Math.round(8 * rate * c.weeklyDays);
+        var paidPay = Math.round(8 * rate * c.paidDays);
+        var bonusPay = Math.round(c.bonus);
+        var extraPay = Math.round(c.extra);
+        var gross = valid ? (basePay + overtimePay + nightPay + holidayExtraPay + holidayPaidPay + weeklyPay + paidPay + bonusPay + extraPay) : 0;
+        var deduction = (valid && c.deductPct > 0) ? Math.round(gross * c.deductPct / 100) : 0;
+        var net = gross - deduction;
+        return {
+          mode: 'eulrowon', valid: valid, base: rate, dayHours: 8, overtimeRate: 1.5,
+          extraPay: extraPay, deductPct: c.deductPct,
+          workDays: gen + hol, generalDays: gen, holidayDays: hol,
+          autoWorkDays: autoWorkDays, autoGeneralDays: Math.max(0, autoWorkDays - hol),
+          customGeneralDays: c.generalDays !== null, customWorkDays: c.generalDays !== null,
+          weeklyDays: c.weeklyDays, paidDays: c.paidDays, bonusPay: bonusPay,
+          basePay: basePay, overtimePay: overtimePay, nightPay: nightPay,
+          holidayExtraPay: holidayExtraPay, holidayPaidPay: holidayPaidPay,
+          weeklyPay: weeklyPay, paidPay: paidPay,
+          overtimeAvailable: false, overtimeMinPerDay: 0, overtimeHoursPerDay: 0, overtimeNote: '',
+          gross: gross, deduction: deduction, net: net,
+          recordDays: (st && st.recordDays) || 0, dispatchDays: (st && st.dispatchDays) || 0,
+          driveAvgMin: (st && st.driveAvgMin != null) ? st.driveAvgMin : null
+        };
+      }
+      /* 순수 계산: 을로운수 공식 / 시급 직접(기본급+연장) / 일당 직접 */
       function salaryCalc(cfg, stats) {
         var c = salarySanitizeCfg(cfg);
         var st = stats || {};
+        if (c.mode === 'eulrowon') return salaryEulCalc(c, st);
         var workDays = salaryResolveWorkDays(c, st);
         var valid = c.base > 0 && workDays > 0;
         var basePay = 0, overtimeMinPerDay = 0, overtimeHoursPerDay = 0, overtimePay = 0;
@@ -11654,8 +11740,8 @@
       }
       function salaryInputVal(field, cfg) {
         var c = salarySanitizeCfg(cfg);
-        if (field === 'workDays') return c.workDays === null ? '' : String(c.workDays);
-        if (field === 'base' || field === 'extra' || field === 'deductPct') return c[field] > 0 ? String(c[field]) : '';
+        if (field === 'workDays' || field === 'generalDays') return c[field] === null ? '' : String(c[field]);
+        if (field === 'base' || field === 'extra' || field === 'deductPct' || field === 'bonus') return c[field] > 0 ? String(c[field]) : '';
         return String(c[field]);
       }
       function salRowHtml(name, sub, val, cls) {
@@ -11677,9 +11763,47 @@
         }
         return '<div class="sal-auto-line">' + s + '</div>';
       }
+      function salaryEulResultHtml(c) {
+        var tag = '을로운수 공식 · ' + (c.generalDays || 0) + '일' + ((c.holidayDays || 0) > 0 ? ' + 휴일 ' + c.holidayDays + '일' : '');
+        var note = '<p class="sal-note">을로운수 2026년 9월 급여명세서 공식 기준 · 공제는 9월 명세서 공제율 ' + c.deductPct + '% 기준 단순 추정입니다. 실제 급여명세서와 다를 수 있어요.</p>';
+        var h = '<div class="card sal-result-card">' +
+          '<div class="sal-res-top"><span class="sheet-kicker">💰 예상 세전 합계</span>' +
+            '<span class="sal-mode-tag">' + esc(tag) + '</span></div>';
+        if (!c.valid) {
+          h += '<div class="sal-gross is-empty">—</div>';
+          var guide = (c.base > 0)
+            ? '예상 근무일수가 0일이라 계산할 수 없습니다. 일반 근무일수를 입력해 보세요.'
+            : '기준시급을 입력하면 예상 급여가 계산됩니다.';
+          return h + '<div class="sal-guide">' + guide + '</div>' + note + '</div>';
+        }
+        var rate = fmtInt(c.base) + '원';
+        h += '<div class="sal-gross">' + fmtInt(c.gross) + '<small>원</small></div>';
+        h += '<div class="sal-break">';
+        h += salRowHtml('기본급', '8시간 × ' + rate + ' × ' + c.generalDays + '일', c.basePay, '');
+        if (c.generalDays > 0) {
+          h += salRowHtml('연장근로수당', '8.5시간 × ' + rate + ' × 1.5 × ' + c.generalDays + '일', c.overtimePay, '');
+          h += salRowHtml('야간근로수당', '2.5시간 × ' + rate + ' × 0.5 × ' + c.generalDays + '일', c.nightPay, '');
+        }
+        if (c.holidayDays > 0) {
+          h += salRowHtml('초과수당', '(16.5×1.5 + 2.5×0.5) × ' + rate + ' × ' + c.holidayDays + '일', c.holidayExtraPay, '');
+          h += salRowHtml('통상유급', '12.5시간 × ' + rate + ' × ' + c.holidayDays + '일', c.holidayPaidPay, '');
+        }
+        h += salRowHtml('주휴수당', '8시간 × ' + rate + ' × ' + c.weeklyDays + '일', c.weeklyPay, '');
+        h += salRowHtml('유급수당', '8시간 × ' + rate + ' × ' + c.paidDays + '일 · 9월 명세서 기준', c.paidPay, '');
+        h += salRowHtml('무사고포상금', '고정 지급', c.bonusPay, '');
+        if (c.extraPay > 0) h += salRowHtml('기타 수당', '직접 입력', c.extraPay, '');
+        h += '</div>';
+        if (c.deductPct > 0) {
+          h += '<div class="sal-break">' + salRowHtml('공제 추정', '세전 × ' + c.deductPct + '% (4대보험·세금)', c.deduction, 'is-minus') + '</div>';
+          h += '<div class="sal-net"><div class="sal-net-label">예상 실수령액</div>' +
+            '<div class="sal-net-val">' + fmtInt(c.net) + '<small>원</small></div></div>';
+        }
+        return h + note + '</div>';
+      }
       function salaryResultHtml(calc) {
         var c = calc || {};
-        var modeLabel = c.mode === 'daily' ? '일당 기준' : '시급 기준';
+        if (c.mode === 'eulrowon') return salaryEulResultHtml(c);
+        var modeLabel = c.mode === 'daily' ? '일당 직접' : '시급 직접';
         var daysLabel = (c.workDays || 0) + '일 · ' + (c.customWorkDays ? '직접 입력' : '자동');
         var h = '<div class="card sal-result-card">' +
           '<div class="sal-res-top"><span class="sheet-kicker">💰 예상 세전 합계</span>' +
@@ -11715,22 +11839,43 @@
         h += '<p class="sal-note">단가·공제율 기반 단순 추정치입니다. 실제 급여명세서와 다를 수 있어요.</p></div>';
         return h;
       }
-      function salaryFormHtml(cfg, stats, ym, hasPrev, hasNext) {
-        var c = salarySanitizeCfg(cfg);
-        var st = stats || {};
-        var autoDays = st.workDays || 0;
-        var h = '<div class="card sal-form-card">' +
-          '<div class="sal-form-head"><span class="sheet-kicker">✏️ 단가 입력</span><span class="sal-saved">입력 즉시 자동 저장</span></div>' +
-          '<div class="sal-month-row">' +
-            '<button type="button" class="sal-month-btn" data-sal-month="-1" aria-label="이전 달"' + (hasPrev ? '' : ' disabled') + '>‹</button>' +
-            '<b class="sal-month-label">' + esc(ymLabel(ym)) + '</b>' +
-            '<button type="button" class="sal-month-btn" data-sal-month="1" aria-label="다음 달"' + (hasNext ? '' : ' disabled') + '>›</button>' +
+      function salaryEulFormHtml(c, st) {
+        var autoDays = (st && st.workDays) || 0;
+        var autoGen = Math.max(0, autoDays - (c.holidayDays || 0));
+        return '<div class="sal-eul-only">' +
+          '<div class="sal-grid2">' +
+            '<label class="sal-field" for="salBase"><span class="sal-label" id="salBaseLabel">기준시급 (원)</span>' +
+              '<input class="sal-input" id="salBase" type="number" inputmode="numeric" min="0" step="10" data-sal-field="base" placeholder="10320" value="' + esc(salaryInputVal('base', c)) + '"></label>' +
+            '<label class="sal-field" for="salDeduct"><span class="sal-label">공제율 (%)</span>' +
+              '<input class="sal-input" id="salDeduct" type="number" inputmode="decimal" min="0" max="100" step="0.1" data-sal-field="deductPct" placeholder="12.6" value="' + esc(salaryInputVal('deductPct', c)) + '"></label>' +
           '</div>' +
-          salaryAutoLineHtml(st) +
-          '<div class="seg sal-mode-seg" role="group" aria-label="계산 방식">' +
-            '<button type="button" class="seg-btn' + (c.mode === 'hourly' ? ' is-active' : '') + '" data-sal-mode="hourly" aria-pressed="' + (c.mode === 'hourly' ? 'true' : 'false') + '">시급 기준</button>' +
-            '<button type="button" class="seg-btn' + (c.mode === 'daily' ? ' is-active' : '') + '" data-sal-mode="daily" aria-pressed="' + (c.mode === 'daily' ? 'true' : 'false') + '">일당 기준</button>' +
+          '<div class="sal-grid2">' +
+            '<label class="sal-field" for="salGeneralDays"><span class="sal-label">일반 근무일수 (일)</span>' +
+              '<input class="sal-input" id="salGeneralDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="generalDays" placeholder="자동 ' + autoGen + '일" value="' + esc(salaryInputVal('generalDays', c)) + '">' +
+              '<span class="sal-hint" id="salGeneralHint">비워두면 자동 ' + autoDays + '일 − 휴일 ' + (c.holidayDays || 0) + '일 = ' + autoGen + '일</span></label>' +
+            '<label class="sal-field" for="salHolidayDays"><span class="sal-label">휴일근로일수 (일)</span>' +
+              '<input class="sal-input" id="salHolidayDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="holidayDays" placeholder="0" value="' + esc(salaryInputVal('holidayDays', c)) + '">' +
+              '<span class="sal-hint">9월 명세서 예시 2일</span></label>' +
           '</div>' +
+          '<div class="sal-grid2">' +
+            '<label class="sal-field" for="salWeeklyDays"><span class="sal-label">주휴일수 (일)</span>' +
+              '<input class="sal-input" id="salWeeklyDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="weeklyDays" placeholder="4" value="' + esc(salaryInputVal('weeklyDays', c)) + '">' +
+              '<span class="sal-hint">월 평균 4일 기준</span></label>' +
+            '<label class="sal-field" for="salPaidDays"><span class="sal-label">유급일수 (일)</span>' +
+              '<input class="sal-input" id="salPaidDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="paidDays" placeholder="1" value="' + esc(salaryInputVal('paidDays', c)) + '">' +
+              '<span class="sal-hint">9월 명세서 기준 1일</span></label>' +
+          '</div>' +
+          '<div class="sal-grid2">' +
+            '<label class="sal-field" for="salBonus"><span class="sal-label">무사고포상금 (원)</span>' +
+              '<input class="sal-input" id="salBonus" type="number" inputmode="numeric" min="0" step="1000" data-sal-field="bonus" placeholder="95000" value="' + esc(salaryInputVal('bonus', c)) + '"></label>' +
+            '<label class="sal-field" for="salExtra"><span class="sal-label">기타 수당 (원)</span>' +
+              '<input class="sal-input" id="salExtra" type="number" inputmode="numeric" min="0" step="1000" data-sal-field="extra" placeholder="0" value="' + esc(salaryInputVal('extra', c)) + '"></label>' +
+          '</div>' +
+        '</div>';
+      }
+      function salaryDirectFormHtml(c, st) {
+        var autoDays = (st && st.workDays) || 0;
+        return '<div class="sal-direct-only">' +
           '<label class="sal-field" for="salBase"><span class="sal-label" id="salBaseLabel">' + (c.mode === 'hourly' ? '기본 단가 (시급, 원)' : '기본 단가 (일당, 원)') + '</span>' +
             '<input class="sal-input" id="salBase" type="number" inputmode="numeric" min="0" step="100" data-sal-field="base" placeholder="단가 입력" value="' + esc(salaryInputVal('base', c)) + '"></label>' +
           '<div class="sal-grid2 sal-hourly-only"' + (c.mode === 'daily' ? ' hidden' : '') + '>' +
@@ -11743,18 +11888,47 @@
             '<label class="sal-field" for="salExtra"><span class="sal-label">고정/추가 수당 합계 (원)</span>' +
               '<input class="sal-input" id="salExtra" type="number" inputmode="numeric" min="0" step="1000" data-sal-field="extra" placeholder="0" value="' + esc(salaryInputVal('extra', c)) + '"></label>' +
             '<label class="sal-field" for="salDeduct"><span class="sal-label">공제율 (%)</span>' +
-              '<input class="sal-input" id="salDeduct" type="number" inputmode="decimal" min="0" max="100" step="0.1" data-sal-field="deductPct" placeholder="0" value="' + esc(salaryInputVal('deductPct', c)) + '"></label>' +
+              '<input class="sal-input" id="salDeduct" type="number" inputmode="decimal" min="0" max="100" step="0.1" data-sal-field="deductPct" placeholder="12.6" value="' + esc(salaryInputVal('deductPct', c)) + '"></label>' +
           '</div>' +
           '<label class="sal-field" for="salWorkDays"><span class="sal-label">예상 근무일수 (일)</span>' +
             '<input class="sal-input" id="salWorkDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="workDays" placeholder="자동 ' + autoDays + '일" value="' + esc(salaryInputVal('workDays', c)) + '">' +
             '<span class="sal-hint">비워두면 배차·운행일지 기준 ' + autoDays + '일 자동 반영 · 직접 조정 가능</span></label>' +
-          '<p class="sal-note">공제율을 입력하면 4대보험·세금 추정액을 뺀 세후 추정액도 함께 표시됩니다.</p>' +
         '</div>';
-        return h;
+      }
+      function salaryFormHtml(cfg, stats, ym, hasPrev, hasNext) {
+        var c = salarySanitizeCfg(cfg);
+        var st = stats || {};
+        var isEul = c.mode === 'eulrowon';
+        return '<div class="card sal-form-card">' +
+          '<div class="sal-form-head"><span class="sheet-kicker">✏️ 급여 조건</span><span class="sal-saved">입력 즉시 자동 저장</span></div>' +
+          '<div class="sal-month-row">' +
+            '<button type="button" class="sal-month-btn" data-sal-month="-1" aria-label="이전 달"' + (hasPrev ? '' : ' disabled') + '>‹</button>' +
+            '<b class="sal-month-label">' + esc(ymLabel(ym)) + '</b>' +
+            '<button type="button" class="sal-month-btn" data-sal-month="1" aria-label="다음 달"' + (hasNext ? '' : ' disabled') + '>›</button>' +
+          '</div>' +
+          salaryAutoLineHtml(st) +
+          '<div class="seg sal-mode-seg" role="group" aria-label="계산 방식">' +
+            '<button type="button" class="seg-btn' + (c.mode === 'eulrowon' ? ' is-active' : '') + '" data-sal-mode="eulrowon" aria-pressed="' + (c.mode === 'eulrowon' ? 'true' : 'false') + '">을로운수 공식</button>' +
+            '<button type="button" class="seg-btn' + (c.mode === 'hourly' ? ' is-active' : '') + '" data-sal-mode="hourly" aria-pressed="' + (c.mode === 'hourly' ? 'true' : 'false') + '">시급 직접</button>' +
+            '<button type="button" class="seg-btn' + (c.mode === 'daily' ? ' is-active' : '') + '" data-sal-mode="daily" aria-pressed="' + (c.mode === 'daily' ? 'true' : 'false') + '">일당 직접</button>' +
+          '</div>' +
+          (isEul ? salaryEulFormHtml(c, st) : salaryDirectFormHtml(c, st)) +
+          '<p class="sal-note">' + (isEul
+            ? '을로운수 9월 명세서 기준 · 일반 1일 = 22 × 기준시급, 휴일 1일 = 38.5 × 기준시급'
+            : '공제율을 입력하면 4대보험·세금 추정액을 뺀 세후 추정액도 함께 표시됩니다.') + '</p>' +
+        '</div>';
+      }
+      function salaryPastHtml() {
+        var s = '';
+        for (var i = 0; i < SALARY_PAST_NET.length; i++) {
+          s += '<span class="sal-past-item"><b>' + SALARY_PAST_NET[i][0] + '</b> ' + fmtInt(SALARY_PAST_NET[i][1]) + '원</span>';
+        }
+        return '<div class="sal-past"><span class="sal-past-head">지난 실수령액</span>' + s + '</div>';
       }
       function salaryViewHtml(cfg, stats, ym, hasPrev, hasNext) {
         return salaryFormHtml(cfg, stats, ym, hasPrev, hasNext) +
-          '<div id="salaryResult">' + salaryResultHtml(salaryCalc(cfg, stats)) + '</div>';
+          '<div id="salaryResult">' + salaryResultHtml(salaryCalc(cfg, stats)) + '</div>' +
+          salaryPastHtml();
       }
       function syncSalaryUi() {
         var ok = canSeeSalary();
@@ -11772,6 +11946,15 @@
         if (!res) return;
         var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, SELF_NAME);
         res.innerHTML = salaryResultHtml(salaryCalc(salaryCfg, stats));
+        var gi = $('salGeneralDays');
+        var gh = $('salGeneralHint');
+        if (gi && gh) {
+          var autoDays = stats.workDays || 0;
+          var hol = salaryCfg.holidayDays || 0;
+          var autoGen = Math.max(0, autoDays - hol);
+          gi.placeholder = '자동 ' + autoGen + '일';
+          gh.textContent = '비워두면 자동 ' + autoDays + '일 − 휴일 ' + hol + '일 = ' + autoGen + '일';
+        }
       }
       function salarySyncModeUi() {
         var box = $('salaryContent');
@@ -11782,10 +11965,17 @@
           segs[i].classList.toggle('is-active', on);
           segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
         }
+        var eul = box.querySelectorAll('.sal-eul-only');
+        for (var a = 0; a < eul.length; a++) eul[a].hidden = salaryCfg.mode !== 'eulrowon';
+        var dir = box.querySelectorAll('.sal-direct-only');
+        for (var b = 0; b < dir.length; b++) dir[b].hidden = salaryCfg.mode === 'eulrowon';
         var hc = box.querySelectorAll('.sal-hourly-only');
-        for (var j = 0; j < hc.length; j++) hc[j].hidden = salaryCfg.mode === 'daily';
+        for (var j = 0; j < hc.length; j++) hc[j].hidden = salaryCfg.mode !== 'hourly';
         var lbl = $('salBaseLabel');
-        if (lbl) lbl.textContent = salaryCfg.mode === 'hourly' ? '기본 단가 (시급, 원)' : '기본 단가 (일당, 원)';
+        if (lbl) {
+          if (salaryCfg.mode === 'eulrowon') lbl.textContent = '기준시급 (원)';
+          else lbl.textContent = salaryCfg.mode === 'hourly' ? '기본 단가 (시급, 원)' : '기본 단가 (일당, 원)';
+        }
       }
       function renderSalaryTab() {
         if (!canSeeSalary()) return;
@@ -11816,8 +12006,7 @@
             if (!canSeeSalary()) return;
             salaryCfg.mode = salaryFieldValue('mode', modeBtn.getAttribute('data-sal-mode'));
             salarySaveCfg(salaryCfg);
-            salarySyncModeUi();
-            salaryRefreshResult();
+            renderSalaryTab();
             return;
           }
           var monthBtn = t.closest('[data-sal-month]');
