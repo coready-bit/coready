@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 마이심복 홈 간판 확인 (임시)</title>
+<style>html,body{margin:0;background:#222;overflow:hidden}iframe{width:360px;border:0;background:#fff;display:block}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+(function () {
+  /* 임시 검증 프레임: 360px 화면 확인용 (검수 후 삭제) */
+  var q = new URLSearchParams(location.search);
+  var hpx = Number(q.get('h') || 800);
+  var hash = q.get('hash') || 'home';
+  var v = q.get('v') || '';
+  var driver = q.get('driver');
+  var f = document.getElementById('f');
+  f.style.height = hpx + 'px';
+  var applied = false;
+  function load() { f.src = 'index.html?v=' + encodeURIComponent(v) + '&_=' + Date.now() + '#' + hash; }
+  f.addEventListener('load', function () {
+    try {
+      var w = f.contentWindow;
+      if (!applied && driver && driver !== 'keep') {
+        if (w.localStorage.getItem('mysim_driver_name') !== driver) {
+          w.localStorage.setItem('mysim_driver_name', driver);
+          applied = true;
+          load();
+          return;
+        }
+        applied = true;
+      }
+    } catch (e) {}
+    window.ready = true;
+  });
+  load();
+  window.info = function () {
+    var w = f.contentWindow, d = w.document;
+    function rect(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom) }; }
+    var link = d.querySelector('.app-header .home-link');
+    return {
+      vw: w.innerWidth, vh: w.innerHeight, hash: w.location.hash,
+      stored: w.localStorage.getItem('mysim_driver_name'),
+      brandTitle: d.getElementById('brandTitle') ? d.getElementById('brandTitle').textContent.trim() : null,
+      brandSummary: d.getElementById('brandSummary') ? d.getElementById('brandSummary').textContent.trim() : null,
+      brandLogo: (function () { var i = d.querySelector('.brand-logo'); return i ? { src: i.getAttribute('src'), w: Math.round(i.getBoundingClientRect().width), h: Math.round(i.getBoundingClientRect().height) } : null; })(),
+      brandBus: (function () { var i = d.querySelector('.brand-bus'); return i ? { src: i.getAttribute('src'), w: Math.round(i.getBoundingClientRect().width), h: Math.round(i.getBoundingClientRect().height) } : null; })(),
+      flagEls: d.querySelectorAll('.brand-flag, .flag-pole, .flag-cloth, .flag-logo').length,
+      flagKeyframes: (function () { var n = 0; for (var i = 0; i < d.styleSheets.length; i++) { try { var rs = d.styleSheets[i].cssRules; for (var j = 0; j < rs.length; j++) { if (rs[j].type === 7 && /flag-/.test(rs[j].name || '')) n++; } } catch (e) {} } return n; })(),
+      header: rect(link),
+      docScrollW: d.documentElement.scrollWidth, docScrollH: d.documentElement.scrollHeight
+    };
+  };
+  window.cropTop = function (hpx2) { return { x: 0, y: 0, w: 360, h: hpx2 || 220 }; };
+})();
+</script>
+</body></html>
