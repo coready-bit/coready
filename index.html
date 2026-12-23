@@ -11514,12 +11514,14 @@
         return list[j];
       }
       /* 선택 달의 실제 배차·운행일지 집계 (운행일지 RECORDS 는 이대연 본인만) */
-      function salaryMonthStats(ym, history, records, who) {
-        var out = { ym: ym || '', dispatchDays: 0, recordDays: 0, driveDays: 0, driveMinTotal: 0, driveAvgMin: null, workDays: 0 };
+      function salaryMonthStats(ym, history, records, who, todayIso) {
+        var out = { ym: ym || '', dispatchDays: 0, recordDays: 0, driveDays: 0, driveMinTotal: 0, driveAvgMin: null, workDays: 0,
+          estimateDays: 0, estimateInterval: null, lastDispatchDate: '', autoWorkDays: 0 };
         if (!ym) return out;
         var driver = String(who || '');
         if (!driver) return out;
         var workSet = {};
+        var dispatchDates = [];
         var dates = (history && history.dates) || [];
         for (var i = 0; i < dates.length; i++) {
           var e = dates[i];
@@ -11529,6 +11531,7 @@
             if (rows[j].driver === driver) {
               out.dispatchDays++;
               workSet[e.date] = true;
+              dispatchDates.push(e.date);
               break;
             }
           }
@@ -11549,7 +11552,64 @@
           if (dn > 0) out.driveAvgMin = Math.round(total / dn);
         }
         out.workDays = Object.keys(workSet).length;
+        out.autoWorkDays = out.workDays;
+        /* 격일 근무 패턴 추정 — 당월(현재 달)만, 배차표 마지막 근무일 다음부터 월말까지
+           간격은 그 달 배차일 간격의 최빈값(배차일 1개면 2일). 과거·미래 월은 추정하지 않는다. */
+        var curYm = String(todayIso || salaryCurMonth()).slice(0, 7);
+        if (driver === '이대연' && dispatchDates.length && ym === curYm) {
+          dispatchDates.sort();
+          var lastDate = dispatchDates[dispatchDates.length - 1];
+          out.lastDispatchDate = lastDate;
+          var interval = 2;
+          if (dispatchDates.length >= 2) {
+            var gapCount = {};
+            for (var g = 1; g < dispatchDates.length; g++) {
+              var gap = Math.round((Date.parse(dispatchDates[g] + 'T00:00:00Z') - Date.parse(dispatchDates[g - 1] + 'T00:00:00Z')) / 86400000);
+              if (gap > 0) gapCount[gap] = (gapCount[gap] || 0) + 1;
+            }
+            var bestGap = 0, bestN = 0;
+            for (var gk in gapCount) {
+              if (!Object.prototype.hasOwnProperty.call(gapCount, gk)) continue;
+              var gn = Number(gk), gc = gapCount[gk];
+              if (gc > bestN || (gc === bestN && gn < bestGap)) { bestGap = gn; bestN = gc; }
+            }
+            if (bestGap > 0) interval = bestGap;
+          }
+          out.estimateInterval = interval;
+          var yy = Number(ym.slice(0, 4)), mm = Number(ym.slice(5, 7));
+          var monthEnd = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+          var lastDay = Number(lastDate.slice(8, 10));
+          var added = 0;
+          for (var day = lastDay + interval; day <= monthEnd; day += interval) {
+            var estIso = ym + '-' + wcPad(day);
+            if (!workSet[estIso]) { workSet[estIso] = true; added++; }
+          }
+          out.estimateDays = added;
+          out.autoWorkDays = out.workDays + added;
+        }
         return out;
+      }
+      /* 을로운수 공식 자동 근무일수: 배차·운행일지 합집합 + 당월 격일 추정일 */
+      function salaryEulAutoDays(stats) {
+        if (!stats) return 0;
+        if (stats.autoWorkDays !== null && stats.autoWorkDays !== undefined) return stats.autoWorkDays;
+        return stats.workDays || 0;
+      }
+      function salaryEstLabel(stats) {
+        var iv = (stats && stats.estimateInterval) || 2;
+        return iv === 2 ? '격일' : (iv + '일 간격');
+      }
+      function salaryGeneralHintText(stats, hol, autoGen) {
+        var st = stats || {};
+        var h = Number(hol) || 0;
+        var autoDays = salaryEulAutoDays(st);
+        var gen = (autoGen === null || autoGen === undefined) ? Math.max(0, autoDays - h) : autoGen;
+        var est = st.estimateDays || 0;
+        if (est > 0) {
+          return '비워두면 배차 ' + (st.dispatchDays || 0) + '일 + 남은 날 ' + salaryEstLabel(st) + ' 추정 ' + est + '일 = ' + autoDays + '일 자동 반영' +
+            (h > 0 ? ' − 휴일 ' + h + '일 = ' + gen + '일' : '');
+        }
+        return '비워두면 자동 ' + autoDays + '일 − 휴일 ' + h + '일 = ' + gen + '일';
       }
       function salaryResolveWorkDays(cfg, stats) {
         if (cfg && cfg.workDays !== null && cfg.workDays !== undefined && cfg.workDays !== '') {
@@ -11558,9 +11618,9 @@
         }
         return (stats && stats.workDays) || 0;
       }
-      /* 을로운수 공식: 일반 근무일수(비면 자동 근무일수 − 휴일근로일수) */
+      /* 을로운수 공식: 일반 근무일수(비면 자동 근무일수 − 휴일근로일수) — 자동 근무일수에는 격일 추정일 포함 */
       function salaryResolveGeneralDays(cfg, stats) {
-        var auto = ((stats && stats.workDays) || 0);
+        var auto = salaryEulAutoDays(stats);
         var hol = (cfg && cfg.holidayDays) || 0;
         if (cfg && cfg.generalDays !== null && cfg.generalDays !== undefined) return cfg.generalDays;
         return Math.max(0, auto - hol);
@@ -11573,7 +11633,7 @@
         var gen = salaryResolveGeneralDays(c, st);
         var hol = c.holidayDays || 0;
         var rate = c.base;
-        var autoWorkDays = (st && st.workDays) || 0;
+        var autoWorkDays = salaryEulAutoDays(st);
         var valid = rate > 0 && (gen + hol) > 0;
         var basePay = Math.round(8 * rate) * gen;
         var overtimePay = Math.round(8.5 * rate * 1.5) * gen;
@@ -11600,7 +11660,9 @@
           overtimeAvailable: false, overtimeMinPerDay: 0, overtimeHoursPerDay: 0, overtimeNote: '',
           gross: gross, deduction: deduction, net: net,
           recordDays: (st && st.recordDays) || 0, dispatchDays: (st && st.dispatchDays) || 0,
-          driveAvgMin: (st && st.driveAvgMin != null) ? st.driveAvgMin : null
+          driveAvgMin: (st && st.driveAvgMin != null) ? st.driveAvgMin : null,
+          estimateDays: (st && st.estimateDays) || 0, estimateInterval: (st && st.estimateInterval) || null,
+          lastDispatchDate: (st && st.lastDispatchDate) || '', autoTotalWorkDays: autoWorkDays
         };
       }
       /* 순수 계산: 을로운수 공식 / 시급 직접(기본급+연장) / 일당 직접 */
@@ -11659,7 +11721,10 @@
       }
       function salaryAutoLineHtml(stats) {
         var st = stats || {};
-        var s = '배차표 <b>' + (st.dispatchDays || 0) + '일</b> · 운행일지 <b>' + (st.recordDays || 0) + '일</b>';
+        var est = st.estimateDays || 0;
+        var s = '배차표 <b>' + (st.dispatchDays || 0) + '일</b>';
+        if (est > 0) s += ' + ' + salaryEstLabel(st) + ' 추정 <b>' + est + '일</b> = <b>' + salaryEulAutoDays(st) + '일</b>';
+        s += ' · 운행일지 <b>' + (st.recordDays || 0) + '일</b>';
         if ((st.recordDays || 0) > 0 && st.driveAvgMin != null) {
           s += ' · 평균 승무 <b>' + esc(hmKoFromMin(st.driveAvgMin)) + '</b>';
         } else {
@@ -11744,7 +11809,7 @@
         return h;
       }
       function salaryEulFormHtml(c, st) {
-        var autoDays = (st && st.workDays) || 0;
+        var autoDays = salaryEulAutoDays(st);
         var autoGen = Math.max(0, autoDays - (c.holidayDays || 0));
         return '<div class="sal-eul-only">' +
           '<div class="sal-grid2">' +
@@ -11756,7 +11821,7 @@
           '<div class="sal-grid2">' +
             '<label class="sal-field" for="salGeneralDays"><span class="sal-label">일반 근무일수 (일)</span>' +
               '<input class="sal-input" id="salGeneralDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="generalDays" placeholder="자동 ' + autoGen + '일" value="' + esc(salaryInputVal('generalDays', c)) + '">' +
-              '<span class="sal-hint" id="salGeneralHint">비워두면 자동 ' + autoDays + '일 − 휴일 ' + (c.holidayDays || 0) + '일 = ' + autoGen + '일</span></label>' +
+              '<span class="sal-hint" id="salGeneralHint">' + esc(salaryGeneralHintText(st, c.holidayDays || 0, autoGen)) + '</span></label>' +
             '<label class="sal-field" for="salHolidayDays"><span class="sal-label">휴일근로일수 (일)</span>' +
               '<input class="sal-input" id="salHolidayDays" type="number" inputmode="numeric" min="0" step="1" data-sal-field="holidayDays" placeholder="0" value="' + esc(salaryInputVal('holidayDays', c)) + '">' +
               '<span class="sal-hint">9월 명세서 예시 2일</span></label>' +
@@ -11853,11 +11918,11 @@
         var gi = $('salGeneralDays');
         var gh = $('salGeneralHint');
         if (gi && gh) {
-          var autoDays = stats.workDays || 0;
+          var autoDays = salaryEulAutoDays(stats);
           var hol = salaryCfg.holidayDays || 0;
           var autoGen = Math.max(0, autoDays - hol);
           gi.placeholder = '자동 ' + autoGen + '일';
-          gh.textContent = '비워두면 자동 ' + autoDays + '일 − 휴일 ' + hol + '일 = ' + autoGen + '일';
+          gh.textContent = salaryGeneralHintText(stats, hol, autoGen);
         }
       }
       function salarySyncModeUi() {
