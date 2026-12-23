@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{display:block;width:360px;height:1900px;border:0;background:#fff}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var f = document.getElementById('f');
+f.src = './?v=' + (q.get('v') || '675492e') + (q.get('h') ? '#' + q.get('h') : '');
+f.onload = function () {
+  var s = q.get('scroll');
+  if (!s) return;
+  try {
+    var d = f.contentDocument;
+    var go = function () {
+      var el = d.getElementById(s);
+      if (!el) return false;
+      el.scrollIntoView({ block: 'start', behavior: 'auto' });
+      f.contentWindow.scrollBy(0, -12);
+      return true;
+    };
+    if (!go()) { var t = setInterval(function () { if (go()) clearInterval(t); }, 300); setTimeout(function () { clearInterval(t); }, 15000); }
+  } catch (e) {}
+};
+</script>
+</body></html>
