@@ -724,6 +724,79 @@
         border-color: rgba(187, 247, 208, .26);
       }
     }
+    .driver-pw-btn {
+      min-height: 48px;
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, .45);
+      border-color: rgba(31, 90, 51, .18);
+      color: #35604a;
+    }
+    .pw-change-status {
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f5a33;
+    }
+    .pw-change-status[hidden] { display: none; }
+
+    /* ── 비밀번호 변경 모달 ─────────────── */
+    html.pwchange-open body { overflow: hidden; }
+    .pw-change-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        calc(24px + env(safe-area-inset-top))
+        20px
+        calc(24px + env(safe-area-inset-bottom))
+        20px;
+      background: rgba(15, 23, 42, .45);
+      overflow-y: auto;
+    }
+    .pw-change-gate[hidden] { display: none; }
+    .pw-change-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 22px;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .pw-change-title {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+      color: #1f5a33;
+      text-align: center;
+    }
+    .pw-change-who {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sub);
+      text-align: center;
+    }
+    .pw-change-card .login-form { gap: 6px; }
+    .pw-change-card .login-input { margin-bottom: 4px; }
+    .pw-change-card .login-start { margin-top: 6px; }
+    .pw-change-card .login-cancel { margin-top: 2px; }
+    @media (prefers-color-scheme: dark) {
+      .driver-pw-btn {
+        background: rgba(15, 23, 42, .35);
+        border-color: rgba(187, 247, 208, .16);
+        color: #a7e3bd;
+      }
+      .pw-change-title { color: #86efac; }
+      .pw-change-card { border-color: rgba(255, 255, 255, .12); }
+    }
 
     /* ── 메인: 앞차·뒷차 순서 카드 ─────────── */
     .nb-card {
@@ -4338,6 +4411,24 @@
     </div>
   </div>
 
+  <div id="pwChangeGate" class="pw-change-gate" role="dialog" aria-modal="true" aria-labelledby="pwChangeTitle" hidden>
+    <div class="pw-change-card">
+      <h2 class="pw-change-title" id="pwChangeTitle">비밀번호 변경</h2>
+      <p class="pw-change-who" id="pwChangeWho">비밀번호를 바꿉니다</p>
+      <form class="login-form" id="pwChangeForm" autocomplete="off">
+        <label class="login-label" for="pwCur">현재 비밀번호</label>
+        <input type="password" id="pwCur" class="login-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="12" placeholder="현재 비밀번호">
+        <label class="login-label" for="pwNew">새 비밀번호</label>
+        <input type="password" id="pwNew" class="login-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="12" placeholder="새 비밀번호 (4자리 이상)">
+        <label class="login-label" for="pwNew2">새 비밀번호 확인</label>
+        <input type="password" id="pwNew2" class="login-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="12" placeholder="새 비밀번호 확인">
+        <p class="login-err" id="pwChangeErr" hidden></p>
+        <button type="submit" class="login-start" id="pwChangeSubmit">변경하기</button>
+        <button type="button" class="login-cancel" id="pwChangeCancel">취소</button>
+      </form>
+    </div>
+  </div>
+
   <header class="app-header">
     <div class="header-bar">
       <a class="home-link" href="#home" aria-label="마이심복 홈">
@@ -4435,7 +4526,9 @@
       <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
       <div id="schedCard"></div>
       <section class="plaza-card" id="plazaCard" aria-label="만남의 광장"></section>
-      <button type="button" class="driver-change-btn" id="driverChangeBtn" aria-label="기사 이름 변경">기사 변경</button>
+      <button type="button" class="driver-change-btn" id="driverChangeBtn" aria-label="로그아웃">로그아웃</button>
+      <button type="button" class="driver-change-btn driver-pw-btn" id="driverPwChangeBtn" aria-label="비밀번호 변경">비밀번호 변경</button>
+      <p class="pw-change-status" id="pwChangeStatus" hidden role="status"></p>
     </section>
 
     <!-- 배차표 -->
@@ -4956,7 +5049,7 @@
           <span class="guide-ico" aria-hidden="true">💡</span>
           <div class="guide-body">
             <h3 class="guide-name">로그인 팁</h3>
-            <p class="guide-desc">본인 이름 입력 시 내 배차 자동 표시 (이름 변경은 홈 맨 아래 ‘기사 변경’)</p>
+            <p class="guide-desc">본인 이름·비밀번호 입력 시 내 배차 자동 표시 (재로그인은 홈 맨 아래 ‘로그아웃’)</p>
           </div>
         </article>
       </div>
@@ -5424,16 +5517,38 @@
         } catch (e) {}
         finish(sha256HexPure(input) === expected);
       }
-      /* 이대연은 기존 salt+해시, 그 외 모든 기사는 공통 비밀번호 해시와 비교한다. */
-      function driverPasswordMatches(name, pw, done) {
-        if (loginRequiresOwnerPassword(name)) {
-          ownerPasswordMatches(pw, done);
-          return;
-        }
-        var input = String(pw == null ? '' : pw);
-        var expected = DEFAULT_DRIVER_PASS_HASH;
+      /* 기사별 변경 비밀번호 해시 저장소(이 기기 localStorage) — 저장된 해시가 있으면 기본 해시보다 우선한다. */
+      var DRIVER_PW_HASHES_KEY = 'mysim_driver_pw_hashes_v1';
+      function loadDriverPwHashes() {
+        try {
+          var raw = localStorage.getItem(DRIVER_PW_HASHES_KEY);
+          var map = raw ? JSON.parse(raw) : {};
+          return (map && typeof map === 'object') ? map : {};
+        } catch (e) { return {}; }
+      }
+      function getStoredDriverPwHash(name) {
+        var n = normDriverName(name);
+        var map = loadDriverPwHashes();
+        var h = Object.prototype.hasOwnProperty.call(map, n) ? map[n] : '';
+        if (typeof h === 'string' && /^[0-9a-f]{64}$/.test(h)) return h;
+        return loginRequiresOwnerPassword(n) ? OWNER_PW_SHA256 : DEFAULT_DRIVER_PASS_HASH;
+      }
+      function saveDriverPwHash(name, hash) {
+        try {
+          var n = normDriverName(name);
+          var map = loadDriverPwHashes();
+          map[n] = hash;
+          localStorage.setItem(DRIVER_PW_HASHES_KEY, JSON.stringify(map));
+          return true;
+        } catch (e) { return false; }
+      }
+      function driverPwInput(name, pw) {
+        var s = String(pw == null ? '' : pw);
+        return loginRequiresOwnerPassword(name) ? OWNER_PW_SALT + s : s;
+      }
+      function sha256HexAsync(input, done) {
         var finished = false;
-        function finish(ok) { if (finished) return; finished = true; done(!!ok); }
+        function finish(hex) { if (finished) return; finished = true; done(hex || ''); }
         try {
           if (typeof crypto !== 'undefined' && crypto && crypto.subtle && crypto.subtle.digest &&
               typeof TextEncoder !== 'undefined') {
@@ -5441,14 +5556,120 @@
             crypto.subtle.digest('SHA-256', data).then(function (buf) {
               var b = new Uint8Array(buf), hex = '';
               for (var i = 0; i < b.length; i++) hex += ('0' + b[i].toString(16)).slice(-2);
-              finish(hex === expected);
+              finish(hex);
             }, function () {
-              finish(sha256HexPure(input) === expected);
+              finish(sha256HexPure(input));
             });
             return;
           }
         } catch (e) {}
-        finish(sha256HexPure(input) === expected);
+        finish(sha256HexPure(input));
+      }
+      /* 이대연은 기존 salt+해시, 그 외 모든 기사는 공통 비밀번호 해시와 비교한다.
+         기사가 비밀번호를 바꾼 경우 localStorage에 저장된 해시를 먼저 쓴다. */
+      function driverPasswordMatches(name, pw, done) {
+        var expected = getStoredDriverPwHash(name);
+        sha256HexAsync(driverPwInput(name, pw), function (hex) {
+          done(hex === expected);
+        });
+      }
+      function setDriverPassword(name, pw, done) {
+        sha256HexAsync(driverPwInput(name, pw), function (hex) {
+          if (!hex) { done(false); return; }
+          done(saveDriverPwHash(name, hex));
+        });
+      }
+      /* ── 비밀번호 변경 모달 ── */
+      var pwChangeBusy = false;
+      function validatePwChangeInputs(cur, n1, n2) {
+        if (!cur) return { ok: false, msg: '현재 비밀번호를 입력해 주세요.' };
+        if (!n1 || n1.length < 4) return { ok: false, msg: '새 비밀번호는 4자리 이상으로 입력해 주세요.' };
+        if (n1 !== n2) return { ok: false, msg: '새 비밀번호가 서로 다릅니다.' };
+        return { ok: true, msg: '' };
+      }
+      function setPwChangeOpen(open) {
+        var gate = $('pwChangeGate');
+        if (gate) gate.hidden = !open;
+        if (open) document.documentElement.classList.add('pwchange-open');
+        else document.documentElement.classList.remove('pwchange-open');
+        var cur = $('pwCur');
+        var n1 = $('pwNew');
+        var n2 = $('pwNew2');
+        var err = $('pwChangeErr');
+        if (cur) cur.value = '';
+        if (n1) n1.value = '';
+        if (n2) n2.value = '';
+        if (err) { err.hidden = true; err.textContent = ''; }
+        pwChangeBusy = false;
+        if (open) {
+          var who = $('pwChangeWho');
+          if (who) who.textContent = (SELF_NAME || OWNER_NAME) + ' 님 · 비밀번호 변경';
+          var st0 = $('pwChangeStatus');
+          if (st0) { st0.hidden = true; st0.textContent = ''; }
+          setTimeout(function () { if (cur) { try { cur.focus(); } catch (e) {} } }, 30);
+        }
+      }
+      function pwChangeFail(msg) {
+        var err = $('pwChangeErr');
+        if (err) { err.hidden = false; err.textContent = msg; }
+      }
+      function submitPwChange() {
+        if (pwChangeBusy) return;
+        var curEl = $('pwCur'), n1El = $('pwNew'), n2El = $('pwNew2');
+        var cur = curEl ? String(curEl.value || '') : '';
+        var n1 = n1El ? String(n1El.value || '') : '';
+        var n2 = n2El ? String(n2El.value || '') : '';
+        var v = validatePwChangeInputs(cur, n1, n2);
+        if (!v.ok) { pwChangeFail(v.msg); return; }
+        if (!SELF_NAME) { pwChangeFail('로그인이 필요합니다.'); return; }
+        pwChangeBusy = true;
+        driverPasswordMatches(SELF_NAME, cur, function (okCur) {
+          if (!okCur) {
+            pwChangeBusy = false;
+            pwChangeFail('현재 비밀번호가 맞지 않습니다.');
+            if (curEl) { curEl.value = ''; try { curEl.focus(); } catch (e) {} }
+            return;
+          }
+          setDriverPassword(SELF_NAME, n1, function (saved) {
+            pwChangeBusy = false;
+            if (!saved) { pwChangeFail('비밀번호를 저장하지 못했습니다. 다시 시도해 주세요.'); return; }
+            var st = $('pwChangeStatus');
+            if (st) { st.textContent = '비밀번호가 변경되었습니다.'; st.hidden = false; }
+            setPwChangeOpen(false);
+          });
+        });
+      }
+      function initPwChange() {
+        var openBtn = $('driverPwChangeBtn');
+        if (openBtn) openBtn.addEventListener('click', function () {
+          if (!SELF_NAME) return;
+          setPwChangeOpen(true);
+        });
+        var form = $('pwChangeForm');
+        if (form) form.addEventListener('submit', function (e) { e.preventDefault(); submitPwChange(); });
+        var cancel = $('pwChangeCancel');
+        if (cancel) cancel.addEventListener('click', function () { setPwChangeOpen(false); });
+        var gate = $('pwChangeGate');
+        if (gate) gate.addEventListener('click', function (e) { if (e.target === gate) setPwChangeOpen(false); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && gate && !gate.hidden) setPwChangeOpen(false);
+        });
+        ['pwCur', 'pwNew', 'pwNew2'].forEach(function (id) {
+          var el = $(id);
+          if (el) el.addEventListener('input', function () {
+            var err = $('pwChangeErr');
+            if (err) err.hidden = true;
+          });
+        });
+      }
+      function logoutDriver() {
+        var st = $('pwChangeStatus');
+        if (st) { st.hidden = true; st.textContent = ''; }
+        setPwChangeOpen(false);
+        SELF_NAME = '';
+        setStoredDriver('');
+        document.documentElement.classList.remove('has-driver');
+        showLoginGate('');
       }
       var SELF_NAME = getStoredDriver();
       if (isBlockedDriverName(SELF_NAME)) {
@@ -13802,7 +14023,7 @@
         var chg = $('driverChangeBtn');
         if (chg) {
           chg.addEventListener('click', function () {
-            showLoginGate(SELF_NAME || '');
+            logoutDriver();
           });
         }
       }
@@ -13909,6 +14130,7 @@
       initMsgUi();
       initNavMenu();
       initLoginGate();
+      initPwChange();
       if (SELF_NAME) {
         document.documentElement.classList.add('has-driver');
         hideLoginGate();
