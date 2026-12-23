@@ -880,6 +880,25 @@
       font-weight: 800;
     }
 
+    .nb-veh {
+      margin-top: 1px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .nb-veh b { color: var(--text); font-weight: 800; }
+
+    .nb-veh .veh-tag {
+      margin-left: 3px;
+      padding: 1px 6px;
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
     .nb-empty {
       font-size: 12px;
       font-weight: 700;
@@ -8828,6 +8847,7 @@
                   '<span class="nb-car">차량 ' + esc(target.car) + '</span>' +
                   '<span class="nb-driver">' + esc(target.driver) + (target.daemu ? '<span class="badge-daemu">대무</span>' : '') + '</span>' +
                 '</div>' +
+                (isMe ? '' : '<div class="nb-veh">' + vehicleHtml(target.car) + '</div>') +
                 gapHtml +
                 neighborBisHtml(slot, target, tBus, isMe ? tBus : meBus, { isToday: basis.isToday, date: basis.date, route: me.route }) +
               '</div>' +
