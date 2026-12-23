@@ -7884,12 +7884,13 @@
         }
         return out;
       }
-      /* 내 휴게 구간 하나와 겹치는 다른 기사(본인 제외). 끝과 시작이 맞닿은 경우(end === start)는 미포함 */
+      /* 내 휴게 구간 하나와 겹치는 다른 대무기사(본인 제외, 고정 기사 제외). 끝과 시작이 맞닿은 경우(end === start)는 미포함 */
       function plazaOverlaps(mine, allRests) {
         var out = [];
         var selfName = normDriverName(mine.driver);
         for (var i = 0; i < allRests.length; i++) {
           var o = allRests[i];
+          if (o.isDaemu !== true) continue;
           if (o.terminal !== mine.terminal) continue;
           if (normDriverName(o.driver) === selfName) continue;
           var s = Math.max(mine.startMin, o.startMin);
@@ -7957,15 +7958,18 @@
         }
         mine.sort(function (a, b) { return a.startMin - b.startMin || a.endMin - b.endMin; });
         var total = 0;
-        var groups = mine.map(function (m) {
+        var groups = [];
+        for (var k = 0; k < mine.length; k++) {
+          var m = mine[k];
           var ov = plazaOverlaps(m, all);
+          if (!ov.length) continue;
           total += ov.length;
-          return {
+          groups.push({
             terminal: m.terminal, startMin: m.startMin, endMin: m.endMin, waitMin: m.waitMin,
             kind: m.kind, round: m.round, overlaps: ov
-          };
-        });
-        return { basis: basis, dayType: dayType, groups: groups, total: total };
+          });
+        }
+        return { basis: basis, dayType: dayType, groups: groups, total: total, restCount: mine.length };
       }
       function plazaFmtRange(s, e) { return minToHmText(s) + '~' + minToHmText(e); }
       function plazaDurText(min) {
@@ -7978,7 +7982,7 @@
         var ovs = g.overlaps || [];
         var rows = '';
         if (!ovs.length) {
-          rows = '<div class="plaza-none">겹치는 기사 없음</div>';
+          rows = '<div class="plaza-none">겹치는 대무기사 없음</div>';
         } else {
           for (var i = 0; i < ovs.length; i++) {
             var o = ovs[i];
@@ -8009,15 +8013,16 @@
         var html = '<div class="plaza-head">' +
           '<div class="plaza-head-main">' +
             '<h2 class="plaza-title">☕ 만남의 광장</h2>' +
-            (data && data.basis ? '<span class="plaza-meta">' + esc(kDateShort(data.basis.date)) + ' · ' + esc(data.basis.row.route) + '번 ' + esc(data.basis.row.trip) + '편 기준</span>' : '') +
+            (data && data.basis ? '<span class="plaza-meta">' + esc(kDateShort(data.basis.date)) + ' · ' + esc(data.basis.row.route) + '번 ' + esc(data.basis.row.trip) + '편 · 대무만</span>' : '') +
           '</div>';
-        if (data && data.basis) html += '<span class="plaza-total">총 ' + data.total + '건</span>';
+        if (data && data.basis) html += '<span class="plaza-total">대무 ' + data.total + '건</span>';
         html += '</div>';
         if (!data || !data.basis) {
           return html + '<p class="plaza-empty">배차 정보가 있으면 만남의 광장이 표시됩니다.</p>';
         }
         if (!data.groups || !data.groups.length) {
-          return html + '<p class="plaza-empty">기준 배차의 시간표에서 기종점 휴게 정보를 찾지 못했습니다.</p>';
+          if (data.restCount === 0) return html + '<p class="plaza-empty">기준 배차의 시간표에서 기종점 휴게 정보를 찾지 못했습니다.</p>';
+          return html + '<p class="plaza-empty">겹치는 대무기사 없음</p>';
         }
         return html + '<div class="plaza-groups">' + data.groups.map(plazaGroupHtml).join('') + '</div>';
       }
