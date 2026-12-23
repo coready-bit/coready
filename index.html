@@ -2856,7 +2856,7 @@
       flex-wrap: wrap;
       min-width: 0;
     }
-    .early-card-title .bis-live-badge { margin-right: 4px; }
+    .early-card-r .bis-live-badge { margin-bottom: 2px; }
 
     /* ══ 홈 앞차·뒷차 BIS 표시 ══ */
     .nb-bis { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); }
@@ -10139,11 +10139,12 @@
           timesText = '시간표 ' + esc(it.arr) + ' → BIS 실위치 ' + esc(earlyMinToHm(it.estMin));
           return '<article class="early-card is-early">' +
             '<div class="early-card-l">' +
-              '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
+              '<div class="early-card-title">' + title + '</div>' +
               '<div class="early-card-driver">' + driver + '</div>' +
               '<div class="early-card-route">' + routeLine + '</div>' +
             '</div>' +
             '<div class="early-card-r">' +
+              '<span class="bis-live-badge">BIS 연동화</span>' +
               '<div class="early-diff is-early">' + esc(earlyDiffText(it.diffMin)) + '</div>' +
               '<div class="early-times">' + timesText + '</div>' +
             '</div>' +
@@ -10178,11 +10179,12 @@
         }
         return '<article class="early-card">' +
           '<div class="early-card-l">' +
-            '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
+            '<div class="early-card-title">' + title + '</div>' +
             '<div class="early-card-driver">' + driver + '</div>' +
             '<div class="early-card-route">' + routeLine + '</div>' +
           '</div>' +
           '<div class="early-card-r">' +
+            '<span class="bis-live-badge">BIS 연동화</span>' +
             '<div class="early-status ' + statusCls + '">' + esc(statusText) + '</div>' +
             '<div class="early-times">' + timesText + '</div>' +
           '</div>' +
@@ -10198,10 +10200,11 @@
         var timesLine = '시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime);
         return '<article class="early-card ' + tone + '">' +
           '<div class="early-card-l">' +
-            '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
+            '<div class="early-card-title">' + title + '</div>' +
             '<div class="early-card-route">' + esc(it.to) + ' 방면 · ' + esc(it.stopName) + '</div>' +
           '</div>' +
           '<div class="early-card-r">' +
+            '<span class="bis-live-badge">BIS 연동화</span>' +
             '<div class="early-diff ' + tone + '">' + esc(diffLine) + '</div>' +
             '<div class="early-times">' + timesLine + '</div>' +
           '</div>' +
@@ -10526,10 +10529,11 @@
         var timesLine = '시간표 ' + esc(it.schedArr) + ' → BIS 실위치 ' + esc(it.estTime);
         return '<article class="early-card is-punctual">' +
           '<div class="early-card-l">' +
-            '<div class="early-card-title"><span class="bis-live-badge">BIS 연동화</span>' + title + '</div>' +
+            '<div class="early-card-title">' + title + '</div>' +
             '<div class="early-card-route">' + esc(it.to) + ' 방면 · ' + esc(it.stopName) + '</div>' +
           '</div>' +
           '<div class="early-card-r">' +
+            '<span class="bis-live-badge">BIS 연동화</span>' +
             '<div class="early-diff is-punctual-diff ' + punctualDiffClass(it.diffMin) + '">' + esc(diffLine) + '</div>' +
             '<div class="early-times">' + timesLine + '</div>' +
           '</div>' +
