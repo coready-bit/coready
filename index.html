@@ -4369,7 +4369,7 @@
           <span class="menu-icon" aria-hidden="true">🌤️</span>
           <span class="menu-label">날씨</span>
         </a>
-        <a class="menu-card dm-menu-card" data-accent="blue" id="messagesMenuCard" href="#messages" aria-label="쪽지 열기">
+        <a class="menu-card dm-menu-card" data-accent="blue" id="messagesMenuCard" href="#messages" aria-label="쪽지 열기" hidden>
           <span class="menu-icon" aria-hidden="true">✉️</span>
           <span class="menu-label">쪽지</span>
           <span class="dm-menu-badge" id="dmMenuBadge" hidden></span>
@@ -5420,6 +5420,13 @@
         var item = panel.querySelector('[data-src-id="salaryMenuCard"]');
         if (item) item.hidden = src.hidden;
       }
+      function navMenuSyncMessages() {
+        var src = $('messagesMenuCard');
+        var panel = $('navMenuPanel');
+        if (!src || !panel) return;
+        var item = panel.querySelector('[data-src-id="messagesMenuCard"]');
+        if (item) item.hidden = src.hidden;
+      }
       function buildNavMenuPanel() {
         var panel = $('navMenuPanel');
         var home = $('homeMenu');
@@ -5452,6 +5459,7 @@
           buildNavMenuPanel();
           navMenuSyncVisits();
           navMenuSyncSalary();
+          navMenuSyncMessages();
           var cur = currentId();
           var items = panel.querySelectorAll('.menu-card');
           for (i = 0; i < items.length; i++) {
@@ -5540,6 +5548,11 @@
         closeNavMenu();
         if (id !== 'messages' && typeof dmStopPolling === 'function') dmStopPolling();
         if (id === 'visits' && !canSeeVisits()) {
+          try { history.replaceState(null, '', '#home'); } catch (e) {}
+          id = 'home';
+        }
+        if (id === 'messages' && typeof canSeeMessages === 'function' && !canSeeMessages()) {
+          if (typeof dmStopPolling === 'function') dmStopPolling();
           try { history.replaceState(null, '', '#home'); } catch (e) {}
           id = 'home';
         }
@@ -12363,16 +12376,54 @@
         pick: '', timer: null
       };
 
+      /* ── 대무기사 전용 판별 (기존 대무누적 명단 DAEMU.drivers 그대로 사용) ──
+         - 배차표의 # 은 그날 배차 표시라 사람 판별에는 기존 dmDriverByName(대무기사 15명)을 쓴다 */
+      function dmDaemuNames() {
+        var out = [];
+        var list = (typeof DAEMU !== 'undefined' && DAEMU && DAEMU.drivers) ? DAEMU.drivers : [];
+        list.forEach(function (d) {
+          var n = normDriverName(d && d.n);
+          if (n && out.indexOf(n) < 0) out.push(n);
+        });
+        return out;
+      }
+      function dmIsDaemuName(name) {
+        var n = normDriverName(name);
+        if (!n) return false;
+        if (dmDriverByName(n)) return true;
+        return dmDaemuNames().indexOf(n) >= 0;
+      }
+      function dmFilterThreads(threads) {
+        return (threads || []).filter(function (t) { return t && dmIsDaemuName(t.partner); });
+      }
+      function dmUnreadSum(threads) {
+        return (threads || []).reduce(function (sum, t) {
+          return sum + (Number(t && t.unread) || 0);
+        }, 0);
+      }
+      function canSeeMessages() {
+        return !!SELF_NAME && dmIsDaemuName(SELF_NAME);
+      }
+
       /* ── 순수 함수 (테스트 quickjs 로 그대로 실행) ── */
       function dmPairKey(a, b) {
         return [String(a), String(b)].sort().join('|');
       }
       function dmIsTestName(n) { return /^__test/.test(String(n || '')); }
-      function dmPartnerNames(self, list) {
+      function dmPartnerNames(self, list, onlyNames) {
+        var allow = null;
+        if (onlyNames && onlyNames.length !== undefined) {
+          allow = {};
+          (onlyNames || []).forEach(function (x) {
+            var a = normDriverName(x);
+            if (a) allow[a] = 1;
+          });
+        }
         var out = [];
         (list || []).forEach(function (n) {
           var name = normDriverName(n);
           if (!name || name === self || isBlockedDriverName(name) || out.indexOf(name) >= 0) return;
+          if (allow && !allow[name]) return;
           out.push(name);
         });
         out.sort(function (a, b) { return String(a).localeCompare(String(b), 'ko'); });
@@ -12452,15 +12503,34 @@
         badge.textContent = txt;
         badge.hidden = !txt;
       }
+      /* 대무기사만: 홈 쪽지 타일·메뉴 ▾ 항목 표시, 고정 기사는 숨기고 #messages 에서 홈으로 */
+      function syncDmUi() {
+        var ok = canSeeMessages();
+        var card = $('messagesMenuCard');
+        if (card) card.hidden = !ok;
+        if (typeof navMenuSyncMessages === 'function') navMenuSyncMessages();
+        if (!ok) {
+          dmStopPolling();
+          dmState.totalUnread = 0;
+          syncDmMenuBadge();
+          if (currentId() === 'messages') {
+            try { location.hash = '#home'; } catch (e) {}
+          }
+        }
+      }
       function refreshDmInbox() {
         var name = SELF_NAME;
-        if (!name) { dmState.totalUnread = 0; syncDmMenuBadge(); return; }
+        if (!name || !canSeeMessages()) { dmState.totalUnread = 0; syncDmMenuBadge(); return; }
         fetch(DM_API + '?user=' + encodeURIComponent(name), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j) {
             if (SELF_NAME !== name) return;
             if (j && j.ok) {
-              dmState.totalUnread = Number(j.totalUnread) || 0;
+              if (Array.isArray(j.threads)) {
+                dmState.totalUnread = dmUnreadSum(dmFilterThreads(j.threads));
+              } else {
+                dmState.totalUnread = Number(j.totalUnread) || 0;
+              }
               syncDmMenuBadge();
             }
           }).catch(function () {});
@@ -12482,7 +12552,7 @@
       function renderDmList() {
         var sel = $('dmPartnerSelect');
         if (sel) {
-          var names = dmPartnerNames(SELF_NAME, DRIVER_NAMES);
+          var names = dmPartnerNames(SELF_NAME, DRIVER_NAMES, dmDaemuNames());
           if (dmState.pick && names.indexOf(dmState.pick) < 0) dmState.pick = '';
           sel.innerHTML = dmPartnerOptionsHtml(names, dmState.pick);
           sel.value = dmState.pick || '';
@@ -12518,6 +12588,7 @@
         }
       }
       function dmShowList() {
+        if (!canSeeMessages()) return;
         dmState.mode = 'list';
         dmState.partner = '';
         dmState.chatError = '';
@@ -12530,7 +12601,7 @@
       }
       function dmOpenChat(partner) {
         partner = normDriverName(partner);
-        if (!partner || partner === SELF_NAME) return;
+        if (!canSeeMessages() || !partner || partner === SELF_NAME || !dmIsDaemuName(partner)) return;
         dmState.mode = 'chat';
         dmState.partner = partner;
         dmState.messages = [];
@@ -12550,7 +12621,7 @@
 
       /* ── 서버 통신 ── */
       function fetchDmList(quiet) {
-        if (!SELF_NAME || dmState.listLoading) return;
+        if (!SELF_NAME || dmState.listLoading || !canSeeMessages()) return;
         var name = SELF_NAME;
         dmState.listLoading = true;
         dmState.listError = '';
@@ -12560,8 +12631,9 @@
           .then(function (j) {
             if (SELF_NAME !== name) return;
             if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
-            dmState.threads = Array.isArray(j.threads) ? j.threads : [];
-            dmState.totalUnread = Number(j.totalUnread) || 0;
+            var list = Array.isArray(j.threads) ? j.threads : [];
+            dmState.threads = dmFilterThreads(list);
+            dmState.totalUnread = dmUnreadSum(dmState.threads);
             dmState.listLoaded = true;
             dmState.listLoading = false;
             syncDmMenuBadge();
@@ -12576,6 +12648,7 @@
       }
       function fetchDmChat(scrollBottom, quiet) {
         if (!SELF_NAME || !dmState.partner || dmState.chatLoading) return;
+        if (!canSeeMessages() || !dmIsDaemuName(dmState.partner)) return;
         var name = SELF_NAME, partner = dmState.partner;
         dmState.chatLoading = true;
         dmState.chatError = '';
@@ -12607,6 +12680,7 @@
       function sendDm() {
         if (!SELF_NAME || !dmState.partner || dmState.mode !== 'chat') return;
         if (dmState.sending) return;
+        if (!canSeeMessages() || !dmIsDaemuName(dmState.partner)) return;
         var inp = $('dmInput');
         var text = inp ? String(inp.value || '').replace(/\r\n?/g, '\n').trim() : '';
         if (!text) { if (inp) { try { inp.focus(); } catch (e) {} } return; }
@@ -12648,9 +12722,10 @@
         if (dmState.timer) { clearInterval(dmState.timer); dmState.timer = null; }
       }
       function dmStartPolling() {
+        if (!canSeeMessages()) { dmStopPolling(); return; }
         if (dmState.timer) return;
         dmState.timer = setInterval(function () {
-          if (!appInited || !SELF_NAME) { dmStopPolling(); return; }
+          if (!appInited || !SELF_NAME || !canSeeMessages()) { dmStopPolling(); return; }
           var visible = !document.visibilityState || document.visibilityState === 'visible';
           if (!visible || currentId() !== 'messages') { dmStopPolling(); return; }
           if (dmState.mode === 'chat' && dmState.partner) fetchDmChat(false, true);
@@ -12669,10 +12744,18 @@
         dmState.chatLoading = false; dmState.chatLoaded = false; dmState.chatError = '';
         dmState.sending = false; dmState.pick = '';
         syncDmMenuBadge();
+        syncDmUi();
+        if (!canSeeMessages()) return;
         refreshDmInbox();
       }
       function renderMessagesTab() {
-        if (!SELF_NAME) return;
+        if (!SELF_NAME || !canSeeMessages()) {
+          dmStopPolling();
+          if (currentId() === 'messages') {
+            try { location.hash = '#home'; } catch (e) {}
+          }
+          return;
+        }
         dmState.name = SELF_NAME;
         dmState.mode = 'list';
         dmState.partner = '';
@@ -12700,7 +12783,7 @@
             var sel = $('dmPartnerSelect');
             var pick = sel ? normDriverName(sel.value) : '';
             var err = $('dmNewErr');
-            if (!pick) {
+            if (!pick || !dmIsDaemuName(pick)) {
               if (err) { err.hidden = false; err.textContent = '받는 기사를 선택해 주세요.'; }
               if (sel) { try { sel.focus(); } catch (e2) {} }
               return;
@@ -12741,7 +12824,7 @@
         document.addEventListener('visibilitychange', function () {
           if (!appInited) return;
           if (document.visibilityState && document.visibilityState === 'visible') {
-            if (currentId() === 'messages') {
+            if (currentId() === 'messages' && canSeeMessages()) {
               if (dmState.mode === 'chat' && dmState.partner) fetchDmChat(true, true);
               else fetchDmList(true);
               dmStartPolling();
@@ -13638,6 +13721,7 @@
         renderBrandTitle();
         countVisitSilent();
         syncVisitsUi();
+        syncDmUi();
         refreshDmInbox();
         renderDriverMsgBanner();
         initDispatch();
@@ -13683,6 +13767,7 @@
           gb[i].classList.toggle('is-active', gb[i].getAttribute('data-group') === 'all');
         }
         syncVisitsUi();
+        syncDmUi();
         if (typeof dmResetForDriver === 'function') dmResetForDriver();
         renderRosterTable();
         renderDispatch();
