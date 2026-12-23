@@ -3457,7 +3457,11 @@
     table.lp-basic-bot td { height: 20px; }
     table.lp-basic-bot td.lp-oam { font-size: 10.5px; }
     table.lp-basic-bot td.lp-name { font-size: 13px; font-weight: 700; }
-    table.lp-basic-bot td.lp-time { text-align: left; padding-left: 14%; font-size: 11px; white-space: nowrap; }
+    table.lp-basic-bot td.lp-time { text-align: left; padding: 0 5px; font-size: 11px; white-space: nowrap; }
+    .lp-time-in { display: flex; align-items: flex-end; width: 100%; white-space: nowrap; }
+    .lp-time-lb { flex: 0 0 auto; font-weight: 600; line-height: 1.1; }
+    .lp-time-u { flex: 0 0 auto; font-weight: 600; line-height: 1.1; }
+    .lp-time-bl { flex: 1 1 0; min-width: 0; height: 15px; margin: 0 3px 1px; border-bottom: 1px solid #8a8a8a; }
     .lp-boxl { border-left: 1.6px solid #000; }
     table.lp-basic-bot td.lp-jd { text-align: left; padding-left: 6px; font-size: 10.5px; vertical-align: bottom; }
 
@@ -12008,8 +12012,8 @@
           '<table class="lp-t lp-basic-bot">' +
             '<colgroup><col style="width:4.6%"><col style="width:28.6%"><col style="width:33.6%"><col style="width:33.2%"></colgroup>' +
             '<tr><th class="lp-th">구분</th><th class="lp-th">운전원 성명</th><th class="lp-th">승무시간</th><th class="lp-th lp-boxl">교대시간</th></tr>' +
-            '<tr><td class="lp-oam">오전</td><td class="lp-name">' + esc(st.name || '') + '</td><td class="lp-time">개시:&nbsp;&nbsp;&nbsp;시&nbsp;&nbsp;&nbsp;&nbsp;분</td><td class="lp-boxl"></td></tr>' +
-            '<tr><td class="lp-oam">오후</td><td></td><td class="lp-time">종료:&nbsp;&nbsp;&nbsp;시&nbsp;&nbsp;&nbsp;&nbsp;분</td><td class="lp-jd lp-boxl">교대지점</td></tr>' +
+            '<tr><td class="lp-oam">오전</td><td class="lp-name">' + esc(st.name || '') + '</td><td class="lp-time"><div class="lp-time-in"><span class="lp-time-lb">개시:</span><span class="lp-time-bl"></span><span class="lp-time-u">시</span><span class="lp-time-bl"></span><span class="lp-time-u">분</span></div></td><td class="lp-boxl"></td></tr>' +
+            '<tr><td class="lp-oam">오후</td><td></td><td class="lp-time"><div class="lp-time-in"><span class="lp-time-lb">종료:</span><span class="lp-time-bl"></span><span class="lp-time-u">시</span><span class="lp-time-bl"></span><span class="lp-time-u">분</span></div></td><td class="lp-jd lp-boxl">교대지점</td></tr>' +
           '</table>' +
         '</div></div>';
 
