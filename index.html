@@ -3187,6 +3187,80 @@
       line-height: 1.4; letter-spacing: -0.02em; word-break: keep-all;
     }
 
+    /* ══ 휴가 등록 카드 (달력 하단) ══ */
+    .wc-vac-card {
+      padding: 14px 14px 13px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .wc-vac-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 4px 8px; flex-wrap: wrap;
+    }
+    .wc-vac-title {
+      font-size: 15px; font-weight: 800; letter-spacing: -0.02em;
+      color: var(--text); line-height: 1.25;
+    }
+    .wc-vac-note {
+      font-size: 10.5px; font-weight: 800; color: var(--sub);
+      letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .wc-vac-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wc-vac-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .wc-vac-label {
+      font-size: 11px; font-weight: 800; color: var(--sub);
+      letter-spacing: -0.02em;
+    }
+    .wc-vac-date {
+      width: 100%; min-width: 0; box-sizing: border-box; height: 44px;
+      padding: 0 8px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--row-alt); color: var(--text);
+      font: inherit; font-size: 14px; font-weight: 700;
+      -webkit-appearance: none; appearance: none;
+    }
+    .wc-vac-date:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .wc-vac-err {
+      margin: 0; padding: 7px 10px; border-radius: 11px;
+      background: var(--warn-soft); color: var(--warn);
+      font-size: 12px; font-weight: 800; line-height: 1.4; word-break: keep-all;
+    }
+    .wc-vac-err[hidden] { display: none; }
+    .wc-vac-add {
+      width: 100%; height: 46px; min-height: 46px; border: 1px solid var(--accent);
+      border-radius: 14px; background: var(--accent-soft); color: var(--accent);
+      font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wc-vac-add:active { transform: scale(.985); }
+    .wc-vac-list { display: flex; flex-direction: column; gap: 6px; }
+    .wc-vac-empty {
+      margin: 0; padding: 8px 4px 2px; text-align: center;
+      font-size: 12px; font-weight: 700; color: var(--sub);
+    }
+    .wc-vac-row {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      padding: 8px 9px 8px 11px; border-radius: 12px;
+      background: #fffbeb; border: 1px dashed #f59e0b;
+    }
+    .wc-vac-range {
+      flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800;
+      color: var(--text); letter-spacing: -0.02em; line-height: 1.35;
+    }
+    .wc-vac-basis {
+      display: inline-block; margin-right: 5px; padding: 1px 5px; border-radius: 5px;
+      background: #fde68a; color: #92400e; font-size: 9px; font-weight: 800;
+      vertical-align: 1px;
+    }
+    .wc-vac-del {
+      flex: 0 0 auto; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--sub);
+      font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .wc-vac-del:active { transform: scale(.95); }
+    @media (prefers-color-scheme: dark) {
+      .wc-vac-row { background: rgba(245, 158, 11, .12); border-color: #fbbf24; }
+      .wc-vac-basis { background: rgba(245, 158, 11, .28); color: #fcd34d; }
+    }
+
     /* ══ 월간 운행 요약 (차량 표시) ══ */
     .wc-monthly {
       padding: 14px 14px 13px; margin-bottom: 10px;
@@ -4470,6 +4544,20 @@
       <div class="card wc-monthly" id="wcMonthly" aria-label="월간 운행 요약"></div>
 
       <div class="card wc-detail" id="wcDetail" aria-live="polite"></div>
+
+      <div class="card wc-vac-card" id="wcVacCard" aria-label="휴가 등록">
+        <div class="wc-vac-head">
+          <span class="wc-vac-title">🏖️ 휴가 등록</span>
+          <span class="wc-vac-note">내 달력에만 저장</span>
+        </div>
+        <div class="wc-vac-fields">
+          <label class="wc-vac-field"><span class="wc-vac-label">시작일</span><input type="date" id="wcVacStart" class="wc-vac-date" aria-label="휴가 시작일"></label>
+          <label class="wc-vac-field"><span class="wc-vac-label">종료일</span><input type="date" id="wcVacEnd" class="wc-vac-date" aria-label="휴가 종료일"></label>
+        </div>
+        <p class="wc-vac-err" id="wcVacErr" role="alert" hidden></p>
+        <button type="button" class="wc-vac-add" id="wcVacAdd">휴가 추가</button>
+        <div class="wc-vac-list" id="wcVacList"></div>
+      </div>
       <p class="wc-foot-note">배차표 연동이라 실제와 다를 수 있습니다.</p>
     </section>
 
@@ -10596,13 +10684,21 @@
         return WC_STORE_KEY + '_' + who;
       }
       function wcLoadStore() {
-        var s = { off: {}, work: {}, vacReleased: {} };
+        var s = { off: {}, work: {}, vacReleased: {}, vacations: [] };
         try {
           var raw = JSON.parse(localStorage.getItem(wcStoreKey()) || 'null');
           if (raw && typeof raw === 'object') {
             if (raw.off && typeof raw.off === 'object') s.off = raw.off;
             if (raw.work && typeof raw.work === 'object') s.work = raw.work;
             if (raw.vacReleased && typeof raw.vacReleased === 'object') s.vacReleased = raw.vacReleased;
+            if (Array.isArray(raw.vacations)) {
+              s.vacations = raw.vacations.filter(function (v) {
+                if (!v || typeof v !== 'object') return false;
+                if (typeof v.start !== 'string' || typeof v.end !== 'string') return false;
+                if (typeof v.id !== 'string' || !v.id) v.id = 'v' + v.start;
+                return true;
+              }).map(function (v) { return { id: v.id, start: v.start, end: v.end }; });
+            }
           }
         } catch (e) {}
         return s;
@@ -10666,10 +10762,19 @@
       };
       function wcVacationRange(iso) {
         var who = activeDriver();
-        if (!who || !Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) return null;
-        var list = WC_DEFAULT_VACATIONS[who] || [];
-        for (var i = 0; i < list.length; i++) {
-          if (iso >= list[i].from && iso <= list[i].to) return list[i];
+        if (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) {
+          var list = WC_DEFAULT_VACATIONS[who] || [];
+          for (var i = 0; i < list.length; i++) {
+            if (iso >= list[i].from && iso <= list[i].to) return list[i];
+          }
+        }
+        /* 기사가 직접 등록한 휴가 (wcStore.vacations) */
+        var mine = (wcStore && wcStore.vacations && wcStore.vacations.length) ? wcStore.vacations : [];
+        for (var j = 0; j < mine.length; j++) {
+          var v = mine[j];
+          if (!v || !v.start) continue;
+          var vend = (v.end && v.end >= v.start) ? v.end : v.start;
+          if (iso >= v.start && iso <= vend) return v;
         }
         return null;
       }
@@ -10678,7 +10783,10 @@
       }
       function wcIsVacation(iso) {
         iso = String(iso || '');
-        return !!wcVacationRange(iso) && !wcIsVacationReleased(iso);
+        var vr = wcVacationRange(iso);
+        if (!vr) return false;
+        if (vr.from != null) return !wcIsVacationReleased(iso);
+        return true;
       }
       function wcVacationDays(ym) {
         var p = String(ym).split('-'), y = Number(p[0]), m = Number(p[1]);
@@ -10689,6 +10797,101 @@
           if (wcIsVacation(iso)) out.push(iso);
         }
         return out;
+      }
+
+      /* ── 휴가 직접 입력 (기사별 wcStore.vacations) ── */
+      function wcValidIso(iso) {
+        iso = String(iso || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+        var p = iso.split('-'), y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+        var dt = new Date(y, m - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+      }
+      function wcIsoFromSerial(serial) {
+        var dt = new Date(serial * 86400000);
+        return dt.getUTCFullYear() + '-' + wcPad(dt.getUTCMonth() + 1) + '-' + wcPad(dt.getUTCDate());
+      }
+      function wcRangeDates(start, end) {
+        start = String(start || ''); end = String(end || start);
+        if (!wcValidIso(start) || !wcValidIso(end) || end < start) return [];
+        var s = wcIsoSerial(start), e = wcIsoSerial(end), out = [];
+        if (e - s > 3660) return out; /* 10년 넘는 이상 범위 방지 */
+        for (var t = s; t <= e; t++) out.push(wcIsoFromSerial(t));
+        return out;
+      }
+      function wcVacEntryRange(v) {
+        if (!v) return null;
+        var s = v.start || v.from || '', e = v.end || v.to || s;
+        if (!wcValidIso(s)) return null;
+        if (!wcValidIso(e) || e < s) e = s;
+        return { start: s, end: e };
+      }
+      function wcVacItemDays(v) {
+        var r = wcVacEntryRange(v);
+        return r ? wcRangeDates(r.start, r.end) : [];
+      }
+      function wcVacItems() {
+        var out = [], who = activeDriver(), i, j;
+        var defs = (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) ? (WC_DEFAULT_VACATIONS[who] || []) : [];
+        for (i = 0; i < defs.length; i++) {
+          var days = wcRangeDates(defs[i].from, defs[i].to), active = 0;
+          for (j = 0; j < days.length; j++) if (!wcIsVacationReleased(days[j])) active++;
+          if (!active) continue;
+          out.push({ id: 'def:' + defs[i].from, start: defs[i].from, end: defs[i].to, days: active, isDefault: true, label: defs[i].label || '' });
+        }
+        var mine = (wcStore && wcStore.vacations && wcStore.vacations.length) ? wcStore.vacations : [];
+        for (i = 0; i < mine.length; i++) {
+          var r = wcVacEntryRange(mine[i]);
+          if (!r) continue;
+          out.push({ id: mine[i].id, start: r.start, end: r.end, days: wcRangeDates(r.start, r.end).length, isDefault: false, label: '' });
+        }
+        out.sort(function (a, b) { return a.start < b.start ? -1 : (a.start > b.start ? 1 : 0); });
+        return out;
+      }
+      function wcAddVacation(start, end) {
+        start = String(start || '').trim();
+        end = String(end || '').trim();
+        if (!start) return '시작일을 선택해 주세요.';
+        if (!wcValidIso(start)) return '시작일을 다시 선택해 주세요.';
+        if (!end) end = start;
+        if (!wcValidIso(end)) return '종료일을 다시 선택해 주세요.';
+        if (end < start) return '종료일이 시작일보다 빠를 수 없어요.';
+        if (!wcStore.vacations || !Array.isArray(wcStore.vacations)) wcStore.vacations = [];
+        for (var i = 0; i < wcStore.vacations.length; i++) {
+          var v = wcStore.vacations[i];
+          if (v && v.start === start && (v.end || v.start) === end) return '이미 같은 기간의 휴가가 등록되어 있어요.';
+        }
+        var id = 'v' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+        var guard = 0, exists = true;
+        while (exists && guard < 10) {
+          exists = false; guard++;
+          for (var k = 0; k < wcStore.vacations.length; k++) {
+            if (wcStore.vacations[k] && wcStore.vacations[k].id === id) { exists = true; id += 'x'; break; }
+          }
+        }
+        wcStore.vacations.push({ id: id, start: start, end: end });
+        return '';
+      }
+      function wcDeleteVacation(id) {
+        id = String(id || '');
+        if (!id) return false;
+        if (id.indexOf('def:') === 0) {
+          var who = activeDriver(), from = id.slice(4);
+          var defs = (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) ? (WC_DEFAULT_VACATIONS[who] || []) : [];
+          for (var i = 0; i < defs.length; i++) {
+            if (defs[i].from !== from) continue;
+            var days = wcRangeDates(defs[i].from, defs[i].to);
+            if (!wcStore.vacReleased) wcStore.vacReleased = {};
+            for (var j = 0; j < days.length; j++) wcStore.vacReleased[days[j]] = true;
+            return true;
+          }
+          return false;
+        }
+        var mine = (wcStore && wcStore.vacations) ? wcStore.vacations : [];
+        for (var k = 0; k < mine.length; k++) {
+          if (mine[k] && mine[k].id === id) { mine.splice(k, 1); return true; }
+        }
+        return false;
       }
       function wcIsoSerial(iso) {
         var p = String(iso).split('-');
@@ -11204,7 +11407,15 @@
         if (kind === 'off') {
           if (vac) {
             var vr = wcVacationRange(iso) || {};
-            var vacLabel = vr.label || (vr.from + '~' + String(vr.to || '').slice(5));
+            var vacLabel;
+            if (vr.label) vacLabel = vr.label;
+            else if (vr.from) vacLabel = vr.from + '~' + String(vr.to || '').slice(5);
+            else if (vr.start) {
+              var vrEnd = vr.end || vr.start;
+              if (vr.start === vrEnd) vacLabel = vr.start;
+              else if (String(vr.start).slice(0, 7) === String(vrEnd).slice(0, 7)) vacLabel = vr.start + '~' + String(vrEnd).slice(8, 10);
+              else vacLabel = vr.start + '~' + String(vrEnd).slice(5, 10);
+            } else vacLabel = '';
             html += '<p class="wc-detail-note"><b>등록된 휴가 · ' + esc(vacLabel) + '</b> · 예상 근무에서 빠집니다. 해제 버튼을 누르면 휴가 표시가 지워집니다.</p>' +
               '<div class="wc-detail-actions"><button type="button" class="wc-act is-off-on" data-wc-action="off" data-wc-date="' + iso + '">휴무 해제</button></div>';
             return html;
@@ -11235,6 +11446,32 @@
         if (acts.length) html += '<div class="wc-detail-actions">' + acts.join('') + '</div>';
         return html;
       }
+      function wcVacItemText(it) {
+        var s = it.start, e = it.end || it.start;
+        var p = s.split('-');
+        var wd = WD_KO[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()];
+        var txt = s + '(' + wd + ')';
+        if (e !== s) {
+          var q = e.split('-');
+          var wd2 = WD_KO[new Date(Number(q[0]), Number(q[1]) - 1, Number(q[2])).getDay()];
+          txt += ' ~ ' + e.slice(5, 10) + '(' + wd2 + ')';
+        }
+        return txt + ' · ' + it.days + '일';
+      }
+      function wcVacListHtml() {
+        var items = wcVacItems();
+        if (!items.length) return '<p class="wc-vac-empty">등록된 휴가가 없어요.</p>';
+        return items.map(function (it) {
+          return '<div class="wc-vac-row" data-wc-vac-row="' + esc(it.id) + '">' +
+            '<span class="wc-vac-range">' + (it.isDefault ? '<span class="wc-vac-basis">기본</span>' : '') + esc(wcVacItemText(it)) + '</span>' +
+            '<button type="button" class="wc-vac-del" data-wc-vac-del="' + esc(it.id) + '" aria-label="' + esc(it.start + ' 휴가 삭제') + '">삭제</button>' +
+          '</div>';
+        }).join('');
+      }
+      function renderWorkCalVac() {
+        var box = $('wcVacList');
+        if (box) box.innerHTML = wcVacListHtml();
+      }
       function renderWorkCal() {
         var today = wcTodayIso();
         var curYm = today.slice(0, 7);
@@ -11249,6 +11486,7 @@
         if (grid) grid.innerHTML = wcMonthGridHtml(wcState.month, today, wcState.selected);
         var detail = $('wcDetail');
         if (detail) detail.innerHTML = wcDetailHtml(wcState.selected, today);
+        renderWorkCalVac();
       }
       function wcShiftMonth(delta) {
         var p = wcState.month.split('-'), y = Number(p[0]), m = Number(p[1]);
@@ -11288,8 +11526,13 @@
           var t = wcTodayIso();
           if (act === 'off') {
             if (wcIsVacation(iso)) {
-              if (!wcStore.vacReleased) wcStore.vacReleased = {};
-              wcStore.vacReleased[iso] = true;
+              var vr = wcVacationRange(iso);
+              if (vr && vr.from == null && vr.id) {
+                wcDeleteVacation(vr.id);
+              } else {
+                if (!wcStore.vacReleased) wcStore.vacReleased = {};
+                wcStore.vacReleased[iso] = true;
+              }
               if (wcStore.off[iso]) delete wcStore.off[iso];
             } else if (wcStore.off[iso]) delete wcStore.off[iso];
             else { wcStore.off[iso] = true; if (wcStore.work[iso]) delete wcStore.work[iso]; }
@@ -11299,6 +11542,40 @@
             if (iso > t) return;
             if (wcStore.work[iso]) delete wcStore.work[iso];
             else { wcStore.work[iso] = true; if (wcStore.off[iso]) delete wcStore.off[iso]; }
+            wcSaveStore();
+            renderWorkCal();
+          }
+        });
+
+        /* 휴가 등록 카드: 시작일 선택 시 종료일 자동 맞춤 · 추가·삭제 즉시 저장 및 달력 갱신 */
+        var vStart = $('wcVacStart'), vEnd = $('wcVacEnd'), vAdd = $('wcVacAdd'), vList = $('wcVacList'), vErr = $('wcVacErr');
+        function wcVacErrShow(msg) {
+          if (!vErr) return;
+          if (msg) { vErr.textContent = msg; vErr.hidden = false; }
+          else { vErr.textContent = ''; vErr.hidden = true; }
+        }
+        if (vStart) vStart.addEventListener('change', function () {
+          var sv = vStart.value || '';
+          if (sv && wcValidIso(sv)) {
+            if (!vEnd.value || vEnd.value < sv) vEnd.value = sv;
+            wcVacErrShow('');
+          }
+        });
+        if (vEnd) vEnd.addEventListener('change', function () { wcVacErrShow(''); });
+        if (vAdd) vAdd.addEventListener('click', function () {
+          var err = wcAddVacation(vStart ? vStart.value : '', vEnd ? vEnd.value : '');
+          if (err) { wcVacErrShow(err); return; }
+          wcVacErrShow('');
+          if (vStart) vStart.value = '';
+          if (vEnd) vEnd.value = '';
+          wcSaveStore();
+          renderWorkCal();
+        });
+        if (vList) vList.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('[data-wc-vac-del]') : null;
+          if (!btn) return;
+          var id = btn.getAttribute('data-wc-vac-del');
+          if (id && wcDeleteVacation(id)) {
             wcSaveStore();
             renderWorkCal();
           }
@@ -12807,6 +13084,9 @@
         wcMapsCache = null;
         wcState.month = '';
         wcState.selected = '';
+        if ($('wcVacStart')) $('wcVacStart').value = '';
+        if ($('wcVacEnd')) $('wcVacEnd').value = '';
+        if ($('wcVacErr')) { $('wcVacErr').textContent = ''; $('wcVacErr').hidden = true; }
         salaryState.month = '';
         rState.month = null;
         dmState.q = '';
