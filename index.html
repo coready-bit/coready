@@ -2581,6 +2581,53 @@
     .sch-arrow { font-size: 13px; font-weight: 800; color: var(--sub); }
     .sch-rest { font-size: 13px; font-weight: 800; color: var(--warn); white-space: nowrap; }
 
+    /* ══ 홈: 만남의 광장 (기종점 휴게 겹침) ══ */
+    .plaza-card {
+      margin: 2px 0 12px; padding: 13px 16px 12px;
+      border-radius: 24px; border: 1px solid var(--line); background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+    .plaza-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; }
+    .plaza-head-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .plaza-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--text); letter-spacing: .01em; line-height: 1.3; }
+    .plaza-meta { font-size: 11.5px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; line-height: 1.35; }
+    .plaza-total {
+      flex: 0 0 auto; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 11px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .plaza-empty { margin: 8px 0 1px; font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+    .plaza-groups { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+    .plaza-group { padding: 8px 10px; border-radius: 14px; background: var(--row-alt); border: 1px solid var(--line); }
+    .plaza-group-head { display: flex; align-items: baseline; gap: 3px 6px; flex-wrap: wrap; }
+    .plaza-round { font-size: 10.5px; font-weight: 800; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .plaza-term { font-size: 14.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; line-height: 1.3; }
+    .plaza-when { font-size: 11.5px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .plaza-when b { font-weight: 800; color: var(--warn); }
+    .plaza-when.is-wait b { color: var(--accent); }
+    .plaza-cnt { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .plaza-ovs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .plaza-ov {
+      display: flex; align-items: baseline; gap: 2px 8px; flex-wrap: wrap;
+      padding: 5px 8px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+      line-height: 1.35; min-width: 0;
+    }
+    .plaza-ov-time { font-size: 11.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .plaza-ov-info { display: inline-flex; align-items: baseline; gap: 2px 6px; flex-wrap: wrap; min-width: 0; margin-left: auto; }
+    .plaza-ov-trip { font-size: 11.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .plaza-ov-name { font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .plaza-badge { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 6px; font-size: 10px; font-weight: 800; line-height: 1.35; white-space: nowrap; }
+    .plaza-badge.is-fixed { background: var(--table-head); color: var(--sub); }
+    .plaza-badge.is-daemu { background: var(--daemu-soft); color: var(--daemu); }
+    .plaza-none { padding: 5px 2px 1px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .plaza-more {
+      align-self: flex-start; margin-top: 1px; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--accent);
+      font-family: inherit; font-size: 11px; font-weight: 800; line-height: 1.3; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .plaza-more:active { transform: scale(.97); }
+
     /* ══ BIS 인증키 카드 ══ */
     .bis-key-card {
       margin-bottom: 12px; padding: 13px 14px;
@@ -4125,6 +4172,7 @@
       <section class="lead-card" id="leadCard" aria-label="조장 · 당직 정보"></section>
       <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
       <div id="schedCard"></div>
+      <section class="plaza-card" id="plazaCard" aria-label="만남의 광장"></section>
       <button type="button" class="driver-change-btn" id="driverChangeBtn" aria-label="기사 이름 변경">기사 변경</button>
     </section>
 
@@ -7776,6 +7824,224 @@
         if (endMin == null) return true;
         return nowMinutes() <= endMin;
       }
+      /* ── 홈: 만남의 광장 — 같은 기종점에서 휴게·체류 시간이 겹치는 기사 ── */
+      var PLAZA_SHOW = 3;
+      function kstMinutesFromMs(ms) {
+        var k = new Date(Number(ms) + 9 * 60 * 60 * 1000);
+        return k.getUTCHours() * 60 + k.getUTCMinutes();
+      }
+      /* 기종점 이름 정규화: 시간표 d 배열의 기종점 표기는 모두 같은 표기였고(24개 전수 확인),
+         앞뒤·중복 공백만 정리한다. 근거 없는 통합은 하지 않는다. */
+      function plazaNormTerm(t) {
+        return String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+      }
+      /* 차량 1대의 기종점 휴게·체류 구간: 도착시각 ~ 같은 기종점 다음 출발시각.
+         휴게 칸이 비어 있으면 같은 기종점의 다음 출발시각에서 역산한다.
+         30분 이상은 휴게, 30분 미만은 체류. */
+      function plazaRestsFromCar(car) {
+        var legs = schLegs(car);
+        var out = [];
+        for (var i = 0; i < legs.length; i++) {
+          var lg = legs[i];
+          var arr = schTmin(lg.arr);
+          if (arr == null) continue;
+          var brk = schTmin(lg.brk);
+          var end = null;
+          if (brk != null && brk > 0) end = arr + brk;
+          else if (brk == null) {
+            for (var j = i + 1; j < legs.length; j++) {
+              if (plazaNormTerm(legs[j].from) !== plazaNormTerm(lg.to)) continue;
+              var nd = schTmin(legs[j].dep);
+              if (nd != null && nd > arr) end = nd;
+              break;
+            }
+          }
+          if (end == null || end <= arr) continue;
+          var wait = end - arr;
+          out.push({
+            terminal: plazaNormTerm(lg.to), startMin: arr, endMin: end, waitMin: wait,
+            kind: wait >= 30 ? '휴게' : '체류', round: lg.no
+          });
+        }
+        return out;
+      }
+      function plazaBuildRests(rows, dayType) {
+        var out = [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var car = schCarFor(r.route, r.trip, dayType);
+          if (!car) continue;
+          var rests = plazaRestsFromCar(car);
+          for (var j = 0; j < rests.length; j++) {
+            var x = rests[j];
+            out.push({
+              terminal: x.terminal, startMin: x.startMin, endMin: x.endMin, waitMin: x.waitMin,
+              kind: x.kind, round: x.round,
+              route: String(r.route), trip: String(r.trip),
+              driver: normDriverName(r.driver), isDaemu: !!r.daemu
+            });
+          }
+        }
+        return out;
+      }
+      /* 내 휴게 구간 하나와 겹치는 다른 기사(본인 제외). 끝과 시작이 맞닿은 경우(end === start)는 미포함 */
+      function plazaOverlaps(mine, allRests) {
+        var out = [];
+        var selfName = normDriverName(mine.driver);
+        for (var i = 0; i < allRests.length; i++) {
+          var o = allRests[i];
+          if (o.terminal !== mine.terminal) continue;
+          if (normDriverName(o.driver) === selfName) continue;
+          var s = Math.max(mine.startMin, o.startMin);
+          var e = Math.min(mine.endMin, o.endMin);
+          if (e <= s) continue;
+          out.push({
+            startMin: s, endMin: e, overlapMin: e - s,
+            route: o.route, trip: o.trip, driver: o.driver, isDaemu: o.isDaemu,
+            kind: o.kind, ownStartMin: o.startMin, ownEndMin: o.endMin, round: o.round
+          });
+        }
+        out.sort(function (a, b) {
+          if (a.startMin !== b.startMin) return a.startMin - b.startMin;
+          if (a.endMin !== b.endMin) return b.endMin - a.endMin;
+          var ra = Number(a.route), rb = Number(b.route);
+          if (ra !== rb) return ra - rb;
+          if (a.route !== b.route) return a.route < b.route ? -1 : 1;
+          var ta = Number(a.trip), tb = Number(b.trip);
+          if (ta !== tb) return ta - tb;
+          if (a.trip !== b.trip) return a.trip < b.trip ? -1 : 1;
+          return a.driver < b.driver ? -1 : a.driver > b.driver ? 1 : 0;
+        });
+        return out;
+      }
+      /* 홈 카드와 같은 기준 배차: 오늘 운행 중(운행 전 포함)이면 오늘 배차, 아니면 다음 다가올 배차 */
+      function plazaBasis(nowMs) {
+        var t = (nowMs == null) ? new Date().getTime() : Number(nowMs);
+        var todayIso = homeTodayIso(t);
+        var nowMin = kstMinutesFromMs(t);
+        var mine = DISPATCH.date === todayIso ? findSelfRows().slice().sort(function (a, b) {
+          if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+          return a.trip - b.trip;
+        }) : [];
+        if (mine.length) {
+          var endMin = selfTodayEndMin(mine);
+          if (endMin == null || nowMin <= endMin) {
+            var nextIdx = -1;
+            for (var i = 0; i < mine.length; i++) {
+              if (hmToMin(mine[i].time) >= nowMin) { nextIdx = i; break; }
+            }
+            if (nextIdx < 0) nextIdx = 0;
+            return { date: DISPATCH.date, team: DISPATCH.team || '', row: mine[nextIdx], rows: dRows, when: 'today' };
+          }
+        }
+        var upcoming = findNextSelfHistory(todayIso);
+        if (upcoming) {
+          var ent = findHistoryEntry(upcoming.date);
+          return {
+            date: upcoming.date, team: upcoming.team || '', row: upcoming.row,
+            rows: ent ? dMapRows(ent.rows || []) : upcoming.rows, when: 'upcoming'
+          };
+        }
+        return null;
+      }
+      function plazaData(nowMs) {
+        var basis = plazaBasis(nowMs);
+        if (!basis) return null;
+        var dayType = schDayType(basis.date);
+        var all = plazaBuildRests(basis.rows, dayType);
+        var who = normDriverName(activeDriver());
+        var mine = [];
+        for (var i = 0; i < all.length; i++) {
+          var r = all[i];
+          if (r.driver === who && r.route === String(basis.row.route) && r.trip === String(basis.row.trip)) mine.push(r);
+        }
+        mine.sort(function (a, b) { return a.startMin - b.startMin || a.endMin - b.endMin; });
+        var total = 0;
+        var groups = mine.map(function (m) {
+          var ov = plazaOverlaps(m, all);
+          total += ov.length;
+          return {
+            terminal: m.terminal, startMin: m.startMin, endMin: m.endMin, waitMin: m.waitMin,
+            kind: m.kind, round: m.round, overlaps: ov
+          };
+        });
+        return { basis: basis, dayType: dayType, groups: groups, total: total };
+      }
+      function plazaFmtRange(s, e) { return minToHmText(s) + '~' + minToHmText(e); }
+      function plazaDurText(min) {
+        if (min == null || min <= 0) return '';
+        var h = Math.floor(min / 60), m = min % 60;
+        if (h > 0) return h + '시간' + (m > 0 ? ' ' + m + '분' : '');
+        return m + '분';
+      }
+      function plazaGroupHtml(g) {
+        var ovs = g.overlaps || [];
+        var rows = '';
+        if (!ovs.length) {
+          rows = '<div class="plaza-none">겹치는 기사 없음</div>';
+        } else {
+          for (var i = 0; i < ovs.length; i++) {
+            var o = ovs[i];
+            rows += '<div class="plaza-ov' + (i >= PLAZA_SHOW ? ' is-extra" hidden' : '"') + '>' +
+              '<span class="plaza-ov-time">' + esc(plazaFmtRange(o.startMin, o.endMin)) + ' · ' + esc(plazaDurText(o.overlapMin)) + '</span>' +
+              '<span class="plaza-ov-info">' +
+                '<span class="plaza-ov-trip">' + esc(o.route) + '번 ' + esc(o.trip) + '편</span>' +
+                '<span class="plaza-ov-name">' + esc(o.driver) + '</span>' +
+                '<span class="plaza-badge ' + (o.isDaemu ? 'is-daemu' : 'is-fixed') + '">' + (o.isDaemu ? '대무' : '고정') + '</span>' +
+              '</span>' +
+            '</div>';
+          }
+          if (ovs.length > PLAZA_SHOW) {
+            rows += '<button type="button" class="plaza-more" data-plaza-more="1" aria-expanded="false" data-more="' + (ovs.length - PLAZA_SHOW) + '">+' + (ovs.length - PLAZA_SHOW) + '명 더 보기 ▾</button>';
+          }
+        }
+        return '<div class="plaza-group" data-open="0">' +
+          '<div class="plaza-group-head">' +
+            '<span class="plaza-round">' + esc(g.round) + '회차</span>' +
+            '<span class="plaza-term">' + esc(g.terminal) + '</span>' +
+            '<span class="plaza-when' + (g.kind === '휴게' ? '' : ' is-wait') + '">' + esc(plazaFmtRange(g.startMin, g.endMin)) + ' · <b>' + esc(plazaDurText(g.waitMin)) + ' ' + esc(g.kind) + '</b></span>' +
+            (ovs.length ? '<span class="plaza-cnt">' + ovs.length + '명</span>' : '') +
+          '</div>' +
+          '<div class="plaza-ovs">' + rows + '</div>' +
+        '</div>';
+      }
+      function plazaHtml(data) {
+        var html = '<div class="plaza-head">' +
+          '<div class="plaza-head-main">' +
+            '<h2 class="plaza-title">☕ 만남의 광장</h2>' +
+            (data && data.basis ? '<span class="plaza-meta">' + esc(kDateShort(data.basis.date)) + ' · ' + esc(data.basis.row.route) + '번 ' + esc(data.basis.row.trip) + '편 기준</span>' : '') +
+          '</div>';
+        if (data && data.basis) html += '<span class="plaza-total">총 ' + data.total + '건</span>';
+        html += '</div>';
+        if (!data || !data.basis) {
+          return html + '<p class="plaza-empty">배차 정보가 있으면 만남의 광장이 표시됩니다.</p>';
+        }
+        if (!data.groups || !data.groups.length) {
+          return html + '<p class="plaza-empty">기준 배차의 시간표에서 기종점 휴게 정보를 찾지 못했습니다.</p>';
+        }
+        return html + '<div class="plaza-groups">' + data.groups.map(plazaGroupHtml).join('') + '</div>';
+      }
+      function renderPlazaCard(nowMs) {
+        var el = $('plazaCard');
+        if (!el) return;
+        if (!el.__plazaBound) {
+          el.__plazaBound = true;
+          el.addEventListener('click', function (ev) {
+            var btn = ev.target && ev.target.closest ? ev.target.closest('[data-plaza-more]') : null;
+            if (!btn) return;
+            var group = btn.closest('.plaza-group');
+            if (!group) return;
+            var open = group.getAttribute('data-open') === '1';
+            var extras = group.querySelectorAll('.plaza-ov.is-extra');
+            for (var k = 0; k < extras.length; k++) extras[k].hidden = open;
+            group.setAttribute('data-open', open ? '0' : '1');
+            btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+            btn.textContent = open ? ('+' + (btn.getAttribute('data-more') || '') + '명 더 보기 ▾') : '접기 ▴';
+          });
+        }
+        el.innerHTML = plazaHtml(plazaData(nowMs));
+      }
+
       function renderTodayCard() {
         var card = $('todayCard');
         if (card) card.setAttribute('aria-label', '오늘의 ' + (SELF_NAME || '내') + ' 배차');
@@ -7898,6 +8164,7 @@
         card.innerHTML = html;
         var sched = $('schedCard');
         if (sched) sched.innerHTML = schedHtml;
+        renderPlazaCard();
       }
 
       function neighborBisHtml(slot, target, bus, meBus, ctx) {
