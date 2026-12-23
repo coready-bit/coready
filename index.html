@@ -5337,6 +5337,9 @@
       var OWNER_NAME = '이대연';
       var OWNER_PW_SALT = 'mysim-owner-v1:';
       var OWNER_PW_SHA256 = '0885995829f8951f286fcb93c0e63b2ef817741f5bb55b7bb75d7ea7ac4c33b7';
+      /* ── 운전원 공통 잠금: 이대연 외 모든 기사는 같은 비밀번호를 쓴다 ──
+         평문 비밀번호는 코드에 두지 않고 SHA-256 해시만 비교한다. */
+      var DEFAULT_DRIVER_PASS_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
       function loginRequiresOwnerPassword(name) {
         return normDriverName(name) === OWNER_NAME;
       }
@@ -5403,6 +5406,32 @@
       function ownerPasswordMatches(pw, done) {
         var input = OWNER_PW_SALT + String(pw == null ? '' : pw);
         var expected = OWNER_PW_SHA256;
+        var finished = false;
+        function finish(ok) { if (finished) return; finished = true; done(!!ok); }
+        try {
+          if (typeof crypto !== 'undefined' && crypto && crypto.subtle && crypto.subtle.digest &&
+              typeof TextEncoder !== 'undefined') {
+            var data = new TextEncoder().encode(input);
+            crypto.subtle.digest('SHA-256', data).then(function (buf) {
+              var b = new Uint8Array(buf), hex = '';
+              for (var i = 0; i < b.length; i++) hex += ('0' + b[i].toString(16)).slice(-2);
+              finish(hex === expected);
+            }, function () {
+              finish(sha256HexPure(input) === expected);
+            });
+            return;
+          }
+        } catch (e) {}
+        finish(sha256HexPure(input) === expected);
+      }
+      /* 이대연은 기존 salt+해시, 그 외 모든 기사는 공통 비밀번호 해시와 비교한다. */
+      function driverPasswordMatches(name, pw, done) {
+        if (loginRequiresOwnerPassword(name)) {
+          ownerPasswordMatches(pw, done);
+          return;
+        }
+        var input = String(pw == null ? '' : pw);
+        var expected = DEFAULT_DRIVER_PASS_HASH;
         var finished = false;
         function finish(ok) { if (finished) return; finished = true; done(!!ok); }
         try {
@@ -13614,10 +13643,12 @@
       }
       var loginStep = 'name';
       var loginPwBusy = false;
+      var loginPendingName = '';
       var LOGIN_NAME_SUB = '을로운수 운전원 이름으로 시작합니다';
       var LOGIN_PW_SUB = '비밀번호를 확인합니다';
       function setLoginStep(step, name) {
         loginStep = step === 'pw' ? 'pw' : 'name';
+        loginPendingName = loginStep === 'pw' ? normDriverName(name || '') : '';
         var nameStep = $('loginNameStep');
         var pwStep = $('loginPwStep');
         var sub = $('loginSub');
@@ -13680,28 +13711,27 @@
           return;
         }
         if (inp) inp.value = name;
-        if (loginRequiresOwnerPassword(name)) {
-          setLoginStep('pw', name);
-          var pw = $('loginPw');
-          if (pw) { try { pw.focus(); } catch (e) {} }
-          return;
-        }
-        completeLogin(name);
+        /* 이대연·다른 기사 모두 비밀번호 단계를 거친다. */
+        setLoginStep('pw', name);
+        var pw = $('loginPw');
+        if (pw) { try { pw.focus(); } catch (e) {} }
       }
       function submitLoginPassword() {
         if (loginPwBusy) return;
         var pw = $('loginPw');
         var err = $('loginPwErr');
+        var who = loginPendingName;
         var val = pw ? String(pw.value || '') : '';
+        if (!who) { setLoginStep('name'); return; }
         if (!val) {
           if (err) { err.hidden = false; err.textContent = '비밀번호를 입력해 주세요.'; }
           if (pw) { try { pw.focus(); } catch (e) {} }
           return;
         }
         loginPwBusy = true;
-        ownerPasswordMatches(val, function (ok) {
+        driverPasswordMatches(who, val, function (ok) {
           loginPwBusy = false;
-          if (ok) { completeLogin(OWNER_NAME); return; }
+          if (ok) { completeLogin(who); return; }
           if (err) { err.hidden = false; err.textContent = '비밀번호가 맞지 않아요.'; }
           if (pw) { pw.value = ''; try { pw.focus(); } catch (e) {} }
         });
@@ -13725,9 +13755,10 @@
         var back = $('loginPwBack');
         if (back) {
           back.addEventListener('click', function () {
+            var prevName = loginPendingName;
             setLoginStep('name');
             if (inp) {
-              inp.value = OWNER_NAME;
+              inp.value = prevName || OWNER_NAME;
               try { inp.focus(); inp.select(); } catch (e) {}
             }
           });
