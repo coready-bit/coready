@@ -14,26 +14,27 @@
   var clearcfg = q.get('clearcfg') === '1';
   var f = document.getElementById('f');
   f.style.height = hpx + 'px';
-  var applied = false;
+  var cfgDone = false;
+  var driverDone = false;
   function load() { f.src = 'index.html?v=' + encodeURIComponent(v) + '&_=' + Date.now() + '#' + hash; }
   f.addEventListener('load', function () {
     try {
       var w = f.contentWindow;
-      if (!applied && clearcfg) {
+      if (!cfgDone && clearcfg) {
         w.localStorage.removeItem('mysim_salary_cfg_v2');
         w.localStorage.removeItem('mysim_salary_cfg_v1');
-        applied = true;
+        cfgDone = true;
         load();
         return;
       }
-      if (!applied && driver && driver !== 'keep') {
+      if (!driverDone && driver && driver !== 'keep') {
         if (w.localStorage.getItem('mysim_driver_name') !== driver) {
           w.localStorage.setItem('mysim_driver_name', driver);
-          applied = true;
+          driverDone = true;
           load();
           return;
         }
-        applied = true;
+        driverDone = true;
       }
     } catch (e) {}
     window.ready = true;
