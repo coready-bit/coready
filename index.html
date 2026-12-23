@@ -129,24 +129,16 @@
     .brand-company-row {
       display: flex;
       align-items: center;
-      gap: 7px;
       min-width: 0;
     }
 
     .brand-logo {
-      width: 27px;
-      height: 31px;
+      height: 26px;
+      width: auto;
+      max-width: 100%;
       flex: 0 0 auto;
       object-fit: contain;
       display: block;
-    }
-
-    .brand-company {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #1e6434;
-      line-height: 1.1;
     }
 
     .brand-title-row {
@@ -2642,6 +2634,40 @@
     .bis-tag.is-ev { color: #059669; border-color: currentColor; }
     @media (prefers-color-scheme: dark) { .bis-tag.is-ev { color: #6ee7b7; } }
 
+    /* ══ 실시간 앞차·뒷차 간격 신호등 (🟢🟡🔴) ══ */
+    .hw-box {
+      margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--line);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .hw-box-title { font-size: 11px; font-weight: 800; color: var(--sub); line-height: 1.35; }
+    .hw-box-title small { font-size: 10.5px; font-weight: 700; opacity: .9; }
+    .hw-row { display: flex; align-items: center; gap: 4px 7px; flex-wrap: wrap; }
+    .hw-label { flex: 0 0 auto; min-width: 30px; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .hw-badge {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line); color: var(--text);
+      font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap;
+    }
+    .hw-badge.is-green { color: #15803d; border-color: #16a34a; background: rgba(22, 163, 74, .10); }
+    .hw-badge.is-yellow { color: #b45309; border-color: #d97706; background: rgba(217, 119, 6, .12); }
+    .hw-badge.is-red { color: #b91c1c; border-color: #dc2626; background: rgba(220, 38, 38, .12); }
+    .hw-badge.is-none { color: var(--sub); }
+    @media (prefers-color-scheme: dark) {
+      .hw-badge.is-green { color: #86efac; border-color: rgba(134, 239, 172, .45); background: rgba(22, 163, 74, .20); }
+      .hw-badge.is-yellow { color: #fcd34d; border-color: rgba(252, 211, 77, .45); background: rgba(217, 119, 6, .20); }
+      .hw-badge.is-red { color: #fca5a5; border-color: rgba(252, 165, 165, .45); background: rgba(220, 38, 38, .22); }
+    }
+    .nb-plan {
+      margin: 0 0 8px; padding: 7px 10px; border-radius: 12px;
+      background: var(--row-alt); border: 1px solid var(--line);
+      font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .nb-plan b { color: var(--accent); }
+    .nb-plan small { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .nb-hw { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--row-alt); }
+    .nb-bis-hw { flex-basis: 100%; display: flex; }
+
     /* ══ 실시간 위치 조회 탭 ══ */
     .live-head { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
     .live-head-top { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
@@ -3805,8 +3831,7 @@
       <a class="home-link" href="#home" aria-label="마이심복 홈">
         <span class="brand-left">
           <span class="brand-company-row">
-            <img class="brand-logo" src="eulrowon-logo.png" alt="">
-            <span class="brand-company">을로운수</span>
+            <img class="brand-logo" src="eulrowon-logo.png" alt="을로운수">
           </span>
           <span class="brand-title-row">
             <span class="brand-title" id="brandTitle">마이심복</span>
@@ -3889,8 +3914,8 @@
 
       <article class="today-card" id="todayCard" aria-label="오늘의 내 배차"></article>
       <section class="lead-card" id="leadCard" aria-label="조장 · 당직 정보"></section>
-      <div id="schedCard"></div>
       <section class="nb-card" id="nbCard" aria-label="같은 노선 앞차·뒷차 정보"></section>
+      <div id="schedCard"></div>
       <button type="button" class="driver-change-btn" id="driverChangeBtn" aria-label="기사 이름 변경">기사 변경</button>
     </section>
 
@@ -6492,6 +6517,13 @@
         var total = stations ? stations.length : 0;
         var num = st ? Number(st.BUSSTOP_NUM) : 0;
         var pct = total ? Math.max(0, Math.min(100, Math.round(num / total * 100))) : 0;
+        /* CURR_STOP_ID가 정류장 목록에 실제로 있을 때만 위치 확인됨(0·미수신은 제외) */
+        var stopOk = false;
+        if (st && bus.CURR_STOP_ID != null && String(bus.CURR_STOP_ID) !== '' && String(bus.CURR_STOP_ID) !== '0') {
+          for (var si = 0; si < (stations || []).length; si++) {
+            if (String(stations[si].BUSSTOP_ID) === String(bus.CURR_STOP_ID)) { stopOk = true; break; }
+          }
+        }
         return {
           carno: String(bus.CARNO || ''),
           car4: car4Of(bus.CARNO),
@@ -6501,8 +6533,250 @@
           seq: Number(bus.SEQ) || (st ? Number(st.SEQ) : 0),
           pct: pct,
           low: String(bus.LOW_BUS) === '1',
-          lineId: Number(bus.LINE_ID)
+          lineId: Number(bus.LINE_ID),
+          stopOk: stopOk
         };
+      }
+
+      /* =========================================================
+         실시간 앞차·뒷차 간격 신호등 (🟢🟡🔴) — 순수 계산 함수
+         - 같은 노선·같은 방면(회차지 전/후) 차량만 서로 비교한다.
+         - 간격 = 정류장 수 차이, 추정 분 = 정류장 수 × 편도 정류장당 평균 소요(분)
+         - 시간표 계획 배차간격 대비 비율로 신호등을 정한다.
+         ========================================================= */
+      var HEADWAY_GREEN_MIN = 0.65;
+      var HEADWAY_GREEN_MAX = 1.35;
+      var HEADWAY_YELLOW_MIN = 0.40;
+      var HEADWAY_YELLOW_MAX = 1.70;
+      function headwayTurnNum(stations) {
+        if (!stations || !stations.length) return null;
+        var turn = null;
+        for (var i = 0; i < stations.length; i++) {
+          if (String(stations[i].RETURN_FLAG) === '3') {
+            var n = Number(stations[i].BUSSTOP_NUM);
+            if (isFinite(n) && (turn == null || n > turn)) turn = n;
+          }
+        }
+        return turn;
+      }
+      /* 방면: RETURN_FLAG 3(회차지) 이전 = 0(기점→회차지), 이후 = 1(회차지→기점). 회차지 없으면 0 */
+      function headwayDirOf(stations, stopNum) {
+        var turn = headwayTurnNum(stations);
+        if (turn == null) return 0;
+        var n = Number(stopNum);
+        if (!isFinite(n)) return 0;
+        return n <= turn ? 0 : 1;
+      }
+      /* 편도 정류장 수 (정류장 수 차이 → 추정 분 환산용) */
+      function headwayOneWayStops(stations) {
+        if (!stations || stations.length < 2) return null;
+        var total = stations.length;
+        var turn = headwayTurnNum(stations);
+        if (turn != null && turn >= 2) return Math.max(2, Math.round(turn));
+        var first = String(stations[0].BUSSTOP_NAME || '');
+        var last = String(stations[stations.length - 1].BUSSTOP_NAME || '');
+        if (first && first === last) return Math.max(2, Math.round(total / 2));
+        return Math.max(2, total);
+      }
+      /* 편도 정류장당 평균 소요(분): 시간표 편도 소요시간 중앙값 ÷ 편도 정류장 수 */
+      function headwayPaceMinPerStop(route, dayType, stations) {
+        var tt = TIMETABLE && TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        if (!info || !info.cars || !info.cars.length) return null;
+        var durs = [];
+        for (var i = 0; i < info.cars.length; i++) {
+          var legs = schLegs(info.cars[i]);
+          for (var j = 0; j < legs.length; j++) {
+            var a = schTmin(legs[j].dep), b = schTmin(legs[j].arr);
+            if (a != null && b != null && b > a) durs.push(b - a);
+          }
+        }
+        var oneWay = headwayOneWayStops(stations);
+        if (!durs.length || oneWay == null) return null;
+        durs.sort(function (x, y) { return x - y; });
+        var med = durs[Math.floor(durs.length / 2)];
+        return med / oneWay;
+      }
+      function headwayMedianValue(arr) {
+        if (!arr || !arr.length) return null;
+        var a = arr.slice().sort(function (x, y) { return x - y; });
+        var mid = Math.floor(a.length / 2);
+        return a.length % 2 ? a[mid] : Math.round((a[mid - 1] + a[mid]) / 2);
+      }
+      /* 출발시각 목록 → 연속 간격 목록 (2시간 초과 간격은 휴게·급행으로 보고 제외) */
+      function headwayGapsOf(deps) {
+        if (!deps || deps.length < 2) return [];
+        var a = deps.slice().sort(function (x, y) { return x - y; });
+        var gaps = [];
+        for (var i = 1; i < a.length; i++) {
+          var g = a[i] - a[i - 1];
+          if (g > 0 && g <= 120) gaps.push(g);
+        }
+        return gaps;
+      }
+      /* 시간표 기준 계획 배차간격(분): 방면별 출발 간격을 모아 중앙값 (방면을 섞으면 간격이 절반으로 보이므로 분리) */
+      function headwayPlanMin(route, dayType) {
+        var tt = TIMETABLE && TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        if (!info || !info.cars || !info.cars.length) return null;
+        var deps = [[], []];
+        for (var i = 0; i < info.cars.length; i++) {
+          var legs = schLegs(info.cars[i]);
+          for (var j = 0; j < legs.length; j++) {
+            var dp = schTmin(legs[j].dep);
+            if (dp != null) deps[legs[j].dir === 1 ? 1 : 0].push(dp);
+          }
+        }
+        return headwayMedianValue(headwayGapsOf(deps[0]).concat(headwayGapsOf(deps[1])));
+      }
+      /* 시간표에서 해당 배차 출발시각 주변의 같은 방면 앞·뒤 출발 간격(분).
+         반환: { aheadGap: 이전 편도 출발→이번 출발, behindGap: 이번 출발→다음 편도 출발 } */
+      function headwayPlanAround(route, trip, dayType, depMin, origin) {
+        var tt = TIMETABLE && TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        if (!info || !info.cars || !info.cars.length) return null;
+        var car = schCarFor(route, trip, dayType);
+        var d = (car && car.d) ? car.d : ['', ''];
+        var wantDir = null;
+        if (origin && d[0] && String(origin) === String(d[0])) wantDir = 0;
+        else if (origin && d[1] && String(origin) === String(d[1])) wantDir = 1;
+        var deps = [[], []];
+        for (var i = 0; i < info.cars.length; i++) {
+          var legs = schLegs(info.cars[i]);
+          for (var j = 0; j < legs.length; j++) {
+            var dp = schTmin(legs[j].dep);
+            if (dp != null) deps[legs[j].dir === 1 ? 1 : 0].push(dp);
+          }
+        }
+        if (wantDir == null && depMin != null && isFinite(depMin)) {
+          var bestGap = Infinity; wantDir = 0;
+          for (var dd = 0; dd < 2; dd++) {
+            for (var k = 0; k < deps[dd].length; k++) {
+              var g = Math.abs(deps[dd][k] - depMin);
+              if (g < bestGap) { bestGap = g; wantDir = dd; }
+            }
+          }
+        }
+        if (wantDir == null) wantDir = 0;
+        var med = headwayMedianValue(headwayGapsOf(deps[0]).concat(headwayGapsOf(deps[1])));
+        if (depMin == null || !isFinite(depMin)) return med != null ? { aheadGap: med, behindGap: med } : null;
+        var arr = deps[wantDir].slice().sort(function (x, y) { return x - y; });
+        var t0 = null, bestD = Infinity;
+        for (var m = 0; m < arr.length; m++) {
+          var g2 = Math.abs(arr[m] - depMin);
+          if (g2 < bestD) { bestD = g2; t0 = arr[m]; }
+        }
+        if (t0 == null) return med != null ? { aheadGap: med, behindGap: med } : null;
+        var prev = null, next = null;
+        for (var n = 0; n < arr.length; n++) {
+          if (arr[n] < t0 && (prev == null || arr[n] > prev)) prev = arr[n];
+          if (arr[n] > t0 && (next == null || arr[n] < next)) next = arr[n];
+        }
+        var aheadGap = prev != null ? Math.round(t0 - prev) : null;
+        var behindGap = next != null ? Math.round(next - t0) : null;
+        /* 첫차·막차처럼 한쪽이 없으면 있는 쪽 간격을 계획 간격으로 쓴다 */
+        if (aheadGap == null) aheadGap = behindGap;
+        if (behindGap == null) behindGap = aheadGap;
+        if (aheadGap == null || aheadGap <= 0) aheadGap = med;
+        if (behindGap == null || behindGap <= 0) behindGap = med;
+        if (aheadGap == null && behindGap == null) return null;
+        return { aheadGap: aheadGap, behindGap: behindGap };
+      }
+      /* 간격 객체: stops(정류장 수 차이) · estMin(추정 분, 없으면 null) · planMin(계획 간격, 없으면 null) */
+      function headwayGapOf(aStop, bStop, paceMinPerStop, planMin) {
+        var stops = Math.abs(Number(aStop) - Number(bStop));
+        if (!isFinite(stops) || stops <= 0) return null;
+        var pace = (paceMinPerStop != null && isFinite(paceMinPerStop) && paceMinPerStop > 0) ? Number(paceMinPerStop) : null;
+        var plan = (planMin != null && isFinite(planMin) && planMin > 0) ? Number(planMin) : null;
+        return { stops: stops, estMin: pace != null ? stops * pace : null, planMin: plan };
+      }
+      /* 신호등 판정:
+         계획 대비 비율 — 🟢 65~135% · 🟡 40~64%(붙음)·136~170%(벌어짐) · 🔴 40% 미만(바짝 붙음)·170% 초과(밀림)
+         계획이 없으면 추정 분(6분 이상 🟢 · 3~6분 🟡 · 3분 미만 🔴), 분도 없으면 정류장 수(3 이상 🟢 · 2 🟡 · 1 이하 🔴) */
+      function headwayClassify(gap) {
+        if (!gap || !(Number(gap.stops) > 0)) return { level: 'none', icon: '⚪', word: '단독' };
+        var plan = (gap.planMin != null && isFinite(gap.planMin) && gap.planMin > 0) ? Number(gap.planMin) : null;
+        var est = (gap.estMin != null && isFinite(gap.estMin) && gap.estMin > 0) ? Number(gap.estMin) : null;
+        if (plan != null && est != null) {
+          var r = est / plan;
+          if (r < HEADWAY_YELLOW_MIN) return { level: 'red', icon: '🔴', word: '바짝 붙음', ratio: r };
+          if (r < HEADWAY_GREEN_MIN) return { level: 'yellow', icon: '🟡', word: '붙음', ratio: r };
+          if (r <= HEADWAY_GREEN_MAX) return { level: 'green', icon: '🟢', word: '정상', ratio: r };
+          if (r <= HEADWAY_YELLOW_MAX) return { level: 'yellow', icon: '🟡', word: '벌어짐', ratio: r };
+          return { level: 'red', icon: '🔴', word: '밀림', ratio: r };
+        }
+        if (est != null) {
+          if (est < 3) return { level: 'red', icon: '🔴', word: '바짝 붙음' };
+          if (est < 6) return { level: 'yellow', icon: '🟡', word: '붙음' };
+          return { level: 'green', icon: '🟢', word: '정상' };
+        }
+        var st = Number(gap.stops);
+        if (st >= 3) return { level: 'green', icon: '🟢', word: '정상' };
+        if (st === 2) return { level: 'yellow', icon: '🟡', word: '붙음' };
+        return { level: 'red', icon: '🔴', word: '바짝 붙음' };
+      }
+      function headwayGapText(gap) {
+        var c = headwayClassify(gap);
+        if (c.level === 'none') return '⚪ 단독';
+        var parts = [c.icon + ' ' + c.word];
+        if (gap.estMin != null && isFinite(gap.estMin) && gap.estMin > 0) parts.push('약 ' + Math.max(1, Math.round(gap.estMin)) + '분');
+        if (gap.stops > 0) parts.push(Math.round(gap.stops) + '정류장');
+        return parts.join(' · ');
+      }
+      /* 같은 노선·같은 방면 차량들의 앞차·뒷차 간격 맵 (key: car4) */
+      function headwayBuild(buses, opts) {
+        opts = opts || {};
+        var stations = opts.stations || null;
+        var plan = (opts.planMin != null && isFinite(opts.planMin) && opts.planMin > 0) ? Number(opts.planMin) : null;
+        var pace = (opts.paceMinPerStop != null && isFinite(opts.paceMinPerStop) && opts.paceMinPerStop > 0) ? Number(opts.paceMinPerStop) : null;
+        var items = [];
+        for (var i = 0; i < (buses || []).length; i++) {
+          var b = buses[i];
+          if (!b || b.stopOk === false) continue;
+          var num = Number(b.stopNum);
+          if (!isFinite(num) || num <= 0) continue;
+          var dir = (b.dir != null && isFinite(Number(b.dir))) ? Number(b.dir) : headwayDirOf(stations, num);
+          items.push({ car4: String(b.car4 == null ? '' : b.car4), stopNum: num, dir: dir });
+        }
+        var dirCount = {};
+        for (var c = 0; c < items.length; c++) dirCount[items[c].dir] = (dirCount[items[c].dir] || 0) + 1;
+        var out = {};
+        for (var k = 0; k < items.length; k++) {
+          var it = items[k];
+          var ahead = null, behind = null;
+          for (var j = 0; j < items.length; j++) {
+            var o = items[j];
+            if (o === it || o.dir !== it.dir) continue;
+            if (o.stopNum > it.stopNum && (ahead == null || o.stopNum < ahead.stopNum)) ahead = o;
+            else if (o.stopNum < it.stopNum && (behind == null || o.stopNum > behind.stopNum)) behind = o;
+          }
+          out[it.car4] = {
+            car4: it.car4, dir: it.dir, stopNum: it.stopNum,
+            dirCount: dirCount[it.dir] || 1,
+            ahead: ahead ? headwayGapOf(it.stopNum, ahead.stopNum, pace, plan) : null,
+            behind: behind ? headwayGapOf(it.stopNum, behind.stopNum, pace, plan) : null
+          };
+        }
+        return out;
+      }
+      function headwayBadgeHtml(gap) {
+        var c = headwayClassify(gap);
+        var cls = c.level === 'none' ? ' is-none' : ' is-' + c.level;
+        return '<span class="hw-badge' + cls + '">' + esc(headwayGapText(gap)) + '</span>';
+      }
+      function headwayBoxHtml(hw, opts) {
+        opts = opts || {};
+        if (opts.invalid || !hw) {
+          return '<div class="hw-box"><div class="hw-row"><span class="hw-label">앞차·뒷차</span><span class="hw-badge is-none">위치 확인 중</span></div></div>';
+        }
+        var meta = [];
+        if (opts.planMin != null && isFinite(opts.planMin)) meta.push('계획 ' + Math.round(opts.planMin) + '분 기준');
+        if (hw.dirCount) meta.push('같은 방면 ' + hw.dirCount + '대');
+        return '<div class="hw-box" aria-label="앞차·뒷차 간격 신호등">' +
+          '<div class="hw-box-title">⏱ 앞차·뒷차 간격' + (meta.length ? ' <small>' + esc(meta.join(' · ')) + '</small>' : '') + '</div>' +
+          '<div class="hw-row"><span class="hw-label">앞차</span>' + headwayBadgeHtml(hw.ahead) + '</div>' +
+          '<div class="hw-row"><span class="hw-label">뒷차</span>' + headwayBadgeHtml(hw.behind) + '</div>' +
+        '</div>';
       }
       function bisFetchRoute(route) {
         return bisLoadLines().catch(function () { return bisState.lines || []; }).then(function () {
@@ -6823,6 +7097,14 @@
         var nowMin = nowMinutes();
         var lineIsEul = isEulLineName(ln.LINE_NAME);
         var routeKey = liveRouteKey(ln.LINE_NAME);
+        /* 앞차·뒷차 간격 신호등: 같은 방면 차량끼리만 비교 */
+        var hwDateIso = homeTodayIso();
+        var hwDayType = schDayType(hwDateIso);
+        var hwPlanMin = headwayPlanMin(routeKey, hwDayType);
+        var hwPace = headwayPaceMinPerStop(routeKey, hwDayType, stations);
+        var hwMap = headwayBuild(buses.map(function (bb) {
+          return { car4: bb.car4, stopNum: bb.stopNum, stopOk: bb.stopOk, dir: headwayDirOf(stations, bb.stopNum) };
+        }), { stations: stations, paceMinPerStop: hwPace, planMin: hwPlanMin });
         buses.forEach(function (b) {
           var hit = liveTodayDispRow(ln.LINE_NAME, b.car4, ref);
           var dRow = (hit && hit.sameRoute) ? hit.row : null;
@@ -6879,6 +7161,7 @@
               '<span class="bus-tags">' + tags + '</span>' +
             '</div>' +
             assign +
+            headwayBoxHtml(b.stopOk === false ? null : hwMap[b.car4], { invalid: b.stopOk === false, planMin: hwPlanMin }) +
             '<div class="bus-stop">' +
               '<span>📍 ' + esc(b.stopName) + '</span>' +
               '<span>' + b.stopNum + ' / ' + b.total + ' 정류장 · ' + b.pct + '%</span>' +
@@ -7398,11 +7681,24 @@
           var diff = bus.stopNum - meBus.stopNum;
           var dir = diff < 0 ? Math.abs(diff) + '정거장 앞' : diff > 0 ? diff + '정거장 뒤' : '같은 정류장';
           var eta = '';
+          var hwBadge = '';
           if (diff !== 0 && ctx) {
-            var pace = nbEstMinPerStop(ctx.route, ctx.date, bus);
-            if (pace != null) eta = ' · 약 ' + Math.max(1, Math.round(Math.abs(diff) * pace)) + '분 차이(예상)';
+            var stHw = bisState.stations[bus.lineId] || [];
+            var sameDir = (bus.stopOk !== false && meBus.stopOk !== false &&
+              headwayDirOf(stHw, bus.stopNum) === headwayDirOf(stHw, meBus.stopNum));
+            if (sameDir) {
+              var paceHw = headwayPaceMinPerStop(ctx.route, schDayType(ctx.date), stHw);
+              var planHw = headwayPlanMin(ctx.route, schDayType(ctx.date));
+              var gapHw = headwayGapOf(meBus.stopNum, bus.stopNum, paceHw, planHw);
+              if (gapHw) hwBadge = headwayBadgeHtml(gapHw);
+            }
+            if (!hwBadge) {
+              var pace = nbEstMinPerStop(ctx.route, ctx.date, bus);
+              if (pace != null) eta = ' · 약 ' + Math.max(1, Math.round(Math.abs(diff) * pace)) + '분 차이(예상)';
+            }
           }
-          meta = '<span class="nb-bis-dist">' + esc(slot.label) + ' · ' + esc(dir) + esc(eta) + '</span>';
+          meta = '<span class="nb-bis-dist">' + esc(slot.label) + ' · ' + esc(dir) + esc(eta) + '</span>' +
+            (hwBadge ? '<span class="nb-bis-hw">' + hwBadge + '</span>' : '');
         } else {
           meta = '<span class="nb-bis-dist">' + esc(slot.label) + ' · 내차 위치 미수신</span>';
         }
@@ -7580,6 +7876,64 @@
           html += bisKeyCardHtml('nbBisKeyInput');
         } else if (basis.isToday && bisState.error) {
           html += '<p class="bis-msg">' + esc(bisState.error) + '</p>';
+        }
+
+        /* 시간표 계획 배차간격 — 운행 전·배정 없음일 때도 기준 간격을 보여 준다 */
+        var hwDayType = schDayType(basis.date);
+        var planSeen = {}, planBits = [];
+        basis.rows.forEach(function (me) {
+          if (planSeen[me.route]) return;
+          planSeen[me.route] = true;
+          var pp = headwayPlanAround(me.route, me.trip, hwDayType, hmToMin(me.time), me.origin);
+          if (!pp) return;
+          planBits.push({ route: me.route, ahead: pp.aheadGap, behind: pp.behindGap, time: me.time });
+        });
+        if (planBits.length) {
+          html += '<div class="nb-plan">⏱ 계획 간격 ' + planBits.map(function (p) {
+            return (planBits.length > 1 ? '<b>' + esc(p.route) + '번</b> ' : '') +
+              '앞 ' + p.ahead + '분 · 뒤 ' + p.behind + '분';
+          }).join(' / ') + ' <small>' + (hwDayType === 'holiday' ? '공휴일' : '평일') + ' 시간표' +
+            (planBits.length === 1 && planBits[0].time ? ' · ' + esc(planBits[0].time) + ' 기준' : '') + '</small></div>';
+        }
+
+        /* 오늘 운행 중이면 실시간 앞차·뒷차 간격 신호등 요약 */
+        if (basis.isToday && hasKey) {
+          basis.rows.forEach(function (me) {
+            var list0 = dayRows.filter(function (r) { return r.route === me.route; }).sort(function (a, b) {
+              if (a.trip !== b.trip) return a.trip - b.trip;
+              return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+            });
+            if (!list0.length) list0 = [me];
+            var pos0 = -1;
+            for (var i0 = 0; i0 < list0.length; i0++) {
+              if (list0[i0].trip === me.trip && list0[i0].car === me.car) { pos0 = i0; break; }
+            }
+            if (pos0 < 0) pos0 = 0;
+            var meRow0 = list0[pos0] || me;
+            var cache0 = bisState.routeCache[me.route] || null;
+            var meBus0 = cache0 ? bisFindBus(cache0.buses, meRow0.car) : null;
+            if (!meBus0) return;
+            if (meBus0.stopOk === false) {
+              html += '<div class="hw-box nb-hw"><div class="hw-row"><span class="hw-label">실시간</span><span class="hw-badge is-none">' + esc(meRow0.car) + ' 위치 확인 중</span></div></div>';
+              return;
+            }
+            var stL0 = bisState.stations[meBus0.lineId] || [];
+            var same0 = cache0.buses.filter(function (bb) { return bb.lineId === meBus0.lineId; });
+            var pmL0 = headwayPlanMin(me.route, hwDayType);
+            var paceL0 = headwayPaceMinPerStop(me.route, hwDayType, stL0);
+            var hwMap0 = headwayBuild(same0, { stations: stL0, paceMinPerStop: paceL0, planMin: pmL0 });
+            var hwL0 = hwMap0[String(meBus0.car4)];
+            if (!hwL0) return;
+            /* 같은 방면 차량 수는 이 노선의 그 방면 기준으로 다시 센다 */
+            var dirCnt = 0;
+            for (var dk in hwMap0) if (hwMap0.hasOwnProperty(dk) && hwMap0[dk].dir === hwL0.dir) dirCnt++;
+            html += '<div class="hw-box nb-hw" aria-label="내 차 앞차·뒷차 간격 신호등">' +
+              '<div class="hw-box-title">⏱ 실시간 간격 · ' + esc(me.route) + '번 ' + esc(meRow0.car) + '호' +
+              (pmL0 != null ? ' <small>계획 ' + Math.round(pmL0) + '분 기준 · 같은 방면 ' + dirCnt + '대</small>' : ' <small>같은 방면 ' + dirCnt + '대</small>') + '</div>' +
+              '<div class="hw-row"><span class="hw-label">앞차</span>' + headwayBadgeHtml(hwL0.ahead) + '</div>' +
+              '<div class="hw-row"><span class="hw-label">뒷차</span>' + headwayBadgeHtml(hwL0.behind) + '</div>' +
+              '</div>';
+          });
         }
 
         var slots = [
@@ -10484,8 +10838,6 @@
       /* ── 상단 간판 이름 ─────────────────── */
       function renderBrandTitle() {
         var el = $('brandTitle');
-        var comp = document.querySelector('.brand-company');
-        if (comp) comp.textContent = '을로운수';
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
       }
 
