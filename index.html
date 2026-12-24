@@ -4339,6 +4339,90 @@
       background: linear-gradient(90deg, #f59e0b, #d97706);
     }
 
+    /* ══ 최초 로그인 관리자 승인제 (로그인 승인 대기 · #visits 승인 관리) ══ */
+    :root {
+      --ap: #0f766e;
+      --ap-soft: rgba(15, 118, 110, .12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ap: #5eead4; --ap-soft: rgba(94, 234, 212, .14); }
+    }
+    .login-approval-title {
+      margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.02em;
+      color: var(--text); text-align: center; line-height: 1.4; word-break: keep-all;
+    }
+    .login-approval-msg {
+      margin: 0; font-size: 12.5px; font-weight: 700; color: var(--sub);
+      text-align: center; line-height: 1.45; word-break: keep-all;
+    }
+    .approval-banner {
+      width: 100%; display: flex; align-items: center; gap: 7px;
+      margin: 0 0 12px; padding: 11px 13px; border-radius: 16px;
+      border: 1px solid rgba(15, 118, 110, .35); background: var(--ap-soft);
+      color: var(--ap); font-family: inherit; font-size: 13px; font-weight: 800;
+      letter-spacing: -0.02em; cursor: pointer; touch-action: manipulation; text-align: left;
+    }
+    .approval-banner[hidden] { display: none; }
+    .approval-banner:active { transform: scale(.99); }
+    .approval-banner-icon { font-size: 15px; }
+    .approval-banner-text { flex: 1; min-width: 0; }
+    .approval-banner-text b { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .approval-banner-go { flex: 0 0 auto; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    #visitsMenuCard { position: relative; }
+    .ap-card {
+      position: relative; margin-bottom: 12px; padding: 14px 15px 12px;
+      border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .ap-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--ap), #22c55e);
+    }
+    .ap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ap-head .sheet-kicker { color: var(--ap); white-space: nowrap; }
+    .ap-sum { margin-top: 7px; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+    .ap-sum b { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .ap-note { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .ap-err { margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #dc2626; line-height: 1.4; }
+    .ap-sec { margin-bottom: 14px; }
+    .ap-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 7px; }
+    .ap-sec-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .ap-sec-meta { font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .ap-toggle {
+      flex: 0 0 auto; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--ap);
+      background: var(--card); color: var(--ap); font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    }
+    .ap-toggle:active { transform: scale(.97); }
+    .ap-list { display: flex; flex-direction: column; gap: 7px; }
+    .ap-row {
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm);
+    }
+    .ap-row-main { flex: 1; min-width: 0; }
+    .ap-row-name {
+      font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ap-row-sub { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--sub); line-height: 1.35; overflow-wrap: anywhere; }
+    .ap-badge {
+      display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+      background: var(--ap-soft); color: var(--ap); font-size: 10px; font-weight: 800;
+      vertical-align: middle; white-space: nowrap;
+    }
+    .ap-row-actions { flex: 0 0 auto; display: flex; gap: 5px; }
+    .ap-btn {
+      padding: 7px 10px; border-radius: 11px; border: 1px solid transparent;
+      font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .ap-btn:active { transform: scale(.97); }
+    .ap-btn[disabled] { opacity: .6; cursor: default; }
+    .ap-btn-ok { background: #16a34a; color: #fff; }
+    .ap-btn-no { background: var(--card); color: #dc2626; border-color: rgba(220, 38, 38, .35); }
+    @media (prefers-color-scheme: dark) {
+      .ap-btn-no { color: #f87171; border-color: rgba(248, 113, 113, .4); }
+    }
+
     /* ══ 예상 급여·수당 계산기 (#salary · 로그인한 기사 전체) ══ */
     :root {
       --sal: #b45309;
@@ -4466,6 +4550,13 @@
           <button type="submit" class="login-start" id="loginPwSubmit">확인</button>
           <button type="button" class="login-cancel" id="loginPwBack">← 다른 이름으로</button>
         </div>
+        <div class="login-step" id="loginApprovalStep" hidden>
+          <div class="login-pw-who" id="loginApprovalWho">승인 확인</div>
+          <p class="login-approval-title" id="loginApprovalTitle">이대연 관리자 승인 대기 중입니다.</p>
+          <p class="login-approval-msg" id="loginApprovalMsg">승인이 완료된 뒤 다시 확인해 주세요.</p>
+          <button type="submit" class="login-start" id="loginApprovalRetry">승인 상태 다시 확인</button>
+          <button type="button" class="login-cancel" id="loginApprovalBack">← 다른 이름으로</button>
+        </div>
         <button type="button" class="login-cancel" id="loginCancel" hidden>닫기</button>
       </form>
     </div>
@@ -4567,6 +4658,7 @@
         <a class="menu-card" data-accent="gold" id="visitsMenuCard" href="#visits" aria-label="접속수 순위 열기" hidden>
           <span class="menu-icon" aria-hidden="true">👑</span>
           <span class="menu-label">접속수</span>
+          <span class="dm-menu-badge approval-menu-badge" id="approvalsMenuBadge" hidden></span>
         </a>
         <a class="menu-card" data-accent="gold" href="#weather">
           <span class="menu-icon" aria-hidden="true">🌤️</span>
@@ -4578,6 +4670,8 @@
           <span class="dm-menu-badge" id="dmMenuBadge" hidden></span>
         </a>
       </nav>
+
+      <button type="button" class="approval-banner" id="approvalBanner" hidden aria-label="로그인 승인 대기 관리"></button>
 
       <section class="msg-banner" id="driverMsgCard" hidden aria-label="관리자 전달사항"></section>
 
@@ -4808,6 +4902,7 @@
         <h2 class="view-title">👑 접속수</h2>
         <span aria-hidden="true"></span>
       </div>
+      <div id="approvalsAdmin"></div>
       <div id="visitsContent"><div class="early-empty">접속수 순위를 불러오는 중…</div></div>
     </section>
 
@@ -5730,6 +5825,7 @@
         setStoredDriver('');
         document.documentElement.classList.remove('has-driver');
         showLoginGate('');
+        if (typeof resetApprovalsForDriver === 'function') resetApprovalsForDriver();
       }
       var SELF_NAME = getStoredDriver();
       if (isBlockedDriverName(SELF_NAME)) {
@@ -12625,6 +12721,8 @@
         navMenuSyncVisits();
         var gc = $('guideVisitsCard');
         if (gc) gc.hidden = !ok;
+        if (typeof renderApprovalBanner === 'function') renderApprovalBanner();
+        if (typeof syncApprovalsMenuBadge === 'function') syncApprovalsMenuBadge();
         if (!ok && currentId() === 'visits') {
           try { location.hash = '#home'; } catch (e) {}
         }
@@ -12726,6 +12824,8 @@
       }
       function renderVisitsTab() {
         if (!canSeeVisits()) return;
+        renderApprovalsAdmin();
+        refreshApprovalsAdmin(true);
         renderVisits();
         fetchVisits();
       }
@@ -12738,6 +12838,266 @@
             fetchVisits();
           }
         });
+      }
+
+      /* =========================================================
+         최초 로그인 관리자 승인제 (#visits 상단 승인 관리 · 홈 배너 · 로그인 연동)
+         - 서버 /api/approvals (Upstash Redis)
+         - 이대연: 항상 자동 승인(검사 생략) · 기존 접속자: 서버 시딩으로 자동 승인 · 신규: 승인 대기
+         - 관리 UI 는 이대연 로그인 상태일 때만 표시·동작
+         ========================================================= */
+      var APPROVAL_API = 'https://mysim-api.vercel.app/api/approvals';
+      var approvalAdmin = {
+        pending: [], approved: [], rejected: [],
+        loading: false, loaded: false, error: '', busy: '', approvedOpen: false, stamp: 0
+      };
+
+      function canManageApprovals() { return SELF_NAME === OWNER_NAME; }
+
+      function approvalsJsonFetch(url, opts) {
+        return fetch(url, opts).then(function (r) {
+          return r.json().catch(function () { return null; }).then(function (j) {
+            if (!r.ok || !j || !j.ok) {
+              var err = new Error((j && (j.message || j.error)) || ('HTTP ' + r.status));
+              err.code = (j && j.error) || ('HTTP_' + r.status);
+              throw err;
+            }
+            return j;
+          });
+        });
+      }
+      function fetchApprovalStatus(name, cb) {
+        approvalsJsonFetch(APPROVAL_API + '?action=status&name=' + encodeURIComponent(name) + '&_=' + Date.now(), { method: 'GET', cache: 'no-store' })
+          .then(function (j) { cb({ ok: true, status: j.status || 'none', requestedAt: j.requestedAt || '' }); })
+          .catch(function () { cb({ ok: false, status: 'error' }); });
+      }
+      function requestDriverApproval(name, cb) {
+        approvalsJsonFetch(APPROVAL_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'request', name: name })
+        }).then(function (j) { cb({ ok: true, status: j.status || 'pending', requestedAt: j.requestedAt || '' }); })
+          .catch(function () { cb({ ok: false, status: 'error' }); });
+      }
+      /* status 조회 → none/pending 이면 request → 최종 상태(approved/pending/rejected/error) 반환 */
+      function checkDriverApproval(name, cb) {
+        fetchApprovalStatus(name, function (st) {
+          if (!st.ok) { cb({ status: 'error' }); return; }
+          if (st.status === 'approved') { cb({ status: 'approved' }); return; }
+          if (st.status === 'rejected') { cb({ status: 'rejected' }); return; }
+          requestDriverApproval(name, function (rq) {
+            if (!rq.ok) { cb({ status: 'error' }); return; }
+            if (rq.status === 'approved') { cb({ status: 'approved' }); return; }
+            if (rq.status === 'rejected') { cb({ status: 'rejected' }); return; }
+            cb({ status: 'pending', requestedAt: rq.requestedAt || st.requestedAt || '' });
+          });
+        });
+      }
+
+      /* 관리자(이대연) 전용 호출 — adminToken 은 서버에서 SHA-256 해시로 검증한다 */
+      function approvalAdminCall(action, extra, cb) {
+        var payload = { action: action, adminToken: OWNER_PW_SHA256 };
+        if (extra) {
+          Object.keys(extra).forEach(function (k) { payload[k] = extra[k]; });
+        }
+        approvalsJsonFetch(APPROVAL_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (j) { cb({ ok: true, data: j }); })
+          .catch(function (e) { cb({ ok: false, error: (e && e.message) || '요청 실패' }); });
+      }
+      function approvalsApplyList(j) {
+        approvalAdmin.pending = (j && Array.isArray(j.pending)) ? j.pending : [];
+        approvalAdmin.approved = (j && Array.isArray(j.approved)) ? j.approved : [];
+        approvalAdmin.rejected = (j && Array.isArray(j.rejected)) ? j.rejected : [];
+        approvalAdmin.loaded = true;
+        approvalAdmin.loading = false;
+        approvalAdmin.error = '';
+        approvalAdmin.stamp = Date.now();
+        renderApprovalBanner();
+        syncApprovalsMenuBadge();
+        if (currentId() === 'visits') renderApprovalsAdmin();
+      }
+      function refreshApprovalsAdmin(silent) {
+        if (!canManageApprovals()) return;
+        if (approvalAdmin.loading) return;
+        approvalAdmin.loading = true;
+        if (!silent) approvalAdmin.error = '';
+        if (currentId() === 'visits') renderApprovalsAdmin();
+        approvalAdminCall('list', null, function (res) {
+          approvalAdmin.loading = false;
+          if (!canManageApprovals()) return;
+          if (!res.ok) {
+            approvalAdmin.error = '승인 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+            if (currentId() === 'visits') renderApprovalsAdmin();
+            return;
+          }
+          approvalsApplyList(res.data);
+        });
+      }
+      function resetApprovalsForDriver() {
+        approvalAdmin.pending = [];
+        approvalAdmin.approved = [];
+        approvalAdmin.rejected = [];
+        approvalAdmin.loading = false;
+        approvalAdmin.loaded = false;
+        approvalAdmin.error = '';
+        approvalAdmin.busy = '';
+        approvalAdmin.approvedOpen = false;
+        renderApprovalBanner();
+        syncApprovalsMenuBadge();
+        if (currentId() === 'visits') renderApprovalsAdmin();
+        if (canManageApprovals()) refreshApprovalsAdmin(true);
+      }
+      function renderApprovalBanner() {
+        var el = $('approvalBanner');
+        if (!el) return;
+        var n = canManageApprovals() ? approvalAdmin.pending.length : 0;
+        if (n <= 0) { el.hidden = true; el.innerHTML = ''; return; }
+        el.hidden = false;
+        el.innerHTML = '<span class="approval-banner-icon" aria-hidden="true">🛡️</span>' +
+          '<span class="approval-banner-text">로그인 승인 대기 <b>' + n + '명</b></span>' +
+          '<span class="approval-banner-go">관리하기 ›</span>';
+      }
+      function syncApprovalsMenuBadge() {
+        var b = $('approvalsMenuBadge');
+        if (!b) return;
+        var n = canManageApprovals() ? approvalAdmin.pending.length : 0;
+        if (n > 0) { b.textContent = dmBadgeText(n); b.hidden = false; }
+        else { b.textContent = ''; b.hidden = true; }
+      }
+      function apFmtWhen(iso) {
+        var d = iso ? new Date(iso) : null;
+        if (!d || isNaN(d.getTime())) return '';
+        var p2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+      }
+      function approvalPendingRowHtml(it) {
+        var name = String((it && it.name) || '');
+        var dis = approvalAdmin.busy ? ' disabled' : '';
+        return '<div class="ap-row">' +
+          '<div class="ap-row-main">' +
+            '<div class="ap-row-name">' + esc(name) + '</div>' +
+            '<div class="ap-row-sub">요청 ' + esc(apFmtWhen(it && it.at)) + '</div>' +
+          '</div>' +
+          '<div class="ap-row-actions">' +
+            '<button type="button" class="ap-btn ap-btn-ok" data-ap-action="approve" data-ap-name="' + esc(name) + '"' + dis + '>승인</button>' +
+            '<button type="button" class="ap-btn ap-btn-no" data-ap-action="reject" data-ap-name="' + esc(name) + '"' + dis + '>거절</button>' +
+          '</div>' +
+        '</div>';
+      }
+      function approvalApprovedRowHtml(it) {
+        var name = String((it && it.name) || '');
+        var badge = (it && it.source === 'seed') ? '<span class="ap-badge">기존 접속자</span>' : '<span class="ap-badge">관리자 승인</span>';
+        var dis = approvalAdmin.busy ? ' disabled' : '';
+        return '<div class="ap-row">' +
+          '<div class="ap-row-main">' +
+            '<div class="ap-row-name">' + esc(name) + badge + '</div>' +
+            '<div class="ap-row-sub">승인 ' + esc(apFmtWhen(it && it.at)) + '</div>' +
+          '</div>' +
+          '<div class="ap-row-actions">' +
+            '<button type="button" class="ap-btn ap-btn-no" data-ap-action="revoke" data-ap-name="' + esc(name) + '"' + dis + '>해제</button>' +
+          '</div>' +
+        '</div>';
+      }
+      function approvalRejectedRowHtml(it) {
+        var name = String((it && it.name) || '');
+        var dis = approvalAdmin.busy ? ' disabled' : '';
+        return '<div class="ap-row">' +
+          '<div class="ap-row-main">' +
+            '<div class="ap-row-name">' + esc(name) + '</div>' +
+            '<div class="ap-row-sub">거절 ' + esc(apFmtWhen(it && it.at)) + '</div>' +
+          '</div>' +
+          '<div class="ap-row-actions">' +
+            '<button type="button" class="ap-btn ap-btn-ok" data-ap-action="approve" data-ap-name="' + esc(name) + '"' + dis + '>승인으로 변경</button>' +
+          '</div>' +
+        '</div>';
+      }
+      function renderApprovalsAdmin() {
+        var box = $('approvalsAdmin');
+        if (!box) return;
+        if (!canManageApprovals()) { box.innerHTML = ''; return; }
+        var a = approvalAdmin;
+        var html = '<div class="card ap-card">' +
+          '<div class="ap-head">' +
+            '<span class="sheet-kicker">🛡️ 로그인 승인 관리</span>' +
+            '<button type="button" class="vis-refresh-btn" data-ap-refresh' + (a.loading ? ' disabled' : '') + '>' +
+              (a.loading ? '<span class="early-spin" aria-hidden="true"></span>불러오는 중…' : '🔄 새로고침') +
+            '</button>' +
+          '</div>' +
+          '<div class="ap-sum">승인 대기 <b>' + a.pending.length + '</b>명 · 승인 완료 <b>' + a.approved.length + '</b>명' +
+            (a.rejected.length ? ' · 거절 <b>' + a.rejected.length + '</b>명' : '') + '</div>' +
+          '<div class="ap-note">신규 기사는 이대연 승인 후 로그인할 수 있습니다. 기존 접속자는 자동 승인됩니다.</div>' +
+          (a.error ? '<div class="ap-err">' + esc(a.error) + '</div>' : '') +
+        '</div>';
+
+        html += '<section class="ap-sec" aria-label="승인 대기">' +
+          '<div class="ap-sec-head"><h3 class="ap-sec-title">승인 대기 (' + a.pending.length + ')</h3><span class="ap-sec-meta">먼저 요청한 순</span></div>';
+        if (a.pending.length) html += '<div class="ap-list">' + a.pending.map(approvalPendingRowHtml).join('') + '</div>';
+        else if (a.loading || !a.loaded) html += '<div class="early-empty">승인 목록을 불러오는 중…</div>';
+        else html += '<div class="early-empty">승인 대기 중인 기사가 없습니다.</div>';
+        html += '</section>';
+
+        html += '<section class="ap-sec" aria-label="승인 완료">' +
+          '<div class="ap-sec-head">' +
+            '<h3 class="ap-sec-title">승인 완료 (' + a.approved.length + ')</h3>' +
+            '<button type="button" class="ap-toggle" data-ap-toggle-approved aria-expanded="' + (a.approvedOpen ? 'true' : 'false') + '">' + (a.approvedOpen ? '접기 ▴' : '펼치기 ▾') + '</button>' +
+          '</div>';
+        if (a.approvedOpen) {
+          if (a.approved.length) html += '<div class="ap-list">' + a.approved.map(approvalApprovedRowHtml).join('') + '</div>';
+          else html += '<div class="early-empty">승인 완료된 기사가 없습니다.</div>';
+        }
+        html += '</section>';
+
+        if (a.rejected.length) {
+          html += '<section class="ap-sec" aria-label="거절됨">' +
+            '<div class="ap-sec-head"><h3 class="ap-sec-title">거절됨 (' + a.rejected.length + ')</h3><span class="ap-sec-meta">승인으로 변경 가능</span></div>' +
+            '<div class="ap-list">' + a.rejected.map(approvalRejectedRowHtml).join('') + '</div>' +
+          '</section>';
+        }
+        box.innerHTML = html;
+      }
+      function doApprovalAdminAction(action, name) {
+        if (!canManageApprovals() || approvalAdmin.busy) return;
+        approvalAdmin.busy = action + ':' + name;
+        approvalAdmin.error = '';
+        renderApprovalsAdmin();
+        approvalAdminCall(action, { name: name }, function (res) {
+          approvalAdmin.busy = '';
+          if (!res.ok) {
+            approvalAdmin.error = '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+            renderApprovalsAdmin();
+            return;
+          }
+          approvalsApplyList(res.data);
+        });
+      }
+      function initApprovals() {
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          if (t.closest('#approvalBanner')) {
+            if (!canManageApprovals()) return;
+            try { location.hash = '#visits'; } catch (err) {}
+            return;
+          }
+          if (!canManageApprovals()) return;
+          if (t.closest('[data-ap-refresh]')) { refreshApprovalsAdmin(false); return; }
+          if (t.closest('[data-ap-toggle-approved]')) {
+            approvalAdmin.approvedOpen = !approvalAdmin.approvedOpen;
+            renderApprovalsAdmin();
+            return;
+          }
+          var btn = t.closest('[data-ap-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-ap-action') || '';
+          var name = btn.getAttribute('data-ap-name') || '';
+          if (!action || !name) return;
+          doApprovalAdminAction(action, name);
+        });
+        renderApprovalBanner();
+        syncApprovalsMenuBadge();
       }
 
       /* =========================================================
@@ -13892,6 +14252,7 @@
           if (document.visibilityState && document.visibilityState !== 'visible') return;
           if (SELF_NAME) refreshDriverMsgs();
           if (SELF_NAME && currentId() === 'home' && typeof refreshDmInbox === 'function') refreshDmInbox();
+          if (SELF_NAME === OWNER_NAME) refreshApprovalsAdmin(true);
         }, 30000);
         document.addEventListener('visibilitychange', function () {
           if (!appInited) return;
@@ -13933,6 +14294,14 @@
       var loginPendingName = '';
       var LOGIN_NAME_SUB = '을로운수 운전원 이름으로 시작합니다';
       var LOGIN_PW_SUB = '비밀번호를 확인합니다';
+      var LOGIN_APPROVAL_SUB = '관리자 승인 확인';
+      var loginApprovalKind = '';
+      var loginApprovalBusy = false;
+      var LOGIN_APPROVAL_TEXT = {
+        pending: { title: '이대연 관리자 승인 대기 중입니다.', msg: '승인이 완료된 뒤 다시 확인해 주세요.' },
+        rejected: { title: '승인이 거절되었습니다.', msg: '관리자에게 문의해 주세요.' },
+        error: { title: '서버 확인에 실패했습니다.', msg: '잠시 후 다시 시도해 주세요.' }
+      };
       function setLoginStep(step, name) {
         loginStep = step === 'pw' ? 'pw' : 'name';
         loginPendingName = loginStep === 'pw' ? normDriverName(name || '') : '';
@@ -13947,6 +14316,10 @@
         var cancel = $('loginCancel');
         if (nameStep) nameStep.hidden = loginStep !== 'name';
         if (pwStep) pwStep.hidden = loginStep !== 'pw';
+        var apStep = $('loginApprovalStep');
+        if (apStep) apStep.hidden = true;
+        loginApprovalKind = '';
+        loginApprovalBusy = false;
         if (sub) sub.textContent = loginStep === 'pw' ? LOGIN_PW_SUB : LOGIN_NAME_SUB;
         if (err) { err.hidden = true; err.textContent = '운전원 이름을 입력해 주세요.'; }
         if (sug) { sug.hidden = true; sug.innerHTML = ''; }
@@ -14018,10 +14391,81 @@
         loginPwBusy = true;
         driverPasswordMatches(who, val, function (ok) {
           loginPwBusy = false;
-          if (ok) { completeLogin(who); return; }
+          if (ok) { afterLoginPasswordVerified(who); return; }
           if (err) { err.hidden = false; err.textContent = '비밀번호가 맞지 않아요.'; }
           if (pw) { pw.value = ''; try { pw.focus(); } catch (e) {} }
         });
+      }
+      /* ── 최초 로그인 관리자 승인 (이대연 외 기사) ──
+         이대연은 즉시 로그인, 다른 기사는 서버 /api/approvals 로 상태 확인 후
+         approved → 로그인 / none·pending → 승인 요청 후 대기 화면 / rejected → 거절 안내 / 오류 → 우회 금지 */
+      function afterLoginPasswordVerified(who) {
+        if (loginRequiresOwnerPassword(who)) { completeLogin(who); return; }
+        checkDriverApproval(who, function (res) {
+          if (loginStep !== 'pw' || loginPendingName !== who) return;
+          if (res && res.status === 'approved') { completeLogin(who); return; }
+          showLoginApprovalStep((res && res.status) || 'error', who);
+        });
+      }
+      function showLoginApprovalStep(kind, name) {
+        var k = (kind === 'rejected' || kind === 'error') ? kind : 'pending';
+        var who = normDriverName(name || loginPendingName);
+        loginStep = 'approval';
+        loginPendingName = who;
+        loginApprovalKind = k;
+        loginApprovalBusy = false;
+        var nameStep = $('loginNameStep');
+        var pwStep = $('loginPwStep');
+        var apStep = $('loginApprovalStep');
+        if (nameStep) nameStep.hidden = true;
+        if (pwStep) pwStep.hidden = true;
+        if (apStep) apStep.hidden = false;
+        var sub = $('loginSub');
+        if (sub) sub.textContent = LOGIN_APPROVAL_SUB;
+        var whoEl = $('loginApprovalWho');
+        if (whoEl) whoEl.textContent = (who || '기사') + ' 님 · 승인 확인';
+        var t = LOGIN_APPROVAL_TEXT[k];
+        var title = $('loginApprovalTitle');
+        if (title) title.textContent = t.title;
+        var msg = $('loginApprovalMsg');
+        if (msg) msg.textContent = t.msg;
+        var retry = $('loginApprovalRetry');
+        if (retry) { retry.hidden = (k === 'rejected'); retry.disabled = false; retry.textContent = '승인 상태 다시 확인'; }
+        var back = $('loginApprovalBack');
+        if (back) back.hidden = false;
+        var cancel = $('loginCancel');
+        if (cancel) cancel.hidden = true;
+        var err = $('loginErr');
+        if (err) err.hidden = true;
+        var perr = $('loginPwErr');
+        if (perr) perr.hidden = true;
+        var pw = $('loginPw');
+        if (pw) pw.value = '';
+      }
+      function retryLoginApproval() {
+        if (loginApprovalBusy) return;
+        if (loginStep !== 'approval') return;
+        var who = loginPendingName;
+        if (!who) { setLoginStep('name'); return; }
+        if (loginApprovalKind === 'rejected') return;
+        loginApprovalBusy = true;
+        var retry = $('loginApprovalRetry');
+        if (retry) { retry.disabled = true; retry.textContent = '확인 중…'; }
+        checkDriverApproval(who, function (res) {
+          loginApprovalBusy = false;
+          if (loginStep !== 'approval' || loginPendingName !== who) return;
+          if (res && res.status === 'approved') { completeLogin(who); return; }
+          showLoginApprovalStep((res && res.status) || 'error', who);
+        });
+      }
+      function backToNameFromApproval() {
+        var prevName = loginPendingName;
+        setLoginStep('name');
+        var inp = $('loginName');
+        if (inp) {
+          inp.value = prevName || OWNER_NAME;
+          try { inp.focus(); inp.select(); } catch (e) {}
+        }
       }
       function initLoginGate() {
         buildDriverDatalist();
@@ -14033,6 +14477,7 @@
           form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (loginStep === 'pw') submitLoginPassword();
+            else if (loginStep === 'approval') retryLoginApproval();
             else submitLoginName(inp ? inp.value : '');
           });
         }
@@ -14050,6 +14495,8 @@
             }
           });
         }
+        var apBack = $('loginApprovalBack');
+        if (apBack) apBack.addEventListener('click', function () { backToNameFromApproval(); });
         var pw = $('loginPw');
         if (pw) {
           pw.addEventListener('input', function () {
@@ -14104,6 +14551,7 @@
         syncVisitsUi();
         syncDmUi();
         refreshDmInbox();
+        resetApprovalsForDriver();
         renderDriverMsgBanner();
         initDispatch();
         renderTodayCard();
@@ -14150,6 +14598,7 @@
         syncVisitsUi();
         syncDmUi();
         if (typeof dmResetForDriver === 'function') dmResetForDriver();
+        resetApprovalsForDriver();
         renderRosterTable();
         renderDispatch();
         renderTodayCard();
@@ -14197,6 +14646,7 @@
       initNavMenu();
       initLoginGate();
       initPwChange();
+      initApprovals();
       if (SELF_NAME) {
         document.documentElement.classList.add('has-driver');
         hideLoginGate();
