@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{display:block;width:360px;height:900px;border:0;background:#fff}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var f = document.getElementById('f');
+f.style.height = (q.get('vh') || '900') + 'px';
+var driver = q.get('driver') || '';
+var hash = q.get('h') || '';
+var applied = false;
+function load() { f.src = './?v=' + encodeURIComponent(q.get('v') || 'cc21098') + (hash ? '#' + hash : '') + '&_=' + Date.now(); }
+f.onload = function () {
+  var w = f.contentWindow, d = f.contentDocument;
+  try {
+    if (driver && !applied) {
+      if (w.localStorage.getItem('mysim_driver_name') !== driver) {
+        w.localStorage.setItem('mysim_driver_name', driver);
+        applied = true;
+        load();
+        return;
+      }
+      applied = true;
+    }
+    window.measure = function () {
+      var card = d.getElementById('todayCard');
+      var t = d.querySelector('.next-time'), n = d.querySelector('.next-dep-time');
+      var cs = function (el) { if (!el) return null; var s = w.getComputedStyle(el); return { fs: s.fontSize, fw: s.fontWeight, ls: s.letterSpacing, lh: s.lineHeight, fv: s.fontVariantNumeric, w: Math.round(el.getBoundingClientRect().width) }; };
+      return JSON.stringify({
+        docW: d.documentElement.scrollWidth, vw: w.innerWidth,
+        cardW: card ? Math.round(card.getBoundingClientRect().width) : null,
+        nextTime: cs(t), depTime: cs(n),
+        depRowW: d.querySelector('.next-dep') ? Math.round(d.querySelector('.next-dep').getBoundingClientRect().width) : null,
+        depRowH: d.querySelector('.next-dep') ? Math.round(d.querySelector('.next-dep').getBoundingClientRect().height) : null
+      });
+    };
+    window.ready = true;
+  } catch (e) { window.ready = 'err:' + e; }
+};
+load();
+</script>
+</body></html>
