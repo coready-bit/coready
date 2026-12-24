@@ -421,6 +421,7 @@
     .menu-card[data-accent="violet"] { --accent: #7c3aed; --accent-soft: #ede9fe; }
     .menu-card[data-accent="emerald"] { --accent: #059669; --accent-soft: #d1fae5; }
     .menu-card[data-accent="orange"] { --accent: #ea580c; --accent-soft: #ffedd5; }
+    .menu-card[data-accent="rose"]   { --accent: #e11d48; --accent-soft: #ffe4e6; }
 
     @media (prefers-color-scheme: dark) {
       .menu-card[data-accent="blue"]   { --accent: #93c5fd; --accent-soft: rgba(96, 165, 250, .16); }
@@ -428,6 +429,7 @@
       .menu-card[data-accent="violet"] { --accent: #c4b5fd; --accent-soft: rgba(167, 139, 250, .17); }
       .menu-card[data-accent="emerald"] { --accent: #6ee7b7; --accent-soft: rgba(52, 211, 153, .16); }
       .menu-card[data-accent="orange"] { --accent: #fdba74; --accent-soft: rgba(251, 146, 60, .16); }
+      .menu-card[data-accent="rose"]   { --accent: #fda4af; --accent-soft: rgba(244, 63, 94, .18); }
     }
 
     .menu-card:active { transform: scale(.97); }
@@ -4399,6 +4401,101 @@
     .sal-past-head { font-weight: 800; }
     .sal-past-item b { color: var(--text); font-weight: 800; }
 
+    /* ══ 비상연락망 (#contacts) ══ */
+    :root { --ct-mobile: #16a34a; --ct-direct: #2563eb; --ct-land: #475569; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ct-mobile: #22c55e; --ct-direct: #3b82f6; --ct-land: #64748b; }
+    }
+    .ct-filter { margin-top: 0; }
+    .ct-search-box input { padding-right: 42px; }
+    .ct-search-clear {
+      position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border: 0; border-radius: 999px; background: var(--row-alt);
+      color: var(--sub); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .ct-search-clear:active { transform: translateY(-50%) scale(.94); }
+    .ct-chips { gap: 5px; }
+    .ct-chips .chip { padding: 6px 10px; font-size: 12.5px; }
+    .ct-meta {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      margin: 10px 2px 8px; font-size: 11.5px; font-weight: 700; color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .ct-asof { flex: 0 0 auto; font-size: 10.5px; opacity: .85; }
+    .ct-list { display: flex; flex-direction: column; gap: 8px; }
+    .ct-card {
+      display: flex; flex-direction: column; gap: 8px; min-width: 0;
+      padding: 11px 12px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; box-shadow: var(--shadow-sm);
+    }
+    .ct-card.is-hand { border-style: dashed; border-color: rgba(225, 29, 72, .38); }
+    .ct-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+    .ct-card-top:empty { display: none; }
+    .ct-dept {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      background: var(--row-alt); border: 1px solid var(--line); color: var(--sub);
+      font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.45;
+      max-width: 100%; overflow-wrap: anywhere;
+    }
+    .ct-ext {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .ct-note {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      background: var(--warn-soft); color: var(--warn);
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    }
+    .ct-hand {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      background: rgba(225, 29, 72, .12); color: #be123c;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    @media (prefers-color-scheme: dark) { .ct-hand { color: #fda4af; background: rgba(225, 29, 72, .22); } }
+    .ct-name-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+    .ct-name { font-size: 16.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; overflow-wrap: anywhere; }
+    .ct-role { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .ct-phones { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ct-call-btn {
+      display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px;
+      padding: 9px 12px; border-radius: 13px; color: #fff; text-decoration: none;
+      font-family: inherit; font-weight: 900; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; transition: transform .1s ease, opacity .1s ease;
+    }
+    .ct-call-btn:active { transform: scale(.98); opacity: .92; }
+    .ct-call-btn.is-mobile { background: linear-gradient(135deg, #22c55e, var(--ct-mobile)); }
+    .ct-call-btn.is-direct { background: linear-gradient(135deg, #3b82f6, var(--ct-direct)); }
+    .ct-call-btn.is-landline { background: linear-gradient(135deg, #64748b, var(--ct-land)); }
+    .ct-kind {
+      flex: 0 0 auto; padding: 2px 7px; border-radius: 8px; background: rgba(255, 255, 255, .2);
+      font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .ct-num {
+      flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ct-go { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; opacity: .9; white-space: nowrap; }
+    .ct-fax {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%;
+      padding: 6px 10px; border-radius: 11px; border: 1px dashed var(--line);
+      background: var(--row-alt); color: var(--sub); font-size: 12.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .ct-fax .ct-kind { background: transparent; border: 1px solid var(--line); color: var(--sub); }
+    .ct-empty {
+      padding: 26px 16px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.6;
+      color: var(--sub); background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    }
+    .ct-company {
+      margin-top: 14px; padding: 13px 14px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px;
+    }
+    .ct-company-title { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; }
+    .ct-company-row { display: flex; gap: 8px; align-items: baseline; font-size: 12px; font-weight: 700; line-height: 1.5; }
+    .ct-company-k { flex: 0 0 58px; color: var(--sub); font-weight: 800; }
+    .ct-company-v { flex: 1 1 auto; min-width: 0; color: var(--text); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
     @page { size: A4 portrait; margin: 6mm; }
     @media print {
@@ -4550,7 +4647,10 @@
           <span class="menu-label">접속수</span>
           <span class="dm-menu-badge approval-menu-badge" id="approvalsMenuBadge" hidden></span>
         </a>
-        <div class="menu-slot-empty" id="weatherSlotEmpty" aria-hidden="true"></div>
+        <a class="menu-card" data-accent="rose" id="contactsMenuCard" href="#contacts" aria-label="비상연락망 열기">
+          <span class="menu-icon" aria-hidden="true">📞</span>
+          <span class="menu-label">비상연락망</span>
+        </a>
         <a class="menu-card dm-menu-card" data-accent="blue" id="messagesMenuCard" href="#messages" aria-label="쪽지 열기" hidden>
           <span class="menu-icon" aria-hidden="true">✉️</span>
           <span class="menu-label">쪽지</span>
@@ -4832,6 +4932,33 @@
       </div>
     </section>
 
+    <!-- 비상연락망 -->
+    <section class="view" id="contacts" data-title="비상연락망" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">📞 비상연락망</h2>
+        <span aria-hidden="true"></span>
+      </div>
+
+      <div class="filter-panel ct-filter">
+        <div class="search-box ct-search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="ctSearch" placeholder="이름 · 부서 · 상호 · 번호 검색" autocomplete="off" enterkeyhint="search" aria-label="비상연락망 검색">
+          <button type="button" class="ct-search-clear" id="ctSearchClear" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+        <div class="chip-wrap ct-chips" id="ctCatChips" role="group" aria-label="연락망 분류 필터"></div>
+      </div>
+
+      <div class="ct-meta">
+        <span id="ctSummary"></span>
+        <span class="ct-asof" id="ctAsof"></span>
+      </div>
+
+      <div id="ctList" class="ct-list" aria-live="polite"></div>
+
+      <div class="ct-company" id="ctCompany" aria-label="회사 · 종점 정보"></div>
+    </section>
+
     <!-- 예상 급여·수당 계산기 -->
     <section class="view" id="salary" data-title="예상 급여" hidden>
       <div class="view-bar">
@@ -5056,6 +5183,13 @@
           <div class="guide-body">
             <h3 class="guide-name">예상 급여</h3>
             <p class="guide-desc">을로운수 9월 급여명세서 공식 <span class="gw">예상 월급·수당</span> 계산 · 시급·일당 직접 계산</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="rose" id="guideContactsCard">
+          <span class="guide-ico" aria-hidden="true">📞</span>
+          <div class="guide-body">
+            <h3 class="guide-name">비상연락망</h3>
+            <p class="guide-desc">을로운수 <span class="gw">본사·기점·노선·정비·회사·식당·A/S</span> 연락처 검색, <span class="gw">한 번에 전화 걸기</span> (팩스는 표시만)</p>
           </div>
         </article>
         <article class="guide-card">
@@ -5407,6 +5541,1330 @@
       "dinner": ["백미", "참치캔김치찌개", "땅콩/콩조림", "나물류", "깻잎장아찌", "배추김치"]
     }
   ]
+};
+      var CONTACTS = {
+ "meta": {
+  "title": "을로운수 비상연락망",
+  "asOf": "2026-01-01",
+  "source": "을로운수 비상연락망 2026-01-01 (게시 사진 판독)",
+  "categories": [
+   {
+    "id": "hq",
+    "label": "본사·부서"
+   },
+   {
+    "id": "base",
+    "label": "기점·사무실"
+   },
+   {
+    "id": "route",
+    "label": "노선·야간영업"
+   },
+   {
+    "id": "maint",
+    "label": "정비·노조"
+   },
+   {
+    "id": "bus",
+    "label": "시내버스회사"
+   },
+   {
+    "id": "food",
+    "label": "식당"
+   },
+   {
+    "id": "etc",
+    "label": "기타·A/S"
+   }
+  ]
+ },
+ "contacts": [
+  {
+   "id": "hq-ceo",
+   "cat": "hq",
+   "dept": "대표님",
+   "name": "최창구",
+   "ext": "200",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-8855-8180",
+     "tel": "070-8855-8180"
+    }
+   ]
+  },
+  {
+   "id": "hq-chief",
+   "cat": "hq",
+   "dept": "총괄팀장",
+   "name": "임창섭",
+   "ext": "210",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5616-9990",
+     "tel": "010-5616-9990"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8181",
+     "tel": "070-8855-8181"
+    }
+   ]
+  },
+  {
+   "id": "hq-tel-chongmu",
+   "cat": "hq",
+   "dept": "총무팀",
+   "name": "",
+   "role": "부서 번호",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-1457",
+     "tel": "062-674-1457"
+    }
+   ]
+  },
+  {
+   "id": "hq-kimmin",
+   "cat": "hq",
+   "dept": "총무팀",
+   "name": "김민규",
+   "ext": "220",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-9234-8120",
+     "tel": "010-9234-8120"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8182",
+     "tel": "070-8855-8182"
+    }
+   ]
+  },
+  {
+   "id": "hq-chahyo",
+   "cat": "hq",
+   "dept": "총무팀",
+   "name": "차효진",
+   "ext": "240",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-7615-2500",
+     "tel": "010-7615-2500"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8183",
+     "tel": "070-8855-8183"
+    }
+   ]
+  },
+  {
+   "id": "hq-parksang",
+   "cat": "hq",
+   "dept": "총무팀",
+   "name": "박상우",
+   "ext": "230",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-4073-5101",
+     "tel": "010-4073-5101"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8184",
+     "tel": "070-8855-8184"
+    }
+   ]
+  },
+  {
+   "id": "hq-health",
+   "cat": "hq",
+   "dept": "보건 관리자",
+   "name": "임연희",
+   "ext": "250",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-9294-8974",
+     "tel": "010-9294-8974"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-2528",
+     "tel": "070-8855-2528"
+    }
+   ]
+  },
+  {
+   "id": "hq-tel-gyeongri",
+   "cat": "hq",
+   "dept": "경리팀",
+   "name": "",
+   "role": "부서 번호",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-0460",
+     "tel": "062-674-0460"
+    }
+   ]
+  },
+  {
+   "id": "hq-joheun",
+   "cat": "hq",
+   "dept": "경리팀",
+   "name": "조은재",
+   "ext": "300",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-3999-2840",
+     "tel": "010-3999-2840"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8185",
+     "tel": "070-8855-8185"
+    }
+   ]
+  },
+  {
+   "id": "hq-ohsung",
+   "cat": "hq",
+   "dept": "경리팀",
+   "name": "오성준",
+   "ext": "310",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-8621-2144",
+     "tel": "010-8621-2144"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8186",
+     "tel": "070-8855-8186"
+    }
+   ]
+  },
+  {
+   "id": "hq-tel-yeongjijiwon",
+   "cat": "hq",
+   "dept": "영업지원팀",
+   "name": "",
+   "role": "부서 번호",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-1459",
+     "tel": "062-674-1459"
+    }
+   ]
+  },
+  {
+   "id": "hq-leejeong",
+   "cat": "hq",
+   "dept": "영업지원팀",
+   "name": "이정일",
+   "ext": "500",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-2620-3936",
+     "tel": "010-2620-3936"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8188",
+     "tel": "070-8855-8188"
+    }
+   ]
+  },
+  {
+   "id": "hq-gijeong",
+   "cat": "hq",
+   "dept": "영업지원팀",
+   "name": "기정간",
+   "ext": "510",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-6246-2207",
+     "tel": "010-6246-2207"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8189",
+     "tel": "070-8855-8189"
+    }
+   ]
+  },
+  {
+   "id": "hq-tel-yeongup",
+   "cat": "hq",
+   "dept": "영업팀",
+   "name": "",
+   "role": "부서 번호",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-1459",
+     "tel": "062-674-1459"
+    }
+   ]
+  },
+  {
+   "id": "hq-ohwon",
+   "cat": "hq",
+   "dept": "영업팀",
+   "name": "오원종",
+   "ext": "700",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-3085-2361",
+     "tel": "010-3085-2361"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8190",
+     "tel": "070-8855-8190"
+    }
+   ]
+  },
+  {
+   "id": "hq-limhyeong",
+   "cat": "hq",
+   "dept": "영업팀",
+   "name": "임형령",
+   "ext": "710",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-9431-8711",
+     "tel": "010-9431-8711"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8191",
+     "tel": "070-8855-8191"
+    }
+   ]
+  },
+  {
+   "id": "base-maewol",
+   "cat": "base",
+   "dept": "매월동 기점",
+   "name": "",
+   "ext": "720",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-7617-1457",
+     "tel": "070-7617-1457"
+    }
+   ]
+  },
+  {
+   "id": "base-jangdeung",
+   "cat": "base",
+   "dept": "장등동 기점",
+   "name": "",
+   "ext": "730",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-8855-5258",
+     "tel": "070-8855-5258"
+    }
+   ]
+  },
+  {
+   "id": "base-guard",
+   "cat": "base",
+   "dept": "송암본사 경비실",
+   "name": "",
+   "ext": "740",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-8855-8192",
+     "tel": "070-8855-8192"
+    }
+   ]
+  },
+  {
+   "id": "base-pyeongdong",
+   "cat": "base",
+   "dept": "평동 2차고지",
+   "name": "",
+   "ext": "750",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-8855-2260",
+     "tel": "070-8855-2260"
+    }
+   ]
+  },
+  {
+   "id": "base-office1",
+   "cat": "base",
+   "dept": "본사노선영업팀사무실1",
+   "name": "",
+   "ext": "760",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-8855-5781",
+     "tel": "070-8855-5781"
+    }
+   ]
+  },
+  {
+   "id": "base-office2",
+   "cat": "base",
+   "dept": "본사노선영업팀사무실2",
+   "name": "",
+   "ext": "770",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-8855-4189",
+     "tel": "070-8855-4189"
+    }
+   ]
+  },
+  {
+   "id": "base-edu",
+   "cat": "base",
+   "dept": "1층 교육실",
+   "name": "",
+   "ext": "320",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-8855-8187",
+     "tel": "070-8855-8187"
+    }
+   ]
+  },
+  {
+   "id": "route-choijin",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "최진용",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-3622-7286",
+     "tel": "010-3622-7286"
+    }
+   ]
+  },
+  {
+   "id": "route-hongbang",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "홍방희",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-9923-8695",
+     "tel": "010-9923-8695"
+    }
+   ]
+  },
+  {
+   "id": "route-moonchan",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "문찬노",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-2626-2532",
+     "tel": "010-2626-2532"
+    }
+   ]
+  },
+  {
+   "id": "route-leejang",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "이장우",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-4447-4529",
+     "tel": "010-4447-4529"
+    }
+   ]
+  },
+  {
+   "id": "route-yangdong",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "양동춘",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-9905-8726",
+     "tel": "010-9905-8726"
+    }
+   ]
+  },
+  {
+   "id": "route-ohse",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "오세선",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-3612-1854",
+     "tel": "010-3612-1854"
+    }
+   ]
+  },
+  {
+   "id": "route-choiyeon",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "최연철",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-7638-8085",
+     "tel": "010-7638-8085"
+    }
+   ]
+  },
+  {
+   "id": "route-choibong",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "최봉준",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5615-0185",
+     "tel": "010-5615-0185"
+    }
+   ]
+  },
+  {
+   "id": "route-leeman",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "이만교",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-6791-3321",
+     "tel": "010-6791-3321"
+    }
+   ]
+  },
+  {
+   "id": "route-jeongik",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "정익환",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-2033-7659",
+     "tel": "010-2033-7659"
+    }
+   ]
+  },
+  {
+   "id": "route-shinji",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "신지훈",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5190-3117",
+     "tel": "010-5190-3117"
+    }
+   ]
+  },
+  {
+   "id": "route-seoloh",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "설오성",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5008-6919",
+     "tel": "010-5008-6919"
+    }
+   ]
+  },
+  {
+   "id": "route-kimhyeong",
+   "cat": "route",
+   "dept": "노선영업팀",
+   "name": "김형우",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-7648-3637",
+     "tel": "010-7648-3637"
+    }
+   ]
+  },
+  {
+   "id": "night-jobyeong",
+   "cat": "route",
+   "dept": "야간영업팀",
+   "name": "조병모",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-8606-8273",
+     "tel": "010-8606-8273"
+    }
+   ]
+  },
+  {
+   "id": "night-kimbong",
+   "cat": "route",
+   "dept": "야간영업팀",
+   "name": "김병록",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-8604-0037",
+     "tel": "010-8604-0037"
+    }
+   ]
+  },
+  {
+   "id": "night-limsung",
+   "cat": "route",
+   "dept": "야간영업팀",
+   "name": "임성호",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5080-5474",
+     "tel": "010-5080-5474"
+    }
+   ]
+  },
+  {
+   "id": "maint-tel-jeongbi",
+   "cat": "maint",
+   "dept": "정비관리팀",
+   "name": "",
+   "role": "부서 번호",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-1458",
+     "tel": "062-674-1458"
+    }
+   ]
+  },
+  {
+   "id": "maint-jeongun",
+   "cat": "maint",
+   "dept": "정비관리팀",
+   "name": "정운봉",
+   "ext": "600",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-3602-2035",
+     "tel": "010-3602-2035"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8193",
+     "tel": "070-8855-8193"
+    }
+   ]
+  },
+  {
+   "id": "maint-work",
+   "cat": "maint",
+   "dept": "정비관리팀",
+   "name": "작업장",
+   "ext": "610",
+   "note": "(수신)",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-7746-1457",
+     "tel": "010-7746-1457"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8194",
+     "tel": "070-8855-8194"
+    }
+   ]
+  },
+  {
+   "id": "maint-wangdong",
+   "cat": "maint",
+   "dept": "정비관리팀",
+   "name": "왕동희",
+   "ext": "630",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-6390-2257",
+     "tel": "010-6390-2257"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8195",
+     "tel": "070-8855-8195"
+    }
+   ]
+  },
+  {
+   "id": "maint-samyang",
+   "cat": "maint",
+   "dept": "삼양카정비",
+   "name": "신현",
+   "note": "674-1531~3",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-1531~3",
+     "tel": "062-674-1531"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-3632-5909",
+     "tel": "010-3632-5909"
+    }
+   ]
+  },
+  {
+   "id": "maint-tel-nojo",
+   "cat": "maint",
+   "dept": "노동조합",
+   "name": "",
+   "role": "부서 번호",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-1205",
+     "tel": "062-674-1205"
+    }
+   ]
+  },
+  {
+   "id": "maint-hanjin",
+   "cat": "maint",
+   "dept": "노동조합",
+   "name": "한진욱",
+   "ext": "800",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-9191-7233",
+     "tel": "010-9191-7233"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8197",
+     "tel": "070-8855-8197"
+    }
+   ]
+  },
+  {
+   "id": "maint-yangyun",
+   "cat": "maint",
+   "dept": "노동조합",
+   "name": "양윤석",
+   "ext": "810",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-8613-9470",
+     "tel": "010-8613-9470"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8198",
+     "tel": "070-8855-8198"
+    }
+   ]
+  },
+  {
+   "id": "maint-choiok",
+   "cat": "maint",
+   "dept": "노동조합",
+   "name": "최옥수",
+   "ext": "820",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5605-6682",
+     "tel": "010-5605-6682"
+    },
+    {
+     "kind": "direct",
+     "display": "070-8855-8199",
+     "tel": "070-8855-8199"
+    }
+   ]
+  },
+  {
+   "id": "bus-hyundai",
+   "cat": "bus",
+   "dept": "현대교통",
+   "name": "",
+   "phones": [
+    {
+     "kind": "direct",
+     "display": "070-7733-2626",
+     "tel": "070-7733-2626"
+    },
+    {
+     "kind": "fax",
+     "display": "062-943-2613",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-sama",
+   "cat": "bus",
+   "dept": "삼아교통",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-371-7001",
+     "tel": "062-371-7001"
+    },
+    {
+     "kind": "fax",
+     "display": "062-371-7006",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-daechang",
+   "cat": "bus",
+   "dept": "대창운수",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-970-1656",
+     "tel": "062-970-1656"
+    },
+    {
+     "kind": "fax",
+     "display": "062-972-1250",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-samwon",
+   "cat": "bus",
+   "dept": "삼원운수",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-972-9336",
+     "tel": "062-972-9336"
+    },
+    {
+     "kind": "fax",
+     "display": "062-973-9355",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-lajeong",
+   "cat": "bus",
+   "dept": "라정시내",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-944-2349",
+     "tel": "062-944-2349"
+    },
+    {
+     "kind": "fax",
+     "display": "062-944-2399",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-donghwa",
+   "cat": "bus",
+   "dept": "동화운수",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-234-0156",
+     "tel": "062-234-0156"
+    },
+    {
+     "kind": "fax",
+     "display": "062-234-0152",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-seyoung",
+   "cat": "bus",
+   "dept": "세영운수",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-674-0106",
+     "tel": "062-674-0106"
+    },
+    {
+     "kind": "fax",
+     "display": "062-675-9391",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-daejin",
+   "cat": "bus",
+   "dept": "대진운수",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-953-8353",
+     "tel": "062-953-8353"
+    },
+    {
+     "kind": "fax",
+     "display": "062-954-0747",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "bus-daewon",
+   "cat": "bus",
+   "dept": "대원버스",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-372-9403",
+     "tel": "062-372-9403"
+    },
+    {
+     "kind": "fax",
+     "display": "062-372-9406",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "food-songam",
+   "cat": "food",
+   "dept": "송암공단식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-9820-6263",
+     "tel": "010-9820-6263"
+    }
+   ]
+  },
+  {
+   "id": "food-jangdeung",
+   "cat": "food",
+   "dept": "장등동 식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-226-8384",
+     "tel": "062-226-8384"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-9372-8384",
+     "tel": "010-9372-8384"
+    }
+   ]
+  },
+  {
+   "id": "food-seha",
+   "cat": "food",
+   "dept": "세하동식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-382-2519",
+     "tel": "062-382-2519"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-7247-5656",
+     "tel": "010-7247-5656"
+    }
+   ]
+  },
+  {
+   "id": "food-wolnam",
+   "cat": "food",
+   "dept": "월남동 식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-234-7091",
+     "tel": "062-234-7091"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-3603-8220",
+     "tel": "010-3603-8220"
+    }
+   ]
+  },
+  {
+   "id": "food-salesio",
+   "cat": "food",
+   "dept": "살레시오고식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-576-5532",
+     "tel": "062-576-5532"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-3616-5470",
+     "tel": "010-3616-5470"
+    }
+   ]
+  },
+  {
+   "id": "food-dosan",
+   "cat": "food",
+   "dept": "도산동식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-941-5831",
+     "tel": "062-941-5831"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-2366-4026",
+     "tel": "010-2366-4026"
+    }
+   ]
+  },
+  {
+   "id": "food-jungsim",
+   "cat": "food",
+   "dept": "중심사식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-227-3387",
+     "tel": "062-227-3387"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-6800-3710",
+     "tel": "010-6800-3710"
+    }
+   ]
+  },
+  {
+   "id": "food-maewol",
+   "cat": "food",
+   "dept": "매월동식당",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-374-9263",
+     "tel": "062-374-9263"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-6392-7641",
+     "tel": "010-6392-7641"
+    }
+   ]
+  },
+  {
+   "id": "etc-led",
+   "cat": "etc",
+   "dept": "LED행선판 A/S",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-681-8100",
+     "tel": "062-681-8100"
+    }
+   ]
+  },
+  {
+   "id": "etc-cctv",
+   "cat": "etc",
+   "dept": "CCTV A/S",
+   "name": "문태진",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-8539-7559",
+     "tel": "010-8539-7559"
+    }
+   ]
+  },
+  {
+   "id": "etc-safe",
+   "cat": "etc",
+   "dept": "안전모니터링",
+   "name": "남양STN",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-949-9824",
+     "tel": "062-949-9824"
+    }
+   ]
+  },
+  {
+   "id": "etc-wifi",
+   "cat": "etc",
+   "dept": "와이파이 A/S",
+   "name": "KT",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "1670-0057",
+     "tel": "1670-0057"
+    }
+   ]
+  },
+  {
+   "id": "etc-hanpay",
+   "cat": "etc",
+   "dept": "한페이교통카드",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "1566-1554",
+     "tel": "1566-1554"
+    },
+    {
+     "kind": "landline",
+     "display": "062-601-0033",
+     "tel": "062-601-0033"
+    }
+   ]
+  },
+  {
+   "id": "etc-term",
+   "cat": "etc",
+   "dept": "단말기 A/S",
+   "name": "이터치",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5755-3660",
+     "tel": "010-5755-3660"
+    }
+   ]
+  },
+  {
+   "id": "etc-pcmon",
+   "cat": "etc",
+   "dept": "내부모니터 A/S",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-682-3007",
+     "tel": "062-682-3007"
+    }
+   ]
+  },
+  {
+   "id": "etc-jinsan",
+   "cat": "etc",
+   "dept": "진산",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-374-2271",
+     "tel": "062-374-2271"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-3625-2271",
+     "tel": "010-3625-2271"
+    }
+   ]
+  },
+  {
+   "id": "etc-gongje",
+   "cat": "etc",
+   "dept": "버스공제",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-224-3587",
+     "tel": "062-224-3587"
+    },
+    {
+     "kind": "fax",
+     "display": "062-232-0972",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "etc-johap",
+   "cat": "etc",
+   "dept": "버스조합",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-227-8711",
+     "tel": "062-227-8711"
+    },
+    {
+     "kind": "fax",
+     "display": "062-227-7135",
+     "tel": ""
+    }
+   ]
+  },
+  {
+   "id": "etc-elec",
+   "cat": "etc",
+   "dept": "전기안전관리자",
+   "name": "송동현",
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-5572-7825",
+     "tel": "010-5572-7825"
+    }
+   ]
+  },
+  {
+   "id": "etc-oa",
+   "cat": "etc",
+   "dept": "OA 나라",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-224-6060",
+     "tel": "062-224-6060"
+    },
+    {
+     "kind": "direct",
+     "display": "070-4149-6073",
+     "tel": "070-4149-6073"
+    }
+   ]
+  },
+  {
+   "id": "etc-water",
+   "cat": "etc",
+   "dept": "생수(스파클)",
+   "name": "",
+   "phones": [
+    {
+     "kind": "landline",
+     "display": "062-573-5277",
+     "tel": "062-573-5277"
+    },
+    {
+     "kind": "mobile",
+     "display": "010-6642-9848",
+     "tel": "010-6642-9848"
+    }
+   ]
+  },
+  {
+   "id": "etc-shirt",
+   "cat": "etc",
+   "dept": "셔츠회사",
+   "name": "",
+   "handwritten": true,
+   "phones": [
+    {
+     "kind": "mobile",
+     "display": "010-3611-9605",
+     "tel": "010-3611-9605"
+    }
+   ]
+  }
+ ],
+ "company": {
+  "name": "을로운수",
+  "address": "남구 송암로 24번 나길 12(송하동) 우: 61738",
+  "fax": {
+   "kind": "fax",
+   "display": "062-674-1530",
+   "tel": ""
+  },
+  "bizNo": "408-81-80304",
+  "depots": [
+   {
+    "name": "평동 2차고지",
+    "address": "평동산단 9번로 62"
+   },
+   {
+    "name": "매월종점",
+    "address": "광주 서구 매월동 373-1(불암길 154)"
+   },
+   {
+    "name": "장등종점",
+    "address": "광주 북구 장운길 55 (장등동)"
+   }
+  ]
+ }
 };
 
       /* ── 공통 유틸 ──────────────────────── */
@@ -5891,6 +7349,7 @@
         if (id === 'visits' && typeof renderVisitsTab === 'function') renderVisitsTab();
         if (id === 'salary' && typeof renderSalaryTab === 'function') renderSalaryTab();
         if (id === 'messages' && typeof renderMessagesTab === 'function') renderMessagesTab();
+        if (id === 'contacts' && typeof renderContactsTab === 'function') renderContactsTab();
         if (id === 'home') setHomeMenuOpen(false);
         if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
         if (id === 'home') refreshDriverMsgs();
@@ -12284,14 +13743,6 @@
             try { sessionStorage.setItem(visitSessionKey(name), '1'); } catch (e) {}
           }).catch(function () {});
       }
-      /* 홈 메뉴 5행 가운데 빈 자리(삭제된 날씨 타일 자리): 접속수·쪽지 둘 다 숨긴 고정 기사는 빈 행도 숨김 */
-      function syncMenuSlotEmpty() {
-        var slot = $('weatherSlotEmpty');
-        if (!slot) return;
-        var v = $('visitsMenuCard');
-        var m = $('messagesMenuCard');
-        slot.hidden = !((v && !v.hidden) || (m && !m.hidden));
-      }
       function syncVisitsUi() {
         var ok = canSeeVisits();
         var card = $('visitsMenuCard');
@@ -12304,7 +13755,6 @@
         if (!ok && currentId() === 'visits') {
           try { location.hash = '#home'; } catch (e) {}
         }
-        syncMenuSlotEmpty();
       }
       function visitsSortList(list) {
         return list.slice().sort(function (a, b) {
@@ -12680,6 +14130,149 @@
       }
 
       /* =========================================================
+         비상연락망 (#contacts)
+         - work/bus-data/contacts.json → CONTACTS (을로운수 비상연락망 2026-01-01 판독)
+         - 원클릭 전화 걸기: 휴대폰·직통·대표·유선은 tel: 링크, 팩스는 링크 없이 배지
+         - 전 기사 공통 사용(권한 제한 없음), 검색·분류 칩은 화면에서만 거른다
+         ========================================================= */
+      var CT_KIND_LABEL = { mobile: '휴대폰', direct: '직통', landline: '대표·유선', fax: '팩스' };
+      var ctState = { cat: 'all', q: '' };
+
+      function ctData() {
+        return (typeof CONTACTS === 'object' && CONTACTS && CONTACTS.contacts) ? CONTACTS : { contacts: [], meta: {}, company: {} };
+      }
+      function ctCategories() {
+        var d = ctData();
+        return (d.meta && d.meta.categories) ? d.meta.categories : [];
+      }
+      function ctCategoryLabel(id) {
+        var cats = ctCategories();
+        for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].label;
+        return id || '';
+      }
+      function ctNorm(v) { return String(v == null ? '' : v).toLowerCase().replace(/[\s\-()]/g, ''); }
+      function ctTelHref(tel) {
+        var d = String(tel == null ? '' : tel).replace(/\D/g, '');
+        return d ? 'tel:' + d : '';
+      }
+      function ctKindLabel(kind) { return CT_KIND_LABEL[kind] || '번호'; }
+      function ctPhones(e) { return (e && e.phones) ? e.phones : []; }
+      function ctEntryHay(e) {
+        var bits = [e.dept, e.name, e.role, e.ext ? ('내선' + e.ext + ' ' + e.ext) : '', e.note, ctCategoryLabel(e.cat), e.handwritten ? '손글씨' : ''];
+        ctPhones(e).forEach(function (p) {
+          bits.push(p.display);
+          bits.push(p.tel);
+          bits.push(ctKindLabel(p.kind));
+        });
+        return ctNorm(bits.join(' '));
+      }
+      function ctFilterContacts(list, cat, q) {
+        var nq = ctNorm(q);
+        return (list || []).filter(function (e) {
+          if (cat && cat !== 'all' && e.cat !== cat) return false;
+          if (!nq) return true;
+          return ctEntryHay(e).indexOf(nq) >= 0;
+        });
+      }
+      /* 전화 버튼: 종류별 색 구분(휴대폰 녹색 / 직통 파랑 / 대표·유선 회색). 팩스는 통화 링크 없음 */
+      function ctPhoneHtml(p, e) {
+        var label = ctKindLabel(p.kind);
+        if (p.kind === 'fax') {
+          return '<span class="ct-fax" aria-label="팩스 ' + esc(p.display) + ' (통화 불가)"><span class="ct-kind">팩스</span>' + esc(p.display) + '</span>';
+        }
+        var href = ctTelHref(p.tel || p.display);
+        if (!href) return '';
+        var who = (e && e.name) ? e.name : ((e && e.dept) || '');
+        return '<a class="ct-call-btn is-' + esc(p.kind) + '" href="' + esc(href) + '" aria-label="' + esc(who + ' ' + label + ' ' + p.display + ' 전화 걸기') + '">' +
+          '<span class="ct-kind">' + esc(label) + '</span>' +
+          '<span class="ct-num">' + esc(p.display) + '</span>' +
+          '<span class="ct-go" aria-hidden="true">📞 걸기</span>' +
+        '</a>';
+      }
+      function ctCardHtml(e) {
+        var title = e.name || e.dept || '';
+        var topBits = [];
+        if (e.name && e.dept) topBits.push('<span class="ct-dept">' + esc(e.dept) + '</span>');
+        if (e.ext) topBits.push('<span class="ct-ext">내선 ' + esc(e.ext) + '</span>');
+        if (e.note) topBits.push('<span class="ct-note">' + esc(e.note) + '</span>');
+        if (e.handwritten) topBits.push('<span class="ct-hand">손글씨 추가</span>');
+        var roleBit = e.role ? '<span class="ct-role">' + esc(e.role) + '</span>' : '';
+        var phones = ctPhones(e).map(function (p) { return ctPhoneHtml(p, e); }).join('');
+        return '<article class="ct-card' + (e.handwritten ? ' is-hand' : '') + '" data-ct-id="' + esc(e.id) + '" data-ct-cat="' + esc(e.cat) + '">' +
+          '<div class="ct-card-top">' + topBits.join('') + '</div>' +
+          '<div class="ct-name-row"><span class="ct-name">' + esc(title) + '</span>' + roleBit + '</div>' +
+          '<div class="ct-phones">' + phones + '</div>' +
+        '</article>';
+      }
+      function ctChipsHtml() {
+        var chips = ['<button type="button" class="chip' + (ctState.cat === 'all' ? ' is-active' : '') + '" data-ct-cat-chip="all">전체</button>'];
+        ctCategories().forEach(function (c) {
+          chips.push('<button type="button" class="chip' + (ctState.cat === c.id ? ' is-active' : '') + '" data-ct-cat-chip="' + esc(c.id) + '">' + esc(c.label) + '</button>');
+        });
+        return chips.join('');
+      }
+      function ctCompanyHtml() {
+        var c = ctData().company || {};
+        var rows = [];
+        if (c.address) rows.push('<div class="ct-company-row"><span class="ct-company-k">주소</span><span class="ct-company-v">' + esc(c.address) + '</span></div>');
+        if (c.fax && c.fax.display) rows.push('<div class="ct-company-row"><span class="ct-company-k">팩스</span><span class="ct-company-v">' + esc(c.fax.display) + ' (통화 불가)</span></div>');
+        if (c.bizNo) rows.push('<div class="ct-company-row"><span class="ct-company-k">사업자</span><span class="ct-company-v">' + esc(c.bizNo) + '</span></div>');
+        (c.depots || []).forEach(function (d) {
+          rows.push('<div class="ct-company-row"><span class="ct-company-k">' + esc(d.name) + '</span><span class="ct-company-v">' + esc(d.address) + '</span></div>');
+        });
+        return '<div class="ct-company-title">🏢 회사 · 종점 정보</div>' + rows.join('');
+      }
+      function renderContactsTab() {
+        var listEl = $('ctList');
+        if (!listEl) return;
+        var chipsEl = $('ctCatChips');
+        if (chipsEl) chipsEl.innerHTML = ctChipsHtml();
+        var all = ctData().contacts || [];
+        var rows = ctFilterContacts(all, ctState.cat, ctState.q);
+        var summary = $('ctSummary');
+        if (summary) {
+          summary.textContent = rows.length === all.length
+            ? ('전체 ' + all.length + '개 연락처')
+            : ('검색 결과 ' + rows.length + ' / 전체 ' + all.length + '개');
+        }
+        var asof = $('ctAsof');
+        if (asof) {
+          var as = (ctData().meta && ctData().meta.asOf) || '';
+          asof.textContent = as ? ('기준 ' + as) : '';
+        }
+        listEl.innerHTML = rows.length
+          ? rows.map(ctCardHtml).join('')
+          : '<div class="ct-empty">조건에 맞는 연락처가 없습니다.<br>이름 · 부서 · 번호를 다시 확인해 주세요.</div>';
+        var comp = $('ctCompany');
+        if (comp) comp.innerHTML = ctCompanyHtml();
+        var clear = $('ctSearchClear');
+        if (clear) clear.hidden = !ctState.q;
+      }
+      function initContacts() {
+        var input = $('ctSearch');
+        if (input) {
+          input.addEventListener('input', function () {
+            ctState.q = input.value || '';
+            renderContactsTab();
+          });
+        }
+        var clear = $('ctSearchClear');
+        if (clear) clear.addEventListener('click', function () {
+          ctState.q = '';
+          if (input) { input.value = ''; try { input.focus(); } catch (err) {} }
+          renderContactsTab();
+        });
+        var chips = $('ctCatChips');
+        if (chips) chips.addEventListener('click', function (e) {
+          var b = e.target && e.target.closest ? e.target.closest('[data-ct-cat-chip]') : null;
+          if (!b) return;
+          ctState.cat = b.getAttribute('data-ct-cat-chip') || 'all';
+          renderContactsTab();
+        });
+        renderContactsTab();
+      }
+
+      /* =========================================================
          기사 간 1:1 쪽지 (#messages · Vercel /api/messages · Upstash Redis)
          - 홈 메뉴 '쪽지' 타일(id=messagesMenuCard) 우상단 안 읽은 뱃지(#dmMenuBadge)
          - 모드 A 대화 목록 / 모드 B 1:1 대화방
@@ -12827,7 +14420,6 @@
         var card = $('messagesMenuCard');
         if (card) card.hidden = !ok;
         if (typeof navMenuSyncMessages === 'function') navMenuSyncMessages();
-        syncMenuSlotEmpty();
         if (!ok) {
           dmStopPolling();
           dmState.totalUnread = 0;
@@ -14151,6 +15743,7 @@
         initVisits();
         initSalary();
         initMessages();
+        initContacts();
         renderView();
       }
 
