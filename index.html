@@ -4428,7 +4428,6 @@
       padding: 11px 12px; background: var(--card); border: 1px solid var(--line);
       border-radius: 16px; box-shadow: var(--shadow-sm);
     }
-    .ct-card.is-hand { border-style: dashed; border-color: rgba(225, 29, 72, .38); }
     .ct-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
     .ct-card-top:empty { display: none; }
     .ct-dept {
@@ -4447,12 +4446,6 @@
       background: var(--warn-soft); color: var(--warn);
       font-size: 11.5px; font-weight: 800; white-space: nowrap;
     }
-    .ct-hand {
-      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
-      background: rgba(225, 29, 72, .12); color: #be123c;
-      font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
-    @media (prefers-color-scheme: dark) { .ct-hand { color: #fda4af; background: rgba(225, 29, 72, .22); } }
     .ct-name-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
     .ct-name { font-size: 16.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; overflow-wrap: anywhere; }
     .ct-role { font-size: 11.5px; font-weight: 700; color: var(--sub); }
@@ -6804,7 +6797,6 @@
    "cat": "etc",
    "dept": "셔츠회사",
    "name": "",
-   "handwritten": true,
    "phones": [
     {
      "kind": "mobile",
@@ -14131,7 +14123,7 @@
       function ctKindLabel(kind) { return CT_KIND_LABEL[kind] || '번호'; }
       function ctPhones(e) { return (e && e.phones) ? e.phones : []; }
       function ctEntryHay(e) {
-        var bits = [e.dept, e.name, e.role, e.ext ? ('내선' + e.ext + ' ' + e.ext) : '', e.note, ctCategoryLabel(e.cat), e.handwritten ? '손글씨' : ''];
+        var bits = [e.dept, e.name, e.role, e.ext ? ('내선' + e.ext + ' ' + e.ext) : '', e.note, ctCategoryLabel(e.cat)];
         ctPhones(e).forEach(function (p) {
           bits.push(p.display);
           bits.push(p.tel);
@@ -14168,10 +14160,9 @@
         if (e.name && e.dept) topBits.push('<span class="ct-dept">' + esc(e.dept) + '</span>');
         if (e.ext) topBits.push('<span class="ct-ext">내선 ' + esc(e.ext) + '</span>');
         if (e.note) topBits.push('<span class="ct-note">' + esc(e.note) + '</span>');
-        if (e.handwritten) topBits.push('<span class="ct-hand">손글씨 추가</span>');
         var roleBit = e.role ? '<span class="ct-role">' + esc(e.role) + '</span>' : '';
         var phones = ctPhones(e).map(function (p) { return ctPhoneHtml(p, e); }).join('');
-        return '<article class="ct-card' + (e.handwritten ? ' is-hand' : '') + '" data-ct-id="' + esc(e.id) + '" data-ct-cat="' + esc(e.cat) + '">' +
+        return '<article class="ct-card" data-ct-id="' + esc(e.id) + '" data-ct-cat="' + esc(e.cat) + '">' +
           '<div class="ct-card-top">' + topBits.join('') + '</div>' +
           '<div class="ct-name-row"><span class="ct-name">' + esc(title) + '</span>' + roleBit + '</div>' +
           '<div class="ct-phones">' + phones + '</div>' +
