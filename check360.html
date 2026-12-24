@@ -10,7 +10,7 @@ f.style.height = (q.get('vh') || '900') + 'px';
 var driver = q.get('driver') || '';
 var hash = q.get('h') || '';
 var applied = false;
-function load() { f.src = './?v=' + encodeURIComponent(q.get('v') || '8147b33') + (hash ? '#' + hash : '') + '&_=' + Date.now(); }
+function load() { f.src = './?v=' + encodeURIComponent(q.get('v') || '8147b33') + '&_=' + Date.now() + (hash ? '#' + hash : ''); }
 f.onload = function () {
   var w = f.contentWindow, d = f.contentDocument;
   try {
