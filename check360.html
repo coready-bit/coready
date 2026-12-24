@@ -36,6 +36,7 @@ f.onload = function () {
       var target = d.getElementById(scroll);
       if (target) { target.scrollIntoView({ block: 'start', behavior: 'auto' }); w.scrollBy(0, Number(q.get('off') || -12)); }
     }
+    if (q.get('bottom')) { w.scrollTo(0, d.body.scrollHeight); }
     window.ready = true;
   } catch (e) { window.ready = 'err:' + e; }
 };
