@@ -193,6 +193,23 @@
       vertical-align: middle;
     }
 
+    .brand-empno {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border: 1px solid rgba(45, 106, 69, .38);
+      border-radius: 999px;
+      background: rgba(45, 106, 69, .10);
+      color: #2d6a45;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
     .header-bar { max-width: 480px; margin: 0 auto; }
 
     .brand-summary {
@@ -4577,6 +4594,7 @@
             <span class="brand-title" id="brandTitle">마이심복</span>
             <span class="brand-ver" aria-label="버전 1.0">VER 1.0</span>
           </span>
+          <span class="brand-empno" id="brandEmpNo" hidden></span>
           <span class="brand-summary" id="brandSummary">오늘 · A조 · 배차 없음</span>
         </span>
         <img class="brand-bus" src="bus-banner.png" alt="94번 마이심복 버스">
@@ -13679,9 +13697,17 @@
       }
 
       /* ── 상단 간판 이름 ─────────────────── */
+      var OWNER_EMP_NO = '526027';
+      function isOwnerBrandName(name) { return normDriverName(name) === OWNER_NAME; }
       function renderBrandTitle() {
         var el = $('brandTitle');
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
+        var emp = $('brandEmpNo');
+        if (emp) {
+          var owner = isOwnerBrandName(SELF_NAME);
+          emp.hidden = !owner;
+          emp.textContent = owner ? '사번 ' + OWNER_EMP_NO : '';
+        }
       }
 
       /* =========================================================
