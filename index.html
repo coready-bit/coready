@@ -1852,13 +1852,6 @@
       white-space: nowrap;
     }
     .dm-trip-count b { font-size: 14px; font-weight: 800; color: var(--text); }
-    .dm-trip-badges {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-left: auto;
-      justify-content: flex-end;
-    }
     .dm-trip-dates {
       margin-top: 3px;
       font-size: 11.5px;
@@ -1892,25 +1885,6 @@
       vertical-align: 1px;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
-    }
-
-    .dm-band {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.45;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .dm-band-none {
-      background: var(--row-alt);
-      color: var(--sub);
-      border: 1px solid var(--line);
-      font-weight: 700;
     }
 
     .dm-medal { display: inline-block; font-size: .95em; line-height: 1; vertical-align: -1px; font-style: normal; }
@@ -7804,32 +7778,6 @@
         return parts.join(' · ');
       }
 
-      var DM_BANDS = [
-        { max: 20, color: '#111827', ink: '#ffffff', label: '검정', range: '0~20' },
-        { max: 40, color: '#6b7280', ink: '#ffffff', label: '회색', range: '21~40' },
-        { max: 60, color: '#16a34a', ink: '#ffffff', label: '녹색', range: '41~60' },
-        { max: 80, color: '#eab308', ink: '#111827', label: '노랑', range: '61~80' },
-        { max: 100, color: '#dc2626', ink: '#ffffff', label: '빨강', range: '81~100' }
-      ];
-
-      function dmBand(score) {
-        if (score == null) return null;
-        for (var i = 0; i < DM_BANDS.length; i++) {
-          if (score <= DM_BANDS[i].max) return DM_BANDS[i];
-        }
-        return DM_BANDS[DM_BANDS.length - 1];
-      }
-
-      function dmIntBadgeHtml(score, prefix) {
-        var band = dmBand(score);
-        if (!band) {
-          return '<span class="dm-band dm-band-none">' + (prefix ? esc(prefix) + ' ' : '') + '점수 없음</span>';
-        }
-        return '<span class="dm-band" style="background:' + band.color + ';color:' + band.ink + '" title="체감 강도 ' +
-          score.toFixed(1) + '점 (시간표 60% + 노선 40%) · ' + band.label + ' (' + band.range + ')">' +
-          (prefix ? esc(prefix) + ' ' : '') + '강도 ' + score.toFixed(1) + '점</span>';
-      }
-
       function dmDriverByName(name) {
         for (var i = 0; i < DAEMU.drivers.length; i++) {
           if (DAEMU.drivers[i].n === name) return DAEMU.drivers[i];
@@ -8068,24 +8016,18 @@
             labels.forEach(function (lab) {
               if (dmDayTypeFromLabel(lab) === 'holiday') hasH = true; else hasW = true;
             });
-            var badges = '';
             var breaks = '';
             if (hasW && hasH) {
-              badges = dmIntBadgeHtml(dmScore(rt.r, tp.t, 'weekday'), '평일') +
-                dmIntBadgeHtml(dmScore(rt.r, tp.t, 'holiday'), '공휴일');
               breaks = '평일 ' + dmBreakText(rt.r, tp.t, 'weekday') + ' · 공휴일 ' + dmBreakText(rt.r, tp.t, 'holiday');
             } else if (hasH) {
-              badges = dmIntBadgeHtml(dmScore(rt.r, tp.t, 'holiday'), '');
               breaks = dmBreakText(rt.r, tp.t, 'holiday');
             } else {
-              badges = dmIntBadgeHtml(dmScore(rt.r, tp.t, 'weekday'), '');
               breaks = dmBreakText(rt.r, tp.t, 'weekday');
             }
             html += '<div class="dm-trip-row">' +
               '<div class="dm-trip-top">' +
                 '<span class="dm-trip-label">' + esc(tp.t) + '편</span>' +
                 '<span class="dm-trip-count"><b>' + tp.c + '</b>회</span>' +
-                '<span class="dm-trip-badges">' + badges + '</span>' +
               '</div>' +
               (breaks ? '<div class="dm-trip-break">' + esc(breaks) + '</div>' : '') +
               '<div class="dm-trip-dates">' + labels.map(esc).join(' · ') + '</div>' +
