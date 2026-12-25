@@ -4416,10 +4416,12 @@
     .ct-depot-addr { font-size: 12.5px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
 
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
-    /* 화면 미리보기·이미지 저장은 그대로 두고, 인쇄(@media print)에서만 각 칸 높이/글자를
-       비례 축소해 일반 프린터 기본 여백(10~12mm)에서도 한 장에 들어가게 한다.
-       (수정 전 1075px=284.4mm 로 6mm 여백에 딱 맞아 10mm 여백에서 꼬리말이 2페이지로 넘어감) */
-    @page { size: A4 portrait; margin: 6mm; }
+    /* 화면 미리보기·이미지 저장(canvas/PNG)은 그대로 두고, 인쇄(@media print)에서만 각 칸 높이·글자·패딩을
+       줄여 A4 세로 1장에 여유 있게(콘텐츠 약 225~230mm) 들어가게 한다.
+       - iPhone Safari AirPrint 는 위·아래 여백(약 14mm)과 하단 URL/날짜 꼬리말 때문에 실제 쓸 수 있는
+         높이가 230mm 안팎뿐이라, 콘텐츠가 250mm를 넘으면 아래 점검표·회사명이 2페이지로 잘린다.
+       - iOS 의 글자 자동 확대(-webkit-text-size-adjust)를 막고, transform: scale() 대신 실제 height/폰트/패딩을 줄인다. */
+    @page { size: A4 portrait; margin: 5mm; }
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -4430,84 +4432,85 @@
       .view { animation: none !important; }
       .view[hidden] { display: none !important; }
       .lp-stage { overflow: visible !important; height: auto !important; width: auto !important; }
+      .lp-sheet, .lp-sheet * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
       .lp-sheet {
         width: 100% !important; transform: none !important;
         margin: 0 !important; box-shadow: none !important;
         break-inside: avoid; page-break-inside: avoid;
       }
       /* 인쇄 전용 축소 (시간표 포함 기본형) */
-      .lp-sheet .lp-title { padding: 4px 0 3px; font-size: 27px; }
-      .lp-sheet .lp-subtitle { padding: 2px 0 3px; font-size: 10.5px; }
-      .lp-sheet .lp-block { margin-top: 3px; }
-      .lp-sheet .lp-banner { margin-top: 2px; }
-      .lp-sheet table.lp-t th.lp-th { height: 13px; font-size: 9px; }
-      .lp-sheet .lp-date-val { font-size: 11.5px; padding: 3px 0 2px; }
-      .lp-sheet .lp-date-val i { font-size: 13px; }
-      .lp-sheet .lp-route-val { font-size: 15px; padding: 3px 0 2px; }
-      .lp-sheet .lp-car-val { font-size: 11.5px; padding: 3px 0 2px; }
-      .lp-sheet .lp-car-val i { font-size: 14px; }
-      .lp-sheet table.lp-basic-bot td { height: 18px; }
-      .lp-sheet table.lp-basic-bot td.lp-oam { font-size: 10px; }
-      .lp-sheet table.lp-basic-bot td.lp-name { font-size: 12px; }
-      .lp-sheet table.lp-basic-bot td.lp-time { font-size: 10.5px; }
-      .lp-sheet table.lp-basic-bot td.lp-jd { font-size: 10px; }
-      .lp-sheet .lp-time-bl { height: 13px; }
-      .lp-sheet .lp-banner-text { padding: 4px 4px; font-size: 14px; }
-      .lp-sheet .lp-kmrow > div { font-size: 10.5px; padding: 3px 3px; }
-      .lp-sheet table.lp-tt th.lp-tt-h { height: 24px; font-size: 8.5px; }
-      .lp-sheet table.lp-tt td { height: 21px; }
-      .lp-sheet table.lp-tt td.lp-tt-round { font-size: 10.5px; }
-      .lp-sheet table.lp-tt td.lp-tt-dep { font-size: 11.5px; }
-      .lp-sheet table.lp-tt td.lp-tt-mark { font-size: 10.5px; }
-      .lp-sheet table.lp-as th, .lp-sheet table.lp-as td { height: 18px; }
-      .lp-sheet table.lp-as td.lp-as-c { font-size: 9.2px; }
-      .lp-sheet table.lp-as td.lp-as-phone { font-size: 9.6px; }
-      .lp-sheet table.lp-as td.lp-as-mu { font-size: 9.4px; }
-      .lp-sheet table.lp-as td.lp-as-pay { font-size: 9px; }
-      .lp-sheet .lp-deal { font-size: 9.2px; }
-      .lp-sheet table.lp-bp th, .lp-sheet table.lp-bp td, .lp-sheet table.lp-bp td.lp-bp-empty { height: 18px; font-size: 9.5px; }
-      .lp-sheet table.lp-jg th.lp-jg-h { height: 42px; font-size: 8.2px; }
-      .lp-sheet table.lp-jg td.lp-jg-r { height: 19px; font-size: 9.5px; }
-      .lp-sheet table.lp-gt td { height: 37px; font-size: 9.5px; }
-      .lp-sheet .lp-ttbottom { margin-top: 2px; }
-      .lp-sheet .lp-ttb-head { padding: 3px 5px 2px; }
-      .lp-sheet .lp-ttb-title { font-size: 11px; }
-      .lp-sheet .lp-ttb-note { font-size: 8px; }
-      .lp-sheet table.lp-ttb th.lp-b-h { height: 14px; }
-      .lp-sheet table.lp-ttb th.lp-b-sub { height: 13px; }
-      .lp-sheet table.lp-ttb td.lp-b-r { height: 25px; }
-      .lp-sheet .lp-b-dep { font-size: 10.5px; }
-      .lp-sheet .lp-b-arr { font-size: 8.2px; }
-      .lp-sheet .lp-footer { padding: 5px 0 1px; font-size: 24px; }
+      .lp-sheet .lp-title { padding: 3px 0 2px; font-size: 24px; line-height: 1.12; }
+      .lp-sheet .lp-subtitle { padding: 2px 0 2px; font-size: 9.5px; }
+      .lp-sheet .lp-block { margin-top: 2px; }
+      .lp-sheet .lp-banner { margin-top: 1.5px; }
+      .lp-sheet table.lp-t th.lp-th { height: 12px; font-size: 8.5px; }
+      .lp-sheet .lp-date-val { font-size: 10.5px; padding: 2px 0 1px; }
+      .lp-sheet .lp-date-val i { font-size: 12px; }
+      .lp-sheet .lp-route-val { font-size: 14px; padding: 2px 0 1px; }
+      .lp-sheet .lp-car-val { font-size: 10.5px; padding: 2px 0 1px; }
+      .lp-sheet .lp-car-val i { font-size: 13px; }
+      .lp-sheet table.lp-basic-bot td { height: 16px; }
+      .lp-sheet table.lp-basic-bot td.lp-oam { font-size: 9px; }
+      .lp-sheet table.lp-basic-bot td.lp-name { font-size: 11px; }
+      .lp-sheet table.lp-basic-bot td.lp-time { font-size: 9.5px; }
+      .lp-sheet table.lp-basic-bot td.lp-jd { font-size: 9px; }
+      .lp-sheet .lp-time-bl { height: 11px; }
+      .lp-sheet .lp-banner-text { padding: 3px 4px; font-size: 12.5px; }
+      .lp-sheet .lp-kmrow > div { font-size: 9.5px; padding: 2px 3px; }
+      .lp-sheet table.lp-tt th.lp-tt-h { height: 21px; font-size: 8px; }
+      .lp-sheet table.lp-tt td { height: 19px; }
+      .lp-sheet table.lp-tt td.lp-tt-round { font-size: 9.5px; }
+      .lp-sheet table.lp-tt td.lp-tt-dep { font-size: 10.5px; }
+      .lp-sheet table.lp-tt td.lp-tt-mark { font-size: 9.5px; }
+      .lp-sheet table.lp-as th, .lp-sheet table.lp-as td { height: 16px; }
+      .lp-sheet table.lp-as td.lp-as-c { font-size: 8.5px; }
+      .lp-sheet table.lp-as td.lp-as-phone { font-size: 8.8px; }
+      .lp-sheet table.lp-as td.lp-as-mu { font-size: 8.6px; }
+      .lp-sheet table.lp-as td.lp-as-pay { font-size: 8.2px; }
+      .lp-sheet .lp-deal { font-size: 8.4px; }
+      .lp-sheet table.lp-bp th, .lp-sheet table.lp-bp td, .lp-sheet table.lp-bp td.lp-bp-empty { height: 16px; font-size: 8.8px; }
+      .lp-sheet table.lp-jg th.lp-jg-h { height: 36px; font-size: 7.8px; }
+      .lp-sheet table.lp-jg td.lp-jg-r { height: 17px; font-size: 8.8px; }
+      .lp-sheet table.lp-gt td { height: 32px; font-size: 8.8px; }
+      .lp-sheet .lp-ttbottom { margin-top: 1.5px; }
+      .lp-sheet .lp-ttb-head { padding: 2px 5px 1px; }
+      .lp-sheet .lp-ttb-title { font-size: 10px; }
+      .lp-sheet .lp-ttb-note { font-size: 7.5px; }
+      .lp-sheet table.lp-ttb th.lp-b-h { height: 12px; }
+      .lp-sheet table.lp-ttb th.lp-b-sub { height: 11px; }
+      .lp-sheet table.lp-ttb td.lp-b-r { height: 23px; }
+      .lp-sheet .lp-b-dep { font-size: 9.5px; }
+      .lp-sheet .lp-b-arr { font-size: 7.6px; }
+      .lp-sheet .lp-footer { padding: 3px 0 0; font-size: 21px; }
       /* 인쇄 전용 축소 (시간표 없음 = 꽉 채움형) */
-      .lp-sheet.no-tt .lp-basic-top th.lp-th { height: 27px; font-size: 10.5px; }
-      .lp-sheet.no-tt .lp-basic-top td { height: 28px; }
-      .lp-sheet.no-tt .lp-basic-bot th.lp-th { height: 20px; font-size: 10px; }
-      .lp-sheet.no-tt .lp-basic-bot td { height: 28px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-oam { font-size: 10.5px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-name { font-size: 12.5px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-time { font-size: 11px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-jd { font-size: 10.5px; }
-      .lp-sheet.no-tt .lp-banner { height: 42px; }
-      .lp-sheet.no-tt .lp-banner-text { font-size: 15px; }
-      .lp-sheet.no-tt .lp-kmrow > div { font-size: 11px; }
-      .lp-sheet.no-tt table.lp-tt th.lp-tt-h { height: 30px; font-size: 9px; }
-      .lp-sheet.no-tt table.lp-tt td { height: 30px; }
-      .lp-sheet.no-tt table.lp-tt td.lp-tt-round { font-size: 11.5px; }
-      .lp-sheet.no-tt table.lp-tt td.lp-tt-dep { font-size: 12.5px; }
-      .lp-sheet.no-tt table.lp-tt td.lp-tt-mark { font-size: 11.5px; }
-      .lp-sheet.no-tt .lp-inrow { height: 31px; }
-      .lp-sheet.no-tt table.lp-as th, .lp-sheet.no-tt table.lp-as td { height: 23px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-c { font-size: 10.2px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-phone { font-size: 10.5px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-mu { font-size: 10.5px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-pay { font-size: 10px; }
-      .lp-sheet.no-tt .lp-deal { font-size: 10px; }
-      .lp-sheet.no-tt table.lp-bp th, .lp-sheet.no-tt table.lp-bp td, .lp-sheet.no-tt table.lp-bp td.lp-bp-empty { height: 28px; font-size: 10.5px; }
-      .lp-sheet.no-tt table.lp-jg th.lp-jg-h { height: 36px; font-size: 9px; }
-      .lp-sheet.no-tt table.lp-jg td.lp-jg-r { height: 27px; font-size: 10.5px; }
-      .lp-sheet.no-tt table.lp-gt td { height: 58px; font-size: 10.5px; }
-      .lp-sheet.no-tt .lp-footer { padding: 8px 0 2px; font-size: 25px; }
+      .lp-sheet.no-tt .lp-basic-top th.lp-th { height: 24px; font-size: 9.5px; }
+      .lp-sheet.no-tt .lp-basic-top td { height: 27px; }
+      .lp-sheet.no-tt .lp-basic-bot th.lp-th { height: 18px; font-size: 9px; }
+      .lp-sheet.no-tt .lp-basic-bot td { height: 27px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-oam { font-size: 9.5px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-name { font-size: 11.5px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-time { font-size: 10px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-jd { font-size: 9.5px; }
+      .lp-sheet.no-tt .lp-banner { height: 38px; }
+      .lp-sheet.no-tt .lp-banner-text { font-size: 13.5px; }
+      .lp-sheet.no-tt .lp-kmrow > div { font-size: 10px; }
+      .lp-sheet.no-tt table.lp-tt th.lp-tt-h { height: 27px; font-size: 8.2px; }
+      .lp-sheet.no-tt table.lp-tt td { height: 28px; }
+      .lp-sheet.no-tt table.lp-tt td.lp-tt-round { font-size: 10.5px; }
+      .lp-sheet.no-tt table.lp-tt td.lp-tt-dep { font-size: 11.5px; }
+      .lp-sheet.no-tt table.lp-tt td.lp-tt-mark { font-size: 10.5px; }
+      .lp-sheet.no-tt .lp-inrow { height: 28px; }
+      .lp-sheet.no-tt table.lp-as th, .lp-sheet.no-tt table.lp-as td { height: 21px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-c { font-size: 9.2px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-phone { font-size: 9.5px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-mu { font-size: 9.5px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-pay { font-size: 9px; }
+      .lp-sheet.no-tt .lp-deal { font-size: 9px; }
+      .lp-sheet.no-tt table.lp-bp th, .lp-sheet.no-tt table.lp-bp td, .lp-sheet.no-tt table.lp-bp td.lp-bp-empty { height: 26px; font-size: 9.5px; }
+      .lp-sheet.no-tt table.lp-jg th.lp-jg-h { height: 33px; font-size: 8.2px; }
+      .lp-sheet.no-tt table.lp-jg td.lp-jg-r { height: 25px; font-size: 9.5px; }
+      .lp-sheet.no-tt table.lp-gt td { height: 52px; font-size: 9.5px; }
+      .lp-sheet.no-tt .lp-footer { padding: 4px 0 0; font-size: 24px; }
     }
   </style>
 </head>
