@@ -36,6 +36,18 @@ f.onload = function () {
       var target = d.getElementById(scroll);
       if (target) { target.scrollIntoView({ block: 'start', behavior: 'auto' }); w.scrollBy(0, Number(q.get('off') || -12)); }
     }
+    var scrollText = q.get('scrolltext');
+    if (scrollText) {
+      var sm = q.get('scrollmatch') || '.early-drv-group';
+      var nodes = d.querySelectorAll(sm);
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].textContent.indexOf(scrollText) >= 0) {
+          nodes[i].scrollIntoView({ block: 'start', behavior: 'auto' });
+          w.scrollBy(0, Number(q.get('off') || -12));
+          break;
+        }
+      }
+    }
     if (q.get('bottom')) { w.scrollTo(0, d.body.scrollHeight); }
     window.ready = true;
   } catch (e) { window.ready = 'err:' + e; }
