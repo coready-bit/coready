@@ -6854,17 +6854,21 @@
       }
       /* ── 열람 전용 계정 (기사 아님) ──
          최진용 · 최봉준 · 오세선 · 정익환: 서버 /api/approvals 승인 완료 · 기사 공통 비밀번호(기본 4자리) 사용.
-         열람 가능: 배차표·시간표·대무누적·조착레이더·시간준수·실시간 위치·비상연락망·급여·근무달력(+식단표·기능설명).
-         막힘: 만남의 광장 · 1:1 쪽지 · 접속수 · 로그인 승인/거절 관리 · 이대연 개인 운행이력/일지출력 · 사번 526027.
+         2026-12-25 사용자 지시로 이대연 님 기준 데이터를 그대로 열람한다:
+         홈(오늘의 배차·앞차·뒷차) · 운행이력 · 일지출력 · 근무달력 · 예상급여 · 만남의 광장 · 사번 526027 · 1:1 쪽지(본인 이름 명의).
+         막힘(이대연 전용): 접속수 · 로그인 승인/거절 관리.
          DAEMU.drivers(정식 대무 18명) · DRIVER_NAMES · 이대연 운행기록과 완전히 분리 — 절대 섞지 않는다. */
       var STAFF_VIEWER_NAMES = ['최진용', '최봉준', '오세선', '정익환'];
       function isStaffViewer(name) {
         var n = normDriverName(name);
         return !!n && STAFF_VIEWER_NAMES.indexOf(n) >= 0;
       }
-      function canSeePlaza() { return !isStaffViewer(SELF_NAME); }
-      function canSeeRecordsTab() { return !isStaffViewer(SELF_NAME); }
-      function canSeeLogPrintTab() { return !isStaffViewer(SELF_NAME); }
+      /* 데이터 기준 기사 이름: 열람 전용 계정은 이대연 님 기준 데이터를 본다.
+         쪽지(#messages)는 이 함수를 쓰지 않고 본인 이름(SELF_NAME) 명의로 연다. */
+      function homeDriverName() { return isStaffViewer(SELF_NAME) ? '이대연' : SELF_NAME; }
+      function canSeePlaza() { return true; }
+      function canSeeRecordsTab() { return true; }
+      function canSeeLogPrintTab() { return true; }
       function rotr32(x, n) { return (x >>> n) | (x << (32 - n)); }
       function sha256HexPure(input) {
         var str = String(input == null ? '' : input);
@@ -8498,7 +8502,7 @@
         var listBox = $('recDayList');
         var sumBox = $('recSummary');
         if (!chipsBox || !listBox) return;
-        var who = activeDriver();
+        var who = homeDriverName();
         var isMine = who === '이대연';
         var todayIso = kstTodayIso();
         var allDays = isMine ? recSelfMergedDays(todayIso) : recHistDays(who);
@@ -9577,7 +9581,7 @@
         return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
       }
       function findSelfRows() {
-        var who = activeDriver();
+        var who = homeDriverName();
         return who ? dRows.filter(function (r) { return r.driver === who; }) : [];
       }
       function findLatestSelfHistory(maxIso) {
@@ -9586,7 +9590,7 @@
           if (maxIso && ds[i].date > maxIso) continue;
           var rows = dMapRows(ds[i].rows || []);
           for (var j = 0; j < rows.length; j++) {
-            if (rows[j].driver === activeDriver()) {
+            if (rows[j].driver === homeDriverName()) {
               return { date: ds[i].date, wd: ds[i].wd || '', row: rows[j] };
             }
           }
@@ -9603,7 +9607,7 @@
         var ds = HISTORY.dates.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
         for (var i = 0; i < ds.length; i++) {
           if (ds[i].date <= todayIso) continue;
-          var rows = dMapRows(ds[i].rows || []).filter(function (r) { return r.driver === activeDriver(); });
+          var rows = dMapRows(ds[i].rows || []).filter(function (r) { return r.driver === homeDriverName(); });
           if (!rows.length) continue;
           rows.sort(function (a, b) {
             if (a.time !== b.time) return a.time < b.time ? -1 : 1;
@@ -10095,7 +10099,7 @@
         if (!basis) return null;
         var dayType = schDayType(basis.date);
         var all = plazaBuildRests(basis.rows, dayType);
-        var who = normDriverName(activeDriver());
+        var who = normDriverName(homeDriverName());
         var mine = [];
         for (var i = 0; i < all.length; i++) {
           var r = all[i];
@@ -10192,19 +10196,11 @@
           });
         }
         el.innerHTML = plazaHtml(plazaData(nowMs));
-      }      /* 열람 전용 계정 UI: 이대연 개인 운행이력·일지출력 타일 숨김(만남의 광장은 renderPlazaCard 가 숨긴다) */
-      function syncStaffViewerUi() {
-        var viewer = isStaffViewer(SELF_NAME);
-        var ids = ['recordsMenuCard', 'logprintMenuCard'];
-        for (var i = 0; i < ids.length; i++) {
-          var c = $(ids[i]);
-          if (c) c.hidden = viewer;
-        }
       }
 
       function renderTodayCard() {
         var card = $('todayCard');
-        if (card) card.setAttribute('aria-label', '오늘의 ' + (SELF_NAME || '내') + ' 배차');
+        if (card) card.setAttribute('aria-label', '오늘의 ' + (homeDriverName() || '내') + ' 배차');
         var todayIso = homeTodayIso();
         var dispIsToday = DISPATCH.date === todayIso;
         var teamText = dispIsToday ? (DISPATCH.team || '') : '';
@@ -10225,7 +10221,7 @@
           '</div>';
 
         html += '<div class="today-who">' +
-          '<span class="today-name">' + esc(SELF_NAME) + '</span>' +
+          '<span class="today-name">' + esc(homeDriverName()) + '</span>' +
           (teamText ? '<span class="tag tag-team">' + esc(teamText) + '</span>' : '') +
           (mine.length ? '<span class="today-count"><b>' + mine.length + '</b>편</span>' : '') +
           '</div>';
@@ -12428,7 +12424,7 @@
       }
       /* 이대연은 기존 저장소를 그대로 쓰고, 다른 기사는 이름별로 분리 저장 */
       function wcStoreKey() {
-        var who = activeDriver();
+        var who = homeDriverName();
         if (!who || who === '이대연') return WC_STORE_KEY;
         return WC_STORE_KEY + '_' + who;
       }
@@ -12461,7 +12457,7 @@
       function wcMaps() {
         if (wcMapsCache) return wcMapsCache;
         var hist = {}, recs = {};
-        var who = activeDriver();
+        var who = homeDriverName();
         if (who === '이대연') {
           RECORDS.days.forEach(function (d) { if (d && d.date) recs[d.date] = d; });
         }
@@ -12510,7 +12506,7 @@
         ]
       };
       function wcVacationRange(iso) {
-        var who = activeDriver();
+        var who = homeDriverName();
         if (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) {
           var list = WC_DEFAULT_VACATIONS[who] || [];
           for (var i = 0; i < list.length; i++) {
@@ -12580,7 +12576,7 @@
         return r ? wcRangeDates(r.start, r.end) : [];
       }
       function wcVacItems() {
-        var out = [], who = activeDriver(), i, j;
+        var out = [], who = homeDriverName(), i, j;
         var defs = (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) ? (WC_DEFAULT_VACATIONS[who] || []) : [];
         for (i = 0; i < defs.length; i++) {
           var days = wcRangeDates(defs[i].from, defs[i].to), active = 0;
@@ -12625,7 +12621,7 @@
         id = String(id || '');
         if (!id) return false;
         if (id.indexOf('def:') === 0) {
-          var who = activeDriver(), from = id.slice(4);
+          var who = homeDriverName(), from = id.slice(4);
           var defs = (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) ? (WC_DEFAULT_VACATIONS[who] || []) : [];
           for (var i = 0; i < defs.length; i++) {
             if (defs[i].from !== from) continue;
@@ -13230,7 +13226,7 @@
         if (label) label.textContent = ymLabel(wcState.month);
         var s = wcMonthSummary(wcState.month, today);
         renderWorkCalSummary(s, today);
-        renderWorkCalMonthly(activeDriver());
+        renderWorkCalMonthly(homeDriverName());
         var grid = $('wcGrid');
         if (grid) grid.innerHTML = wcMonthGridHtml(wcState.month, today, wcState.selected);
         var detail = $('wcDetail');
@@ -13359,7 +13355,7 @@
       function lpFindSelf(iso) {
         var e = findHistoryEntry(iso);
         if (!e) return null;
-        var rows = (e.rows || []).filter(function (r) { return normDriverName(r.driver) === activeDriver(); });
+        var rows = (e.rows || []).filter(function (r) { return normDriverName(r.driver) === homeDriverName(); });
         if (!rows.length) return null;
         rows.sort(function (a, b) {
           if (a.time !== b.time) return a.time < b.time ? -1 : 1;
@@ -13672,7 +13668,7 @@
           var self = lpFindSelf(lpState.date);
           note.textContent = self
             ? kDateShort(lpState.date) + ' 배차에서 자동 채움 · ' + self.row.route + '번 ' + self.row.trip + '편 · 차량 ' + (self.row.car || '미확인')
-            : kDateShort(lpState.date) + ' 배차에 ' + (activeDriver() || '기사') + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
+            : kDateShort(lpState.date) + ' 배차에 ' + (homeDriverName() || '기사') + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
         }
       }
 
@@ -13684,7 +13680,7 @@
           if (routes.indexOf(String(r.route)) >= 0) lpState.route = String(r.route);
           lpState.trip = Number(r.trip) || 1;
           lpState.car = String(r.car || '');
-          lpState.name = activeDriver();
+          lpState.name = homeDriverName();
         } else if (clearCarWhenNone) {
           lpState.car = '';
         }
@@ -13705,7 +13701,7 @@
         var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
         var routes = lpRoutes();
         var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
-        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: activeDriver(), withTt: false };
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: homeDriverName(), withTt: false };
         lpSyncFromHistory(startIso, true);
         if (currentId() === 'logprint') { lpRenderControls(); lpRenderSheet(); }
       }
@@ -13723,7 +13719,7 @@
         var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
         var routes = lpRoutes();
         var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
-        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: activeDriver(), withTt: false };
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: homeDriverName(), withTt: false };
         lpSyncFromHistory(startIso, true);
 
         var dateEl = $('lpDate');
@@ -13775,7 +13771,7 @@
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
         var emp = $('brandEmpNo');
         if (emp) {
-          var owner = isOwnerBrandName(SELF_NAME);
+          var owner = isOwnerBrandName(SELF_NAME) || isStaffViewer(SELF_NAME);
           emp.hidden = !owner;
           emp.textContent = owner ? '사번 ' + OWNER_EMP_NO : '';
         }
@@ -14374,7 +14370,7 @@
         }, 0);
       }
       function canSeeMessages() {
-        return !!SELF_NAME && dmIsDaemuName(SELF_NAME);
+        return !!SELF_NAME && (dmIsDaemuName(SELF_NAME) || isStaffViewer(SELF_NAME));
       }
 
       /* ── 순수 함수 (테스트 quickjs 로 그대로 실행) ── */
@@ -15381,8 +15377,8 @@
         '</div>';
       }
       function salaryPastHtml() {
-        /* 지난 실수령액은 이대연 본인 급여명세서 수치이므로 이대연 로그인 때만 보여 준다 */
-        if (SELF_NAME !== '이대연') return '';
+        /* 지난 실수령액은 이대연 본인 급여명세서 수치 — 이대연 및 이대연 기준으로 보는 열람 전용 계정에만 보여 준다 */
+        if (homeDriverName() !== '이대연') return '';
         var s = '';
         for (var i = 0; i < SALARY_PAST_NET.length; i++) {
           s += '<span class="sal-past-item"><b>' + SALARY_PAST_NET[i][0] + '</b> ' + fmtInt(SALARY_PAST_NET[i][1]) + '원</span>';
@@ -15397,7 +15393,7 @@
       function salaryRefreshResult() {
         var res = $('salaryResult');
         if (!res) return;
-        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, SELF_NAME);
+        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, homeDriverName());
         res.innerHTML = salaryResultHtml(salaryCalc(salaryCfg, stats));
         var gi = $('salGeneralDays');
         var gh = $('salGeneralHint');
@@ -15440,7 +15436,7 @@
         if (!salaryState.month) salaryState.month = salaryCurMonth();
         if (list.indexOf(salaryState.month) < 0) { list.push(salaryState.month); list.sort(); }
         var idx = list.indexOf(salaryState.month);
-        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, SELF_NAME);
+        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, homeDriverName());
         box.innerHTML = salaryViewHtml(salaryCfg, stats, salaryState.month, idx > 0, idx < list.length - 1);
       }
       function initSalary() {
@@ -15882,7 +15878,6 @@
         syncVisitsUi();
         syncDmUi();
         refreshDmInbox();
-        syncStaffViewerUi();
         resetApprovalsForDriver();
         renderDriverMsgBanner();
         initDispatch();
@@ -15930,7 +15925,6 @@
         syncVisitsUi();
         syncDmUi();
         if (typeof dmResetForDriver === 'function') dmResetForDriver();
-        syncStaffViewerUi();
         resetApprovalsForDriver();
         renderRosterTable();
         renderDispatch();
