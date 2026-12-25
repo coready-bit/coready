@@ -4055,6 +4055,8 @@
     @media (prefers-color-scheme: dark) {
       :root { --visits: #fcd34d; --visits-soft: rgba(252, 211, 77, .16); }
     }
+    /* 하단 여백 — 마지막 순위 카드(이인수 등)가 화면 아래에 짤리지 않도록 */
+    #visits { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
     .vis-summary {
       position: relative; margin-bottom: 12px; padding: 14px 15px 13px;
       border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
