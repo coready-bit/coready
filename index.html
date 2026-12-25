@@ -90,6 +90,19 @@
       min-height: 100%;
       -webkit-text-size-adjust: 100%;
     }
+    html { scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+    /* iOS 홈 화면 웹앱(standalone + viewport-fit=cover) 보정:
+       - 100dvh·innerHeight 가 상태바 높이만큼 짧게 계산돼(WebKit 254868 / 301108) 문서가 화면보다 짧아지면
+         화면 하단이 잘린 채 스크롤이 멈춘다 → standalone 에서는 물리 화면 높이인 100vh(100lvh) 기준으로 최소 높이를 잡는다.
+       - body 배경의 background-attachment: fixed 는 iOS 가 지원하지 않아(WebKit 275247) 배경이 잘리거나 번지므로
+         화면 고정 레이어(body::before)로 대체한다. */
+    @media (display-mode: standalone) {
+      html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+      body { min-height: 100vh; }
+      .dm-bubbles { height: calc(100vh - 290px); }
+      .nav-menu-panel { max-height: calc(100vh - 96px); }
+    }
 
     body {
       min-height: 100vh;
@@ -97,9 +110,16 @@
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
         "Noto Sans KR", "Malgun Gothic", sans-serif;
       color: var(--text);
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 60%);
-      background-attachment: fixed;
+      background: var(--bg-bottom);
       -webkit-tap-highlight-color: transparent;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 60%);
     }
 
     /* ── 상단 간판 (을로운수 · 마이심복) ─────── */
@@ -381,8 +401,16 @@
       padding:
         22px
         calc(16px + env(safe-area-inset-right))
-        calc(32px + env(safe-area-inset-bottom))
+        36px
         calc(16px + env(safe-area-inset-left));
+    }
+    /* 모든 탭 공통 최하단 여백 — padding 이 아니라 '실제 박스'로 확보한다.
+       iOS 사파리/홈화면 웹앱은 스크롤 컨테이너의 아래 padding 을 스크롤 범위에서 빼먹는 경우가 있어
+       (화면 맨 아래 카드가 잘린 채 더 안 내려감) 마지막 상자의 높이는 항상 스크롤 범위에 들어간다.
+       총 여백 = 36px(.app-main) + 76px + safe-area(홈 인디케이터) ≈ 146px(iPhone) */
+    .app-bottom-space {
+      height: calc(76px + env(safe-area-inset-bottom, 0px));
+      pointer-events: none;
     }
 
     /* ── 메인 메뉴 (전체 3열 슬림 타일 통일) ───────────── */
@@ -1102,11 +1130,12 @@
     .lead-none { font-size: 12px; font-weight: 700; color: var(--sub); }
 
     /* ── 메뉴 화면 공통 ─────────────────────── */
-    .view { animation: view-in .18s ease-out both; }
+    /* fill-mode(both)를 쓰면 화면 전환 뒤에도 transform 레이어가 남아 iOS 에서 스크롤·fixed 자식에 영향을 준다 → 남기지 않는다 */
+    .view { animation: view-in .18s ease-out; }
 
     @keyframes view-in {
       from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
+      to   { opacity: 1; transform: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -4055,8 +4084,7 @@
     @media (prefers-color-scheme: dark) {
       :root { --visits: #fcd34d; --visits-soft: rgba(252, 211, 77, .16); }
     }
-    /* 하단 여백 — 마지막 순위 카드(이인수 등)가 화면 아래에 짤리지 않도록 */
-    #visits { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+    /* 하단 여백은 모든 탭 공통 .app-bottom-space(실제 박스)가 담당한다 */
     .vis-summary {
       position: relative; margin-bottom: 12px; padding: 14px 15px 13px;
       border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
@@ -4483,6 +4511,8 @@
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .app-header, #bisToast, #loginGate, #pwChangeGate, .login-gate, .pw-change-gate, .no-print, .nav-menu-panel { display: none !important; }
       .app-main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+      .app-bottom-space { display: none !important; }
+      body::before { display: none !important; }
       .view { animation: none !important; }
       .view[hidden] { display: none !important; }
       .lp-stage { overflow: visible !important; height: auto !important; width: auto !important; }
@@ -5250,6 +5280,8 @@
         </article>
       </div>
     </section>
+    <!-- 모든 탭 공통 최하단 여백(실제 박스) — 어떤 탭이 열려 있어도 마지막 카드가 화면 하단에 잘리지 않도록 -->
+    <div class="app-bottom-space" aria-hidden="true"></div>
   </main>
 
   <div class="nav-menu-panel" id="navMenuPanel" role="menu" aria-label="메뉴 바로가기" hidden></div>
