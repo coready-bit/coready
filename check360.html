@@ -24,9 +24,18 @@ f.onload = function () {
       }
       applied = true;
     }
-    if (q.get('bottom')) { w.scrollTo(0, d.body.scrollHeight); }
-    window.ready = true;
-  } catch (e) { window.ready = 'err:' + e; }
+  } catch (e) { window.ready = 'err:' + e; return; }
+  if (!q.get('bottom')) { window.ready = true; return; }
+  var waitSel = q.get('wait') || '';
+  var tries = 0;
+  var t = setInterval(function () {
+    tries++;
+    try {
+      w.scrollTo(0, d.body.scrollHeight);
+      var ok = !waitSel || !!d.querySelector(waitSel);
+      if ((ok && tries >= 8) || tries > 80) { clearInterval(t); window.ready = true; }
+    } catch (e) { clearInterval(t); window.ready = 'err:' + e; }
+  }, 150);
 };
 load();
 </script>
