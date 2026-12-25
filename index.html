@@ -5141,7 +5141,7 @@
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조착레이더</h3>
-            <p class="guide-desc">종점 부근 <span class="gw">조기도착(10~40분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 최대 차이순 조회</p>
+            <p class="guide-desc">종점 부근 <span class="gw">조기도착(8~40분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 최대 차이순 조회</p>
           </div>
         </article>
         <article class="guide-card" data-accent="emerald">
@@ -10864,7 +10864,7 @@
       var EARLY_CONCURRENCY = 5;
       var EARLY_NEAR_PROG = 0.85;
       var EARLY_NEAR_STOPS = 5;
-      var EARLY_EARLY_MIN = 10;    /* 종점 부근 조착 기준: 10분 이상 빠름 */
+      var EARLY_EARLY_MIN = 8;     /* 종점 부근 조착 기준: 8분 이상 빠름 */
       var EARLY_MAX_MIN = 40;      /* 조기도착 최대 상한: 40분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
       var EARLY_LATE_MIN = -15;    /* 종점 부근 지연도착 기준: 15분 이상 늦음(diffMin <= -15) */
       /* 출발 직후 오탐 방어: 종점 부근 판정은 출발 뒤 (소요시간 × 진행률 × 이 비율) 이상 지났을 때만 인정한다.
@@ -11193,7 +11193,7 @@
             if (!it) { purged = true; continue; }
             if (String(it.route) === '47') { purged = true; continue; }
             if (it.type === 'depart') { purged = true; continue; }   /* 조기출발 기능 삭제: 저장된 조기출발 기록 자동 삭제 */
-            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) { purged = true; continue; }   /* 40분 초과·10분 미만·값 없는 조기도착 기록 자동 삭제 */
+            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) { purged = true; continue; }   /* 40분 초과·8분 미만·값 없는 조기도착 기록 자동 삭제 */
             if (it.type === 'late' && (it.diffMin == null || it.diffMin === '' || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_LATE_MIN)) { purged = true; continue; }   /* 값 없음·15분 미만 늦음 같은 잘못된 지연도착 기록 자동 삭제 */
             kept.push(it);
           }
