@@ -4610,11 +4610,11 @@
           <span class="menu-icon" aria-hidden="true">📋</span>
           <span class="menu-label">대무누적</span>
         </a>
-        <a class="menu-card" data-accent="emerald" href="#records">
+        <a class="menu-card" data-accent="emerald" id="recordsMenuCard" href="#records">
           <span class="menu-icon" aria-hidden="true">📒</span>
           <span class="menu-label">운행이력</span>
         </a>
-        <a class="menu-card" data-accent="slate" href="#logprint">
+        <a class="menu-card" data-accent="slate" id="logprintMenuCard" href="#logprint">
           <span class="menu-icon" aria-hidden="true">🖨️</span>
           <span class="menu-label">일지출력</span>
         </a>
@@ -6852,6 +6852,19 @@
       function loginRequiresOwnerPassword(name) {
         return normDriverName(name) === OWNER_NAME;
       }
+      /* ── 열람 전용 계정 (기사 아님) ──
+         최진용 · 최봉준 · 오세선 · 정익환: 서버 /api/approvals 승인 완료 · 기사 공통 비밀번호(기본 4자리) 사용.
+         열람 가능: 배차표·시간표·대무누적·조착레이더·시간준수·실시간 위치·비상연락망·급여·근무달력(+식단표·기능설명).
+         막힘: 만남의 광장 · 1:1 쪽지 · 접속수 · 로그인 승인/거절 관리 · 이대연 개인 운행이력/일지출력 · 사번 526027.
+         DAEMU.drivers(정식 대무 18명) · DRIVER_NAMES · 이대연 운행기록과 완전히 분리 — 절대 섞지 않는다. */
+      var STAFF_VIEWER_NAMES = ['최진용', '최봉준', '오세선', '정익환'];
+      function isStaffViewer(name) {
+        var n = normDriverName(name);
+        return !!n && STAFF_VIEWER_NAMES.indexOf(n) >= 0;
+      }
+      function canSeePlaza() { return !isStaffViewer(SELF_NAME); }
+      function canSeeRecordsTab() { return !isStaffViewer(SELF_NAME); }
+      function canSeeLogPrintTab() { return !isStaffViewer(SELF_NAME); }
       function rotr32(x, n) { return (x >>> n) | (x << (32 - n)); }
       function sha256HexPure(input) {
         var str = String(input == null ? '' : input);
@@ -7277,6 +7290,14 @@
         }
         if (id === 'messages' && typeof canSeeMessages === 'function' && !canSeeMessages()) {
           if (typeof dmStopPolling === 'function') dmStopPolling();
+          try { history.replaceState(null, '', '#home'); } catch (e) {}
+          id = 'home';
+        }
+        if (id === 'records' && !canSeeRecordsTab()) {
+          try { history.replaceState(null, '', '#home'); } catch (e) {}
+          id = 'home';
+        }
+        if (id === 'logprint' && !canSeeLogPrintTab()) {
           try { history.replaceState(null, '', '#home'); } catch (e) {}
           id = 'home';
         }
@@ -10153,6 +10174,8 @@
       function renderPlazaCard(nowMs) {
         var el = $('plazaCard');
         if (!el) return;
+        if (!canSeePlaza()) { el.hidden = true; el.innerHTML = ''; return; }
+        el.hidden = false;
         if (!el.__plazaBound) {
           el.__plazaBound = true;
           el.addEventListener('click', function (ev) {
@@ -10169,7 +10192,16 @@
           });
         }
         el.innerHTML = plazaHtml(plazaData(nowMs));
+      }      /* 열람 전용 계정 UI: 이대연 개인 운행이력·일지출력 타일 숨김(만남의 광장은 renderPlazaCard 가 숨긴다) */
+      function syncStaffViewerUi() {
+        var viewer = isStaffViewer(SELF_NAME);
+        var ids = ['recordsMenuCard', 'logprintMenuCard'];
+        for (var i = 0; i < ids.length; i++) {
+          var c = $(ids[i]);
+          if (c) c.hidden = viewer;
+        }
       }
+
       function renderTodayCard() {
         var card = $('todayCard');
         if (card) card.setAttribute('aria-label', '오늘의 ' + (SELF_NAME || '내') + ' 배차');
@@ -15570,10 +15602,22 @@
         return out;
       }
       var DRIVER_NAMES = allDriverNames();
+      /* 로그인 입력 보조 목록 = 기사 이름 + 열람 전용 계정 이름(DRIVER_NAMES 자체는 건드리지 않는다) */
+      function loginDatalistNames() {
+        var seen = {}, out = [];
+        DRIVER_NAMES.concat(STAFF_VIEWER_NAMES).forEach(function (raw) {
+          var n = normDriverName(raw);
+          if (!n || seen[n]) return;
+          seen[n] = true;
+          out.push(n);
+        });
+        out.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+        return out;
+      }
       function buildDriverDatalist() {
         var dl = $('driverNames');
         if (!dl) return;
-        dl.innerHTML = DRIVER_NAMES.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+        dl.innerHTML = loginDatalistNames().map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
       }
       var loginStep = 'name';
       var loginPwBusy = false;
@@ -15797,8 +15841,9 @@
             if (err) err.hidden = true;
             if (!q) { sug.hidden = true; sug.innerHTML = ''; return; }
             var starts = [], has = [];
-            for (var i = 0; i < DRIVER_NAMES.length; i++) {
-              var n = DRIVER_NAMES[i];
+            var candNames = loginDatalistNames();
+            for (var i = 0; i < candNames.length; i++) {
+              var n = candNames[i];
               if (n === q) continue;
               if (n.indexOf(q) === 0) starts.push(n);
               else if (n.indexOf(q) >= 0) has.push(n);
@@ -15837,6 +15882,7 @@
         syncVisitsUi();
         syncDmUi();
         refreshDmInbox();
+        syncStaffViewerUi();
         resetApprovalsForDriver();
         renderDriverMsgBanner();
         initDispatch();
@@ -15884,6 +15930,7 @@
         syncVisitsUi();
         syncDmUi();
         if (typeof dmResetForDriver === 'function') dmResetForDriver();
+        syncStaffViewerUi();
         resetApprovalsForDriver();
         renderRosterTable();
         renderDispatch();
