@@ -9561,7 +9561,7 @@
             var slot = refToday ? liveTimetableSlot(routeKey, dRow.trip, ref.date, nowMin) : null;
             assign = '<div class="bus-assign">' +
                 '<span class="bus-driver-badge">' + esc(dRow.driver) + '</span>' +
-                earlyDriverBadgeHtml(dRow.driver, !!dRow.daemu) +
+                earlyDriverBadgeHtml(dRow.driver, isInDaemuRoster(dRow.driver)) +
                 '<span class="bus-trip-badge">' + esc(dRow.route) + '번 ' + esc(dRow.trip) + '편</span>' +
                 (isMine ? '<span class="bus-self-badge">내 차량</span>' : '') +
               '</div>' +
@@ -9571,7 +9571,7 @@
             var orow = hit.row;
             assign = '<div class="bus-assign">' +
                 '<span class="bus-driver-badge is-hist">' + esc(orow.driver) + '</span>' +
-                earlyDriverBadgeHtml(orow.driver, !!orow.daemu) +
+                earlyDriverBadgeHtml(orow.driver, isInDaemuRoster(orow.driver)) +
                 '<span class="bus-trip-badge is-hist">' + esc(orow.route) + '번 ' + esc(orow.trip) + '편</span>' +
                 '<span class="bus-spare-badge">다른 노선 배정</span>' +
               '</div>' +
@@ -9582,7 +9582,7 @@
               var hr = hist.row;
               assign = '<div class="bus-assign">' +
                   '<span class="bus-driver-badge is-hist">' + esc(hr.driver) + '</span>' +
-                  earlyDriverBadgeHtml(hr.driver, !!hr.daemu) +
+                  earlyDriverBadgeHtml(hr.driver, isInDaemuRoster(hr.driver)) +
                   '<span class="bus-trip-badge is-hist">' + esc(hr.route) + '번 ' + esc(hr.trip) + '편</span>' +
                   '<span class="bus-spare-badge">예비차량</span>' +
                 '</div>' +
@@ -11662,44 +11662,17 @@
         if (da !== db) return da - db;
         return (b.ts || 0) - (a.ts || 0);
       }
-      /* 배차 데이터에서 같은 날·노선·편·차량 배정의 대무 여부 찾기 (daemu 값이 빠진 옛 누적 기록 보완용) */
-      var earlyDispDayCache = {};
-      function earlyDayDispRows(day) {
-        if (!day) return [];
-        if (earlyDispDayCache[day]) return earlyDispDayCache[day];
-        var rows = null;
-        var dates = (HISTORY && HISTORY.dates) ? HISTORY.dates : [];
-        for (var i = 0; i < dates.length; i++) {
-          if (dates[i].date === day && dates[i].rows && dates[i].rows.length) {
-            rows = dMapRows(dates[i].rows); break;
-          }
-        }
-        if (!rows && DISPATCH && DISPATCH.date === day && DISPATCH.rows && DISPATCH.rows.length) rows = dRows;
-        if (!rows) rows = [];
-        earlyDispDayCache[day] = rows;
-        return rows;
-      }
-      function earlyLookupDaemu(day, route, trip, car4) {
-        var rows = earlyDayDispRows(day);
-        var hit = null;
-        for (var i = 0; i < rows.length; i++) {
-          var r = rows[i];
-          if (car4Of(r.car) !== String(car4)) continue;
-          if (String(r.route) === String(route) && String(r.trip) === String(trip)) { hit = r; break; }
-          if (!hit && String(r.route) === String(route)) hit = r;
-        }
-        return hit ? !!hit.daemu : null;
-      }
-      /* 저장된 daemu 값이 없거나 false여도 배차표에 #(대무)이면 대무, 아니면 고정으로 판단 */
+      /* 조착레이더·시간준수 기사 분류 — 정식 대무 18명 명단(DAEMU.drivers) 기준.
+         그날 배차표의 # 표시(대무 배차)는 평소 고정 기사가 하루 대무로 나간 경우에도 붙는다
+         (12/25·12/26 배차표 # 17~18명 중 정식 대무는 6~8명). 사람 분류에는 # 이 아니라 명단을 쓴다. */
       function earlyItemDaemu(it) {
-        if (it.daemu === true) return true;
-        var day = it.day || (it.roundKey ? String(it.roundKey).split('|')[0] : '') || earlyOpDay();
-        return earlyLookupDaemu(day, it.route, it.trip, it.car4) === true;
+        if (!it) return false;
+        return isInDaemuRoster(it.driver);
       }
-      /* 기사 이름 옆 고정/대무 배지 — 기사가 공란·미정이면 표시하지 않는다 */
+      /* 기사 이름 옆 고정/대무 배지 — 기사가 공란·미정·미상이면 표시하지 않는다 */
       function earlyDriverBadgeHtml(name, daemu) {
         var nm = String(name == null ? '' : name).trim();
-        if (!nm || nm === '미정') return '';
+        if (!nm || nm === '미정' || nm === '기사 미상') return '';
         return daemu
           ? '<span class="badge-daemu">대무</span>'
           : '<span class="badge-fixed">고정</span>';
