@@ -6852,13 +6852,20 @@
       function loginRequiresOwnerPassword(name) {
         return normDriverName(name) === OWNER_NAME;
       }
+      /* ── 게스트 계정 전용 잠금: 열람 전용 '게스트'는 기사 공통 비밀번호와 다른 자기 비밀번호를 쓴다 ──
+         평문 비밀번호는 코드에 두지 않고 SHA-256 해시만 비교한다(다른 기사 공통 비밀번호는 그대로). */
+      var GUEST_NAME = '게스트';
+      var GUEST_PASS_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5';
+      function loginUsesGuestPassword(name) {
+        return normDriverName(name) === GUEST_NAME;
+      }
       /* ── 열람 전용 계정 (기사 아님) ──
-         최진용 · 최봉준 · 오세선 · 정익환: 서버 /api/approvals 승인 완료 · 기사 공통 비밀번호(기본 4자리) 사용.
+         게스트: 서버 /api/approvals 승인 완료 · 게스트 전용 비밀번호 사용.
          2026-12-25 사용자 지시로 이대연 님 기준 데이터를 그대로 열람한다:
          홈(오늘의 배차·앞차·뒷차) · 운행이력 · 일지출력 · 근무달력 · 예상급여 · 만남의 광장 · 사번 526027 · 1:1 쪽지(본인 이름 명의).
          막힘(이대연 전용): 접속수 · 로그인 승인/거절 관리.
          DAEMU.drivers(정식 대무 18명) · DRIVER_NAMES · 이대연 운행기록과 완전히 분리 — 절대 섞지 않는다. */
-      var STAFF_VIEWER_NAMES = ['최진용', '최봉준', '오세선', '정익환'];
+      var STAFF_VIEWER_NAMES = ['게스트'];
       function isStaffViewer(name) {
         var n = normDriverName(name);
         return !!n && STAFF_VIEWER_NAMES.indexOf(n) >= 0;
@@ -6964,7 +6971,9 @@
         var map = loadDriverPwHashes();
         var h = Object.prototype.hasOwnProperty.call(map, n) ? map[n] : '';
         if (typeof h === 'string' && /^[0-9a-f]{64}$/.test(h)) return h;
-        return loginRequiresOwnerPassword(n) ? OWNER_PW_SHA256 : DEFAULT_DRIVER_PASS_HASH;
+        if (loginRequiresOwnerPassword(n)) return OWNER_PW_SHA256;
+        if (loginUsesGuestPassword(n)) return GUEST_PASS_HASH;
+        return DEFAULT_DRIVER_PASS_HASH;
       }
       function saveDriverPwHash(name, hash) {
         try {
@@ -6998,7 +7007,7 @@
         } catch (e) {}
         finish(sha256HexPure(input));
       }
-      /* 이대연은 기존 salt+해시, 그 외 모든 기사는 공통 비밀번호 해시와 비교한다.
+      /* 이대연은 기존 salt+해시, 게스트는 게스트 전용 해시, 그 외 모든 기사는 공통 비밀번호 해시와 비교한다.
          기사가 비밀번호를 바꾼 경우 localStorage에 저장된 해시를 먼저 쓴다. */
       function driverPasswordMatches(name, pw, done) {
         var expected = getStoredDriverPwHash(name);
