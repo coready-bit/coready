@@ -2941,6 +2941,37 @@
       margin-top: 10px; padding: 26px 16px; text-align: center; font-size: 13px; font-weight: 600; color: var(--sub);
       background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     }
+    /* 운행이력 상단 누적 요약 — 거리·카드·승무시간·편도는 운행일지 등록분 기준 */
+    .rec-sum-card {
+      margin: 0 0 10px; padding: 12px 14px 11px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: var(--shadow-sm);
+    }
+    .rec-sum-card[hidden] { display: none; }
+    .rec-sum-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .rec-sum-title { font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: -0.01em; }
+    .rec-sum-range { font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .rec-sum-days { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .rec-sum-days b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rec-sum-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+    .rec-sum-item {
+      min-width: 0; padding: 7px 2px 6px; border-radius: 11px; text-align: center;
+      background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .rec-sum-item span { display: block; font-size: 9.5px; font-weight: 800; color: var(--sub); white-space: nowrap; letter-spacing: -0.02em; }
+    .rec-sum-item b {
+      display: block; margin-top: 2px; font-size: 13.5px; font-weight: 800; color: var(--text);
+      line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em;
+    }
+    .rec-sum-item b small { font-size: 9px; font-weight: 700; color: var(--sub); margin-left: 1px; }
+    .rec-sum-note { margin: 6px 0 0; font-size: 10px; font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    /* 배차표에만 있는 날 (운행일지 미등록) — 없는 값은 표시하지 않음 */
+    .badge-log-missing {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      background: var(--row-alt); border: 1px dashed var(--line); color: var(--sub);
+      font-size: 10px; font-weight: 800; line-height: 1.35; white-space: nowrap; letter-spacing: -0.02em;
+    }
+    .log-card.is-dispatch-only { border-style: dashed; }
 
     /* ══ 메인 메뉴: gold 강조 타일(예상 급여·접속수) ══ */
     .menu-card[data-accent="gold"] { --accent: #b45309; --accent-soft: #fef3c7; }
@@ -4766,6 +4797,7 @@
         <span aria-hidden="true"></span>
       </div>
 
+      <div id="recSummary" class="rec-sum-card" hidden></div>
       <div class="chip-wrap log-month-chips" id="logMonthChips" role="tablist" aria-label="운행이력 월 선택"></div>
       <div class="log-day-list" id="recDayList"></div>
     </section>
@@ -8191,6 +8223,109 @@
           return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
         });
       }
+      /* ── 이대연 운행이력: 10/31~오늘 배차표 전체 + 운행일지 병합 ──
+         - dispatch-history.json의 이대연 배정 날짜(2026-10-31 ~ 오늘 KST)를 기준으로
+         - 운행일지(RECORDS.days)가 있는 날은 일지 상세 카드 그대로, 없는 날은 배차표에 있는 정보만 표시
+         - 내일 이후 미래 배차는 실제 운행이 아니므로 제외, 같은 날짜는 일지 쪽만 표시(중복 금지) */
+      var REC_DISPATCH_FROM = '2026-10-31';
+      function recSelfDispatchDays(todayIso) {
+        var today = todayIso || kstTodayIso();
+        var out = [];
+        var ds = HISTORY.dates.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        ds.forEach(function (entry) {
+          var date = String(entry.date || '');
+          if (!date || date < REC_DISPATCH_FROM || date > today) return;
+          var rows = dMapRows(entry.rows || []).filter(function (r) { return r.driver === '이대연'; });
+          if (!rows.length) return;
+          rows.sort(function (a, b) {
+            if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+            return Number(a.trip) - Number(b.trip);
+          });
+          out.push({ date: date, wd: entry.wd || '', rows: rows });
+        });
+        return out;
+      }
+      function recSelfMergedDays(todayIso) {
+        var today = todayIso || kstTodayIso();
+        var out = [];
+        var seen = {};
+        (RECORDS.days || []).forEach(function (d) {
+          if (!d || !d.date) return;
+          if (today && d.date > today) return;
+          seen[d.date] = true;
+          out.push({ date: d.date, wd: d.wd || '', journal: d });
+        });
+        recSelfDispatchDays(today).forEach(function (hd) {
+          if (seen[hd.date]) return;
+          out.push({ date: hd.date, wd: hd.wd, dispatch: hd });
+        });
+        out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        return out;
+      }
+      function recSelfSummaryStats(todayIso) {
+        var merged = recSelfMergedDays(todayIso);
+        var st = { totalDays: merged.length, journalDays: 0, dispatchOnlyDays: 0, km: 0, card: 0, driveMin: 0, legs: 0, trips: 0 };
+        merged.forEach(function (m) {
+          if (!m.journal) return;
+          var d = m.journal;
+          st.journalDays++;
+          st.km += Number(d.km) || 0;
+          st.card += Number(d.card) || 0;
+          st.driveMin += Number(d.driveMin) || 0;
+          st.legs += Number(d.legs) || 0;
+          st.trips += Number(d.trips) || 0;
+        });
+        st.dispatchOnlyDays = st.totalDays - st.journalDays;
+        return st;
+      }
+      /* 날짜순 정렬된 모든 병합 기록의 월 목록 */
+      function recSelfSummaryHtml(todayIso) {
+        var merged = recSelfMergedDays(todayIso);
+        var st = recSelfSummaryStats(todayIso);
+        if (!st.totalDays) return '';
+        var firstDate = merged[0].date, lastDate = merged[merged.length - 1].date;
+        return '<div class="rec-sum-head">' +
+            '<span class="rec-sum-title">📒 운행 누적</span>' +
+            '<span class="rec-sum-range">' + esc(mdLabel(firstDate)) + '~' + esc(mdLabel(lastDate)) + ' · 배차 기준</span>' +
+          '</div>' +
+          '<div class="rec-sum-days">전체 운행 <b>' + st.totalDays + '일</b> (일지 ' + st.journalDays + '일)' +
+            (st.dispatchOnlyDays ? ' · 일지 미등록 <b>' + st.dispatchOnlyDays + '일</b>' : '') + '</div>' +
+          '<div class="rec-sum-grid">' +
+            '<div class="rec-sum-item"><span>주행거리</span><b>' + fmtInt(st.km) + '<small>km</small></b></div>' +
+            '<div class="rec-sum-item"><span>카드거래</span><b>' + fmtInt(st.card) + '<small>건</small></b></div>' +
+            '<div class="rec-sum-item"><span>승무시간</span><b>' + esc(hmFromMin(st.driveMin)) + '</b></div>' +
+            '<div class="rec-sum-item"><span>편도</span><b>' + fmtInt(st.legs) + '<small>회</small></b></div>' +
+          '</div>' +
+          '<p class="rec-sum-note">거리·카드·승무시간·편도는 운행일지 등록 ' + st.journalDays + '일 기록 기준입니다.</p>';
+      }
+      /* 배차표 차량번호(4자리)를 카드 표기용 ○○○○호로 */
+      function recCarShort2(car) {
+        var s = String(car == null ? '' : car).trim();
+        if (/^\d+$/.test(s)) return s + '호';
+        return recCarShort(s);
+      }
+      /* 운행일지 미등록 날: 배차표에 실제로 있는 정보(날짜·노선·편수·차량·출발시각·기점·대무)만 표시 */
+      function recDispatchOnlyCardHtml(m) {
+        var hd = m.dispatch || { rows: [] };
+        var first = hd.rows[0] || {};
+        var extra = hd.rows.length - 1;
+        var wd = m.wd || (hd.wd || '');
+        return '<article class="day-card log-card is-dispatch-only" data-log-day="' + esc(m.date) + '" data-log-src="dispatch">' +
+          '<div class="log-card-top">' +
+            '<span class="day-date">' + esc(mdLabel(m.date)) + ' <small>' + esc(wd) + '</small></span>' +
+            '<span class="pill pill-route">' + esc(first.route) + '번</span>' +
+            '<span class="pill pill-trip">' + esc(first.trip) + '편' + (extra > 0 ? ' +' + extra : '') + '</span>' +
+            (first.daemu ? '<span class="badge-daemu">대무</span>' : '') +
+            '<span class="badge-log-missing">일지 미등록</span>' +
+          '</div>' +
+          '<div class="log-sum">' +
+            '<span class="log-sum-item">차량 <b>' + esc(recCarShort2(first.car)) + '</b></span>' +
+            '<span class="log-sum-item">출발 <b>' + esc(first.time) + '</b></span>' +
+            '<span class="log-sum-item">' + esc(first.origin) + '</span>' +
+          '</div>' +
+          '<div class="log-veh">차량정보 · ' + vehicleHtml(first.car) + '</div>' +
+        '</article>';
+      }
       function recMonthsOf(days) {
         var seen = {}, out = [];
         days.forEach(function (d) {
@@ -8361,12 +8496,18 @@
       function renderRecJournal() {
         var chipsBox = $('logMonthChips');
         var listBox = $('recDayList');
+        var sumBox = $('recSummary');
         if (!chipsBox || !listBox) return;
         var who = activeDriver();
         var isMine = who === '이대연';
-        var allDays = isMine ? recDaysAsc() : recHistDays(who);
+        var todayIso = kstTodayIso();
+        var allDays = isMine ? recSelfMergedDays(todayIso) : recHistDays(who);
         var months = recMonthsOf(allDays);
 
+        if (sumBox) {
+          sumBox.innerHTML = (isMine && months.length) ? recSelfSummaryHtml(todayIso) : '';
+          sumBox.hidden = !sumBox.innerHTML;
+        }
         if (!months.length) {
           chipsBox.innerHTML = '';
           listBox.innerHTML = '<div class="log-empty">' + (isMine ? '운행이력이 없습니다.' : esc(who || '운전원') + ' 님의 배차 이력이 없습니다.') + '</div>';
@@ -8381,7 +8522,10 @@
         }).join('');
 
         var days = allDays.filter(function (d) { return String(d.date).slice(0, 7) === rState.month; });
-        listBox.innerHTML = days.map(isMine ? recDayCardHtml : recHistDayCardHtml).join('') || '<div class="log-empty">이 달의 운행이력이 없습니다.</div>';
+        listBox.innerHTML = days.map(function (d) {
+          if (!isMine) return recHistDayCardHtml(d);
+          return d.journal ? recDayCardHtml(d.journal) : recDispatchOnlyCardHtml(d);
+        }).join('') || '<div class="log-empty">이 달의 운행이력이 없습니다.</div>';
       }
 
       function toggleRecDayDetail(btn) {
@@ -15679,6 +15823,7 @@
         renderBrandSummary();
         if (currentId() === 'dispatch' && dState.date === prevDate) applyDispatchDate(dispatchDefaultIso());
         if (currentId() === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
+        if (currentId() === 'records' && typeof renderRecJournal === 'function') renderRecJournal();
         return true;
       }
       setInterval(function () { checkDayRollover(); }, 60000);
