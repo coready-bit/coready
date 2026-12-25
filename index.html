@@ -5155,7 +5155,7 @@
           <span class="guide-ico" aria-hidden="true">👑</span>
           <div class="guide-body">
             <h3 class="guide-name">접속수 <small>이대연 전용</small></h3>
-            <p class="guide-desc">기사별 접속수 많은 순 순위 (<span class="gw">이대연</span>은 순위 밖), 내 접속수는 따로 표시</p>
+            <p class="guide-desc">기사별 접속수 많은 순 순위 (<span class="gw">이대연·게스트</span>는 순위·합계 제외), 본인·게스트 접속수는 따로 표시</p>
           </div>
         </article>
         <article class="guide-card" data-accent="gold" id="guideSalaryCard">
@@ -13793,7 +13793,8 @@
          접속수 순위 (#visits · 이대연 전용)
          - Vercel 서버 /api/visit (Upstash Redis 누적)
          - 방문 카운트는 상단 배지 없이 세션당 1회만 조용히 누적(POST)
-         - 순위: 나(이대연)는 빼고 다른 기사만 접속수 내림차순 · 동률 가나다순
+         - 순위: 나(이대연)·게스트(GUEST_NAME)는 빼고 다른 기사만 접속수 내림차순 · 동률 가나다순
+         - 본인(이대연)·게스트 접속수는 총 접속·접속 기사 수·기사 순위에서 모두 제외하고 별도 줄에만 표시(이대연 전용)
          ========================================================= */
       var VISIT_API = 'https://mysim-api.vercel.app/api/visit';
       var visitsState = { loading: false, loaded: false, error: '', all: {}, stamp: 0 };
@@ -13832,17 +13833,20 @@
           return String(a.name).localeCompare(String(b.name), 'ko');
         });
       }
-      /* all 맵을 순위 대상 기사 / 순위 제외(이대연)로 나눈다. 실제 기사가 아닌 이름(admin·adin 등)은 모두 제외 */
+      /* all 맵을 순위 대상 기사 / 순위·합계 제외(이대연 본인 · 게스트)로 나눈다. 실제 기사가 아닌 이름(admin·adin 등)은 모두 제외
+         게스트(GUEST_NAME)는 열람 전용 계정이라 총 접속·접속 기사 수·기사 순위에서 빼고 guestCount 로 따로 센다(이대연 화면에만 표시). */
       function visitsSplit(all) {
-        var drivers = [], selfCount = 0;
+        var drivers = [], selfCount = 0, guestCount = 0;
         Object.keys(all || {}).forEach(function (rawName) {
           var name = String(rawName);
           var count = Number(all[rawName]) || 0;
           if (isBlockedDriverName(name)) return;
-          if (name === '이대연') { selfCount = count; return; }
-          if (DRIVER_NAMES.indexOf(normDriverName(name)) >= 0) drivers.push({ name: name, count: count });
+          var normName = normDriverName(name);
+          if (normName === '이대연') { selfCount = count; return; }
+          if (normName === GUEST_NAME) { guestCount += count; return; }
+          if (DRIVER_NAMES.indexOf(normName) >= 0) drivers.push({ name: name, count: count });
         });
-        return { drivers: visitsSortList(drivers), selfCount: selfCount };
+        return { drivers: visitsSortList(drivers), selfCount: selfCount, guestCount: guestCount };
       }
       function visitsRowHtml(r, rank, max) {
         var medal = rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : '';
@@ -13887,13 +13891,13 @@
             '</button>' +
           '</div>' +
           '<div class="vis-total">총 접속 <b>' + total.toLocaleString('ko-KR') + '</b>회 · 접속 기사 <b>' + split.drivers.length + '</b>명</div>' +
-          '<div class="vis-self-line">순위 제외 · 내 접속수(이대연) <b>' + split.selfCount.toLocaleString('ko-KR') + '</b>회</div>' +
+          '<div class="vis-self-line">순위·합계 제외 · 본인(이대연) <b>' + split.selfCount.toLocaleString('ko-KR') + '</b>회 · 게스트 <b>' + split.guestCount.toLocaleString('ko-KR') + '</b>회</div>' +
           (visitsState.stamp ? '<div class="vis-stamp">' + esc(visitsStampText()) + '</div>' : '') +
           (visitsState.error ? '<div class="early-err">' + esc(visitsState.error) + '</div>' : '') +
         '</div>';
 
         html += '<section class="vis-sec" aria-label="기사 접속수 순위">' +
-          '<div class="vis-sec-head"><h3 class="vis-sec-title">기사 접속수 순위</h3><span class="vis-sec-meta">이대연 제외 · 많은 순</span></div>';
+          '<div class="vis-sec-head"><h3 class="vis-sec-title">기사 접속수 순위</h3><span class="vis-sec-meta">이대연·게스트 제외 · 많은 순</span></div>';
         if (split.drivers.length) html += visitsListHtml(split.drivers);
         else if (visitsState.loading || !visitsState.loaded) html += '<div class="early-empty">접속수 순위를 불러오는 중…</div>';
         else html += '<div class="early-empty">아직 접속 기록이 없습니다.</div>';
