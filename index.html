@@ -4564,6 +4564,11 @@
     .sal-month-label { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
     .sal-auto-line { margin-top: 7px; font-size: 11.5px; font-weight: 700; color: var(--sub); line-height: 1.45; }
     .sal-auto-line b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    /* 급여 탭: 석봉운수 마을버스 700번 기록 월 안내 한 줄 (계산식은 을로운수와 동일) */
+    .sal-legacy-note {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin-top: 6px;
+      font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.45; word-break: keep-all;
+    }
     .sal-mode-seg { margin-top: 10px; }
     .sal-form-card .sal-field { display: block; margin-top: 10px; }
     .sal-label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; color: var(--sub); }
@@ -15830,11 +15835,18 @@
         return n;
       }
       function salaryCurMonth() { return wcTodayIso().slice(0, 7); }
-      /* 구노선(노선 개편 전) 급여 반영 월 — RECORDS.oldRouteDays(2026-06~10)만.
-         마을버스 700번(RECORDS.villageDays, 2026-02~05)은 석봉운수 기록이라 을로운수 급여에서 제외한다. */
+      /* 구노선(노선 개편 전) 급여 반영 월 — RECORDS.oldRouteDays(2026-06~10), 마을버스 700번 — RECORDS.villageDays(2026-02~05, 석봉운수).
+         둘 다 이대연 본인(#salary 월 목록·자동 근무일수)에만 쓰고, 같은 을로운수 공식으로 계산한다. */
       function salaryOldRouteMonths(records) {
         var set = {};
         ((records && records.oldRouteDays) || []).forEach(function (d) {
+          if (d && d.date) set[String(d.date).slice(0, 7)] = true;
+        });
+        return Object.keys(set).sort();
+      }
+      function salaryVillageMonths(records) {
+        var set = {};
+        ((records && records.villageDays) || []).forEach(function (d) {
           if (d && d.date) set[String(d.date).slice(0, 7)] = true;
         });
         return Object.keys(set).sort();
@@ -15845,6 +15857,7 @@
           if (e && e.date) set[String(e.date).slice(0, 7)] = true;
         });
         salaryOldRouteMonths(records).forEach(function (ym) { set[ym] = true; });
+        salaryVillageMonths(records).forEach(function (ym) { set[ym] = true; });
         var cur = String(today || salaryCurMonth()).slice(0, 7);
         if (cur) set[cur] = true;
         return Object.keys(set).sort();
@@ -15862,10 +15875,10 @@
         return (String(who || '') === '이대연') ? records : null;
       }
       /* 선택 달의 실제 배차·운행일지 집계 (운행일지 RECORDS 는 이대연 본인만)
-         - 이대연 본인: 같은 달 구노선(oldRouteDays) 근무 날짜를 배차·운행일지와 날짜 집합으로 합집합(중복 없음)
-         - 마을버스(villageDays)는 급여에 반영하지 않는다 (석봉운수) */
+         - 이대연 본인: 같은 달 구노선(oldRouteDays)·마을버스 700번(villageDays) 근무 날짜를 배차·운행일지와 날짜 집합으로 합집합(중복 없음)
+         - 마을버스는 석봉운수 기록이지만 계산식은 구노선과 같은 을로운수 공식을 쓴다 */
       function salaryMonthStats(ym, history, records, who, todayIso) {
-        var out = { ym: ym || '', dispatchDays: 0, recordDays: 0, oldRouteDays: 0, driveDays: 0, driveMinTotal: 0, driveAvgMin: null, workDays: 0,
+        var out = { ym: ym || '', dispatchDays: 0, recordDays: 0, oldRouteDays: 0, villageDays: 0, driveDays: 0, driveMinTotal: 0, driveAvgMin: null, workDays: 0,
           estimateDays: 0, estimateInterval: null, lastDispatchDate: '', autoWorkDays: 0 };
         if (!ym) return out;
         var driver = String(who || '');
@@ -15910,6 +15923,17 @@
             oldSeen[od.date] = true;
             out.oldRouteDays++;
             workSet[od.date] = true;
+          }
+        }
+        if (driver === '이대연' && records && records.villageDays && records.villageDays.length) {
+          var vilSeen = {};
+          for (var vq = 0; vq < records.villageDays.length; vq++) {
+            var vd = records.villageDays[vq];
+            if (!vd || !vd.date || String(vd.date).slice(0, 7) !== ym) continue;
+            if (vilSeen[vd.date]) continue;
+            vilSeen[vd.date] = true;
+            out.villageDays++;
+            workSet[vd.date] = true;
           }
         }
         out.workDays = Object.keys(workSet).length;
@@ -15973,9 +15997,11 @@
         if (est > 0) {
           out = '비워두면 배차 ' + (st.dispatchDays || 0) + '일 + 남은 날 ' + salaryEstLabel(st) + ' 추정 ' + est + '일 = ' + autoDays + '일 자동 반영' +
             (h > 0 ? ' − 휴일 ' + h + '일 = ' + raw + '일' : '');
-        } else if ((st.oldRouteDays || 0) > 0) {
-          out = '비워두면 구노선 ' + st.oldRouteDays + '일 자동' +
-            (autoDays !== st.oldRouteDays ? ' (총 ' + autoDays + '일)' : '') +
+        } else if ((st.oldRouteDays || 0) > 0 || (st.villageDays || 0) > 0) {
+          var legacyCount = (st.oldRouteDays || 0) + (st.villageDays || 0);
+          var legacySrc = (st.oldRouteDays || 0) > 0 ? ('구노선 ' + st.oldRouteDays + '일') : ('마을버스 ' + st.villageDays + '일');
+          out = '비워두면 ' + legacySrc + ' 자동' +
+            (autoDays !== legacyCount ? ' (총 ' + autoDays + '일)' : '') +
             (h > 0 ? ' − 휴일 ' + h + '일 = ' + raw + '일' : '');
         } else {
           out = '비워두면 자동 ' + autoDays + '일' + (h > 0 ? ' − 휴일 ' + h + '일 = ' + raw + '일' : '');
@@ -16114,10 +16140,12 @@
       function salaryAutoLineHtml(stats) {
         var st = stats || {};
         var est = st.estimateDays || 0;
+        var legacyDays = (st.oldRouteDays || 0) + (st.villageDays || 0);
         var s = '배차표 <b>' + (st.dispatchDays || 0) + '일</b>';
         if (st.oldRouteDays) s += ' + 구노선 <b>' + st.oldRouteDays + '일</b>';
+        if (st.villageDays) s += ' + 마을버스 <b>' + st.villageDays + '일</b>';
         if (est > 0) s += ' + ' + salaryEstLabel(st) + ' 추정 <b>' + est + '일</b> = <b>' + salaryEulAutoDays(st) + '일</b>';
-        else if (st.oldRouteDays) s += ' = <b>' + salaryEulAutoDays(st) + '일</b>';
+        else if (legacyDays) s += ' = <b>' + salaryEulAutoDays(st) + '일</b>';
         s += ' · 운행일지 <b>' + (st.recordDays || 0) + '일</b>';
         if ((st.recordDays || 0) > 0 && st.driveAvgMin != null) {
           s += ' · 평균 승무 <b>' + esc(hmKoFromMin(st.driveAvgMin)) + '</b>';
@@ -16125,6 +16153,12 @@
           s += ' · 운행일지 승무시간 기록 없음';
         }
         return '<div class="sal-auto-line">' + s + '</div>';
+      }
+      /* 석봉운수 마을버스 700번(2026-02~05) 기록 월 안내 한 줄 — 계산식은 을로운수 공식과 같다 */
+      function salaryLegacyNoteHtml(stats) {
+        var st = stats || {};
+        if (!((st.villageDays || 0) > 0)) return '';
+        return '<div class="sal-legacy-note"><span class="badge-seokbong">석봉운수</span><span class="badge-village">마을버스</span> 700번 ' + st.villageDays + '일 기록 · 을로운수 공식과 같은 계산식으로 계산합니다.</div>';
       }
       function salaryEulResultHtml(c) {
         var over12 = c.over12Days || 0;
@@ -16285,6 +16319,7 @@
             '<button type="button" class="sal-month-btn" data-sal-month="1" aria-label="다음 달"' + (hasNext ? '' : ' disabled') + '>›</button>' +
           '</div>' +
           salaryAutoLineHtml(st) +
+          salaryLegacyNoteHtml(st) +
           '<div class="seg sal-mode-seg" role="group" aria-label="계산 방식">' +
             '<button type="button" class="seg-btn' + (c.mode === 'eulrowon' ? ' is-active' : '') + '" data-sal-mode="eulrowon" aria-pressed="' + (c.mode === 'eulrowon' ? 'true' : 'false') + '">을로운수 공식</button>' +
             '<button type="button" class="seg-btn' + (c.mode === 'hourly' ? ' is-active' : '') + '" data-sal-mode="hourly" aria-pressed="' + (c.mode === 'hourly' ? 'true' : 'false') + '">시급 직접</button>' +
