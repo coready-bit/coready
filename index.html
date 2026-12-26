@@ -4781,12 +4781,13 @@
     .ct-depot-addr { font-size: 12.5px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
 
     /* ══ 일지출력: 인쇄 (A4 세로 1장) ══ */
-    /* 화면 미리보기·이미지 저장(canvas/PNG)은 그대로 두고, 인쇄(@media print)에서만 각 칸 높이·글자·패딩을
-       줄여 A4 세로 1장에 여유 있게(콘텐츠 약 225~230mm) 들어가게 한다.
-       - iPhone Safari AirPrint 는 위·아래 여백(약 14mm)과 하단 URL/날짜 꼬리말 때문에 실제 쓸 수 있는
-         높이가 230mm 안팎뿐이라, 콘텐츠가 250mm를 넘으면 아래 점검표·회사명이 2페이지로 잘린다.
-       - iOS 의 글자 자동 확대(-webkit-text-size-adjust)를 막고, transform: scale() 대신 실제 height/폰트/패딩을 줄인다. */
-    @page { size: A4 portrait; margin: 5mm; }
+    /* 실제 회사 용지(친절·안전 운행 일지) 사진 비율에 맞춘 인쇄 전용 크기.
+       - 화면 미리보기·이미지 저장(canvas/PNG)은 그대로 두고, 인쇄(@media print)에서만 각 칸 높이·글자·패딩을 조정한다.
+       - @page A4 세로 · 사방 10mm 여백(실제 프린터·아이폰 AirPrint 기본 여백 10~14mm 에서도 밀리지 않게).
+         인쇄 영역 = 190mm × 277mm(718px × 1047px). .lp-sheet 폭을 190mm 로 고정해 브라우저 인쇄 여백에 따라 배율이 흔들리지 않게 한다.
+       - with-tt(하단 노선 시간표 포함) 공통 규칙 = 1.15배, no-tt(기본·시간표 없음) = 1.18배 → 제목~푸터가 1장(약 268mm)에 들어온다.
+       - iOS 의 글자 자동 확대(-webkit-text-size-adjust)를 막고, transform: scale() 대신 실제 height/폰트/패딩을 키운다. */
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -4799,84 +4800,93 @@
       .lp-stage { overflow: visible !important; height: auto !important; width: auto !important; }
       .lp-sheet, .lp-sheet * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
       .lp-sheet {
-        width: 100% !important; transform: none !important;
-        margin: 0 !important; box-shadow: none !important;
+        width: 190mm !important; max-width: 100% !important; box-sizing: border-box !important;
+        transform: none !important; margin: 0 auto !important; box-shadow: none !important;
         break-inside: avoid; page-break-inside: avoid;
       }
-      /* 인쇄 전용 축소 (시간표 포함 기본형) */
-      .lp-sheet .lp-title { padding: 3px 0 2px; font-size: 24px; line-height: 1.12; }
-      .lp-sheet .lp-subtitle { padding: 2px 0 2px; font-size: 9.5px; }
-      .lp-sheet .lp-block { margin-top: 2px; }
+      /* 인쇄 전용 크기 (하단 노선 시간표 포함 = 공통, 실사진 대비 0.97) */
+      .lp-sheet .lp-title { padding: 3px 0 2px; font-size: 27.5px; line-height: 1.12; }
+      .lp-sheet .lp-subtitle { padding: 2px 0 2px; font-size: 11px; }
+      .lp-sheet .lp-block { margin-top: 2.5px; }
       .lp-sheet .lp-banner { margin-top: 1.5px; }
-      .lp-sheet table.lp-t th.lp-th { height: 12px; font-size: 8.5px; }
-      .lp-sheet .lp-date-val { font-size: 10.5px; padding: 2px 0 1px; }
-      .lp-sheet .lp-date-val i { font-size: 12px; }
-      .lp-sheet .lp-route-val { font-size: 14px; padding: 2px 0 1px; }
-      .lp-sheet .lp-car-val { font-size: 10.5px; padding: 2px 0 1px; }
-      .lp-sheet .lp-car-val i { font-size: 13px; }
-      .lp-sheet table.lp-basic-bot td { height: 16px; }
-      .lp-sheet table.lp-basic-bot td.lp-oam { font-size: 9px; }
-      .lp-sheet table.lp-basic-bot td.lp-name { font-size: 11px; }
-      .lp-sheet table.lp-basic-bot td.lp-time { font-size: 9.5px; }
-      .lp-sheet table.lp-basic-bot td.lp-jd { font-size: 9px; }
-      .lp-sheet .lp-time-bl { height: 11px; }
-      .lp-sheet .lp-banner-text { padding: 3px 4px; font-size: 12.5px; }
-      .lp-sheet .lp-kmrow > div { font-size: 9.5px; padding: 2px 3px; }
-      .lp-sheet table.lp-tt th.lp-tt-h { height: 21px; font-size: 8px; }
-      .lp-sheet table.lp-tt td { height: 19px; }
-      .lp-sheet table.lp-tt td.lp-tt-round { font-size: 9.5px; }
-      .lp-sheet table.lp-tt td.lp-tt-dep { font-size: 10.5px; }
-      .lp-sheet table.lp-tt td.lp-tt-mark { font-size: 9.5px; }
-      .lp-sheet table.lp-as th, .lp-sheet table.lp-as td { height: 16px; }
-      .lp-sheet table.lp-as td.lp-as-c { font-size: 8.5px; }
-      .lp-sheet table.lp-as td.lp-as-phone { font-size: 8.8px; }
-      .lp-sheet table.lp-as td.lp-as-mu { font-size: 8.6px; }
-      .lp-sheet table.lp-as td.lp-as-pay { font-size: 8.2px; }
-      .lp-sheet .lp-deal { font-size: 8.4px; }
-      .lp-sheet table.lp-bp th, .lp-sheet table.lp-bp td, .lp-sheet table.lp-bp td.lp-bp-empty { height: 16px; font-size: 8.8px; }
-      .lp-sheet table.lp-jg th.lp-jg-h { height: 36px; font-size: 7.8px; }
-      .lp-sheet table.lp-jg td.lp-jg-r { height: 17px; font-size: 8.8px; }
-      .lp-sheet table.lp-gt td { height: 32px; font-size: 8.8px; }
-      .lp-sheet .lp-ttbottom { margin-top: 1.5px; }
-      .lp-sheet .lp-ttb-head { padding: 2px 5px 1px; }
-      .lp-sheet .lp-ttb-title { font-size: 10px; }
-      .lp-sheet .lp-ttb-note { font-size: 7.5px; }
-      .lp-sheet table.lp-ttb th.lp-b-h { height: 12px; }
-      .lp-sheet table.lp-ttb th.lp-b-sub { height: 11px; }
-      .lp-sheet table.lp-ttb td.lp-b-r { height: 23px; }
-      .lp-sheet .lp-b-dep { font-size: 9.5px; }
-      .lp-sheet .lp-b-arr { font-size: 7.6px; }
-      .lp-sheet .lp-footer { padding: 3px 0 0; font-size: 21px; }
-      /* 인쇄 전용 축소 (시간표 없음 = 꽉 채움형) */
-      .lp-sheet.no-tt .lp-basic-top th.lp-th { height: 24px; font-size: 9.5px; }
-      .lp-sheet.no-tt .lp-basic-top td { height: 27px; }
-      .lp-sheet.no-tt .lp-basic-bot th.lp-th { height: 18px; font-size: 9px; }
-      .lp-sheet.no-tt .lp-basic-bot td { height: 27px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-oam { font-size: 9.5px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-name { font-size: 11.5px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-time { font-size: 10px; }
-      .lp-sheet.no-tt .lp-basic-bot td.lp-jd { font-size: 9.5px; }
-      .lp-sheet.no-tt .lp-banner { height: 38px; }
-      .lp-sheet.no-tt .lp-banner-text { font-size: 13.5px; }
-      .lp-sheet.no-tt .lp-kmrow > div { font-size: 10px; }
-      .lp-sheet.no-tt table.lp-tt th.lp-tt-h { height: 27px; font-size: 8.2px; }
-      .lp-sheet.no-tt table.lp-tt td { height: 28px; }
-      .lp-sheet.no-tt table.lp-tt td.lp-tt-round { font-size: 10.5px; }
-      .lp-sheet.no-tt table.lp-tt td.lp-tt-dep { font-size: 11.5px; }
-      .lp-sheet.no-tt table.lp-tt td.lp-tt-mark { font-size: 10.5px; }
-      .lp-sheet.no-tt .lp-inrow { height: 28px; }
-      .lp-sheet.no-tt table.lp-as th, .lp-sheet.no-tt table.lp-as td { height: 21px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-c { font-size: 9.2px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-phone { font-size: 9.5px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-mu { font-size: 9.5px; }
-      .lp-sheet.no-tt table.lp-as td.lp-as-pay { font-size: 9px; }
-      .lp-sheet.no-tt .lp-deal { font-size: 9px; }
-      .lp-sheet.no-tt table.lp-bp th, .lp-sheet.no-tt table.lp-bp td, .lp-sheet.no-tt table.lp-bp td.lp-bp-empty { height: 26px; font-size: 9.5px; }
-      .lp-sheet.no-tt table.lp-jg th.lp-jg-h { height: 33px; font-size: 8.2px; }
-      .lp-sheet.no-tt table.lp-jg td.lp-jg-r { height: 25px; font-size: 9.5px; }
-      .lp-sheet.no-tt table.lp-gt td { height: 52px; font-size: 9.5px; }
-      .lp-sheet.no-tt .lp-footer { padding: 4px 0 0; font-size: 24px; }
+      .lp-sheet table.lp-t th.lp-th { height: 14px; font-size: 9.8px; }
+      .lp-sheet .lp-date-val { font-size: 12px; padding: 2.5px 0 1.5px; }
+      .lp-sheet .lp-date-val i { font-size: 14px; }
+      .lp-sheet .lp-route-val { font-size: 16px; padding: 2.5px 0 1.5px; }
+      .lp-sheet .lp-car-val { font-size: 12px; padding: 2.5px 0 1.5px; }
+      .lp-sheet .lp-car-val i { font-size: 15px; }
+      .lp-sheet table.lp-basic-bot td { height: 18.5px; }
+      .lp-sheet table.lp-basic-bot td.lp-oam { font-size: 10.5px; }
+      .lp-sheet table.lp-basic-bot td.lp-name { font-size: 12.5px; }
+      .lp-sheet table.lp-basic-bot td.lp-time { font-size: 11px; }
+      .lp-sheet table.lp-basic-bot td.lp-jd { font-size: 10.5px; }
+      .lp-sheet .lp-time-bl { height: 12.5px; }
+      .lp-sheet .lp-banner-text { padding: 3px 4px; font-size: 14.5px; }
+      .lp-sheet .lp-kmrow > div { font-size: 11px; padding: 2px 3px; }
+      .lp-sheet table.lp-tt th.lp-tt-h { height: 24px; font-size: 9.2px; }
+      .lp-sheet table.lp-tt td { height: 22px; }
+      .lp-sheet table.lp-tt td.lp-tt-round { font-size: 11px; }
+      .lp-sheet table.lp-tt td.lp-tt-dep { font-size: 12px; }
+      .lp-sheet table.lp-tt td.lp-tt-mark { font-size: 11px; }
+      .lp-sheet table.lp-as th, .lp-sheet table.lp-as td { height: 18.5px; }
+      .lp-sheet table.lp-as td.lp-as-c { font-size: 9.8px; }
+      .lp-sheet table.lp-as td.lp-as-phone { font-size: 10.2px; }
+      .lp-sheet table.lp-as td.lp-as-mu { font-size: 10px; }
+      .lp-sheet table.lp-as td.lp-as-pay { font-size: 9.5px; }
+      .lp-sheet .lp-deal { font-size: 9.8px; }
+      .lp-sheet table.lp-bp th, .lp-sheet table.lp-bp td, .lp-sheet table.lp-bp td.lp-bp-empty { height: 18.5px; font-size: 10.2px; }
+      .lp-sheet table.lp-jg th.lp-jg-h { height: 41px; font-size: 9px; }
+      .lp-sheet table.lp-jg td.lp-jg-r { height: 19.5px; font-size: 10.2px; }
+      .lp-sheet table.lp-gt td { height: 37px; font-size: 10.2px; }
+      .lp-sheet .lp-ttbottom { margin-top: 2px; }
+      .lp-sheet .lp-ttb-head { padding: 2.5px 5.5px 1.5px; }
+      .lp-sheet .lp-ttb-title { font-size: 11.5px; }
+      .lp-sheet .lp-ttb-note { font-size: 8.6px; }
+      .lp-sheet table.lp-ttb th.lp-b-h { height: 14px; font-size: 9.6px; }
+      .lp-sheet table.lp-ttb th.lp-b-sub { height: 12.5px; font-size: 9.2px; }
+      .lp-sheet table.lp-ttb td.lp-b-r { height: 26.5px; font-size: 11.5px; }
+      .lp-sheet .lp-b-dep { font-size: 11px; }
+      .lp-sheet .lp-b-arr { font-size: 8.7px; }
+      .lp-sheet .lp-footer { padding: 3.5px 0 0; font-size: 24px; }
+      /* 편수가 많은 노선(68번 13편 등)의 하단 시간표는 칸이 좁아 글자를 더 줄이고 줄바꿈을 막는다 */
+      .lp-sheet .lp-ttbottom.is-dense table.lp-ttb th, .lp-sheet .lp-ttbottom.is-dense table.lp-ttb td { padding: 0 0.5px; }
+      .lp-sheet .lp-ttbottom.is-dense .lp-b-c { overflow: hidden; white-space: nowrap; }
+      .lp-sheet .lp-ttbottom.is-dense table.lp-ttb th.lp-b-h { font-size: 8.4px; }
+      .lp-sheet .lp-ttbottom.is-dense table.lp-ttb th.lp-b-sub { font-size: 7.2px; }
+      .lp-sheet .lp-ttbottom.is-dense .lp-b-dep { font-size: 8.6px; letter-spacing: -0.03em; }
+      .lp-sheet .lp-ttbottom.is-dense .lp-b-arr { font-size: 6.6px; letter-spacing: -0.03em; }
+      .lp-sheet .lp-ttbottom.is-dense .lp-b-none { font-size: 7.5px; }
+      /* 인쇄 전용 크기 (하단 노선 시간표 없음 = 기본, 실사진 대비 1.0 만석) */
+      .lp-sheet.no-tt .lp-basic-top th.lp-th { height: 28px; font-size: 11px; }
+      .lp-sheet.no-tt .lp-basic-top td { height: 32px; }
+      .lp-sheet.no-tt .lp-basic-bot th.lp-th { height: 21px; font-size: 10.5px; }
+      .lp-sheet.no-tt .lp-basic-bot td { height: 32px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-oam { font-size: 11.2px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-name { font-size: 13.5px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-time { font-size: 11.8px; }
+      .lp-sheet.no-tt .lp-basic-bot td.lp-jd { font-size: 11.2px; }
+      .lp-sheet.no-tt .lp-banner { height: 45px; }
+      .lp-sheet.no-tt .lp-banner-text { font-size: 16px; }
+      .lp-sheet.no-tt .lp-kmrow > div { font-size: 11.8px; }
+      .lp-sheet.no-tt table.lp-tt th.lp-tt-h { height: 32px; font-size: 9.7px; }
+      .lp-sheet.no-tt table.lp-tt td { height: 33px; }
+      .lp-sheet.no-tt table.lp-tt td.lp-tt-round { font-size: 12.4px; }
+      .lp-sheet.no-tt table.lp-tt td.lp-tt-dep { font-size: 13.5px; }
+      .lp-sheet.no-tt table.lp-tt td.lp-tt-mark { font-size: 12.4px; }
+      .lp-sheet.no-tt .lp-inrow { height: 33px; }
+      .lp-sheet.no-tt table.lp-as th, .lp-sheet.no-tt table.lp-as td { height: 25px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-c { font-size: 10.8px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-phone { font-size: 11.2px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-mu { font-size: 11.2px; }
+      .lp-sheet.no-tt table.lp-as td.lp-as-pay { font-size: 10.6px; }
+      .lp-sheet.no-tt .lp-deal { font-size: 10.6px; }
+      .lp-sheet.no-tt table.lp-bp th, .lp-sheet.no-tt table.lp-bp td, .lp-sheet.no-tt table.lp-bp td.lp-bp-empty { height: 31px; font-size: 11.2px; }
+      .lp-sheet.no-tt table.lp-jg th.lp-jg-h { height: 39px; font-size: 9.7px; }
+      .lp-sheet.no-tt table.lp-jg td.lp-jg-r { height: 30px; font-size: 11.2px; }
+      .lp-sheet.no-tt table.lp-gt td { height: 61px; font-size: 11.2px; }
+      .lp-sheet.no-tt .lp-footer { padding: 5px 0 0; font-size: 28px; }
     }
+
   </style>
 </head>
 <body>
@@ -14751,7 +14761,7 @@
               });
               body += '<tr>' + tr + '</tr>';
             }
-            bottomHtml = '<div class="lp-ttbottom">' +
+            bottomHtml = '<div class="lp-ttbottom' + (n >= 10 ? ' is-dense' : '') + '">' +
               lpVlabel([String(route), '번', '시', '간', '표']) +
               '<div class="lp-ttb-x">' +
                 '<div class="lp-ttb-head"><span class="lp-ttb-title">' + esc(route) + '번 ' + lpDayText(dayType) + ' 운행시간표 (1~' + n + '편)</span>' +
