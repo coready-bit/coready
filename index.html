@@ -5240,7 +5240,7 @@
       <div id="earlyContent"><div class="early-empty">조착레이더를 준비하는 중…</div></div>
     </section>
 
-    <!-- 시간준수 (종점 부근 5분 빠름 ~ 15분 늦음) -->
+    <!-- 시간준수 (종점 부근 7분 빠름 ~ 15분 늦음) -->
     <section class="view" id="ontime" data-title="시간준수" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
@@ -5538,7 +5538,7 @@
           <span class="guide-ico" aria-hidden="true">🏅</span>
           <div class="guide-body">
             <h3 class="guide-name">시간준수</h3>
-            <p class="guide-desc">종점 부근 <span class="gw">5분 빠름~15분 늦음</span> 보정 오차순 누적(<span class="gw">조기도착 기사 제외</span>), <span class="gw">상위 메달</span> · 서버 자동 수집 · 60일 보관</p>
+            <p class="guide-desc">종점 부근 <span class="gw">7분 빠름~15분 늦음</span> 보정 오차순 누적(<span class="gw">조기도착 기사 제외</span>), <span class="gw">상위 메달</span> · 서버 자동 수집 · 60일 보관</p>
           </div>
         </article>
         <article class="guide-card" data-accent="gold" id="guideVisitsCard" hidden>
@@ -11678,8 +11678,9 @@
       var EARLY_MIN_ELAPSED_RATIO = 0.5;
       var EARLY_ROUTES = ['13', '31', '40', '63', '64', '68', '69', '70', '70-1', '71', '74', '75', '77', '94', '170', '177'];
 
-      /* 시간준수(#ontime): 종점 부근에서 5분 빠름(diffMin<=5) ~ 15분 늦음(diffMin>=-15) */
-      var PUNCTUAL_FAST_LIMIT = 5;
+      /* 시간준수(#ontime): 종점 부근에서 7분 빠름(diffMin<=7) ~ 15분 늦음(diffMin>=-15)
+         조기도착 하한(EARLY_EARLY_MIN=8)과 빈틈 없이 맞물려 6~7분 빠름도 시간준수에 포함한다 */
+      var PUNCTUAL_FAST_LIMIT = 7;
       var PUNCTUAL_LATE_LIMIT = 15;
       var punctualState = { filter: 'all', viewDay: null, collapsed: {} };
       function punctualEligible(it) {
@@ -12547,7 +12548,7 @@
             var mkey = [day, 'ontime', it.route, it.trip, it.round, it.dir, it.car4].join('|');
             if (!log.ontimeMap[mkey]) { log.ontimeMap[mkey] = String(it.route); changed = true; }
           }
-          /* 시간준수(#ontime): 종점 부근 5분 빠름 ~ 15분 늦음이면 회차별 1건으로 누적(최신 값으로 갱신) */
+          /* 시간준수(#ontime): 종점 부근 7분 빠름 ~ 15분 늦음이면 회차별 1건으로 누적(최신 값으로 갱신) */
           if (punctualEligible(it)) {
             var pkey = [day, 'punctual', it.route, it.trip, it.round, it.dir, it.car4].join('|');
             var pnew = {
@@ -13023,7 +13024,7 @@
       }
 
       /* =========================================================
-         시간준수 탭 (#ontime) — 종점 부근 5분 빠름 ~ 15분 늦음 누적
+         시간준수 탭 (#ontime) — 종점 부근 7분 빠름 ~ 15분 늦음 누적
          - BIS 스캔·저장소(mysim_early_days_v1)는 조기감시와 공유(earlyScan → earlyCommitLog)
          - 기사별 평균 절대 오차 작은 순 → 누적 건수 많은 순 → 최근 순 → 이름 가나다순, 상위 3명 🥇🥈🥉
          ========================================================= */
@@ -13180,7 +13181,7 @@
             '<span class="early-badge is-ontime' + (items.length ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : EARLY_SEC + '초 간격 자동 확인')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
-          '<div class="early-sub is-ontime-crit">기준 · 5분 빠름 ~ 15분 늦음 (종점 부근)</div>' +
+          '<div class="early-sub is-ontime-crit">기준 · 7분 빠름 ~ 15분 늦음 (종점 부근)</div>' +
           '<div class="early-sub is-ontime-crit">제외 · 조기도착 있는 기사' + (excludedDriverCount ? ' · ' + excludedDriverCount + '명 제외' : '') + '</div>' +
           '<div class="early-sub is-ontime-crit">집계 · 기사별 보정 오차순</div>' +
           '<div class="early-sub is-ontime-crit is-medal-line">' + esc(medalBoard.line) + '</div>' +
