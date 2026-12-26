@@ -4564,11 +4564,62 @@
     .sal-month-label { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
     .sal-auto-line { margin-top: 7px; font-size: 11.5px; font-weight: 700; color: var(--sub); line-height: 1.45; }
     .sal-auto-line b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
-    /* 급여 탭: 석봉운수 마을버스 700번 기록 월 안내 한 줄 (계산식은 을로운수와 동일) */
-    .sal-legacy-note {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin-top: 6px;
-      font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.45; word-break: keep-all;
+    /* 급여 탭: 석봉운수 마을버스 700번(2026-02~05) 급여명세서 대조 카드 (을로운수 공식 대신) */
+    .sal-sb-card, .sal-sb-sum-card {
+      position: relative; margin-bottom: 12px; padding: 14px 15px 13px;
+      border-radius: 22px; box-shadow: var(--shadow);
     }
+    .sal-sb-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #64748b, #0f766e);
+    }
+    .sal-sb-sum-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--sal), #f59e0b);
+    }
+    .sal-sb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; margin-top: 10px; }
+    .sal-sb-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .sal-sb-badge {
+      display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px;
+      background: var(--sal-soft); color: var(--sal); border: 1px solid transparent;
+      font-size: 10px; font-weight: 800; line-height: 1.25; white-space: nowrap; letter-spacing: -0.02em;
+    }
+    .sal-sb-days { font-size: 11px; font-weight: 800; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sal-sb-src { margin: 6px 0 0; font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.4; }
+    .sal-sb-label { margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--sal); }
+    .sal-sb-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .sal-sb-box {
+      min-width: 0; padding: 9px 10px; border-radius: 14px;
+      background: var(--row-alt); border: 1px solid var(--line);
+    }
+    .sal-sb-box span { display: block; font-size: 11px; font-weight: 800; color: var(--sub); }
+    .sal-sb-box b {
+      display: block; margin-top: 2px; font-size: 16px; font-weight: 900; letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums; word-break: break-all;
+    }
+    .sal-sb-box b small { margin-left: 1px; font-size: 11px; font-weight: 800; color: var(--sub); }
+    .sal-sb-box.is-unpaid { background: rgba(220, 38, 38, .08); border-color: rgba(220, 38, 38, .35); }
+    .sal-sb-box.is-unpaid span, .sal-sb-box.is-unpaid b, .sal-sb-box.is-unpaid b small { color: #dc2626; }
+    @media (prefers-color-scheme: dark) {
+      .sal-sb-box.is-unpaid { background: rgba(248, 113, 113, .14); border-color: rgba(248, 113, 113, .4); }
+      .sal-sb-box.is-unpaid span, .sal-sb-box.is-unpaid b, .sal-sb-box.is-unpaid b small { color: #f87171; }
+    }
+    .sal-sb-note {
+      margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; background: var(--row-alt);
+      font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.5; word-break: keep-all;
+    }
+    .sal-sb-claim-sub { margin: 4px 0 0; font-size: 10.5px; font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+    .sal-sb-total {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
+    }
+    .sal-sb-total span { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .sal-sb-total b {
+      font-size: 20px; font-weight: 900; letter-spacing: -0.03em; color: #dc2626;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .sal-sb-total b small { margin-left: 2px; font-size: 12px; font-weight: 800; }
+    @media (prefers-color-scheme: dark) { .sal-sb-total b { color: #f87171; } }
     .sal-mode-seg { margin-top: 10px; }
     .sal-form-card .sal-field { display: block; margin-top: 10px; }
     .sal-label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; color: var(--sub); }
@@ -15715,6 +15766,16 @@
       };
       /* 과거 실제 실수령액 (이대연 본인 참고용 · 이대연 로그인 때만 표시) */
       var SALARY_PAST_NET = [['9월', 3520040], ['10월', 3440530], ['11월', 3065890]];
+      /* 석봉운수 마을버스 700번(2026-02~05) 실제 급여명세서 대조 — 노동청 제출 요약서(2026.12.10 작성) 표 2.
+         이 달들은 을로운수 공식 대신 이 명세서 수치를 그대로 보여 준다 (이대연 본인만). */
+      var SALARY_SEOKBONG = {
+        '2026-02': { stmtDays: 11, realDays: 11, gross: 1588613, deduction: 0, stmtNet: 1588610, bankNet: 1588610, proper: 2236086, unpaid: 647473 },
+        '2026-03': { stmtDays: 13, realDays: 13, gross: 1896981, deduction: 287120, stmtNet: 1609860, bankNet: 1609860, proper: 2622642, unpaid: 725661 },
+        '2026-04': { stmtDays: 13, realDays: 13, gross: 1866981, deduction: 231120, stmtNet: 1635860, bankNet: 1635860, proper: 2593158, unpaid: 726177 },
+        '2026-05': { stmtDays: 14.75, realDays: 15, gross: 2085594, deduction: 831120, stmtNet: 1359410, bankNet: 1254470, proper: 3089292, unpaid: 1003698 }
+      };
+      /* 2~5월 4개월 합계(52일)와 별도 청구 — 같은 요약서 표 1 (급여 체불 3,103,009 + 연차 247,680 + 위법 공제 환수 746,000 + 4대보험 18,300 = 4,114,989) */
+      var SALARY_SEOKBONG_SUM = { days: 52, gross: 7438169, deduction: 1349360, stmtNet: 6193740, bankNet: 6088800, proper: 10541178, unpaid: 3103009, annualLeave: 247680, illegalDeduct: 746000, insurance: 18300, separateClaim: 1011980, totalClaim: 4114989 };
       var salaryState = { month: '' };
 
       /* 이름으로 로그인한 모든 기사가 볼 수 있다 (admin/adin 및 빈 이름 제외) */
@@ -15836,7 +15897,7 @@
       }
       function salaryCurMonth() { return wcTodayIso().slice(0, 7); }
       /* 구노선(노선 개편 전) 급여 반영 월 — RECORDS.oldRouteDays(2026-06~10), 마을버스 700번 — RECORDS.villageDays(2026-02~05, 석봉운수).
-         둘 다 이대연 본인(#salary 월 목록·자동 근무일수)에만 쓰고, 같은 을로운수 공식으로 계산한다. */
+         둘 다 이대연 본인(#salary 월 목록)에만 쓴다. 구노선은 을로운수 공식, 마을버스 2~5월은 석봉운수 급여명세서 대조 카드(salarySeokbongViewHtml)로 보여 준다. */
       function salaryOldRouteMonths(records) {
         var set = {};
         ((records && records.oldRouteDays) || []).forEach(function (d) {
@@ -15876,7 +15937,7 @@
       }
       /* 선택 달의 실제 배차·운행일지 집계 (운행일지 RECORDS 는 이대연 본인만)
          - 이대연 본인: 같은 달 구노선(oldRouteDays)·마을버스 700번(villageDays) 근무 날짜를 배차·운행일지와 날짜 집합으로 합집합(중복 없음)
-         - 마을버스는 석봉운수 기록이지만 계산식은 구노선과 같은 을로운수 공식을 쓴다 */
+         - 마을버스 2026-02~05 는 이 집계 대신 석봉운수 급여명세서 수치(SALARY_SEOKBONG)로 표시한다 */
       function salaryMonthStats(ym, history, records, who, todayIso) {
         var out = { ym: ym || '', dispatchDays: 0, recordDays: 0, oldRouteDays: 0, villageDays: 0, driveDays: 0, driveMinTotal: 0, driveAvgMin: null, workDays: 0,
           estimateDays: 0, estimateInterval: null, lastDispatchDate: '', autoWorkDays: 0 };
@@ -16154,11 +16215,65 @@
         }
         return '<div class="sal-auto-line">' + s + '</div>';
       }
-      /* 석봉운수 마을버스 700번(2026-02~05) 기록 월 안내 한 줄 — 계산식은 을로운수 공식과 같다 */
-      function salaryLegacyNoteHtml(stats) {
-        var st = stats || {};
-        if (!((st.villageDays || 0) > 0)) return '';
-        return '<div class="sal-legacy-note"><span class="badge-seokbong">석봉운수</span><span class="badge-village">마을버스</span> 700번 ' + st.villageDays + '일 기록 · 을로운수 공식과 같은 계산식으로 계산합니다.</div>';
+      /* 석봉운수 마을버스 700번(2026-02~05) 급여명세서 대조 카드 — 을로운수 공식·모드 탭·입력 폼 대신 이 카드만 보여 준다.
+         출처: 노동청 제출 요약서(2026.12.10 작성) 표 1·2 — downloads/0000_석봉운수_실제급여_및_청구금액_요약-5.pdf */
+      function salarySeokbongData(ym) {
+        if (normDriverName(homeDriverName()) !== '이대연') return null;
+        if (!ym || !Object.prototype.hasOwnProperty.call(SALARY_SEOKBONG, ym)) return null;
+        return SALARY_SEOKBONG[ym];
+      }
+      function salarySeokbongNoteHtml(ym) {
+        if (ym !== '2026-05') return '';
+        return '<p class="sal-sb-note">5월 지급 2,085,594 − 공제 831,120 = 1,254,474원. 실제 통장 입금은 2026. 6. 30. 1,254,470원이고, ' +
+          '명세서 기재 1,359,410원과의 차액 104,936원은 휴일근로 2일분 104,940원 상당이 미지급된 것입니다.</p>';
+      }
+      function salarySeokbongCardHtml(ym, d, hasPrev, hasNext) {
+        var r = d || salarySeokbongData(ym);
+        if (!r) return '';
+        return '<div class="card sal-sb-card">' +
+          '<div class="sal-month-row">' +
+            '<button type="button" class="sal-month-btn" data-sal-month="-1" aria-label="이전 달"' + (hasPrev ? '' : ' disabled') + '>‹</button>' +
+            '<b class="sal-month-label">' + esc(ymLabel(ym)) + '</b>' +
+            '<button type="button" class="sal-month-btn" data-sal-month="1" aria-label="다음 달"' + (hasNext ? '' : ' disabled') + '>›</button>' +
+          '</div>' +
+          '<div class="sal-sb-head">' +
+            '<div class="sal-sb-badges"><span class="badge-seokbong">석봉운수</span><span class="badge-village">마을버스 700번</span><span class="sal-sb-badge">급여명세서</span></div>' +
+            '<span class="sal-sb-days">명세서 ' + esc(String(r.stmtDays)) + '일 / 실제 ' + esc(String(r.realDays)) + '일</span>' +
+          '</div>' +
+          '<p class="sal-sb-src">출처: 노동청 제출 요약서 (2026.12.10 작성)</p>' +
+          '<div class="sal-sb-label">통장 입금액</div>' +
+          '<div class="sal-gross">' + fmtInt(r.bankNet) + '<small>원</small></div>' +
+          '<div class="sal-break">' +
+            salRowHtml('지급 총액 (세전)', '급여명세서 지급 합계', r.gross, '') +
+            salRowHtml('공제 총액', '급여명세서 공제 합계', r.deduction, r.deduction > 0 ? 'is-minus' : '') +
+            salRowHtml('실수령액 (명세서 기재)', '명세서 실수령액란', r.stmtNet, '') +
+          '</div>' +
+          '<div class="sal-sb-compare">' +
+            '<div class="sal-sb-box"><span>적정 급여</span><b>' + fmtInt(r.proper) + '<small>원</small></b></div>' +
+            '<div class="sal-sb-box is-unpaid"><span>체불액</span><b>' + fmtInt(r.unpaid) + '<small>원</small></b></div>' +
+          '</div>' +
+          salarySeokbongNoteHtml(ym) +
+        '</div>';
+      }
+      function salarySeokbongSumHtml() {
+        var s = SALARY_SEOKBONG_SUM;
+        return '<div class="card sal-sb-sum-card">' +
+          '<div class="sal-res-top"><span class="sheet-kicker">📊 2~5월 전체 합계</span><span class="sal-mode-tag">' + s.days + '일</span></div>' +
+          '<div class="sal-break">' +
+            salRowHtml('지급 총액 (세전)', '4개월 지급 합계', s.gross, '') +
+            salRowHtml('통장 입금액', '2~5월 실제 입금 합계', s.bankNet, '') +
+            salRowHtml('적정 급여', '기준 최저임금 10,320원 기준', s.proper, '') +
+            salRowHtml('급여 체불액', '적정 − 지급', s.unpaid, 'is-minus') +
+            salRowHtml('별도 청구', '연차수당 + 위법 공제 + 4대보험', s.separateClaim, '') +
+          '</div>' +
+          '<p class="sal-sb-claim-sub">미사용 연차수당 ' + fmtInt(s.annualLeave) + '원 · 위법 공제 환수 ' + fmtInt(s.illegalDeduct) + '원 · 4대보험 과다공제·정산 미환급 ' + fmtInt(s.insurance) + '원</p>' +
+          '<div class="sal-sb-total"><span>총 청구 합계</span><b>' + fmtInt(s.totalClaim) + '<small>원</small></b></div>' +
+        '</div>';
+      }
+      function salarySeokbongViewHtml(ym, hasPrev, hasNext) {
+        var d = salarySeokbongData(ym);
+        if (!d) return '';
+        return salarySeokbongCardHtml(ym, d, hasPrev, hasNext) + salarySeokbongSumHtml();
       }
       function salaryEulResultHtml(c) {
         var over12 = c.over12Days || 0;
@@ -16319,7 +16434,6 @@
             '<button type="button" class="sal-month-btn" data-sal-month="1" aria-label="다음 달"' + (hasNext ? '' : ' disabled') + '>›</button>' +
           '</div>' +
           salaryAutoLineHtml(st) +
-          salaryLegacyNoteHtml(st) +
           '<div class="seg sal-mode-seg" role="group" aria-label="계산 방식">' +
             '<button type="button" class="seg-btn' + (c.mode === 'eulrowon' ? ' is-active' : '') + '" data-sal-mode="eulrowon" aria-pressed="' + (c.mode === 'eulrowon' ? 'true' : 'false') + '">을로운수 공식</button>' +
             '<button type="button" class="seg-btn' + (c.mode === 'hourly' ? ' is-active' : '') + '" data-sal-mode="hourly" aria-pressed="' + (c.mode === 'hourly' ? 'true' : 'false') + '">시급 직접</button>' +
@@ -16341,6 +16455,8 @@
         return '<div class="sal-past"><span class="sal-past-head">지난 실수령액</span>' + s + '</div>';
       }
       function salaryViewHtml(cfg, stats, ym, hasPrev, hasNext) {
+        /* 2026-02~05(석봉운수 마을버스 700번)는 을로운수 공식 대신 실제 급여명세서 대조 화면 */
+        if (salarySeokbongData(ym)) return salarySeokbongViewHtml(ym, hasPrev, hasNext) + salaryPastHtml();
         return salaryFormHtml(cfg, stats, ym, hasPrev, hasNext) +
           '<div id="salaryResult">' + salaryResultHtml(salaryCalc(cfg, stats)) + '</div>' +
           salaryPastHtml();
