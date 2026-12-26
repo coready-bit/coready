@@ -4011,6 +4011,7 @@
     .early-drv-meta b { font-size: 13px; font-weight: 900; color: var(--text); }
     .early-drv-meta.is-score { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; line-height: 1.2; }
     .early-drv-meta.is-score span { font-size: 10.5px; font-weight: 700; }
+    .early-drv-meta .ontime-caret { font-style: normal; font-size: 8.5px; line-height: 1; margin-left: 1px; }
     .early-drv-group .early-list { padding: 8px; gap: 6px; }
     .early-drv-group .early-card { padding: 9px 10px; border-radius: 12px; }
     .early-drv-group .early-card-title { font-size: 13.5px; }
@@ -4027,7 +4028,7 @@
       display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto;
       padding: 1px 4px 1px 3px; border-radius: 999px;
       background: rgba(15, 23, 42, .06); border: 1px solid rgba(15, 23, 42, .10);
-      font-size: 10px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em;
+      font-size: 9.5px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em;
       color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
     .medal-tally .mt-item { display: inline-flex; align-items: center; gap: 1px; }
@@ -4040,9 +4041,9 @@
     /* 그날 순위 점수 배지(100점 · 85점 … 5점) — 360px에서 이름·메달 칩과 한 줄 유지 */
     .rank-pts {
       display: inline-flex; align-items: center; flex: 0 0 auto;
-      padding: 1px 4px; border-radius: 999px;
+      padding: 1px 3px; border-radius: 999px;
       background: rgba(245, 158, 11, .16); border: 1px solid rgba(245, 158, 11, .38);
-      color: #b45309; font-size: 10px; font-weight: 900; line-height: 1.25;
+      color: #b45309; font-size: 9.5px; font-weight: 900; line-height: 1.3;
       letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
     }
     .rank-pts b { font-weight: 900; }
@@ -4058,7 +4059,7 @@
       .rank-pts.is-low { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); color: var(--sub); }
     }
     .punctual-drv-head {
-      width: 100%; margin: 0; border: 0; font-family: inherit; text-align: left; color: var(--text);
+      width: 100%; margin: 0; border: 0; padding-left: 8px; padding-right: 8px; font-family: inherit; text-align: left; color: var(--text);
       cursor: pointer; touch-action: manipulation;
     }
     .early-drv-head.is-punctual { background: var(--ontime-soft); }
@@ -13108,7 +13109,7 @@
           return '<div class="early-drv-group is-punctual">' +
             '<button type="button" class="early-drv-head is-punctual punctual-drv-head" data-ontime-toggle-group="' + esc(ckey) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '">' +
               '<span class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + ptsBadge + '</span>' +
-              '<span class="early-drv-meta is-score" title="유효 오차 = 평균 절대 오차 ' + avgTxt + '분 ÷ ' + (1 + g.bonusPct / 100).toFixed(2) + ' (+' + g.bonusPct + '%) · ' + g.count + '건"><b>' + scoreTxt + '분</b><span>평균 ' + avgTxt + '분·' + g.count + '건 ' + (collapsed ? '▾' : '▴') + '</span></span>' +
+              '<span class="early-drv-meta is-score" title="유효 오차 = 평균 절대 오차 ' + avgTxt + '분 ÷ ' + (1 + g.bonusPct / 100).toFixed(2) + ' (+' + g.bonusPct + '%) · ' + g.count + '건"><b>' + scoreTxt + '분</b><span>평균 ' + avgTxt + '분·' + g.count + '건 <i class="ontime-caret">' + (collapsed ? '▾' : '▴') + '</i></span></span>' +
             '</button>' +
             (collapsed ? '' : '<div class="early-list early-drv-cards">' + g.items.map(function (it) { return punctualCardHtml(it); }).join('') + '</div>') +
           '</div>';
