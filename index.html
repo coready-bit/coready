@@ -3964,6 +3964,28 @@
     .early-badge.is-ontime { background: var(--ontime); }
     .early-badge.is-ontime.is-zero { background: var(--row-alt); color: var(--sub); border: 1px solid var(--line); }
     .early-sub.is-ontime-crit { margin-top: 3px; font-weight: 700; color: var(--text); }
+    .early-sub.is-medal-line { margin-top: 3px; font-weight: 700; color: var(--text); word-break: keep-all; }
+    /* 이름 옆 누적 메달 칩(🥇N 🥈N 🥉N) — 360px에서도 한 줄 유지, 넘치면 이름만 말줄임 */
+    .medal-tally {
+      display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto;
+      padding: 1px 5px 1px 4px; border-radius: 999px;
+      background: rgba(15, 23, 42, .06); border: 1px solid rgba(15, 23, 42, .10);
+      font-size: 10.5px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em;
+      color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .medal-tally .mt-item { display: inline-flex; align-items: center; gap: 1px; }
+    .medal-tally .mt-item b { font-weight: 900; color: var(--text); }
+    .medal-tally .mt-item.mt-gold b { color: #b45309; }
+    .medal-tally .mt-item.mt-silver b { color: #475569; }
+    .medal-tally .mt-item.mt-bronze b { color: #9a3412; }
+    .medal-tally.is-zero .mt-item { opacity: .4; }
+    .medal-tally.is-zero .mt-item b { color: var(--sub); }
+    @media (prefers-color-scheme: dark) {
+      .medal-tally { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); }
+      .medal-tally .mt-item.mt-gold b { color: #fbbf24; }
+      .medal-tally .mt-item.mt-silver b { color: #e2e8f0; }
+      .medal-tally .mt-item.mt-bronze b { color: #fdba74; }
+    }
     .punctual-drv-head {
       width: 100%; margin: 0; border: 0; font-family: inherit; text-align: left; color: var(--text);
       cursor: pointer; touch-action: manipulation;
@@ -11561,6 +11583,16 @@
         if (sb) return { bucket: sb, server: true };
         return { bucket: null, server: false };
       }
+      function earlyServerApplyJson(j, day) {
+        earlyServer.checked = true;
+        earlyServer.ok = true;
+        earlyServer.error = '';
+        earlyServer.lastTry = Date.now();
+        if (Array.isArray(j.days)) earlyServer.days = j.days.slice();
+        var dkey = j.day || day;
+        earlyServer.byDay[dkey] = earlyServerDayFromJson(j, dkey);
+        return earlyServer.byDay[dkey];
+      }
       function earlyServerFetch(day) {
         day = day || earlyOpDay();
         var url = EARLY_API + '?day=' + encodeURIComponent(day) + '&_=' + Date.now();
@@ -11568,14 +11600,10 @@
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
           .then(function (j) {
             if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
-            earlyServer.checked = true;
-            earlyServer.ok = true;
-            earlyServer.error = '';
-            earlyServer.lastTry = Date.now();
-            if (Array.isArray(j.days)) earlyServer.days = j.days.slice();
-            var dkey = j.day || day;
-            earlyServer.byDay[dkey] = earlyServerDayFromJson(j, dkey);
-            return earlyServer.byDay[dkey];
+            var bucket = earlyServerApplyJson(j, day);
+            /* 누적 메달 집계용 지난 날짜 기록도 함께 불러온다 */
+            earlyServerEnsureMedalDays(earlyOpDay());
+            return bucket;
           })
           .catch(function (e) {
             earlyServer.checked = true;
@@ -11584,6 +11612,152 @@
             earlyServer.lastTry = Date.now();
             return null;
           });
+      }
+      /* 과거 날짜 버킷 조용히 불러오기 — 실패해도 서버 연결 상태(ok)를 건드리지 않는다 */
+      function earlyServerFetchQuiet(day) {
+        var url = EARLY_API + '?day=' + encodeURIComponent(day) + '&_=' + Date.now();
+        return fetch(url, { method: 'GET', cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
+            return earlyServerApplyJson(j, day);
+          })
+          .catch(function () { return null; });
+      }
+
+      /* =========================================================
+         🏅 누적 메달 — 시간준수·조착레이더 매일 1·2·3위 집계
+         - 완료된 과거 날짜(day < 오늘)의 저장 기록만 사용(서버 공용 우선, 없으면 기기 저장)
+         - 하루 기사 1명당 금·은·동 1개(기사 미상 제외) · 기존 탭 정렬 기준 그대로
+         - 기사 이름 옆에 🥇N 🥈N 🥉N 칩으로 항상 표시(0개 포함)
+         ========================================================= */
+      var EARLY_MEDAL_LOAD = { loading: {} };
+      var EARLY_MEDAL_STYLES = ['g', 's', 'b'];
+      function earlyMedalEmptyTally() { return { g: 0, s: 0, b: 0 }; }
+      /* 그 날짜 버킷의 기사별 묶음 — 기존 탭과 같은 기준
+         · 시간준수: 조기도착 기사 제외(punctualDayView) 후 punctualDriverGroups 정렬
+         · 조착레이더: 유효한 조기도착(type arrive, 8~40분)만 earlyLogDriverGroups('arr') 정렬 */
+      function earlyMedalDayGroups(kind, log) {
+        if (!log) return [];
+        if (kind === 'ontime') return punctualDriverGroups(punctualDayView(log, 'all').items);
+        var arr = (log.items || []).filter(function (it) {
+          if (!it || it.type !== 'arrive') return false;
+          if (String(it.route) === '47') return false;
+          if (it.diffMin == null || it.diffMin === '' || !isFinite(Number(it.diffMin))) return false;
+          var d = Number(it.diffMin);
+          return d >= EARLY_EARLY_MIN && d <= EARLY_MAX_MIN;
+        });
+        return earlyLogDriverGroups(arr, 'arr');
+      }
+      /* 기존 정렬과 같은 비교 + 끝까지 동점이면 이름 가나다순(메달은 날마다 1·2·3위 1명씩) */
+      function earlyMedalOrderGroups(kind, groups) {
+        return (groups || []).slice().sort(function (a, b) {
+          if (kind === 'ontime') {
+            if (b.count !== a.count) return b.count - a.count;
+            if (a.avgAbs !== b.avgAbs) return a.avgAbs - b.avgAbs;
+          } else {
+            if (b.peakDiffMin !== a.peakDiffMin) return b.peakDiffMin - a.peakDiffMin;
+            if (b.count !== a.count) return b.count - a.count;
+            if (b.sumDiffMin !== a.sumDiffMin) return b.sumDiffMin - a.sumDiffMin;
+          }
+          if (b.lastTs !== a.lastTs) return b.lastTs - a.lastTs;
+          return String(a.name).localeCompare(String(b.name), 'ko');
+        });
+      }
+      function earlyMedalAward(groups, totals) {
+        var rank = 0;
+        for (var i = 0; i < groups.length && rank < EARLY_MEDAL_STYLES.length; i++) {
+          var g = groups[i];
+          if (!g || g.name === EARLY_LOG_UNKNOWN) continue;
+          var t = totals[g.name] || (totals[g.name] = earlyMedalEmptyTally());
+          t[EARLY_MEDAL_STYLES[rank]]++;
+          rank++;
+        }
+        return rank;
+      }
+      /* buckets: [{ day, log }] — 완료된 과거 날짜만 합산(오늘·미래 날짜는 제외) */
+      function earlyMedalSum(kind, buckets, todayDay) {
+        var totals = {}, days = [];
+        (buckets || []).forEach(function (b) {
+          if (!b || !b.day || !b.log) return;
+          if (!(String(b.day) < String(todayDay))) return;
+          if (!earlyServerHasData(b.log)) return;
+          days.push(String(b.day));
+          earlyMedalAward(earlyMedalOrderGroups(kind, earlyMedalDayGroups(kind, b.log)), totals);
+        });
+        days.sort();
+        return {
+          days: days,
+          from: days.length ? days[0] : '',
+          to: days.length ? days[days.length - 1] : '',
+          totals: totals
+        };
+      }
+      function earlyMedalRangeText(board) {
+        function shortDay(d) {
+          var p = String(d).split('-');
+          return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) : String(d);
+        }
+        if (!board || !board.days || !board.days.length) return '';
+        var a = shortDay(board.from), b = shortDay(board.to);
+        return a === b ? a : a + '~' + b;
+      }
+      function earlyMedalLine(board, pending) {
+        if (!board || !board.days || !board.days.length) {
+          return pending ? '🏅 누적 메달 · 불러오는 중…' : '🏅 누적 메달 · 집계 기록 없음';
+        }
+        return '🏅 누적 메달 · ' + earlyMedalRangeText(board) + ' ' + board.days.length + '일 · 오늘 제외' + (pending ? ' · 불러오는 중…' : '');
+      }
+      /* 두 탭 공용: 지금까지 불러온 지난 날짜 버킷을 합산해 누적 메달판을 만든다 */
+      function earlyMedalBoard(kind, todayDay, localDays) {
+        var dayList = earlyMergedDayList(localDays, todayDay);
+        var buckets = [], pending = 0;
+        dayList.forEach(function (d) {
+          if (!(String(d) < String(todayDay))) return;
+          var sb = earlyServer.byDay[d];
+          var lb = (localDays && localDays[d]) ? localDays[d] : null;
+          if (!sb && !EARLY_MEDAL_LOAD.loading[d] && !(lb && earlyServerHasData(lb))) { pending++; return; }
+          var pick = earlyPickDay(d, localDays);
+          if (pick.bucket) buckets.push({ day: d, log: pick.bucket });
+        });
+        var board = earlyMedalSum(kind, buckets, todayDay);
+        board.pending = pending;
+        board.line = earlyMedalLine(board, pending);
+        return board;
+      }
+      /* 기사 이름 옆 누적 메달 칩 — 0개도 🥇0 🥈0 🥉0 으로 표시(수상 없으면 흐리게) */
+      function earlyMedalTallyHtml(tally) {
+        var g = tally ? (tally.g || 0) : 0;
+        var s = tally ? (tally.s || 0) : 0;
+        var b = tally ? (tally.b || 0) : 0;
+        var any = (g + s + b) > 0;
+        var label = '누적 메달 금 ' + g + ' 은 ' + s + ' 동 ' + b;
+        return '<span class="medal-tally' + (any ? ' has-medal' : ' is-zero') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+          '<span class="mt-item mt-gold">🥇<b>' + g + '</b></span>' +
+          '<span class="mt-item mt-silver">🥈<b>' + s + '</b></span>' +
+          '<span class="mt-item mt-bronze">🥉<b>' + b + '</b></span>' +
+        '</span>';
+      }
+      /* 지난 날짜(day < 오늘) 버킷 중 아직 서버에서 안 불러온 날을 동시 3개씩 조용히 불러와 누적 메달을 채운다 */
+      function earlyServerEnsureMedalDays(todayDay) {
+        if (!earlyServer.ok) return Promise.resolve();
+        todayDay = todayDay || earlyOpDay();
+        var past = (earlyServer.days || []).filter(function (d) {
+          return /^\d{4}-\d{2}-\d{2}$/.test(String(d)) && String(d) < String(todayDay);
+        });
+        var todo = past.filter(function (d) { return !earlyServer.byDay[d] && !EARLY_MEDAL_LOAD.loading[d]; });
+        if (!todo.length) return Promise.resolve();
+        todo.forEach(function (d) { EARLY_MEDAL_LOAD.loading[d] = true; });
+        var tasks = todo.map(function (d) {
+          return function () {
+            return earlyServerFetchQuiet(d).then(function (b) {
+              delete EARLY_MEDAL_LOAD.loading[d];
+              if (b) earlyRenderCurrent();
+              return b;
+            });
+          };
+        });
+        return earlyPool(tasks, 3).then(function () { earlyRenderCurrent(); });
       }
       function earlyRenderCurrent() {
         if (currentId() === 'early') renderEarly();
@@ -12292,7 +12466,7 @@
         });
         return groups;
       }
-      function earlyLogGroupsHtml(items, mode) {
+      function earlyLogGroupsHtml(items, mode, medalTotals) {
         var late = (mode === 'late');
         var tone = late ? 'is-late' : 'is-arr';
         var groups = earlyLogDriverGroups(items, mode);
@@ -12305,12 +12479,15 @@
             medal = '<span class="early-medal" aria-label="' + medalRank + '위" title="조기도착 ' + medalRank + '위 기사">' + EARLY_LOG_MEDALS[medalRank - 1] + '</span>';
           }
           var badge = (g.name === EARLY_LOG_UNKNOWN) ? '' : earlyDriverBadgeHtml(g.name, g.daemu);
+          /* 이름 옆 누적 메달 칩 — 조기도착 묶음에만(지연도착 묶음·기사 미상 제외) */
+          var tally = (!late && g.name !== EARLY_LOG_UNKNOWN)
+            ? earlyMedalTallyHtml(medalTotals ? medalTotals[g.name] : null) : '';
           var meta = late
             ? '<div class="early-drv-meta" title="지연 합계 ' + (-g.sumDiffMin) + '분"><b>' + g.count + '</b>건 · 최대 ' + Math.abs(g.peakDiffMin) + '분 늦음</div>'
             : '<div class="early-drv-meta" title="차이 합계 ' + g.sumDiffMin + '분"><b>' + g.count + '</b>건 · 최대 ' + g.peakDiffMin + '분</div>';
           return '<div class="early-drv-group ' + tone + '">' +
             '<div class="early-drv-head ' + tone + '">' +
-              '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + '</div>' +
+              '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + '</div>' +
               meta +
             '</div>' +
             '<div class="early-list early-drv-cards">' + g.items.map(function (it) { return earlyLogCardHtml(it, mode); }).join('') + '</div>' +
@@ -12385,6 +12562,7 @@
         var liveScanAt = (isToday && serverModeToday && serverToday.lastScan) ? new Date(serverToday.lastScan) : earlyState.lastScan;
         var stampText = liveScanAt ? earlyStamp(liveScanAt) + ' 기준' : '실시간 확인 중';
         var badgeText = isToday ? ('오늘 누적 ' + logCardCount + '건') : (viewDay + ' 누적 ' + logCardCount + '건');
+        var medalBoard = earlyMedalBoard('early', todayDay, days);
         var html = '';
 
         /* 날짜 선택 바 — 기본은 오늘, 과거 날짜를 고르면 그 날짜에 저장된 누적 기록을 본다 */
@@ -12407,6 +12585,7 @@
             '<span class="early-badge' + (logCardCount ? '' : ' is-zero') + '">' + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : EARLY_SEC + '초 간격 자동 확인')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
+          '<div class="early-sub is-medal-line">' + esc(medalBoard.line) + '</div>' +
           '<div class="early-counts">' +
             '<div class="early-count is-early"><span>누적 조기도착</span><b>' + logArr.length + '<small>건</small></b></div>' +
             '<div class="early-count is-ontime"><span>누적 정착</span><b>' + logOntimeCount + '<small>건</small></b></div>' +
@@ -12430,7 +12609,7 @@
           '<div class="early-sec-head"><h3 class="early-sec-title">' + esc(dayShort) + ' 누적 기록</h3><span class="early-sec-meta">총 ' + logCardCount + '건 · ' + (isToday ? '00:00 초기화' : '저장된 기록') + '</span></div>';
         html += '<div class="early-log-group" data-early-log="arrive">' +
           '<div class="early-log-subhead is-arr">조기도착 <b>(' + logArr.length + '건)</b></div>';
-        if (logArr.length) html += earlyLogGroupsHtml(logArr);
+        if (logArr.length) html += earlyLogGroupsHtml(logArr, 'arr', medalBoard.totals);
         else html += '<div class="early-log-none">기록 없음</div>';
         html += '</div>';
         html += '<div class="early-log-group" data-early-log="late">' +
@@ -12606,7 +12785,7 @@
         });
         return groups;
       }
-      function punctualGroupsHtml(items, dayKey) {
+      function punctualGroupsHtml(items, dayKey, medalTotals) {
         var groups = punctualDriverGroups(items);
         var medalRank = 0;
         return '<div class="early-drv-list">' + groups.map(function (g) {
@@ -12618,12 +12797,15 @@
             medal = '<span class="early-medal" aria-label="시간준수 ' + rank + '위" title="시간준수 ' + rank + '위 기사">' + EARLY_LOG_MEDALS[rank - 1] + '</span>';
           }
           var badge = (g.name === EARLY_LOG_UNKNOWN) ? '' : earlyDriverBadgeHtml(g.name, g.daemu);
+          /* 이름 옆 누적 메달 칩(기사 미상 제외) */
+          var tally = (g.name === EARLY_LOG_UNKNOWN)
+            ? '' : earlyMedalTallyHtml(medalTotals ? medalTotals[g.name] : null);
           var ckey = dayKey + '|' + g.name;
           var collapsed = !!punctualState.collapsed[ckey];
           var avgTxt = (Math.round(g.avgAbs * 10) / 10).toFixed(1);
           return '<div class="early-drv-group is-punctual">' +
             '<button type="button" class="early-drv-head is-punctual punctual-drv-head" data-ontime-toggle-group="' + esc(ckey) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '">' +
-              '<span class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + '</span>' +
+              '<span class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + '</span>' +
               '<span class="early-drv-meta" title="평균 절대 오차 ' + avgTxt + '분"><b>' + g.count + '</b>건 ' + (collapsed ? '▾' : '▴') + '</span>' +
             '</button>' +
             (collapsed ? '' : '<div class="early-list early-drv-cards">' + g.items.map(function (it) { return punctualCardHtml(it); }).join('') + '</div>') +
@@ -12652,6 +12834,7 @@
         var liveScanAt = (isToday && serverModeToday && serverToday.lastScan) ? new Date(serverToday.lastScan) : earlyState.lastScan;
         var stampText = liveScanAt ? earlyStamp(liveScanAt) + ' 기준' : '실시간 확인 중';
         var badgeText = (isToday ? '오늘' : viewDay) + ' 누적 ' + items.length + '건';
+        var medalBoard = earlyMedalBoard('ontime', todayDay, days);
         var html = '';
 
         /* 날짜 선택 바 */
@@ -12677,6 +12860,7 @@
           '<div class="early-sub is-ontime-crit">기준 · 5분 빠름 ~ 15분 늦음 (종점 부근)</div>' +
           '<div class="early-sub is-ontime-crit">제외 · 조기도착 있는 기사' + (excludedDriverCount ? ' · ' + excludedDriverCount + '명 제외' : '') + '</div>' +
           '<div class="early-sub is-ontime-crit">집계 · 기사별 누적 건수순</div>' +
+          '<div class="early-sub is-ontime-crit is-medal-line">' + esc(medalBoard.line) + '</div>' +
           (isToday ? ('<button type="button" class="early-refresh-btn" data-ontime-refresh' + (scanning ? ' disabled' : '') + '>' + (scanning ? '<span class="early-spin" aria-hidden="true"></span>확인 중…' : '지금 다시 확인') + '</button>') : '') +
           (earlyState.error ? '<div class="early-err">' + esc(earlyState.error) + '</div>' : '') +
         '</div>';
@@ -12692,7 +12876,7 @@
 
         html += '<section class="early-sec" aria-label="기사별 시간준수 누적">' +
           '<div class="early-sec-head"><h3 class="early-sec-title">기사별 누적</h3><span class="early-sec-meta">총 ' + items.length + '건 · 건수순</span></div>';
-        if (items.length) html += punctualGroupsHtml(items, viewDay);
+        if (items.length) html += punctualGroupsHtml(items, viewDay, medalBoard.totals);
         else if (isToday && !scanned && scanning) html += '<div class="early-empty">' + (earlyServer.loading ? '서버 기록을 불러오는 중…' : EUL_LINES.length + '개 노선 실시간 위치를 확인하는 중…') + '</div>';
         else html += '<div class="early-log-none">기록 없음</div>';
         html += '</section>';
