@@ -8486,7 +8486,8 @@
           }
           var t = $('dmTabs');
           if (t) t.hidden = false;
-          applyDmTab(dmState.tab === 'intensity' ? 'intensity' : 'driver');
+          /* dmState 는 쪽지 쪽 var dmState 재선언에 덮여 tab 이 없을 수 있다 — 없으면 기본(힘든 순위)으로 */
+          applyDmTab(dmState.tab === 'driver' ? 'driver' : 'intensity');
         } else {
           dmState.tab = 'driver';
           if (tabsEl && tabsEl.parentNode) tabsEl.parentNode.removeChild(tabsEl);
