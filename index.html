@@ -1059,6 +1059,7 @@
     .nb-gap-main { color: var(--accent); white-space: nowrap; }
     .nb-row.is-self .nb-gap-main { color: var(--text); }
     .nb-gap-adj { color: var(--sub); font-weight: 700; }
+    .nb-gap-ref { flex-basis: 100%; color: var(--sub); font-weight: 700; font-size: 10.5px; }
     .nb-bis-missing { color: var(--sub); font-weight: 700; }
 
     /* ── 메인: 조장 · 당직 카드 ─────────────── */
@@ -10351,22 +10352,26 @@
           meta = '<span class="nb-bis-dist">내 차량</span>';
         } else if (meBus) {
           var diff = bus.stopNum - meBus.stopNum;
-          var dir = diff < 0 ? Math.abs(diff) + '정거장 앞' : diff > 0 ? diff + '정거장 뒤' : '같은 정류장';
-          var eta = '';
+          var stHw = bisState.stations[bus.lineId] || [];
+          var sameDir = (bus.stopOk !== false && meBus.stopOk !== false &&
+            headwayDirOf(stHw, bus.stopNum) === headwayDirOf(stHw, meBus.stopNum));
+          var dir, eta = '';
           var hwBadge = '';
-          if (diff !== 0 && ctx) {
-            var stHw = bisState.stations[bus.lineId] || [];
-            var sameDir = (bus.stopOk !== false && meBus.stopOk !== false &&
-              headwayDirOf(stHw, bus.stopNum) === headwayDirOf(stHw, meBus.stopNum));
-            if (sameDir) {
+          if (!sameDir) {
+            /* 반대 방향(회차지 건너편) 운행 중인 차량 — 내 차 기준 앞/뒤 거리로 적지 않는다 */
+            dir = '반대 방향 운행 중';
+          } else {
+            /* BIS 정류장 번호는 진행 방향으로 커진다 — 번호가 크면 내 차보다 앞 */
+            dir = diff > 0 ? '내 차보다 ' + diff + '정거장 앞' : diff < 0 ? '내 차보다 ' + Math.abs(diff) + '정거장 뒤' : '같은 정류장';
+            if (diff !== 0 && ctx) {
               var paceHw = headwayPaceMinPerStop(ctx.route, schDayType(ctx.date), stHw);
               var planHw = headwayPlanMin(ctx.route, schDayType(ctx.date));
               var gapHw = headwayGapOf(meBus.stopNum, bus.stopNum, paceHw, planHw);
               if (gapHw) hwBadge = headwayBadgeHtml(gapHw);
-            }
-            if (!hwBadge) {
-              var pace = nbEstMinPerStop(ctx.route, ctx.date, bus);
-              if (pace != null) eta = ' · 약 ' + Math.max(1, Math.round(Math.abs(diff) * pace)) + '분 차이(예상)';
+              if (!hwBadge) {
+                var pace = nbEstMinPerStop(ctx.route, ctx.date, bus);
+                if (pace != null) eta = ' · 약 ' + Math.max(1, Math.round(Math.abs(diff) * pace)) + '분 차이(예상)';
+              }
             }
           }
           meta = '<span class="nb-bis-dist">' + esc(slot.label) + ' · ' + esc(dir) + esc(eta) + '</span>' +
@@ -10503,6 +10508,113 @@
         return h + '시간' + (r ? ' ' + r + '분' : '');
       }
 
+      /* ── 홈 앞차·뒷차: 시간표 '같은 방향(기점 출발)' 편도 순서로 이웃 편 찾기 ──
+         배차 편수(1편…막차)를 그대로 원형 순환시키면 송암공단·종합버스터미널처럼 기점이 둘인 노선에서
+         반대 기점 편수의 출발시각을 빼고 +24시간(1440분)을 더해 '23시간 35분 뒤' 같은 오계산이 났다.
+         그래서 각 차량의 시간표 편도(schLegs)를 방향별로 시간순으로 늘어놓고, 내 편의 출발 편도와
+         같은 방향에서 가장 가까운 다른 차량의 편도 2개(앞), 2개(뒤)를 고른다. 하루를 넘겨 래핑하지 않는다. */
+      var NB_NEIGHBOR_MAX_GAP = 180;   /* 같은 방향 이웃 편도로 인정할 최대 간격(분) — 이보다 멀면 표시하지 않는다 */
+      function nbTimetableLegs(route, dayType) {
+        var tt = TIMETABLE && TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        if (!info || !info.cars || !info.cars.length) return [];
+        var out = [];
+        for (var i = 0; i < info.cars.length; i++) {
+          var car = info.cars[i];
+          var m = /^(\d+)/.exec(String(car.l || ''));
+          var trip = m ? Number(m[1]) : (i + 1);
+          var legs = schLegs(car);
+          for (var j = 0; j < legs.length; j++) {
+            var lg = legs[j];
+            var dp = schTmin(lg.dep);
+            if (dp == null) continue;
+            out.push({ trip: trip, dir: lg.dir === 1 ? 1 : 0, from: String(lg.from || ''), dep: dp, depText: String(lg.dep || ''), arr: String(lg.arr || '') });
+          }
+        }
+        return out;
+      }
+      /* 반환: { dir, from, dep, depText, slots: [앞앞차, 앞차, 뒷차, 뒷뒷차] } (없는 자리는 leg·row null)
+         timeMin·origin: 내 배차 행의 출발시각·기점. routeRows: 그 날 그 노선 배차 행 목록(편수→행 연결용) */
+      function nbNeighborSlots(route, dayType, trip, timeMin, origin, routeRows) {
+        var rows = routeRows || [];
+        var legs = nbTimetableLegs(route, dayType);
+        if (!legs.length) return null;
+        var tc = Number(trip);
+        var orig = String(origin || '');
+        var myLegs = [], k;
+        for (k = 0; k < legs.length; k++) if (legs[k].trip === tc) myLegs.push(legs[k]);
+        if (!myLegs.length) return null;
+        /* 내 편도 기준: 1) 출발시각·기점 모두 일치 → 2) 출발시각 일치 → 3) 기점 일치(가까운 시각) → 4) 첫 편도 */
+        var base = null;
+        for (k = 0; k < myLegs.length; k++) if (myLegs[k].dep === timeMin && orig && myLegs[k].from === orig) { base = myLegs[k]; break; }
+        if (!base) for (k = 0; k < myLegs.length; k++) if (myLegs[k].dep === timeMin) { base = myLegs[k]; break; }
+        if (!base && orig) {
+          var bestGap = Infinity;
+          for (k = 0; k < myLegs.length; k++) {
+            if (myLegs[k].from !== orig) continue;
+            var gg = Math.abs(myLegs[k].dep - timeMin);
+            if (gg < bestGap) { bestGap = gg; base = myLegs[k]; }
+          }
+        }
+        if (!base) base = myLegs[0];
+        var t0 = base.dep, dir = base.dir;
+        var before = [], after = [];
+        for (k = 0; k < legs.length; k++) {
+          var lg = legs[k];
+          if (lg.dir !== dir || lg.trip === tc) continue;
+          if (lg.dep < t0) before.push(lg);
+          else if (lg.dep > t0) after.push(lg);
+        }
+        before.sort(function (a, b) { return a.dep - b.dep; });
+        after.sort(function (a, b) { return a.dep - b.dep; });
+        function pickTwo(list, fromEnd) {
+          var out = [], seen = {}, n = list.length;
+          for (var q = 0; q < n && out.length < 2; q++) {
+            var it = fromEnd ? list[n - 1 - q] : list[q];
+            if (Math.abs(it.dep - t0) > NB_NEIGHBOR_MAX_GAP) continue;
+            if (seen[it.trip]) continue;
+            seen[it.trip] = true;
+            out.push(it);
+          }
+          return out;
+        }
+        function rowFor(leg) {
+          if (!leg) return null;
+          for (var q = 0; q < rows.length; q++) if (Number(rows[q].trip) === leg.trip) return rows[q];
+          return null;
+        }
+        var pv = pickTwo(before, true);   /* [앞차, 앞앞차] */
+        var nx = pickTwo(after, false);   /* [뒷차, 뒷뒷차] */
+        /* 같은 편(차량)이 앞·뒤에 두 번 나오지 않게 — 더 가까운 쪽만 남긴다 */
+        var cands = [];
+        if (pv[0]) cands.push({ kind: 'ahead', i: 0, leg: pv[0] });
+        if (pv[1]) cands.push({ kind: 'ahead', i: 1, leg: pv[1] });
+        if (nx[0]) cands.push({ kind: 'behind', i: 0, leg: nx[0] });
+        if (nx[1]) cands.push({ kind: 'behind', i: 1, leg: nx[1] });
+        cands.sort(function (a, b) { return Math.abs(a.leg.dep - t0) - Math.abs(b.leg.dep - t0); });
+        var seenTrip = {};
+        cands.forEach(function (c) {
+          if (seenTrip[c.leg.trip]) {
+            if (c.kind === 'ahead') pv[c.i] = null; else nx[c.i] = null;
+            return;
+          }
+          seenTrip[c.leg.trip] = true;
+        });
+        function mk(label, offset, leg) {
+          var row = rowFor(leg);
+          return { label: label, offset: offset, leg: (row ? leg : null), row: row };
+        }
+        return {
+          dir: dir, from: base.from, dep: base.dep, depText: base.depText,
+          slots: [
+            mk('앞앞차', -2, pv[1]),
+            mk('앞차', -1, pv[0]),
+            mk('뒷차', 1, nx[0]),
+            mk('뒷뒷차', 2, nx[1])
+          ]
+        };
+      }
+
       function renderNeighbors() {
         var box = $('nbCard');
         var hasKey = true; /* Vercel /api/bis 중계 — 인증키 입력 없이 항상 조회 가능 */
@@ -10608,14 +10720,6 @@
           });
         }
 
-        var slots = [
-          { label: '앞앞차', offset: -2 },
-          { label: '앞차', offset: -1 },
-          { label: '내차', offset: 0 },
-          { label: '뒷차', offset: 1 },
-          { label: '뒷뒷차', offset: 2 }
-        ];
-
         html += '<div class="nb-list">';
         basis.rows.forEach(function (me) {
           var routeList = dayRows.filter(function (r) { return r.route === me.route; }).sort(function (a, b) {
@@ -10631,45 +10735,34 @@
           var cache = (basis.isToday && hasKey) ? (bisState.routeCache[me.route] || null) : null;
           var meRow = routeList[pos] || me;
           var meBus = cache ? bisFindBus(cache.buses, meRow.car) : null;
-          var myMin = hmToMin(meRow.time);
-          var rLen = routeList.length;
 
-          /* 배차 순번을 원형 순환으로 연결: 막차의 뒷차는 1편, 1편의 앞차는 막차.
-             5대 미만 노선은 같은 편이 두 번 나오지 않도록 내차·뒷차·앞차·뒷뒷차·앞앞차 순으로 먼저 차지한 슬롯만 남긴다. */
-          var resolved = slots.map(function (slot) {
-            var raw = pos + slot.offset;
-            var idx = ((raw % rLen) + rLen) % rLen;
-            return { slot: slot, idx: idx, wrapped: raw < 0 || raw >= rLen, keep: true };
-          });
-          if (rLen < 5) {
-            var owned = {};
-            [0, 1, -1, 2, -2].forEach(function (off) {
-              var rr = null;
-              for (var k = 0; k < resolved.length; k++) {
-                if (resolved[k].slot.offset === off) { rr = resolved[k]; break; }
-              }
-              if (!rr) return;
-              if (owned[rr.idx]) { rr.keep = false; return; }
-              owned[rr.idx] = true;
+          /* 같은 방향(기점 출발) 시간표 편도 순서에서 앞뒤 다른 차량 2편씩을 고른다 — 반대 기점 편수·하루 경계 (+1440분) 래핑 없음 */
+          var nbSeq = nbNeighborSlots(me.route, hwDayType, meRow.trip, hmToMin(meRow.time), meRow.origin, routeList);
+          var myMin = nbSeq ? nbSeq.dep : hmToMin(meRow.time);
+          var kept = [];
+          if (nbSeq) {
+            nbSeq.slots.filter(function (s) { return s.offset < 0 && s.row && s.leg; }).forEach(function (s) {
+              kept.push({ label: s.label, offset: s.offset, row: s.row, leg: s.leg, isMe: false });
             });
           }
-          var kept = resolved.filter(function (rr) { return rr.keep; });
+          kept.push({ label: '내차', offset: 0, row: meRow, leg: nbSeq ? { dep: nbSeq.dep, depText: nbSeq.depText, from: nbSeq.from } : null, isMe: true });
+          if (nbSeq) {
+            nbSeq.slots.filter(function (s) { return s.offset > 0 && s.row && s.leg; }).forEach(function (s) {
+              kept.push({ label: s.label, offset: s.offset, row: s.row, leg: s.leg, isMe: false });
+            });
+          }
 
           var group = '';
           if (basis.rows.length > 1) {
             group += '<div class="nb-group-title"><b>' + esc(me.route) + '</b>번 노선 · ' + esc(me.trip) + '편 기준</div>';
           }
-          kept.forEach(function (rr, kIdx) {
-            var slot = rr.slot;
-            var target = routeList[rr.idx];
-            var isMe = slot.offset === 0;
+          kept.forEach(function (item, kIdx) {
+            var slot = { label: item.label, offset: item.offset };
+            var target = item.row;
+            var isMe = item.isMe;
             var tBus = (cache && hasKey) ? bisFindBus(cache.buses, target.car) : null;
-            var tMin = hmToMin(target.time);
+            var tMin = item.leg ? item.leg.dep : hmToMin(target.time);
             var dMin = tMin - myMin;
-            if (rr.wrapped) {
-              if (slot.offset > 0 && dMin < 0) dMin += 1440;
-              if (slot.offset < 0 && dMin > 0) dMin -= 1440;
-            }
             var relTxt;
             if (isMe) relTxt = '내차 기준';
             else if (dMin === 0) relTxt = '내차와 같은 시각';
@@ -10679,18 +10772,25 @@
             var prevC = kIdx > 0 ? kept[kIdx - 1] : null;
             var nextC = kIdx < kept.length - 1 ? kept[kIdx + 1] : null;
             if (prevC) {
-              var gapP = tMin - hmToMin(routeList[prevC.idx].time);
-              if (prevC.idx > rr.idx && gapP < 0) gapP += 1440;
-              adj.push(prevC.slot.label + '와 간격 ' + nbGapText(gapP));
+              var prevT = prevC.leg ? prevC.leg.dep : hmToMin(prevC.row.time);
+              adj.push(prevC.label + '와 간격 ' + nbGapText(tMin - prevT));
             }
             if (nextC) {
-              var gapN = hmToMin(routeList[nextC.idx].time) - tMin;
-              if (nextC.idx < rr.idx && gapN < 0) gapN += 1440;
-              adj.push(nextC.slot.label + '와 간격 ' + nbGapText(gapN));
+              var nextT = nextC.leg ? nextC.leg.dep : hmToMin(nextC.row.time);
+              adj.push(nextC.label + '와 간격 ' + nbGapText(nextT - tMin));
+            }
+            /* 비교한 같은 방향 출발시각이 배차 행에 적힌 첫 출발(반대 기점)과 다르면 그 사실을 함께 적는다 */
+            var refNote = '';
+            if (isMe) {
+              if (!nbSeq) refNote = '시간표 기준 확인 불가';
+              else if (item.leg && item.leg.depText !== String(target.time)) refNote = '시간표 ' + item.leg.from + ' ' + item.leg.depText + ' 출발 기준';
+            } else if (item.leg && item.leg.depText !== String(target.time)) {
+              refNote = '같은 방향 ' + item.leg.from + ' ' + item.leg.depText + ' 출발 기준';
             }
             var gapHtml = '<div class="nb-gap">' +
               '<span class="nb-gap-main">⏱ ' + esc(relTxt) + '</span>' +
               (adj.length ? '<span class="nb-gap-adj">' + esc(adj.join(' · ')) + '</span>' : '') +
+              (refNote ? '<span class="nb-gap-ref">' + esc(refNote) + '</span>' : '') +
               '</div>';
             group += '<div class="nb-row' + (isMe ? ' is-self' : '') + '"' + (isMe ? ' aria-current="true"' : '') + '>' +
               '<span class="nb-label">' + slot.label + '</span>' +
