@@ -11708,18 +11708,26 @@
         }
         return '🏅 누적 메달 · ' + earlyMedalRangeText(board) + ' ' + board.days.length + '일 · 오늘 제외' + (pending ? ' · 불러오는 중…' : '');
       }
-      /* 두 탭 공용: 지금까지 불러온 지난 날짜 버킷을 합산해 누적 메달판을 만든다 */
+      /* 두 탭 공용: 지금까지 불러온 지난 날짜 버킷을 합산해 누적 메달판을 만든다
+         - 서버 공용 데이터(earlyServer.ok)가 있으면 서버 날짜 목록만 쓴다 → 모든 기사 폰에서 같은 누적
+         - 서버 연결이 안 될 때만 기기 저장(localDays)으로 대체 */
       function earlyMedalBoard(kind, todayDay, localDays) {
-        var dayList = earlyMergedDayList(localDays, todayDay);
         var buckets = [], pending = 0;
-        dayList.forEach(function (d) {
-          if (!(String(d) < String(todayDay))) return;
-          var sb = earlyServer.byDay[d];
-          var lb = (localDays && localDays[d]) ? localDays[d] : null;
-          if (!sb && !EARLY_MEDAL_LOAD.loading[d] && !(lb && earlyServerHasData(lb))) { pending++; return; }
-          var pick = earlyPickDay(d, localDays);
-          if (pick.bucket) buckets.push({ day: d, log: pick.bucket });
-        });
+        if (earlyServer.ok) {
+          (earlyServer.days || []).forEach(function (d) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d))) return;
+            if (!(String(d) < String(todayDay))) return;
+            var sb = earlyServer.byDay[d];
+            if (!sb) { if (!EARLY_MEDAL_LOAD.loading[d]) pending++; return; }
+            buckets.push({ day: d, log: sb });
+          });
+        } else {
+          earlyMergedDayList(localDays, todayDay).forEach(function (d) {
+            if (!(String(d) < String(todayDay))) return;
+            var lb = (localDays && localDays[d]) ? localDays[d] : null;
+            if (lb) buckets.push({ day: d, log: lb });
+          });
+        }
         var board = earlyMedalSum(kind, buckets, todayDay);
         board.pending = pending;
         board.line = earlyMedalLine(board, pending);
