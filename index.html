@@ -8568,7 +8568,7 @@
         box.innerHTML = html;
       }
 
-      /* 힘든 순위는 이대연(본인) 전용 — 다른 계정(게스트·타 기사)에게는 아무것도 그리지 않는다 */
+      /* 힘든 순위는 허용 계정(이대연·곽상우·게스트) 전용 — 그 외 계정(타 기사·미로그인)에게는 아무것도 그리지 않는다 */
       function renderDmIntensity() {
         if (!canSeeHardRank()) return;
         if (!$('dmPaneIntensity') || !$('dmIntList')) return;
@@ -8644,7 +8644,7 @@
         else renderDmIntensity();
       }
 
-      /* 힘든 순위 탭·패널은 이대연 전용 — 다른 계정에서는 DOM 에서 아예 제거해 버튼·패널·순위가 보이지 않는다 */
+      /* 힘든 순위 탭·패널은 허용 계정(이대연·곽상우·게스트) 전용 — 그 외 계정에서는 DOM 에서 아예 제거해 버튼·패널·순위가 보이지 않는다 */
       var DM_HARD_TABS_NODE = null, DM_HARD_PANE_NODE = null;
       function syncDmHardRankUi() {
         var driverPane = $('dmPaneDriver');
@@ -15018,8 +15018,12 @@
       var visitsState = { loading: false, loaded: false, error: '', all: {}, stamp: 0 };
 
       function canSeeVisits() { return SELF_NAME === '이대연'; }
-      /* 대무누적 '힘든 순위' 탭 — 이대연(본인)만. 게스트·타 기사는 탭·패널 자체가 없다 */
-      function canSeeHardRank() { return SELF_NAME === '이대연'; }
+      /* 대무누적 '힘든 순위' 탭 — 허용 계정(이대연·곽상우·게스트)만. 그 외 기사·미로그인은 탭·패널 자체가 없다 */
+      var HARD_RANK_VIEWER_NAMES = ['이대연', '곽상우', '게스트'];
+      function canSeeHardRank() {
+        var n = normDriverName(SELF_NAME);
+        return !!n && HARD_RANK_VIEWER_NAMES.indexOf(n) >= 0;
+      }
       function visitSessionKey(name) { return 'mysim_visit_sent:' + name; }
       function countVisitSilent() {
         var name = SELF_NAME || '';
