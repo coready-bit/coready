@@ -4009,6 +4009,7 @@
       white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
     }
     .early-drv-meta b { font-size: 13px; font-weight: 900; color: var(--text); }
+    .early-drv-meta.is-score { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; line-height: 1.2; }
     .early-drv-meta.is-score span { font-size: 10.5px; font-weight: 700; }
     .early-drv-group .early-list { padding: 8px; gap: 6px; }
     .early-drv-group .early-card { padding: 9px 10px; border-radius: 12px; }
@@ -12721,7 +12722,7 @@
           var scoreTxt = (Math.round(g.score * 10) / 10).toFixed(1);
           var meta = late
             ? '<div class="early-drv-meta" title="지연 합계 ' + (-g.sumDiffMin) + '분 · 최대 ' + Math.abs(g.peakDiffMin) + '분 늦음">평균 <b>' + avgTxt + '</b>분 · ' + g.count + '건</div>'
-            : '<div class="early-drv-meta is-score" title="조착 점수 = 평균 ' + avgTxt + '분 × ' + (1 + g.earlyBonusPct / 100).toFixed(1) + ' (+' + g.earlyBonusPct + '%) · 최대 ' + g.peakDiffMin + '분 · 합계 ' + g.sumDiffMin + '분"><b>' + scoreTxt + '점</b> <span>(평균 ' + avgTxt + '분·' + g.count + '건)</span></div>';
+            : '<div class="early-drv-meta is-score" title="조착 점수 = 평균 ' + avgTxt + '분 × ' + (1 + g.earlyBonusPct / 100).toFixed(1) + ' (+' + g.earlyBonusPct + '%) · 최대 ' + g.peakDiffMin + '분 · 합계 ' + g.sumDiffMin + '분"><b>' + scoreTxt + '점</b><span>평균 ' + avgTxt + '분·' + g.count + '건</span></div>';
           return '<div class="early-drv-group ' + tone + '">' +
             '<div class="early-drv-head ' + tone + '">' +
               '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + '</div>' +
