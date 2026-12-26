@@ -4037,11 +4037,25 @@
     .medal-tally .mt-item.mt-bronze b { color: #9a3412; }
     .medal-tally.is-zero .mt-item { opacity: .4; }
     .medal-tally.is-zero .mt-item b { color: var(--sub); }
+    /* 그날 순위 점수 배지(100점 · 85점 … 5점) — 360px에서 이름·메달 칩과 한 줄 유지 */
+    .rank-pts {
+      display: inline-flex; align-items: center; flex: 0 0 auto;
+      padding: 1px 5px; border-radius: 999px;
+      background: rgba(245, 158, 11, .16); border: 1px solid rgba(245, 158, 11, .38);
+      color: #b45309; font-size: 10.5px; font-weight: 900; line-height: 1.25;
+      letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .rank-pts b { font-weight: 900; }
+    .rank-pts.is-podium { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #d97706; color: #fff; box-shadow: 0 1px 4px rgba(217, 119, 6, .28); }
+    .rank-pts.is-low { background: rgba(15, 23, 42, .05); border-color: rgba(15, 23, 42, .10); color: var(--sub); }
     @media (prefers-color-scheme: dark) {
       .medal-tally { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); }
       .medal-tally .mt-item.mt-gold b { color: #fbbf24; }
       .medal-tally .mt-item.mt-silver b { color: #e2e8f0; }
       .medal-tally .mt-item.mt-bronze b { color: #fdba74; }
+      .rank-pts { background: rgba(251, 191, 36, .16); border-color: rgba(251, 191, 36, .36); color: #fbbf24; }
+      .rank-pts.is-podium { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #d97706; color: #fff; }
+      .rank-pts.is-low { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); color: var(--sub); }
     }
     .punctual-drv-head {
       width: 100%; margin: 0; border: 0; font-family: inherit; text-align: left; color: var(--text);
@@ -11841,6 +11855,23 @@
          ========================================================= */
       var EARLY_MEDAL_LOAD = { loading: {} };
       var EARLY_MEDAL_STYLES = ['g', 's', 'b'];
+      /* 그날 순위 점수 — 1위 100점 기준, 11위 이하 참여 5점 (조착레이더·시간준수 공통 · 보고 있는 날짜의 순위에만 적용)
+         1위 100 · 2위 85 · 3위 70 · 4위 58 · 5위 47 · 6위 38 · 7위 30 · 8위 23 · 9위 17 · 10위 12 · 11위 이하 5 */
+      var EARLY_RANK_POINTS = [100, 85, 70, 58, 47, 38, 30, 23, 17, 12];
+      var EARLY_RANK_PARTICIPATION = 5;
+      function earlyRankPoints(rankIndex) {
+        var i = Math.floor(Number(rankIndex));
+        if (!isFinite(i) || i < 0) return 0;
+        return i < EARLY_RANK_POINTS.length ? EARLY_RANK_POINTS[i] : EARLY_RANK_PARTICIPATION;
+      }
+      /* 기사 헤더 옆 그날 순위 점수 배지 — 1~3위 금·은·동 강조, 11위 이하 참여 점수는 흐리게 */
+      function earlyRankPtsHtml(points, rankIndex) {
+        var pts = Number(points) || 0;
+        var r = Math.floor(Number(rankIndex));
+        var cls = 'rank-pts' + (r < 3 ? ' is-podium' : (r >= EARLY_RANK_POINTS.length ? ' is-low' : ''));
+        var label = '순위 점수 ' + pts + '점 · ' + (r + 1) + '위 (1위 100점 기준)';
+        return '<span class="' + cls + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><b>' + pts + '</b>점</span>';
+      }
       function earlyMedalEmptyTally() { return { g: 0, s: 0, b: 0 }; }
       /* 그 날짜 버킷의 기사별 묶음 — 기존 탭과 같은 기준
          · 시간준수: 조기도착 기사 제외(punctualDayView) 후 punctualDriverGroups 정렬
@@ -12719,12 +12750,19 @@
         var tone = late ? 'is-late' : 'is-arr';
         var groups = earlyLogDriverGroups(items, mode);
         var medalRank = 0;
+        var ptsRank = 0;
         return '<div class="early-drv-list">' + groups.map(function (g) {
           var medal = '';
           /* 메달은 조기도착 1~3위 기사에만 — 지연도착은 가장 많이 늦은 순으로만 보여 준다 */
           if (!late && g.name !== EARLY_LOG_UNKNOWN && medalRank < EARLY_LOG_MEDALS.length) {
             medalRank++;
             medal = '<span class="early-medal" aria-label="' + medalRank + '위" title="조기도착 ' + medalRank + '위 기사">' + EARLY_LOG_MEDALS[medalRank - 1] + '</span>';
+          }
+          /* 그날 순위 점수 — 조기도착 묶음에만, 기사 미상 제외(순위에도 세지 않는다) */
+          var ptsBadge = '';
+          if (!late && g.name !== EARLY_LOG_UNKNOWN) {
+            ptsBadge = earlyRankPtsHtml(earlyRankPoints(ptsRank), ptsRank);
+            ptsRank++;
           }
           var badge = (g.name === EARLY_LOG_UNKNOWN) ? '' : earlyDriverBadgeHtml(g.name, g.daemu);
           /* 이름 옆 누적 메달 칩 — 조기도착 묶음에만(지연도착 묶음·기사 미상 제외) */
@@ -12737,7 +12775,7 @@
             : '<div class="early-drv-meta is-score" title="조착 점수 = 평균 ' + avgTxt + '분 × ' + (1 + g.earlyBonusPct / 100).toFixed(2) + ' (+' + g.earlyBonusPct + '%) · 최대 ' + g.peakDiffMin + '분 · 합계 ' + g.sumDiffMin + '분"><b>' + scoreTxt + '점</b><span>평균 ' + avgTxt + '분·' + g.count + '건</span></div>';
           return '<div class="early-drv-group ' + tone + '">' +
             '<div class="early-drv-head ' + tone + '">' +
-              '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + '</div>' +
+              '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + ptsBadge + '</div>' +
               meta +
             '</div>' +
             '<div class="early-list early-drv-cards">' + g.items.map(function (it) { return earlyLogCardHtml(it, mode); }).join('') + '</div>' +
@@ -13043,6 +13081,7 @@
       function punctualGroupsHtml(items, dayKey, medalTotals) {
         var groups = punctualDriverGroups(items);
         var medalRank = 0;
+        var ptsRank = 0;
         return '<div class="early-drv-list">' + groups.map(function (g) {
           var medal = '';
           var rank = 0;
@@ -13055,6 +13094,12 @@
           /* 이름 옆 누적 메달 칩(기사 미상 제외) */
           var tally = (g.name === EARLY_LOG_UNKNOWN)
             ? '' : earlyMedalTallyHtml(medalTotals ? medalTotals[g.name] : null);
+          /* 그날 순위 점수 — 기사 미상 제외(순위에도 세지 않는다) */
+          var ptsBadge = '';
+          if (g.name !== EARLY_LOG_UNKNOWN) {
+            ptsBadge = earlyRankPtsHtml(earlyRankPoints(ptsRank), ptsRank);
+            ptsRank++;
+          }
           var ckey = dayKey + '|' + g.name;
           var collapsed = !!punctualState.collapsed[ckey];
           var avgTxt = (Math.round(g.avgAbs * 10) / 10).toFixed(1);
@@ -13062,7 +13107,7 @@
           var scoreTxt = (Math.abs(scoreNum * 10 - Math.round(scoreNum * 10)) < 1e-9) ? scoreNum.toFixed(1) : scoreNum.toFixed(2);
           return '<div class="early-drv-group is-punctual">' +
             '<button type="button" class="early-drv-head is-punctual punctual-drv-head" data-ontime-toggle-group="' + esc(ckey) + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '">' +
-              '<span class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + '</span>' +
+              '<span class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + ptsBadge + '</span>' +
               '<span class="early-drv-meta is-score" title="유효 오차 = 평균 절대 오차 ' + avgTxt + '분 ÷ ' + (1 + g.bonusPct / 100).toFixed(2) + ' (+' + g.bonusPct + '%) · ' + g.count + '건"><b>' + scoreTxt + '분</b><span>평균 ' + avgTxt + '분·' + g.count + '건 ' + (collapsed ? '▾' : '▴') + '</span></span>' +
             '</button>' +
             (collapsed ? '' : '<div class="early-list early-drv-cards">' + g.items.map(function (it) { return punctualCardHtml(it); }).join('') + '</div>') +
