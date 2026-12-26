@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#222}iframe{display:block;width:360px;height:900px;border:0;background:#fff}</style>
+</head><body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var f = document.getElementById('f');
+f.style.height = (q.get('vh') || '900') + 'px';
+var driver = q.get('driver') || '';
+var hash = q.get('h') || '';
+var applied = false;
+if (driver) { try { sessionStorage.setItem('mysim_visit_sent:' + driver, '1'); } catch (e) {} }
+function load() { f.src = './?v=' + encodeURIComponent(q.get('v') || '') + '&_=' + Date.now() + (hash ? '#' + hash : ''); }
+f.onload = function () {
+  var w = f.contentWindow, d = f.contentDocument;
+  try {
+    if (driver && !applied) {
+      if (w.localStorage.getItem('mysim_driver_name') !== driver) {
+        w.localStorage.setItem('mysim_driver_name', driver);
+        applied = true;
+        load();
+        return;
+      }
+      applied = true;
+    }
+    var month = q.get('month');
+    if (month) {
+      var btn = d.querySelector('button[data-log-month="' + month + '"]');
+      if (btn) btn.click();
+    }
+    var salMonth = q.get('salmonth');
+    if (salMonth) {
+      var guard = 0;
+      while (guard < 20) {
+        var lbl = d.querySelector('.sal-month-label');
+        if (!lbl) break;
+        var m = /^(\d{4})년 (\d{1,2})월$/.exec(lbl.textContent.trim());
+        if (!m) break;
+        var cur = m[1] + '-' + (m[2].length < 2 ? '0' + m[2] : m[2]);
+        if (cur === salMonth) break;
+        var dir = cur > salMonth ? '-1' : '1';
+        var b = d.querySelector('.sal-month-btn[data-sal-month="' + dir + '"]');
+        if (!b || b.disabled) break;
+        b.click();
+        guard++;
+      }
+    }
+    var scroll = q.get('scroll');
+    if (scroll) {
+      var target = d.getElementById(scroll);
+      if (target) { target.scrollIntoView({ block: 'start', behavior: 'auto' }); w.scrollBy(0, Number(q.get('off') || -12)); }
+    }
+    if (q.get('bottom')) { w.scrollTo(0, d.body.scrollHeight); }
+    window.ready = true;
+  } catch (e) { window.ready = 'err:' + e; }
+};
+load();
+</script>
+</body></html>
