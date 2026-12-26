@@ -24,6 +24,11 @@ f.onload = function () {
       }
       applied = true;
     }
+    var day = q.get('day');
+    if (day) {
+      var sel = d.querySelector('select[data-ontime-day-select],select[data-early-day-select]');
+      if (sel) { sel.value = day; sel.dispatchEvent(new w.Event('change', { bubbles: true })); }
+    }
     var scroll = q.get('scroll');
     if (scroll) {
       var target = d.getElementById(scroll);
