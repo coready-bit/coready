@@ -5048,12 +5048,12 @@
       transform-origin: top left;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
-    .os-form { position: relative; overflow: hidden; }
+    .os-form { position: relative; overflow: visible; }
     .os-sheet.with-tt .os-form { margin: 0 auto; }
     .os-ln { position: absolute; background: #111; }
     .os-tx { position: absolute; white-space: pre; line-height: 1; }
     .os-b { font-weight: 700; }
-    .os-ttbottom { width: 190mm; margin: 1.4mm auto 0; box-sizing: border-box; }
+    .os-ttbottom { width: 188mm; margin: 1.4mm auto 0; box-sizing: border-box; }
     .os-ttb-head { display: flex; align-items: baseline; gap: 4mm; padding: 0 1mm 0.4mm; }
     .os-ttb-title { font-size: 3.4mm; font-weight: 700; }
     .os-ttb-note { font-size: 2.2mm; color: #333; }
@@ -14992,8 +14992,15 @@
         var K = withTt ? OS_TT_SCALE : 1;
         var SYK = (OS_H / OS_BASE_H) * K;
         var G = OS_GEO;
-        function X(x) { return (x - OS_Y0) * K; }
-        function Y(y) { return (y - OS_Y0) * SYK; }
+        /* 시트 가장자리 여유: 바깥 굵은 상자 선(최대 2.2pt) 바깥쪽까지 사방 1mm를 비우고
+           양식 전체를 약 1.5% 균일하게 줄여 넣는다. 예전에는 오른쪽 세로선이 시트 경계
+           190mm 밖(190.46~190.78mm)에 그려져 overflow: hidden 에 통째로 잘렸다. */
+        var OS_PAD = 1.0 * K;
+        var OS_MAX_STROKE = 2.2 * 25.4 / 72 * K;
+        var OS_FIT = (OS_W * K - 2 * OS_PAD - OS_MAX_STROKE) / (OS_W * K);
+        var KX = K * OS_FIT, KY = SYK * OS_FIT;
+        function X(x) { return OS_PAD + (x - OS_Y0) * KX; }
+        function Y(y) { return OS_PAD + (y - OS_Y0) * KY; }
         function fx(v) { return v.toFixed(2); }
 
         var parts = [];
@@ -15003,15 +15010,16 @@
         for (i = 0; i < OS_LINES.length; i++) {
           var L = OS_LINES[i], th = L[4] * 25.4 / 72 * K;
           if (Math.abs(L[3] - L[1]) < 1e-6) {
-            parts.push('<div class="os-ln" style="left:' + fx(X(L[0])) + 'mm;top:' + fx(Y(L[1]) - th / 2) + 'mm;width:' + fx((L[2] - L[0]) * K) + 'mm;height:' + fx(th) + 'mm;"></div>');
+            parts.push('<div class="os-ln" style="left:' + fx(X(L[0])) + 'mm;top:' + fx(Y(L[1]) - th / 2) + 'mm;width:' + fx((L[2] - L[0]) * KX) + 'mm;height:' + fx(th) + 'mm;"></div>');
           } else {
-            parts.push('<div class="os-ln" style="left:' + fx(X(L[0]) - th / 2) + 'mm;top:' + fx(Y(L[1])) + 'mm;width:' + fx(th) + 'mm;height:' + fx((L[3] - L[1]) * SYK) + 'mm;"></div>');
+            parts.push('<div class="os-ln" style="left:' + fx(X(L[0]) - th / 2) + 'mm;top:' + fx(Y(L[1])) + 'mm;width:' + fx(th) + 'mm;height:' + fx((L[3] - L[1]) * KY) + 'mm;"></div>');
           }
         }
         /* 굵은 상자 */
         for (i = 0; i < OS_RECTS.length; i++) {
-          var R = OS_RECTS[i], w = R[4] * 25.4 / 72 * K;
-          var rx0 = X(R[0]), ry0 = Y(R[1]), rw = (R[2] - R[0]) * K + w, rh = (R[3] - R[1]) * SYK + w;
+          /* 바깥 외곽선(i=0)은 네 변 모두 최소 1.8pt(0.635mm) — 아이폰 축소 배율에서도 또렷하게 */
+          var R = OS_RECTS[i], wpt = (i === 0 ? Math.max(R[4], 1.8) : R[4]), w = wpt * 25.4 / 72 * K;
+          var rx0 = X(R[0]), ry0 = Y(R[1]), rw = (R[2] - R[0]) * KX + w, rh = (R[3] - R[1]) * KY + w;
           parts.push('<div class="os-ln" style="left:' + fx(rx0) + 'mm;top:' + fx(ry0) + 'mm;width:' + fx(rw) + 'mm;height:' + fx(w) + 'mm;"></div>');
           parts.push('<div class="os-ln" style="left:' + fx(rx0) + 'mm;top:' + fx(ry0 + rh - w) + 'mm;width:' + fx(rw) + 'mm;height:' + fx(w) + 'mm;"></div>');
           parts.push('<div class="os-ln" style="left:' + fx(rx0) + 'mm;top:' + fx(ry0) + 'mm;width:' + fx(w) + 'mm;height:' + fx(rh) + 'mm;"></div>');
@@ -15020,21 +15028,21 @@
 
         /* 글자 */
         function txt(cx, cy, lines, size, bold, cs, align, xRight, leading) {
-          var fsz = size * SYK;
+          var fsz = size * KY;
           var cls = 'os-tx' + (bold ? ' os-b' : '');
-          var lsp = cs ? 'letter-spacing:' + fx(cs * K) + 'mm;' : '';
+          var lsp = cs ? 'letter-spacing:' + fx(cs * KX) + 'mm;' : '';
           var body, css;
           if (lines.length === 1) {
             if (align === 'right') {
-              css = 'left:' + fx(X(xRight - 60)) + 'mm;top:' + fx(Y(cy) - fsz * 0.5645) + 'mm;width:' + fx(60 * K) + 'mm;text-align:right;font-size:' + fx(fsz) + 'mm;' + lsp;
+              css = 'left:' + fx(X(xRight - 60)) + 'mm;top:' + fx(Y(cy) - fsz * 0.5645) + 'mm;width:' + fx(60 * KX) + 'mm;text-align:right;font-size:' + fx(fsz) + 'mm;' + lsp;
             } else {
-              css = 'left:' + fx(X(cx - 60)) + 'mm;top:' + fx(Y(cy) - fsz * 0.5645) + 'mm;width:' + fx(120 * K) + 'mm;text-align:center;font-size:' + fx(fsz) + 'mm;' + lsp;
+              css = 'left:' + fx(X(cx - 60)) + 'mm;top:' + fx(Y(cy) - fsz * 0.5645) + 'mm;width:' + fx(120 * KX) + 'mm;text-align:center;font-size:' + fx(fsz) + 'mm;' + lsp;
             }
             body = esc(lines[0]);
           } else {
-            var ld = (leading || size * 1.25) * SYK;
+            var ld = (leading || size * 1.25) * KY;
             var n = lines.length;
-            css = 'left:' + fx(X(cx - 40)) + 'mm;top:' + fx(Y(cy) - n * ld / 2 - fsz * 0.0645) + 'mm;width:' + fx(80 * K) + 'mm;text-align:center;font-size:' + fx(fsz) + 'mm;line-height:' + fx(ld) + 'mm;' + lsp;
+            css = 'left:' + fx(X(cx - 40)) + 'mm;top:' + fx(Y(cy) - n * ld / 2 - fsz * 0.0645) + 'mm;width:' + fx(80 * KX) + 'mm;text-align:center;font-size:' + fx(fsz) + 'mm;line-height:' + fx(ld) + 'mm;' + lsp;
             body = lines.map(function (s) { return esc(s); }).join('<br>');
           }
           parts.push('<div class="' + cls + '" style="' + css + '">' + body + '</div>');
