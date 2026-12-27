@@ -5087,6 +5087,10 @@
           <span class="menu-icon" aria-hidden="true">🧾</span>
           <span class="menu-label">급여명세서</span>
         </a>
+        <a class="menu-card" data-accent="rose" href="#absence" aria-label="결근계 신청 열기">
+          <span class="menu-icon" aria-hidden="true">📝</span>
+          <span class="menu-label">결근계 신청</span>
+        </a>
         <a class="menu-card" data-accent="red" href="#early" aria-label="조착레이더 열기">
           <span class="menu-icon" aria-hidden="true">⏱️</span>
           <span class="menu-label">조착레이더</span>
@@ -5450,6 +5454,41 @@
         <input id="pcBirth" type="number" inputmode="numeric" placeholder="예: 750909" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
         <button id="pcBtn" type="button" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#f5b301;color:#222;">급여명세서 불러오기</button>
         <div id="pcResult" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <!-- 결근계 신청 (심복IT-최심복 연동) -->
+    <section class="view" id="absence" data-title="결근계 신청" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">📝 결근계 신청</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <div style="padding:16px;max-width:560px;margin:0 auto;">
+        <p style="margin:0 0 12px;">최심복 아이디·비밀번호와 신청 내용을 넣으면 결근계를 신청합니다. 입력한 정보는 저장하지 않습니다. 신청기간이 아니면 접수되지 않습니다.</p>
+        <label style="display:block;margin:10px 0 4px;">최심복 아이디</label>
+        <input id="abId" type="text" inputmode="numeric" autocomplete="username" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
+        <label style="display:block;margin:10px 0 4px;">비밀번호</label>
+        <input id="abPw" type="password" autocomplete="current-password" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
+        <label style="display:block;margin:10px 0 4px;">근무조</label>
+        <select id="abGroup" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
+          <option value="0">A조</option>
+          <option value="1">B조</option>
+        </select>
+        <label style="display:block;margin:10px 0 4px;">노선</label>
+        <select id="abCourse" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
+          <option>13</option><option>31</option><option>40</option><option>63</option><option>64</option><option>68</option><option>69</option><option>70</option><option>70-1</option><option>71</option><option>74</option><option>75</option><option>77</option><option>94</option><option>170</option><option>177</option><option>대무</option>
+        </select>
+        <label style="display:block;margin:10px 0 4px;">휴무일</label>
+        <input id="abDate" type="date" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
+        <label style="display:block;margin:10px 0 4px;">행선지</label>
+        <input id="abDest" type="text" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
+        <label style="display:block;margin:10px 0 4px;">결근사유</label>
+        <select id="abReason" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box;">
+          <option>개인사정</option><option>병원진료</option><option>가족모임</option><option>지인모임</option><option>가족경조사</option><option>지인경조사</option><option>제사</option><option>봉사</option><option>기타사유</option>
+        </select>
+        <button id="abBtn" type="button" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#f5b301;color:#222;">결근계 신청하기</button>
+        <div id="abResult" style="margin-top:16px;"></div>
       </div>
     </section>
 
@@ -17584,6 +17623,42 @@
           });
           if (!html && d.text) html = '<p style="white-space:pre-wrap;">' + esc(d.text) + '</p>';
           box.innerHTML = html || '<p>명세서 내용이 비어 있습니다.</p>';
+        }).catch(function () {
+          btn.disabled = false;
+          box.innerHTML = '<p>서버 연결에 실패했습니다. 잠시 뒤 다시 해보세요.</p>';
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById('abBtn');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var payload = {
+          id: document.getElementById('abId').value.trim(),
+          pw: document.getElementById('abPw').value,
+          group: document.getElementById('abGroup').value,
+          course: document.getElementById('abCourse').value,
+          date: document.getElementById('abDate').value,
+          destination: document.getElementById('abDest').value.trim(),
+          reason: document.getElementById('abReason').value
+        };
+        var box = document.getElementById('abResult');
+        if (!payload.id || !payload.pw || !payload.date) {
+          box.innerHTML = '<p>아이디, 비밀번호, 휴무일을 입력해 주세요.</p>';
+          return;
+        }
+        if (!window.confirm(payload.date + ' ' + payload.course + '번 결근계를 신청할까요?')) return;
+        btn.disabled = true;
+        box.innerHTML = '<p>신청 중…</p>';
+        fetch('https://mysim-api.vercel.app/api/absence', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          btn.disabled = false;
+          box.innerHTML = '<p>' + (d.ok ? '신청이 접수됐습니다. 최심복에서 내역을 확인해 주세요.' : (d.error || '신청하지 못했습니다.')) + '</p>';
         }).catch(function () {
           btn.disabled = false;
           box.innerHTML = '<p>서버 연결에 실패했습니다. 잠시 뒤 다시 해보세요.</p>';
