@@ -3938,6 +3938,11 @@
     table.lp-as td.lp-boxl { border-left: 2px solid #000 !important; }
     table.lp-bp td.lp-boxl { border-left: 2px solid #000 !important; }
     .lp-name { font-size: 20px !important; }
+    /* 화면 미리보기 시트 자체도 피클 양식 그대로 */
+    #lpSheet { background: #fff !important; color: #000 !important; border: 2px solid #000; padding: 6px; }
+    #lpSheet .lp-titlebox, #lpSheet .lp-block, #lpSheet .lp-banner { border: 2px solid #000 !important; }
+    #lpSheet .lp-kmrow, #lpSheet td.lp-boxl, #lpSheet th.lp-boxl { border-left: 2px solid #000 !important; }
+    #lpSheet table.lp-bp td { white-space: nowrap; }
     @media print {
       @page { size: A4 portrait; margin: 6mm 7mm 5mm; }
       .lp-sheet { width: 196mm !important; }
