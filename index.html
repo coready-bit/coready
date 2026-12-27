@@ -7349,6 +7349,28 @@
       /* 데이터 기준 기사 이름: 열람 전용 계정은 이대연 님 기준 데이터를 본다.
          쪽지(#messages)는 이 함수를 쓰지 않고 본인 이름(SELF_NAME) 명의로 연다. */
       function homeDriverName() { return isStaffViewer(SELF_NAME) ? '이대연' : SELF_NAME; }
+      /* 본인 소속조 — '오늘의 배차' 카드 이름 옆 뱃지용.
+         그날의 근무조(DISPATCH.team)와 다른 값이다. 대무 명단(DAEMU.drivers)의 g('A조 대무'/'B조 대무')를
+         먼저 보고, 명단에 없는 기사(고정 기사 등)는 A조 명단(DISPATCH.rosterA / HISTORY.rosterA)이면 'A조',
+         어디에도 없으면 빈 문자열(뱃지 생략)을 돌려준다. */
+      function homeDriverTeamLabel(name) {
+        var n = normDriverName(name == null ? homeDriverName() : name);
+        if (!n) return '';
+        var list = (typeof DAEMU !== 'undefined' && DAEMU && DAEMU.drivers) ? DAEMU.drivers : [];
+        for (var i = 0; i < list.length; i++) {
+          if (normDriverName(list[i].n) !== n) continue;
+          var g = String(list[i].g || '');
+          if (g.indexOf('A조') === 0) return 'A조';
+          if (g.indexOf('B조') === 0) return 'B조';
+          return '';
+        }
+        var roster = (DISPATCH && DISPATCH.rosterA) || [];
+        if (!roster.length && typeof HISTORY !== 'undefined' && HISTORY) roster = HISTORY.rosterA || [];
+        for (var j = 0; j < roster.length; j++) {
+          if (normDriverName(roster[j]) === n) return 'A조';
+        }
+        return '';
+      }
       function canSeePlaza() { return true; }
       function canSeeRecordsTab() { return true; }
       function canSeeLogPrintTab() { return true; }
@@ -11006,6 +11028,7 @@
           return a.trip - b.trip;
         }) : [];
         var dateShort = kDateShort(dispIsToday ? DISPATCH.date : todayIso);
+        var ownTeamText = homeDriverTeamLabel(homeDriverName());
         var todayEndMin = mine.length ? selfTodayEndMin(mine) : null;
         var todayRunning = mine.length > 0 && (todayEndMin == null || nowMinutes() <= todayEndMin);
         var html = '';
@@ -11018,7 +11041,7 @@
 
         html += '<div class="today-who">' +
           '<span class="today-name">' + esc(homeDriverName()) + '</span>' +
-          (teamText ? '<span class="tag tag-team">' + esc(teamText) + '</span>' : '') +
+          (ownTeamText ? '<span class="tag tag-team">' + esc(ownTeamText) + '</span>' : '') +
           (mine.length ? '<span class="today-count"><b>' + mine.length + '</b>편</span>' : '') +
           '</div>';
 
