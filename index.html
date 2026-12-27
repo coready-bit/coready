@@ -698,6 +698,15 @@
       word-break: keep-all;
     }
 
+    /* today-status 안의 날짜·조 괄호 부분 — 보조 정보라 작게(360px에서 한 줄에 들어오도록) */
+    .today-status .today-status-day {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: var(--sub);
+      margin: 0 2px;
+    }
+
     .today-trips {
       display: flex;
       flex-direction: column;
@@ -11107,10 +11116,10 @@
           card.classList.add('is-off');
           if (mine.length) {
             /* 오늘 막차 도착시각이 지나 운행이 끝났으면 다음 미래 날짜 배정으로 넘어간다 */
-            html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(dayTeamText) + ') 운행 종료' +
+            html += '<p class="today-status">오늘<span class="today-status-day">(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + ' · ' + esc(dayTeamText) + ')</span> 운행 종료' +
               (todayEndMin != null ? ' · 막차 ' + esc(minToHmText(todayEndMin)) + ' 도착' : '') + '</p>';
           } else {
-            html += '<p class="today-status">오늘(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + (dayTeamText ? ' · ' + esc(dayTeamText) : '') + ') 배정된 노선 없음</p>';
+            html += '<p class="today-status">오늘<span class="today-status-day">(' + esc(dateShort.replace(/\((.+)\)/, ' $1')) + (dayTeamText ? ' · ' + esc(dayTeamText) : '') + ')</span> 배정된 노선 없음</p>';
           }
           var upcoming = findNextSelfHistory(todayIso);
           var latest = findLatestSelfHistory(todayIso);
