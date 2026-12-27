@@ -5031,13 +5031,21 @@
     }
 
     /* ══ 일지출력: 원본 종이 양식(친절·안전 운행 일지) ══ */
+    /* 화면 미리보기 = A4 흰 종이(210×297mm) 위에 사방 10mm(아래 12mm) 종이 여백을 두고 190×275mm 양식을 올린다.
+       인쇄(@page margin: 10mm)와 같은 여백 위치라 미리보기·PDF가 일치한다. */
     .os-stage { position: relative; overflow: hidden; width: 100%; }
+    .os-paper {
+      position: relative; width: 210mm; height: 297mm; padding: 10mm 10mm 12mm; overflow: hidden;
+      box-sizing: border-box; background: #fff;
+      transform-origin: top left;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, .22), 0 0 0 1px rgba(15, 23, 42, .10);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
     .os-sheet {
       position: relative; width: 190mm; height: 275mm; overflow: hidden;
       box-sizing: border-box; background: #fff; color: #111;
       font-family: "Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "바탕", serif;
       transform-origin: top left;
-      box-shadow: 0 6px 22px rgba(15, 23, 42, .18);
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     .os-form { position: relative; overflow: hidden; }
@@ -5065,6 +5073,12 @@
     .os-ttbottom.is-dense .os-b-none { font-size: 2.0mm; }
     @media print {
       .os-stage { overflow: visible !important; height: auto !important; width: auto !important; }
+      /* 인쇄 때는 @page margin: 10mm 이 종이 여백을 맡는다 — 화면용 종이 패딩·그림자·배율을 모두 해제 */
+      .os-paper {
+        width: auto !important; height: auto !important; padding: 0 !important; margin: 0 !important;
+        box-shadow: none !important; transform: none !important; overflow: visible !important;
+        break-inside: avoid; page-break-inside: avoid; page-break-after: avoid;
+      }
       .os-sheet {
         transform: none !important; margin: 0 auto !important; box-shadow: none !important;
         break-inside: avoid; page-break-inside: avoid; page-break-after: avoid;
@@ -5687,7 +5701,9 @@
       </div>
 
       <div class="os-stage" id="osStage">
-        <div class="os-sheet" id="osSheet"></div>
+        <div class="os-paper" id="osPaper">
+          <div class="os-sheet" id="osSheet"></div>
+        </div>
       </div>
     </section>
 
@@ -15129,14 +15145,14 @@
       }
 
       function lpFit() {
-        var stage = $('osStage'), sheet = $('osSheet');
-        if (!stage || !sheet) return;
-        sheet.style.transform = 'none';
-        var w = sheet.offsetWidth || 718;
-        var h = sheet.offsetHeight || 1039;
+        var stage = $('osStage'), paper = $('osPaper');
+        if (!stage || !paper) return;
+        paper.style.transform = 'none';
+        var w = paper.offsetWidth || 794;
+        var h = paper.offsetHeight || 1123;
         var avail = stage.clientWidth || w;
         var s = avail >= w ? 1 : avail / w;
-        sheet.style.transform = s === 1 ? 'none' : 'scale(' + s + ')';
+        paper.style.transform = s === 1 ? 'none' : 'scale(' + s + ')';
         stage.style.height = Math.ceil(h * s) + 'px';
       }
 
