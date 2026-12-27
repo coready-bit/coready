@@ -3742,6 +3742,7 @@
     .lp-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
     .lp-auto-note { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
     .lp-print-btn {
+      position: relative; z-index: 2; pointer-events: auto; touch-action: manipulation;
       height: 48px; border: 0; border-radius: 14px; cursor: pointer;
       background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
       font: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
@@ -5638,7 +5639,7 @@
           </div>
         </div>
         <div class="lp-auto-note" id="lpAutoNote"></div>
-        <button type="button" class="lp-print-btn" id="lpPrint">🖨️ 인쇄 / PDF 저장</button>
+        <button type="button" class="lp-print-btn" id="lpPrint" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
       </div>
 
       <div class="lp-stage" id="lpStage">
@@ -15240,8 +15241,7 @@
           lpState.withTt = !!withEl.checked;
           lpRenderSheet();
         });
-        var printBtn = $('lpPrint');
-        if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+        /* 인쇄 버튼은 HTML onclick="window.print()"로 직접 연결 (초기화 실패 시에도 동작) */
         window.addEventListener('resize', function () {
           if (currentId() === 'logprint') lpFit();
         });
