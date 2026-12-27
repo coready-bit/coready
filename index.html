@@ -3824,7 +3824,7 @@
     table.lp-as td.lp-as-pay { font-size: 9.5px; line-height: 1.15; }
     .lp-deal { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 4px; font-size: 9.8px; font-weight: 600; white-space: nowrap; }
 
-    table.lp-bp th, table.lp-bp td { height: 20px; font-size: 10px; font-weight: 600; }
+    table.lp-bp th, table.lp-bp td { height: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
     table.lp-bp td.lp-bp-empty { height: 20px; }
 
     .lp-jg-x { flex: 1 1 auto; min-width: 0; }
@@ -3896,6 +3896,25 @@
     .lp-sheet.no-tt table.lp-jg td.lp-jg-r { height: 31px; font-size: 11.5px; }
     .lp-sheet.no-tt table.lp-gt td { height: 67px; font-size: 11.5px; }
     .lp-sheet.no-tt .lp-footer { padding: 13px 0 5px; font-size: 28px; }
+
+
+    /* ══ 일지출력: PDF 양식(운행일지) 동일화 ══ */
+    .lp-sheet { font-weight: 700; }
+    .lp-titlebox { border: 2px solid #000; }
+    .lp-title { font-size: 25px; letter-spacing: .12em; padding: 7px 0 6px; }
+    .lp-subtitle { border-top: 1px solid #000; font-weight: 700; font-size: 13px; padding: 5px 0; }
+    .lp-block { border: 2px solid #000; margin-top: 0; }
+    .lp-block + .lp-block { border-top: 0; }
+    .lp-v { flex: 0 0 30px; border-right: 1px solid #000; }
+    .lp-v b { font-weight: 700; font-size: 11px; line-height: 1.45; }
+    table.lp-t th, table.lp-t td, table.lp-jg th, table.lp-jg td, table.lp-gt td { font-weight: 700; }
+    .lp-km-u { text-align: right !important; justify-content: flex-end !important; padding-right: 10px !important; }
+    td.lp-km-u { text-align: right; padding-right: 12px; }
+    .lp-sheet.no-tt .lp-footer, .lp-footer { font-size: 23px; padding: 6px 0 0; }
+    @media print {
+      @page { size: A4 portrait; margin: 6mm 7mm 5mm; }
+      .lp-sheet { width: 196mm !important; }
+    }
 
     /* ══ 조기도착 감시 (#early) ══ */
     :root {
@@ -4864,7 +4883,7 @@
          인쇄 영역 = 190mm × 277mm(718px × 1047px). .lp-sheet 폭을 190mm 로 고정해 브라우저 인쇄 여백에 따라 배율이 흔들리지 않게 한다.
        - with-tt(하단 노선 시간표 포함) 공통 규칙 = 1.15배, no-tt(기본·시간표 없음) = 1.18배 → 제목~푸터가 1장(약 268mm)에 들어온다.
        - iOS 의 글자 자동 확대(-webkit-text-size-adjust)를 막고, transform: scale() 대신 실제 height/폰트/패딩을 키운다. */
-    @page { size: A4 portrait; margin: 10mm; }
+    @page { size: A4 portrait; margin: 6mm 7mm 5mm; }
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -4877,7 +4896,7 @@
       .lp-stage { overflow: visible !important; height: auto !important; width: auto !important; }
       .lp-sheet, .lp-sheet * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
       .lp-sheet {
-        width: 190mm !important; max-width: 100% !important; box-sizing: border-box !important;
+        width: 196mm !important; max-width: 100% !important; box-sizing: border-box !important;
         transform: none !important; margin: 0 auto !important; box-shadow: none !important;
         break-inside: avoid; page-break-inside: avoid;
       }
@@ -4964,6 +4983,19 @@
       .lp-sheet.no-tt .lp-footer { padding: 4px 0 0; font-size: 26.5px; }
     }
 
+
+    /* 일지출력 인쇄: PDF 양식 동일화 (A4 꽉 채움) */
+    @media print {
+      .lp-sheet.no-tt table.lp-tt td { height: 39px; }
+      .lp-sheet.no-tt table.lp-as th, .lp-sheet.no-tt table.lp-as td { height: 27px; }
+      .lp-sheet.no-tt table.lp-bp th, .lp-sheet.no-tt table.lp-bp td { height: 33px; white-space: nowrap; }
+      .lp-sheet.no-tt table.lp-gt td { height: 58px; }
+      .lp-sheet .lp-block { border: 2px solid #000; margin-top: 0; }
+      .lp-sheet .lp-titlebox { border: 2px solid #000; }
+      .lp-sheet .lp-banner { border: 2px solid #000; border-top: 0; margin-top: 0; }
+      .lp-sheet .lp-km-u { justify-content: flex-end; padding-right: 12px; }
+      .lp-sheet table.lp-t th, .lp-sheet table.lp-t td { font-weight: 700; }
+    }
   </style>
 </head>
 <body>
@@ -14856,10 +14888,9 @@
             var leg = rd ? rd[dir] : null;
             var depCell;
             if (leg) depCell = '<td class="lp-tt-dep">' + esc(leg.dep) + '</td>';
-            else if (rd) depCell = '<td class="lp-tt-mark">—</td>';
-            else depCell = '<td class="lp-tt-mark">:</td>';
+            else depCell = '<td class="lp-tt-mark"></td>';
             rowCells += depCell +
-              '<td class="lp-tt-mark">:</td>' +
+              '<td class="lp-tt-mark"></td>' +
               '<td class="lp-tt-dur"></td>' +
               '<td class="lp-tt-kind"></td>';
           }
@@ -14942,7 +14973,7 @@
               '<td class="lp-as-pay lp-boxl" colspan="2" rowspan="3">고장 조치 후 담당 영업팀<br>직원에게 보고</td>';
           } else if (i === 3) {
             asHtml += '<td class="lp-as-mu" rowspan="3"><div class="lp-deal"><span>학생:(</span><span>)명</span></div><div class="lp-deal"><span>일반:(</span><span>)명</span></div></td>' +
-              '<td class="lp-as-pay lp-boxl" rowspan="3">미전송내역<br>(조회1번)</td>' +
+              '<td class="lp-as-pay lp-boxl" rowspan="3">미전송내역</td>' +
               '<td class="lp-as-pay"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td>';
           } else if (i === 4) {
             asHtml += '<td class="lp-as-pay" rowspan="2"><div class="lp-deal"><span>현금거래:(</span><span>)건</span></div></td>';
@@ -14952,7 +14983,7 @@
         asHtml += '</table>';
 
         var bpHtml = '<table class="lp-t lp-bp"><colgroup><col style="width:18%"><col style="width:13%"><col style="width:18%"><col style="width:13%"><col style="width:16%"><col style="width:22%"></colgroup>' +
-          '<tr><td>비품(기기)</td><td>파손유무(O/X)</td><td>비품(기기)</td><td>파손유무(O/X)</td><td class="lp-boxl" rowspan="3">당일거래내역<br>(조회2번)</td><td><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td></tr>' +
+          '<tr><td>비품(기기)</td><td>파손유무(O/X)</td><td>비품(기기)</td><td>파손유무(O/X)</td><td class="lp-boxl" rowspan="3">당일거래<br>내역</td><td><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td></tr>' +
           '<tr><td>계좌이체안내문</td><td></td><td>소화기</td><td></td><td rowspan="2"><div class="lp-deal"><span>현금거래:(</span><span>)건</span></div></td></tr>' +
           '<tr><td>단말기</td><td></td><td>CCTV</td><td></td></tr>' +
           '</table>';
@@ -14964,7 +14995,7 @@
         var jgHtml = '<table class="lp-jg">' + jgcg +
           '<tr>' + jgCols.map(function (h) { return '<th class="lp-jg-h">' + h + '</th>'; }).join('') + '</tr>' +
           '<tr>' + jgCols.map(function (h, i) { return '<td class="lp-jg-r">' + (i === 0 ? '오전' : '') + '</td>'; }).join('') + '</tr>' +
-          '<tr>' + jgCols.map(function (h, i) { return '<td class="lp-jg-r' + (i === 1 ? ' lp-jg-mark' : '') + '">' + (i === 0 ? '오후' : (i === 1 ? ':' : '')) + '</td>'; }).join('') + '</tr>' +
+          '<tr>' + jgCols.map(function (h, i) { return '<td class="lp-jg-r' + (i === 1 ? ' lp-jg-mark' : '') + '">' + (i === 0 ? '오후' : '') + '</td>'; }).join('') + '</tr>' +
           '</table>';
 
         var gtHtml = '<table class="lp-gt"><colgroup><col style="width:16.5%"><col style="width:83.5%"></colgroup>' +
@@ -14995,14 +15026,14 @@
 
         html += '<div class="lp-block lp-ttblock">' + lpVlabel('운행시간표') +
           '<div class="lp-c"><table class="lp-t lp-tt">' +
-            '<colgroup><col style="width:7%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:9.5%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:9.5%"></colgroup>' +
+            '<colgroup><col style="width:9.04%"><col style="width:11.97%"><col style="width:11.97%"><col style="width:11.97%"><col style="width:8.24%"><col style="width:11.97%"><col style="width:11.97%"><col style="width:11.97%"><col style="width:10.90%"></colgroup>' +
             '<tr>' +
               '<th class="lp-tt-h">회 수</th>' +
-              '<th class="lp-tt-h">( )출발</th>' +
+              '<th class="lp-tt-h">(' + esc(t0) + ')출발</th>' +
               '<th class="lp-tt-h">( )도착</th>' +
               '<th class="lp-tt-h">소요시간(분)</th>' +
               '<th class="lp-tt-h">친 절</th>' +
-              '<th class="lp-tt-h">( )출발</th>' +
+              '<th class="lp-tt-h">(' + esc(t1) + ')출발</th>' +
               '<th class="lp-tt-h">( )도착</th>' +
               '<th class="lp-tt-h">소요시간(분)</th>' +
               '<th class="lp-tt-h">친 절</th>' +
