@@ -3924,6 +3924,20 @@
     .lp-km-u { text-align: right !important; justify-content: flex-end !important; padding-right: 10px !important; }
     td.lp-km-u { text-align: right; padding-right: 12px; }
     .lp-sheet.no-tt .lp-footer, .lp-footer { font-size: 23px; padding: 6px 0 0; }
+
+    /* 피클 양식 동일화 */
+    .lp-sheet, .lp-sheet * { font-family: "Noto Serif KR", "AppleMyungjo", "Batang", serif !important; }
+    .lp-banner { border: 2px solid #000; margin-top: 4px; }
+    .lp-ttblock { margin-top: 0; }
+    .lp-kmrow { border: 2px solid #000 !important; }
+    .lp-outkm { border-bottom: 0 !important; }
+    table.lp-tt th.lp-tt-h small { font-size: 7.5px; font-weight: 700; }
+    td.lp-boxl, th.lp-boxl { border-left: 2px solid #000 !important; }
+    table.lp-basic-bot tr:first-child th.lp-boxl, table.lp-basic-bot tr:first-child td.lp-boxl { border-top: 2px solid #000 !important; }
+    table.lp-basic-bot tr:last-child td { border-bottom: 2px solid #000 !important; }
+    table.lp-as td.lp-boxl { border-left: 2px solid #000 !important; }
+    table.lp-bp td.lp-boxl { border-left: 2px solid #000 !important; }
+    .lp-name { font-size: 20px !important; }
     @media print {
       @page { size: A4 portrait; margin: 6mm 7mm 5mm; }
       .lp-sheet { width: 196mm !important; }
@@ -14887,7 +14901,7 @@
         var t0 = dnames[0] || '기점', t1 = dnames[1] || '종점';
         var carNo = String(st.car || '').trim();
 
-        var dateVal = '<span class="lp-date-val"><i>' + esc(String(dp[0]).slice(2)) + '</i> 년 <i>' + Number(dp[1]) + '</i> 월 <i>' + Number(dp[2]) + '</i> 일 <i>' + esc(WD_KO[ddt.getDay()]) + '</i></span>';
+        var dateVal = '<span class="lp-date-val"><i>' + esc(String(dp[0]).slice(2)) + '</i> 년 <i>' + Number(dp[1]) + '</i> 월 <i>' + Number(dp[2]) + '</i> 일 <i>' + esc(WD_KO[ddt.getDay()]) + '요일</i></span>';
         var carVal = '광주 77바 ( <i>' + (carNo ? esc(carNo) : '&nbsp;&nbsp;&nbsp;') + '</i> )호 ( <i>' + esc(String(trip)) + '</i> )편수';
 
         var legs = car ? schLegs(car) : [];
@@ -14901,9 +14915,10 @@
             var leg = rd ? rd[dir] : null;
             var depCell;
             if (leg) depCell = '<td class="lp-tt-dep">' + esc(leg.dep) + '</td>';
-            else depCell = '<td class="lp-tt-mark"></td>';
+            else if (rd && (rd[0] || rd[1])) depCell = '<td class="lp-tt-mark">—</td>';
+            else depCell = '<td class="lp-tt-mark">:</td>';
             rowCells += depCell +
-              '<td class="lp-tt-mark"></td>' +
+              '<td class="lp-tt-mark">:</td>' +
               '<td class="lp-tt-dur"></td>' +
               '<td class="lp-tt-kind"></td>';
           }
@@ -14985,7 +15000,7 @@
             asHtml += '<td class="lp-as-mu" rowspan="3">무임승차인원</td>' +
               '<td class="lp-as-pay lp-boxl" colspan="2" rowspan="2">고장 조치 후 담당 영업팀<br>직원에게 보고</td>';
           } else if (i === 2) {
-            asHtml += '<td class="lp-as-pay lp-boxl" rowspan="4">미전송내역</td>' +
+            asHtml += '<td class="lp-as-pay lp-boxl" rowspan="4">미전송내역<br>(조회1번)</td>' +
               '<td class="lp-as-pay" rowspan="2"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td>';
           } else if (i === 3) {
             asHtml += '<td class="lp-as-mu" rowspan="3"><div class="lp-deal"><span>학생:(</span><span>)명</span></div><div class="lp-deal"><span>일반:(</span><span>)명</span></div></td>';
@@ -14997,7 +15012,7 @@
         asHtml += '</table>';
 
         var bpHtml = '<table class="lp-t lp-bp"><colgroup><col style="width:17.6%"><col style="width:21.2%"><col style="width:15.3%"><col style="width:12.9%"><col style="width:10.7%"><col style="width:22.2%"></colgroup>' +
-          '<tr><td>비품(기기)</td><td>파손유무(O/X)</td><td>비품(기기)</td><td>파손유무(O/X)</td><td class="lp-boxl lp-dangil" rowspan="3">당일거래내역</td><td rowspan="2"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td></tr>' +
+          '<tr><td>비품(기기)</td><td>파손유무(O/X)</td><td>비품(기기)</td><td>파손유무(O/X)</td><td class="lp-boxl lp-dangil" rowspan="3">당일거래내역<br>(조회2번)</td><td rowspan="2"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td></tr>' +
           '<tr><td>계좌이체안내문</td><td></td><td>소화기</td><td></td></tr>' +
           '<tr><td>단말기</td><td></td><td>CCTV</td><td></td><td><div class="lp-deal"><span>현금거래:(</span><span>)건</span></div></td></tr>' +
           '<tr style="display:none"><td></td></tr>' +
@@ -15035,20 +15050,20 @@
           '</table>' +
         '</div></div>';
 
+        html += '<div class="lp-banner"><div class="lp-banner-text">승객이 착석 후 출발할 수 있도록 합니다.</div></div>';
         html += '<div class="lp-block lp-ttblock">' + lpVlabel('운행시간표') +
           '<div class="lp-ttwrap">' +
-          '<div class="lp-banner-text">승객이 착석 후 출발할 수 있도록 합시다.</div>' +
           '<div class="lp-kmrow lp-outkm"><div class="lp-km-l">출고시 거리 계기판</div><div class="lp-km-in"></div><div class="lp-km-u">km</div></div>' +
           '<table class="lp-t lp-tt">' +
             '<colgroup><col style="width:9.4%"><col style="width:12.9%"><col style="width:11.8%"><col style="width:11.8%"><col style="width:9.4%"><col style="width:11.8%"><col style="width:10.6%"><col style="width:11.8%"><col style="width:10.5%"></colgroup>' +
             '<tr>' +
               '<th class="lp-tt-h">회 수</th>' +
-              '<th class="lp-tt-h">(' + esc(t0) + ')출발</th>' +
-              '<th class="lp-tt-h">(&nbsp;&nbsp;&nbsp;&nbsp;)도착</th>' +
+              '<th class="lp-tt-h"><small>(' + esc(t0) + ')</small><br>출발</th>' +
+              '<th class="lp-tt-h"><small>(' + esc(t1) + ')</small><br>도착</th>' +
               '<th class="lp-tt-h">소요시간(분)</th>' +
               '<th class="lp-tt-h">친 절</th>' +
-              '<th class="lp-tt-h">(' + esc(t1) + ')출발</th>' +
-              '<th class="lp-tt-h">(&nbsp;&nbsp;&nbsp;&nbsp;)도착</th>' +
+              '<th class="lp-tt-h"><small>(' + esc(t1) + ')</small><br>출발</th>' +
+              '<th class="lp-tt-h"><small>(' + esc(t0) + ')</small><br>도착</th>' +
               '<th class="lp-tt-h">소요시간(분)</th>' +
               '<th class="lp-tt-h">친 절</th>' +
             '</tr>' + ttRows +
