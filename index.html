@@ -3945,7 +3945,7 @@
     #lpSheet .lp-kmrow, #lpSheet td.lp-boxl, #lpSheet th.lp-boxl { border-left: 2px solid #000 !important; }
     #lpSheet table.lp-bp td { white-space: nowrap; }
     @media print {
-      @page { size: A4 portrait; margin: 6mm 7mm 5mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       .lp-sheet { width: 196mm !important; }
     }
 
@@ -4916,11 +4916,11 @@
          인쇄 영역 = 190mm × 277mm(718px × 1047px). .lp-sheet 폭을 190mm 로 고정해 브라우저 인쇄 여백에 따라 배율이 흔들리지 않게 한다.
        - with-tt(하단 노선 시간표 포함) 공통 규칙 = 1.15배, no-tt(기본·시간표 없음) = 1.18배 → 제목~푸터가 1장(약 268mm)에 들어온다.
        - iOS 의 글자 자동 확대(-webkit-text-size-adjust)를 막고, transform: scale() 대신 실제 height/폰트/패딩을 키운다. */
-    @page { size: A4 portrait; margin: 6mm 7mm 5mm; }
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .app-header, #bisToast, #loginGate, #pwChangeGate, .login-gate, .pw-change-gate, .no-print, .nav-menu-panel { display: none !important; }
+      .app-header, #noticeBar, #noticePanel, #bisToast, #loginGate, #pwChangeGate, .login-gate, .pw-change-gate, .no-print, .nav-menu-panel { display: none !important; }
       .app-main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
       .app-bottom-space { display: none !important; }
       body::before { display: none !important; }
@@ -5029,6 +5029,50 @@
       .lp-sheet .lp-km-u { justify-content: flex-end; padding-right: 12px; }
       .lp-sheet table.lp-t th, .lp-sheet table.lp-t td { font-weight: 700; }
     }
+
+    /* ══ 일지출력: 원본 종이 양식(친절·안전 운행 일지) ══ */
+    .os-stage { position: relative; overflow: hidden; width: 100%; }
+    .os-sheet {
+      position: relative; width: 190mm; height: 275mm; overflow: hidden;
+      box-sizing: border-box; background: #fff; color: #111;
+      font-family: "Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "바탕", serif;
+      transform-origin: top left;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, .18);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .os-form { position: relative; overflow: hidden; }
+    .os-sheet.with-tt .os-form { margin: 0 auto; }
+    .os-ln { position: absolute; background: #111; }
+    .os-tx { position: absolute; white-space: pre; line-height: 1; }
+    .os-b { font-weight: 700; }
+    .os-ttbottom { width: 190mm; margin: 1.4mm auto 0; box-sizing: border-box; }
+    .os-ttb-head { display: flex; align-items: baseline; gap: 4mm; padding: 0 1mm 0.4mm; }
+    .os-ttb-title { font-size: 3.4mm; font-weight: 700; }
+    .os-ttb-note { font-size: 2.2mm; color: #333; }
+    table.os-ttb { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.os-ttb th, table.os-ttb td { border: 0.25mm solid #111; text-align: center; padding: 0 0.3mm; font-weight: 400; color: #111; }
+    table.os-ttb th { font-size: 2.3mm; background: #f1f1f1; height: 4.4mm; }
+    table.os-ttb th.is-cur-h { background: #fde68a; }
+    table.os-ttb td { height: 4.5mm; font-size: 2.5mm; line-height: 1.05; }
+    table.os-ttb td.is-cur { background: #fef3c7; }
+    .os-b-dep { display: block; font-size: 2.5mm; font-weight: 700; }
+    .os-b-arr { display: block; font-size: 1.9mm; color: #333; }
+    .os-b-none { color: #999; }
+    .os-ttbottom.is-dense table.os-ttb th { font-size: 2.0mm; height: 4.0mm; }
+    .os-ttbottom.is-dense table.os-ttb td { height: 4.2mm; }
+    .os-ttbottom.is-dense .os-b-dep { font-size: 2.1mm; }
+    .os-ttbottom.is-dense .os-b-arr { font-size: 1.6mm; }
+    .os-ttbottom.is-dense .os-b-none { font-size: 2.0mm; }
+    @media print {
+      .os-stage { overflow: visible !important; height: auto !important; width: auto !important; }
+      .os-sheet {
+        transform: none !important; margin: 0 auto !important; box-shadow: none !important;
+        break-inside: avoid; page-break-inside: avoid; page-break-after: avoid;
+        -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important;
+      }
+      .os-sheet * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -5642,8 +5686,8 @@
         <button type="button" class="lp-print-btn" id="lpPrint" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
       </div>
 
-      <div class="lp-stage" id="lpStage">
-        <div class="lp-sheet no-tt" id="lpSheet"></div>
+      <div class="os-stage" id="osStage">
+        <div class="os-sheet" id="osSheet"></div>
       </div>
     </section>
 
@@ -14893,6 +14937,22 @@
         return '<div class="lp-v"><b>' + arr.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</b></div>';
       }
 
+      /* ── 일지출력 양식: 을로운수 실제 종이 양식('친절·안전 운행 일지') 그대로 ──
+         좌표(mm)는 work/log-form/build_log_form.py 스펙(210×297mm 종이 기준)을 그대로 옮겼다.
+         인쇄 여백 10mm(@page → 190×277mm 인쇄 영역) 안에 들어가도록 (x-10, y-10)을
+         190×275mm 시트로 옮기고 세로는 275/277.737 배율로 맞춘다.
+         '하단 노선 시간표 포함' 시에는 양식을 0.72배로 줄여 아래에 시간표를 붙인다. */
+      var OS_GEO = {"Y":{"top":10.0,"title_b":19.726,"sub_b":25.224,"bhdr_b":32.413,"bval_b":39.707,"shdr_b":44.782,"am_b":52.077,"pm_b":59.583,"strip_b":61.803,"banner_b":70.366,"chulgo_b":79.141,"tthdr_b":87.916,"ingo_t":151.559,"ingo_b":160.862,"as_b":204.631,"bp_b":233.809,"chk_hdr_b":243.324,"chk_am_b":254.107,"chk_pm_b":261.719,"bottom":275.463},"TT_X":[10.0,17.9,36.6,58.6,79.9,102.3,120.2,140.5,160.6,181.9,200.0],"TT_ROWS":[97.008,106.099,115.191,124.283,133.375,142.467,151.559],"AS_ROWS":[168.157,175.452,182.746,190.041,197.336,204.631],"BP_ROWS":[214.357,224.083,233.809],"X_BL":18.3,"X_DATE_R":70.8,"X_ROUTE_R":115.9,"X_GUBUN_R":32.8,"X_NAME_R":70.8,"X_WORK_R":115.9,"X_DAE_L":115.9,"X_DAE_DIV":142.4,"X_OD_L":120.4,"X_OD_DIV":160.5,"X_AS_LAB":18.4,"X_AS_NAME_R":71.2,"X_AS_NUM_R":107.2,"X_AS_MID_R":140.5,"X_AS_SUB":162.9,"X_BP":[10.0,18.5,48.7,81.9,107.9,140.5],"CHK_X":[10.0,18.3,33.6,48.8,61.9,74.9,87.8,100.6,113.4,125.9,138.5,151.1,163.4,175.6,186.7,200.0],"FOOTER_Y":284.209,"L":10.0,"R":200.0,"T":10.0};
+      var OS_LINES = [[10.0,19.73,200.0,19.73,0.8],[10.0,25.22,200.0,25.22,0.8],[18.3,32.41,200.0,32.41,0.55],[18.3,39.71,115.9,39.71,0.55],[18.3,44.78,115.9,44.78,0.55],[18.3,52.08,32.8,52.08,0.55],[70.8,52.08,115.9,52.08,0.55],[10.0,59.58,200.0,59.58,1.25],[10.0,61.8,200.0,61.8,1.25],[18.3,25.22,18.3,59.58,0.55],[70.8,25.22,70.8,59.58,0.55],[115.9,25.22,115.9,39.71,0.55],[32.8,39.71,32.8,59.58,0.55],[142.4,39.71,142.4,59.58,0.55],[115.9,49.64,200.0,49.64,0.55],[10.0,70.37,200.0,70.37,0.55],[17.9,70.37,17.9,160.86,0.55],[17.9,79.14,120.4,79.14,0.55],[160.5,70.37,160.5,79.14,0.55],[17.9,87.92,200.0,87.92,0.55],[36.6,79.14,36.6,151.56,0.55],[58.6,79.14,58.6,151.56,0.55],[79.9,79.14,79.9,151.56,0.55],[102.3,79.14,102.3,151.56,0.55],[120.2,79.14,120.2,151.56,0.55],[140.5,79.14,140.5,151.56,0.55],[160.6,79.14,160.6,151.56,0.55],[181.9,79.14,181.9,151.56,0.55],[17.9,97.01,200.0,97.01,0.55],[17.9,106.1,200.0,106.1,0.55],[17.9,115.19,200.0,115.19,0.55],[17.9,124.28,200.0,124.28,0.55],[17.9,133.38,200.0,133.38,0.55],[17.9,142.47,200.0,142.47,0.55],[17.9,151.56,120.4,151.56,0.55],[10.0,160.86,200.0,160.86,0.9],[160.5,151.56,160.5,160.86,0.55],[18.4,160.86,18.4,204.63,0.55],[71.2,160.86,71.2,204.63,0.55],[107.2,160.86,107.2,204.63,0.55],[18.4,168.16,107.2,168.16,0.55],[18.4,175.45,107.2,175.45,0.55],[18.4,182.75,107.2,182.75,0.55],[18.4,190.04,107.2,190.04,0.55],[18.4,197.34,107.2,197.34,0.55],[107.2,182.75,140.5,182.75,0.55],[10.0,204.63,200.0,204.63,0.55],[10.0,233.81,200.0,233.81,0.9],[162.9,175.45,162.9,233.81,0.55],[140.5,175.45,200.0,175.45,0.55],[140.5,204.63,200.0,204.63,0.55],[162.9,219.22,200.0,219.22,0.55],[162.9,190.04,200.0,190.04,0.55],[18.5,204.63,18.5,233.81,0.55],[48.7,204.63,48.7,233.81,0.55],[81.9,204.63,81.9,233.81,0.55],[107.9,204.63,107.9,233.81,0.55],[18.5,204.63,18.5,233.81,0.55],[18.5,214.36,140.5,214.36,0.55],[18.5,224.08,140.5,224.08,0.55],[18.3,233.81,18.3,261.72,0.55],[33.6,233.81,33.6,261.72,0.55],[48.8,233.81,48.8,261.72,0.55],[61.9,233.81,61.9,261.72,0.55],[74.9,233.81,74.9,261.72,0.55],[87.8,233.81,87.8,261.72,0.55],[100.6,233.81,100.6,261.72,0.55],[113.4,233.81,113.4,261.72,0.55],[125.9,233.81,125.9,261.72,0.55],[138.5,233.81,138.5,261.72,0.55],[151.1,233.81,151.1,261.72,0.55],[163.4,233.81,163.4,261.72,0.55],[175.6,233.81,175.6,261.72,0.55],[186.7,233.81,186.7,261.72,0.55],[18.3,243.32,200.0,243.32,0.55],[18.3,254.11,200.0,254.11,0.55],[10.0,261.72,200.0,261.72,0.9],[18.3,261.72,18.3,275.46,0.55],[48.8,261.72,48.8,275.46,0.55]];
+      var OS_RECTS = [[10.0,10.0,200.0,275.46,1.3],[115.9,39.71,200.0,59.58,2.2],[120.4,70.37,200.0,79.14,2.2],[120.4,151.56,200.0,160.86,2.2],[140.5,160.86,200.0,233.81,2.2]];
+      var OS_TEXTS = [{"cx":105.0,"cy":14.96884,"lines":["친절·안전 운행 일지"],"size":7.3,"bold":true,"charspace":1.7,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":105.0,"cy":22.34496,"lines":["출발 전 ① 앞,뒷문 닫힘 ② 노약자 및 승객 착석 ③ 좌우백미러 항상 확인"],"size":4.05,"bold":true,"charspace":0.5,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":14.15,"cy":42.40318,"lines":["운","행","기","초","정","보"],"size":4.55,"bold":false,"charspace":0,"align":"center","x_left":null,"x_right":null,"leading":5.44458},{"cx":44.55,"cy":28.81816,"lines":["운 행 일 자"],"size":4.2,"bold":false,"charspace":1.2,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":93.35,"cy":28.81816,"lines":["운행 노선 번호"],"size":4.2,"bold":false,"charspace":1.05,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":157.95,"cy":28.81816,"lines":["차 량 번 호"],"size":4.2,"bold":false,"charspace":2.1,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":25.549999999999997,"cy":42.24459999999999,"lines":["구 분"],"size":3.9,"bold":false,"charspace":0.45,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":51.8,"cy":42.24459999999999,"lines":["운 전 원 성 명"],"size":3.9,"bold":false,"charspace":1.25,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":93.35,"cy":42.24459999999999,"lines":["승 무 시 간"],"size":3.9,"bold":false,"charspace":1.55,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":129.15,"cy":44.676159999999996,"lines":["교 대 시 간"],"size":3.85,"bold":false,"charspace":0.55,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":129.15,"cy":54.613839999999996,"lines":["교 대 지 점"],"size":3.85,"bold":false,"charspace":0.55,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":25.549999999999997,"cy":48.429219999999994,"lines":["오전"],"size":4.0,"bold":false,"charspace":0.4,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":25.549999999999997,"cy":55.82961999999999,"lines":["오후"],"size":4.0,"bold":false,"charspace":0.4,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":93.35,"cy":48.429219999999994,"lines":["개시 :         시         분"],"size":4.0,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":93.35,"cy":55.82961999999999,"lines":["종료 :         시         분"],"size":4.0,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":105.0,"cy":66.08445999999999,"lines":["승객이 착석 후 출발할 수 있도록 합니다."],"size":5.75,"bold":true,"charspace":0.72,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":13.95,"cy":108.84819999999999,"lines":["운","행","시","간","표"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":8.77476},{"cx":140.45,"cy":74.7535,"lines":["출고시 거리 계기판"],"size":4.15,"bold":false,"charspace":0.28,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":197.2,"cy":74.7535,"lines":["km"],"size":4.4,"bold":true,"charspace":0.0,"align":"right","x_left":null,"x_right":197.2,"leading":null},{"cx":27.25,"cy":83.52825999999999,"lines":["회 수"],"size":4.1,"bold":false,"charspace":1.25,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":91.1,"cy":83.52825999999999,"lines":["소요시간(분)"],"size":3.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":171.25,"cy":83.52825999999999,"lines":["소요시간(분)"],"size":3.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":111.25,"cy":83.52825999999999,"lines":["친 절"],"size":4.0,"bold":false,"charspace":1.5,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":190.95,"cy":83.52825999999999,"lines":["친 절"],"size":4.0,"bold":false,"charspace":1.5,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":27.25,"cy":92.46159999999999,"lines":["1"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":27.25,"cy":101.55351999999999,"lines":["2"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":27.25,"cy":110.64544,"lines":["3"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":27.25,"cy":119.73736,"lines":["4"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":27.25,"cy":128.82927999999998,"lines":["5"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":27.25,"cy":137.9212,"lines":["6"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":27.25,"cy":147.01312000000001,"lines":["7"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":140.45,"cy":156.21076,"lines":["입고시 거리 계기판"],"size":4.15,"bold":false,"charspace":0.28,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":197.2,"cy":156.21076,"lines":["km"],"size":4.4,"bold":true,"charspace":0.0,"align":"right","x_left":null,"x_right":197.2,"leading":null},{"cx":14.2,"cy":182.74647999999996,"lines":["A","/","S","접","수"],"size":4.6,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":7.981859999999999},{"cx":44.8,"cy":164.50977999999998,"lines":["단말기/안내방송"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":89.2,"cy":164.50977999999998,"lines":["010-5755-3660"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":44.8,"cy":171.80446,"lines":["내부광고모니터"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":89.2,"cy":171.80446,"lines":["062-682-3007"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":44.8,"cy":179.09913999999998,"lines":["전면LED행선판"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":89.2,"cy":179.09913999999998,"lines":["062-363-9877"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":44.8,"cy":186.39381999999995,"lines":["CCTV수리"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":89.2,"cy":186.39381999999995,"lines":["010-8613-7654"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":44.8,"cy":193.68849999999998,"lines":["사고접수(안전팀)"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":89.2,"cy":193.68849999999998,"lines":["010-2620-3936"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":44.8,"cy":200.98317999999998,"lines":["차량고장접수(정비팀)"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":89.2,"cy":200.98317999999998,"lines":["010-7746-1458"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":123.85,"cy":171.80445999999995,"lines":["무임승차인원"],"size":4.15,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":123.85,"cy":193.68849999999998,"lines":["학생:(       )명","일반:(       )명"],"size":3.95,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":7.3},{"cx":170.25,"cy":168.15711999999996,"lines":["고장 조치 후 담당 영업팀","직원에게 보고"],"size":4.1,"bold":false,"charspace":0.35,"align":"center","x_left":null,"x_right":null,"leading":6.3},{"cx":151.7,"cy":190.04116,"lines":["미전송내역","(조회1번)"],"size":3.9,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":5.9},{"cx":181.45,"cy":182.74647999999996,"lines":["카드거래:(        )건"],"size":3.85,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":181.45,"cy":197.33583999999996,"lines":["현금거래:(        )건"],"size":3.85,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":151.7,"cy":219.21988,"lines":["당일거래내역","(조회2번)"],"size":3.4,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":5.7},{"cx":181.45,"cy":211.9252,"lines":["카드거래:(        )건"],"size":3.85,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":181.45,"cy":226.51455999999996,"lines":["현금거래:(        )건"],"size":3.85,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":14.25,"cy":219.21988,"lines":["비","품","점","검"],"size":4.5,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":6.713219999999999},{"cx":33.6,"cy":209.49363999999997,"lines":["비품(기기)"],"size":4.1,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":65.30000000000001,"cy":209.49363999999997,"lines":["파손유무(O/X)"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":94.9,"cy":209.49363999999997,"lines":["비품(기기)"],"size":4.1,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":124.2,"cy":209.49363999999997,"lines":["파손유무(O/X)"],"size":4.05,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":33.6,"cy":219.21988,"lines":["계좌이체안내문"],"size":3.85,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":94.9,"cy":219.21988,"lines":["소화기"],"size":4.1,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":33.6,"cy":228.94611999999995,"lines":["단말기"],"size":4.1,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":94.9,"cy":228.94611999999995,"lines":["CCTV"],"size":4.1,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":14.15,"cy":247.76427999999999,"lines":["운","행","전","점","검"],"size":4.4,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":5.5503},{"cx":25.950000000000003,"cy":238.56663999999995,"lines":["구분"],"size":3.9,"bold":false,"charspace":0.55,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":41.2,"cy":238.56663999999995,"lines":["점검","시간"],"size":3.85,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":4.1845},{"cx":55.349999999999994,"cy":238.59663999999995,"lines":["신분증","및","면허증"],"size":2.6,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":2.9},{"cx":68.4,"cy":238.59663999999995,"lines":["복장","및","용모"],"size":2.6,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":2.9},{"cx":81.35,"cy":238.56663999999995,"lines":["건강","상태"],"size":3.45,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":3.7965000000000004},{"cx":94.19999999999999,"cy":238.59663999999995,"lines":["엔진","오일","냉각수"],"size":2.6,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":2.9},{"cx":107.0,"cy":238.56663999999995,"lines":["타이어"],"size":3.5,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":119.65,"cy":238.56663999999995,"lines":["등화","장치"],"size":3.45,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":3.7965000000000004},{"cx":132.2,"cy":238.59663999999995,"lines":["차체","외부","상태"],"size":2.6,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":2.9},{"cx":144.8,"cy":238.56663999999995,"lines":["행선판","안내도"],"size":3.45,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":3.7965000000000004},{"cx":157.25,"cy":238.56663999999995,"lines":["내부","청소"],"size":3.45,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":3.7965000000000004},{"cx":169.5,"cy":238.56663999999995,"lines":["비상","장치"],"size":3.45,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":3.7965000000000004},{"cx":181.14999999999998,"cy":238.56663999999995,"lines":["기타"],"size":3.75,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":193.35,"cy":238.56663999999995,"lines":["확인"],"size":3.85,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":25.950000000000003,"cy":248.71576,"lines":["오전"],"size":3.85,"bold":false,"charspace":0.35,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":41.2,"cy":248.71576,"lines":[":"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":25.950000000000003,"cy":257.91339999999997,"lines":["오후"],"size":3.85,"bold":false,"charspace":0.35,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":41.2,"cy":257.91339999999997,"lines":[":"],"size":4.3,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":null},{"cx":14.15,"cy":268.59112,"lines":["기","타"],"size":4.5,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":5.603159999999999},{"cx":33.55,"cy":268.59112,"lines":["사고,","운송지연","및 기타사항"],"size":3.7,"bold":false,"charspace":0.0,"align":"center","x_left":null,"x_right":null,"leading":4.0},{"cx":105.0,"cy":284.20912,"lines":["합자회사  을로운수"],"size":8.1,"bold":true,"charspace":2.85,"align":"center","x_left":null,"x_right":null,"leading":null}];
+      var OS_W = 190, OS_H = 275, OS_BASE_H = 277.737, OS_Y0 = 10, OS_TT_SCALE = 0.72;
+
+      function osPlaceSize(nm) {
+        var n = String(nm || '').length;
+        return Math.min(2.75, 14.2 / Math.max(4, n));
+      }
+
       function lpSheetHtml(st) {
         var dateIso = st.date || lpRealToday();
         var dp = dateIso.split('-');
@@ -14906,41 +14966,121 @@
         var dnames = (car && car.d) || (info && info.cars && info.cars[0] && info.cars[0].d) || ['기점', '종점'];
         var t0 = dnames[0] || '기점', t1 = dnames[1] || '종점';
         var carNo = String(st.car || '').trim();
-
-        var dateVal = '<span class="lp-date-val"><i>' + esc(String(dp[0]).slice(2)) + '</i> 년 <i>' + Number(dp[1]) + '</i> 월 <i>' + Number(dp[2]) + '</i> 일 <i>' + esc(WD_KO[ddt.getDay()]) + '요일</i></span>';
-        var carVal = '광주 77바 ( <i>' + (carNo ? esc(carNo) : '&nbsp;&nbsp;&nbsp;') + '</i> )호 ( <i>' + esc(String(trip)) + '</i> )편수';
+        var name = String(st.name || '').trim();
 
         var legs = car ? schLegs(car) : [];
         var roundMap = {};
         legs.forEach(function (lg) { if (!roundMap[lg.no]) roundMap[lg.no] = {}; roundMap[lg.no][lg.dir] = lg; });
-        var ttRows = '';
-        for (var r = 1; r <= 7; r++) {
-          var rd = roundMap[r];
-          var rowCells = '<td class="lp-tt-round">' + r + '</td>';
-          for (var dir = 0; dir < 2; dir++) {
-            var leg = rd ? rd[dir] : null;
-            var depCell;
-            if (leg) depCell = '<td class="lp-tt-dep">' + esc(leg.dep) + '</td>';
-            else if (rd && (rd[0] || rd[1])) depCell = '<td class="lp-tt-mark">—</td>';
-            else depCell = '<td class="lp-tt-mark">:</td>';
-            rowCells += depCell +
-              '<td class="lp-tt-mark">:</td>' +
-              '<td class="lp-tt-dur"></td>' +
-              '<td class="lp-tt-kind"></td>';
+
+        var withTt = !!st.withTt && !!(info && info.cars && info.cars.length);
+        var K = withTt ? OS_TT_SCALE : 1;
+        var SYK = (OS_H / OS_BASE_H) * K;
+        var G = OS_GEO;
+        function X(x) { return (x - OS_Y0) * K; }
+        function Y(y) { return (y - OS_Y0) * SYK; }
+        function fx(v) { return v.toFixed(2); }
+
+        var parts = [];
+        var i, o;
+
+        /* 표 선 */
+        for (i = 0; i < OS_LINES.length; i++) {
+          var L = OS_LINES[i], th = L[4] * 25.4 / 72 * K;
+          if (Math.abs(L[3] - L[1]) < 1e-6) {
+            parts.push('<div class="os-ln" style="left:' + fx(X(L[0])) + 'mm;top:' + fx(Y(L[1]) - th / 2) + 'mm;width:' + fx((L[2] - L[0]) * K) + 'mm;height:' + fx(th) + 'mm;"></div>');
+          } else {
+            parts.push('<div class="os-ln" style="left:' + fx(X(L[0]) - th / 2) + 'mm;top:' + fx(Y(L[1])) + 'mm;width:' + fx(th) + 'mm;height:' + fx((L[3] - L[1]) * SYK) + 'mm;"></div>');
           }
-          ttRows += '<tr>' + rowCells + '</tr>';
+        }
+        /* 굵은 상자 */
+        for (i = 0; i < OS_RECTS.length; i++) {
+          var R = OS_RECTS[i], w = R[4] * 25.4 / 72 * K;
+          var rx0 = X(R[0]), ry0 = Y(R[1]), rw = (R[2] - R[0]) * K + w, rh = (R[3] - R[1]) * SYK + w;
+          parts.push('<div class="os-ln" style="left:' + fx(rx0) + 'mm;top:' + fx(ry0) + 'mm;width:' + fx(rw) + 'mm;height:' + fx(w) + 'mm;"></div>');
+          parts.push('<div class="os-ln" style="left:' + fx(rx0) + 'mm;top:' + fx(ry0 + rh - w) + 'mm;width:' + fx(rw) + 'mm;height:' + fx(w) + 'mm;"></div>');
+          parts.push('<div class="os-ln" style="left:' + fx(rx0) + 'mm;top:' + fx(ry0) + 'mm;width:' + fx(w) + 'mm;height:' + fx(rh) + 'mm;"></div>');
+          parts.push('<div class="os-ln" style="left:' + fx(rx0 + rw - w) + 'mm;top:' + fx(ry0) + 'mm;width:' + fx(w) + 'mm;height:' + fx(rh) + 'mm;"></div>');
         }
 
-        /* 하단 노선 시간표 */
-        var bottomHtml = '';
-        if (st.withTt && info && info.cars && info.cars.length) {
+        /* 글자 */
+        function txt(cx, cy, lines, size, bold, cs, align, xRight, leading) {
+          var fsz = size * SYK;
+          var cls = 'os-tx' + (bold ? ' os-b' : '');
+          var lsp = cs ? 'letter-spacing:' + fx(cs * K) + 'mm;' : '';
+          var body, css;
+          if (lines.length === 1) {
+            if (align === 'right') {
+              css = 'left:' + fx(X(xRight - 60)) + 'mm;top:' + fx(Y(cy) - fsz * 0.5645) + 'mm;width:' + fx(60 * K) + 'mm;text-align:right;font-size:' + fx(fsz) + 'mm;' + lsp;
+            } else {
+              css = 'left:' + fx(X(cx - 60)) + 'mm;top:' + fx(Y(cy) - fsz * 0.5645) + 'mm;width:' + fx(120 * K) + 'mm;text-align:center;font-size:' + fx(fsz) + 'mm;' + lsp;
+            }
+            body = esc(lines[0]);
+          } else {
+            var ld = (leading || size * 1.25) * SYK;
+            var n = lines.length;
+            css = 'left:' + fx(X(cx - 40)) + 'mm;top:' + fx(Y(cy) - n * ld / 2 - fsz * 0.0645) + 'mm;width:' + fx(80 * K) + 'mm;text-align:center;font-size:' + fx(fsz) + 'mm;line-height:' + fx(ld) + 'mm;' + lsp;
+            body = lines.map(function (s) { return esc(s); }).join('<br>');
+          }
+          parts.push('<div class="' + cls + '" style="' + css + '">' + body + '</div>');
+        }
+
+        for (i = 0; i < OS_TEXTS.length; i++) {
+          o = OS_TEXTS[i];
+          txt(o.cx, o.cy, o.lines, o.size, o.bold, o.charspace || 0, o.align || 'center', o.x_right, o.leading);
+        }
+
+        /* 운행기초정보 값 (날짜 · 노선 · 차량 · 운전원) */
+        var cyVal = (G.Y.bhdr_b + G.Y.bval_b) / 2 - 0.10;
+        var dateStr = String(dp[0]).slice(2) + ' 년 ' + Number(dp[1]) + ' 월 ' + Number(dp[2]) + ' 일 ' + WD_KO[ddt.getDay()] + ' 요일';
+        txt((G.X_BL + G.X_DATE_R) / 2, cyVal, [dateStr], 4.35, true, 0, 'center');
+        txt((G.X_DATE_R + G.X_ROUTE_R) / 2, cyVal, [route], 5.3, true, 0, 'center');
+        txt((G.X_ROUTE_R + G.R) / 2, cyVal, ['광주 77바 ( ' + (carNo || '    ') + ' )호 ( ' + trip + ' )편수'], 4.45, true, 0, 'center');
+        if (name) txt((G.X_GUBUN_R + G.X_NAME_R) / 2, (G.Y.shdr_b + G.Y.pm_b) / 2, [name], 5.7, true, 0.9, 'center');
+
+        /* 운행시간표 머리 지명 + 출발/도착 */
+        var cyH = (G.Y.chulgo_b + G.Y.tthdr_b) / 2;
+        var cyHu = cyH - 2.05 - 0.03, cyHd = cyH + 2.05 - 0.03;
+        var hcols = [2, 3, 6, 7];
+        var hnames = [t0, t1, t1, t0];
+        var hwords = ['출발', '도착', '출발', '도착'];
+        for (i = 0; i < 4; i++) {
+          var hx = (G.TT_X[hcols[i]] + G.TT_X[hcols[i] + 1]) / 2;
+          txt(hx, cyHu, ['( ' + hnames[i] + ' )'], osPlaceSize(hnames[i]), false, 0, 'center');
+          txt(hx, cyHd, [hwords[i]], 3.5, true, 0, 'center');
+        }
+
+        /* 운행시간표 1~7회 (출발칸 = 배차 시간표, 도착칸 = 손글씨용 ':' 자리) */
+        var yTop = G.Y.tthdr_b;
+        for (var r = 1; r <= 7; r++) {
+          var y1 = G.TT_ROWS[r - 1];
+          var cy = (yTop + y1) / 2;
+          var rd = roundMap[r];
+          for (var dir = 0; dir < 2; dir++) {
+            var colDep = dir === 0 ? 2 : 6;
+            var colArr = dir === 0 ? 3 : 7;
+            var cxDep = (G.TT_X[colDep] + G.TT_X[colDep + 1]) / 2;
+            var cxArr = (G.TT_X[colArr] + G.TT_X[colArr + 1]) / 2;
+            var leg = rd ? rd[dir] : null;
+            if (leg && leg.dep) txt(cxDep, cy, [leg.dep], 5.1, true, 0, 'center');
+            else if (rd) txt(cxDep, cy, ['—'], 4.6, false, 0, 'center');
+            else txt(cxDep, cy, [':'], 4.4, false, 0, 'center');
+            txt(cxArr, cy, [':'], 4.4, false, 0, 'center');
+          }
+          yTop = y1;
+        }
+
+        var formW = OS_W * K, formH = OS_H * K;
+        var html = '<div class="os-form" style="width:' + fx(formW) + 'mm;height:' + fx(formH) + 'mm;">' + parts.join('') + '</div>';
+
+        /* 하단 노선 시간표 (체크 시에만 · 양식 아래에 붙임) */
+        if (withTt) {
           var cars = info.cars;
-          var n = cars.length;
-          var data = cars.map(function (c, i) {
+          var nCars = cars.length;
+          var data = cars.map(function (c, idx) {
             var lg = schLegs(c);
             var rm = {};
             lg.forEach(function (x) { if (!rm[x.no]) rm[x.no] = {}; rm[x.no][x.dir] = x; });
-            return { no: lpTripNo(c, i), d: c.d || dnames, rm: rm, legs: lg };
+            return { no: lpTripNo(c, idx), d: c.d || dnames, rm: rm, legs: lg };
           });
           var maxNo = 0;
           data.forEach(function (x) { x.legs.forEach(function (lg) { if (lg.no > maxNo) maxNo = lg.no; }); });
@@ -14948,150 +15088,52 @@
           data.forEach(function (x) { if (x.no === trip) curNo = x.no; });
           if (curNo == null) curNo = data[0].no;
           if (maxNo > 0) {
-            var wRound = 5.2, wCell = (100 - wRound) / (n * 2);
+            var dense = nCars >= 10;
+            var wRound = dense ? 4.4 : 5.2, wCell = (100 - wRound) / (nCars * 2);
             var cg = '<colgroup><col style="width:' + wRound + '%">';
-            for (var ci = 0; ci < n * 2; ci++) cg += '<col style="width:' + wCell.toFixed(3) + '%">';
+            for (var ci = 0; ci < nCars * 2; ci++) cg += '<col style="width:' + wCell.toFixed(3) + '%">';
             cg += '</colgroup>';
-            var h1 = '<tr><th rowspan="2" class="lp-b-h">회차</th>';
+            var h1 = '<tr><th rowspan="2" class="os-b-h">회차</th>';
             data.forEach(function (x) {
-              h1 += '<th colspan="2" class="lp-b-h' + (x.no === curNo ? ' is-cur-h' : '') + '">' + esc(String(x.no)) + '편' + (x.no === curNo ? ' (현 운행)' : '') + '</th>';
+              h1 += '<th colspan="2" class="os-b-h' + (x.no === curNo ? ' is-cur-h' : '') + '">' + esc(String(x.no)) + '편' + (x.no === curNo ? ' (현 운행)' : '') + '</th>';
             });
             h1 += '</tr>';
             var h2 = '<tr>';
             data.forEach(function (x) {
-              h2 += '<th class="lp-b-sub">' + esc(x.d[0] || t0) + '</th><th class="lp-b-sub">' + esc(x.d[1] || t1) + '</th>';
+              h2 += '<th class="os-b-sub">' + esc(x.d[0] || t0) + '</th><th class="os-b-sub">' + esc(x.d[1] || t1) + '</th>';
             });
             h2 += '</tr>';
             var body = '';
             for (var rr = 1; rr <= maxNo; rr++) {
-              var tr = '<td class="lp-b-r">' + rr + '</td>';
+              var tr = '<td class="os-b-r">' + rr + '</td>';
               data.forEach(function (x) {
                 var curCls = x.no === curNo ? ' is-cur' : '';
                 for (var dd = 0; dd < 2; dd++) {
                   var lg2 = x.rm[rr] ? x.rm[rr][dd] : null;
                   if (lg2) {
-                    tr += '<td class="lp-b-c' + curCls + '"><span class="lp-b-dep">' + esc(lg2.dep) + '</span>' +
-                      '<span class="lp-b-arr">' + esc(lg2.arr || '') + '</span></td>';
+                    tr += '<td class="os-b-c' + curCls + '"><span class="os-b-dep">' + esc(lg2.dep) + '</span><span class="os-b-arr">' + esc(lg2.arr || '') + '</span></td>';
                   } else {
-                    tr += '<td class="lp-b-c' + curCls + '"><span class="lp-b-none">—</span></td>';
+                    tr += '<td class="os-b-c' + curCls + '"><span class="os-b-none">—</span></td>';
                   }
                 }
               });
               body += '<tr>' + tr + '</tr>';
             }
-            bottomHtml = '<div class="lp-ttbottom' + (n >= 10 ? ' is-dense' : '') + '">' +
-              lpVlabel([String(route), '번', '시', '간', '표']) +
-              '<div class="lp-ttb-x">' +
-                '<div class="lp-ttb-head"><span class="lp-ttb-title">' + esc(route) + '번 ' + lpDayText(dayType) + ' 운행시간표 (1~' + n + '편)</span>' +
-                '<span class="lp-ttb-note">위: 출발  아래: 도착(예상) · 음영 = ' + esc(String(curNo)) + '편(현 운행)</span></div>' +
-                '<table class="lp-ttb">' + cg + h1 + h2 + body + '</table>' +
-              '</div></div>';
+            html += '<div class="os-ttbottom' + (dense ? ' is-dense' : '') + '">' +
+              '<div class="os-ttb-head"><span class="os-ttb-title">' + esc(route) + '번 ' + lpDayText(dayType) + ' 운행시간표 (1~' + nCars + '편)</span>' +
+              '<span class="os-ttb-note">위: 출발  아래: 도착(예상) · 음영 = ' + esc(String(curNo)) + '편(현 운행)</span></div>' +
+              '<table class="os-ttb">' + cg + h1 + h2 + body + '</table></div>';
           }
         }
-
-        /* A/S접수 연락처 */
-        var asRows = [
-          ['단말기/안내방송', '010-5755-3660'],
-          ['내부광고모니터', '062-682-3007'],
-          ['전면LED행선판', '062-363-9877'],
-          ['CCTV수리', '010-8613-7654'],
-          ['사고접수(안전팀)', '010-2620-3936'],
-          ['차량고장접수(정비팀)', '010-7746-1458']
-        ];
-        var asHtml = '<table class="lp-t lp-as"><colgroup>' +
-          '<col style="width:31.8%"><col style="width:20%"><col style="width:15.3%"><col style="width:10.7%"><col style="width:22.2%"></colgroup>';
-        asRows.forEach(function (rw, i) {
-          asHtml += '<tr><td class="lp-as-c">' + esc(rw[0]) + '</td><td class="lp-as-phone">' + esc(rw[1]) + '</td>';
-          if (i === 0) {
-            asHtml += '<td class="lp-as-mu" rowspan="3">무임승차인원</td>' +
-              '<td class="lp-as-pay lp-boxl" colspan="2" rowspan="2">고장 조치 후 담당 영업팀<br>직원에게 보고</td>';
-          } else if (i === 2) {
-            asHtml += '<td class="lp-as-pay lp-boxl" rowspan="4">미전송내역<br>(조회1번)</td>' +
-              '<td class="lp-as-pay" rowspan="2"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td>';
-          } else if (i === 3) {
-            asHtml += '<td class="lp-as-mu" rowspan="3"><div class="lp-deal"><span>학생:(</span><span>)명</span></div><div class="lp-deal"><span>일반:(</span><span>)명</span></div></td>';
-          } else if (i === 4) {
-            asHtml += '<td class="lp-as-pay" rowspan="2"><div class="lp-deal"><span>현금거래:(</span><span>)건</span></div></td>';
-          }
-          asHtml += '</tr>';
-        });
-        asHtml += '</table>';
-
-        var bpHtml = '<table class="lp-t lp-bp"><colgroup><col style="width:17.6%"><col style="width:21.2%"><col style="width:15.3%"><col style="width:12.9%"><col style="width:10.7%"><col style="width:22.2%"></colgroup>' +
-          '<tr><td>비품(기기)</td><td>파손유무(O/X)</td><td>비품(기기)</td><td>파손유무(O/X)</td><td class="lp-boxl lp-dangil" rowspan="3">당일거래내역<br>(조회2번)</td><td rowspan="2"><div class="lp-deal"><span>카드거래:(</span><span>)건</span></div></td></tr>' +
-          '<tr><td>계좌이체안내문</td><td></td><td>소화기</td><td></td></tr>' +
-          '<tr><td>단말기</td><td></td><td>CCTV</td><td></td><td><div class="lp-deal"><span>현금거래:(</span><span>)건</span></div></td></tr>' +
-          '<tr style="display:none"><td></td></tr>' +
-          '</table>';
-
-        var jgCols = ['구분', '점검<br>시간', '신분증<br>및<br>면허증', '복장<br>및<br>용모', '건강<br>상태', '엔진<br>오일<br>냉각수', '타이어', '등화<br>장치', '차체<br>외부<br>상태', '행선판<br>안내도', '내부<br>청소', '비상<br>장치', '기타', '확인'];
-        var jgcg = '<colgroup><col style="width:8.2%"><col style="width:7.05%">';
-        for (var jc = 0; jc < 11; jc++) jgcg += '<col style="width:7.05%">';
-        jgcg += '<col style="width:7.05%">';
-        jgcg += '</colgroup>';
-        var jgHtml = '<table class="lp-jg">' + jgcg +
-          '<tr>' + jgCols.map(function (h) { return '<th class="lp-jg-h">' + h + '</th>'; }).join('') + '</tr>' +
-          '<tr>' + jgCols.map(function (h, i) { return '<td class="lp-jg-r">' + (i === 0 ? '오전' : (i === 1 ? ':' : '')) + '</td>'; }).join('') + '</tr>' +
-          '<tr>' + jgCols.map(function (h, i) { return '<td class="lp-jg-r">' + (i === 0 ? '오후' : (i === 1 ? ':' : '')) + '</td>'; }).join('') + '</tr>' +
-          '</table>';
-
-        var gtHtml = '<table class="lp-gt"><colgroup><col style="width:15.3%"><col style="width:84.7%"></colgroup>' +
-          '<tr><td class="lp-gt-l" style="border-right:1px solid #000">사고, 운송지연<br>및 기타사항</td><td></td></tr></table>';
-
-        var html = '';
-        html += '<div class="lp-titlebox"><div class="lp-title">친 절 · 안 전 운 행 일 지</div>' +
-          '<div class="lp-subtitle">출발 전 ① 앞,뒷문 닫힘 ② 노약자 및 승객 착석 ③ 좌우백미러 항상 확인</div></div>';
-
-        html += '<div class="lp-block">' + lpVlabel('운행기초정보') + '<div class="lp-basic-x">' +
-          '<table class="lp-t lp-basic-top">' +
-            '<colgroup><col style="width:31.8%"><col style="width:20%"><col style="width:48.2%"></colgroup>' +
-            '<tr><th class="lp-th">운 행 일 자</th><th class="lp-th">운행 노선 번호</th><th class="lp-th">차 량 번 호</th></tr>' +
-            '<tr><td>' + dateVal + '</td><td class="lp-route-val">' + esc(route) + '</td><td class="lp-car-val">' + carVal + '</td></tr>' +
-          '</table>' +
-          '<table class="lp-t lp-basic-bot">' +
-            '<colgroup><col style="width:6.9%"><col style="width:24.9%"><col style="width:20%"><col style="width:15.3%"><col style="width:32.9%"></colgroup>' +
-            '<tr><th class="lp-th">구분</th><th class="lp-th">운 전 원 성 명</th><th class="lp-th">승 무 시 간</th><th class="lp-th lp-boxl" rowspan="2">교 대 시 간</th><td class="lp-boxl" rowspan="2"></td></tr>' +
-            '<tr><td class="lp-oam">오전</td><td class="lp-name">' + esc(st.name || '') + '</td><td class="lp-time"><div class="lp-time-in"><span class="lp-time-lb">개시:</span><span class="lp-time-bl"></span><span class="lp-time-u">시</span><span class="lp-time-bl"></span><span class="lp-time-u">분</span></div></td></tr>' +
-            '<tr><td class="lp-oam">오후</td><td></td><td class="lp-time"><div class="lp-time-in"><span class="lp-time-lb">종료:</span><span class="lp-time-bl"></span><span class="lp-time-u">시</span><span class="lp-time-bl"></span><span class="lp-time-u">분</span></div></td><td class="lp-jd lp-boxl">교 대 지 점</td><td></td></tr>' +
-          '</table>' +
-        '</div></div>';
-
-        html += '<div class="lp-banner"><div class="lp-banner-text">승객이 착석 후 출발할 수 있도록 합니다.</div></div>';
-        html += '<div class="lp-block lp-ttblock">' + lpVlabel('운행시간표') +
-          '<div class="lp-ttwrap">' +
-          '<div class="lp-kmrow lp-outkm"><div class="lp-km-l">출고시 거리 계기판</div><div class="lp-km-in"></div><div class="lp-km-u">km</div></div>' +
-          '<table class="lp-t lp-tt">' +
-            '<colgroup><col style="width:9.4%"><col style="width:12.9%"><col style="width:11.8%"><col style="width:11.8%"><col style="width:9.4%"><col style="width:11.8%"><col style="width:10.6%"><col style="width:11.8%"><col style="width:10.5%"></colgroup>' +
-            '<tr>' +
-              '<th class="lp-tt-h">회 수</th>' +
-              '<th class="lp-tt-h"><small>(' + esc(t0) + ')</small><br>출발</th>' +
-              '<th class="lp-tt-h"><small>(' + esc(t1) + ')</small><br>도착</th>' +
-              '<th class="lp-tt-h">소요시간(분)</th>' +
-              '<th class="lp-tt-h">친 절</th>' +
-              '<th class="lp-tt-h"><small>(' + esc(t1) + ')</small><br>출발</th>' +
-              '<th class="lp-tt-h"><small>(' + esc(t0) + ')</small><br>도착</th>' +
-              '<th class="lp-tt-h">소요시간(분)</th>' +
-              '<th class="lp-tt-h">친 절</th>' +
-            '</tr>' + ttRows +
-          '</table>' +
-          '<div class="lp-kmrow lp-outkm" style="border-top:1px solid #000"><div class="lp-km-l">입고시 거리 계기판</div><div class="lp-km-in"></div><div class="lp-km-u">km</div></div>' +
-          '</div></div>';
-
-        html += '<div class="lp-block">' + lpVlabel(['A', '/', 'S', '접', '수']) + '<div class="lp-c">' + asHtml + '</div></div>';
-        html += '<div class="lp-block">' + lpVlabel('비품점검') + '<div class="lp-c">' + bpHtml + '</div></div>';
-        html += '<div class="lp-block">' + lpVlabel('운행전점검') + '<div class="lp-jg-x">' + jgHtml + '</div></div>';
-        html += '<div class="lp-block">' + lpVlabel('기타') + '<div class="lp-c">' + gtHtml + '</div></div>';
-        if (bottomHtml) html += bottomHtml;
-        html += '<div class="lp-footer">합 자 회 사&nbsp;&nbsp;&nbsp;&nbsp;을 로 운 수</div>';
         return html;
       }
 
       function lpFit() {
-        var stage = $('lpStage'), sheet = $('lpSheet');
+        var stage = $('osStage'), sheet = $('osSheet');
         if (!stage || !sheet) return;
         sheet.style.transform = 'none';
-        var w = sheet.offsetWidth || 748;
-        var h = sheet.offsetHeight || 0;
+        var w = sheet.offsetWidth || 718;
+        var h = sheet.offsetHeight || 1039;
         var avail = stage.clientWidth || w;
         var s = avail >= w ? 1 : avail / w;
         sheet.style.transform = s === 1 ? 'none' : 'scale(' + s + ')';
@@ -15099,13 +15141,10 @@
       }
 
       function lpRenderSheet() {
-        var sheet = $('lpSheet');
+        var sheet = $('osSheet');
         if (!sheet || !lpState) return;
         sheet.innerHTML = lpSheetHtml(lpState);
-        /* 하단 노선 시간표 포함 여부에 따라 A4 꽉 채움 비율을 따로 적용 */
-        var hasTt = !!sheet.querySelector('.lp-ttbottom');
-        sheet.classList.toggle('with-tt', hasTt);
-        sheet.classList.toggle('no-tt', !hasTt);
+        sheet.classList.toggle('with-tt', !!sheet.querySelector('.os-ttbottom'));
         lpFit();
       }
 
