@@ -5104,7 +5104,7 @@
       </a>
     </div>
   </header>
-  <button type="button" id="noticeBar" aria-expanded="false" aria-controls="noticePanel" style="display:flex;align-items:center;gap:8px;width:calc(100% - 28px);margin:10px 14px 0;padding:12px 14px;border-radius:14px;background:#fff1f2;color:#9f1239;font-weight:700;border:1px solid #fecdd3;font-size:1rem;cursor:pointer;text-align:left;">📢 공지사항 <span style="margin-left:auto;font-weight:400;font-size:.85em;" id="noticeBarHint">최근 1년 199건 보기 ›</span></button>
+  <button type="button" id="noticeBar" aria-expanded="false" aria-controls="noticePanel" style="display:flex;align-items:center;gap:8px;width:calc(100% - 28px);margin:10px 14px 0;padding:12px 14px;border-radius:14px;background:#fff1f2;color:#9f1239;font-weight:700;border:1px solid #fecdd3;font-size:1rem;cursor:pointer;text-align:left;">📢 공지사항 <span style="margin-left:auto;font-weight:400;font-size:.85em;" id="noticeBarHint">최근 1년 200건 보기 ›</span></button>
   <section id="noticePanel" hidden style="margin:8px 14px 0;padding:12px 14px;border-radius:14px;border:1px solid #fecdd3;background:var(--card-bg,#fff);">
     <input type="search" id="noticeSearch" placeholder="공지 검색 (제목·날짜)" aria-label="공지 검색" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #d4d4d8;font-size:1rem;margin-bottom:8px;">
     <div id="noticeList" style="max-height:60vh;overflow:auto;"></div>
@@ -5119,17 +5119,25 @@
       q=(q||'').trim().toLowerCase();
       var rows=data.filter(function(n){return !q||n.title.toLowerCase().indexOf(q)>-1||n.date.indexOf(q)>-1;});
       list.innerHTML=rows.length?rows.map(function(n,i){
+        var bbsUrl=(n.url||'').replace('/app/board.php','/bbs/board.php');
         var body=n.body?'<div class="notice-body" style="padding:10px 2px 14px;line-height:1.6;word-break:break-word;">'+n.body+'</div>'
-          :'<div class="notice-body" style="padding:10px 2px 14px;color:#64748b;">본문은 아직 마이심복에 들어오지 않았어요. <a href="'+esc(n.url)+'" target="_blank" rel="noopener">원문 보기</a></div>';
-        return '<div style="border-bottom:1px solid #f1f5f9;"><button type="button" class="notice-item" data-i="'+i+'" style="display:flex;gap:10px;width:100%;padding:9px 2px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;"><span style="flex:0 0 auto;color:#e11d48;font-size:.85em;padding-top:2px;">'+esc(n.date)+'</span><span>'+esc(n.title)+'</span><span style="margin-left:auto;">›</span></button><div class="notice-wrap" hidden>'+body+'</div></div>';
+          :'<div class="notice-body" style="padding:10px 2px 14px;color:#64748b;"><a href="'+esc(bbsUrl)+'" target="_blank" rel="noopener">원문 보기</a></div>';
+        return '<div style="border-bottom:1px solid #f1f5f9;"><button type="button" class="notice-item" data-i="'+i+'" data-body="'+(n.body?'1':'0')+'" data-url="'+esc(bbsUrl)+'" style="display:flex;gap:10px;width:100%;padding:9px 2px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;"><span style="flex:0 0 auto;color:#e11d48;font-size:.85em;padding-top:2px;">'+esc(n.date)+'</span><span>'+esc(n.title)+'</span><span style="margin-left:auto;">'+(n.body?'›':'↗')+'</span></button><div class="notice-wrap" hidden>'+body+'</div></div>';
       }).join(''):'<p style="margin:8px 0;color:#64748b;">검색 결과가 없습니다.</p>';
       list.querySelectorAll('.notice-body img').forEach(function(img){img.style.maxWidth='100%';img.style.height='auto';});
-      list.querySelectorAll('.notice-item').forEach(function(btn){btn.addEventListener('click',function(){var w=btn.nextElementSibling;w.hidden=!w.hidden;});});
+      list.querySelectorAll('.notice-item').forEach(function(btn){btn.addEventListener('click',function(){
+        if(btn.getAttribute('data-body')!=='1'){
+          var u=btn.getAttribute('data-url');
+          if(u)window.open(u,'_blank','noopener');
+          return;
+        }
+        var w=btn.nextElementSibling;w.hidden=!w.hidden;
+      });});
     }
     bar.addEventListener('click',function(){
       var open=panel.hidden;
       panel.hidden=!open;bar.setAttribute('aria-expanded',open?'true':'false');
-      hint.textContent=open?'접기 ⌄':'최근 1년 '+(data?data.length:208)+'건 보기 ›';
+      hint.textContent=open?'접기 ⌄':'최근 1년 '+(data?data.length:200)+'건 보기 ›';
       if(open&&!data){
         list.innerHTML='<p style="margin:8px 0;color:#64748b;">불러오는 중…</p>';
         fetch('data/notices.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){data=j;render(search.value);})
