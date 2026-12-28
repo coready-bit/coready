@@ -17689,6 +17689,62 @@
         if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
       }
 
+      /* 배차 이력(data/dispatch-history.json)을 캐시 없이 새로 불러와 HISTORY에 합친다.
+         당직만 먼저 반영된 날짜(예: 배차 행 없이 leads만 있는 12/29)는 index.html에 박힌
+         HISTORY에 없어서 당직 카드에 '미확인'으로 뜨므로, 이 fetch로 날짜별 항목을 채운다.
+         빈 rows·leads·memo로는 기존 항목을 덮지 않아, dispatch.json으로 먼저 들어온
+         최신 배차와 수동으로 알려준 당직·전달사항이 지워지지 않는다. */
+      function refreshHistoryFromServer() {
+        fetch('data/dispatch-history.json?v=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j || !j.dates || !j.dates.length) return;
+            j.dates.forEach(function (incoming) {
+              if (!incoming || !incoming.date) return;
+              if (!incoming.rows) incoming.rows = [];
+              if (!incoming.leads) incoming.leads = [];
+              if (!incoming.memo) incoming.memo = [];
+              if (incoming.rowCount == null) incoming.rowCount = incoming.rows.length;
+              if (!incoming.label || !incoming.wd) {
+                var p = incoming.date.split('-');
+                var wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]))).getUTCDay()];
+                if (!incoming.wd) incoming.wd = wd;
+                if (!incoming.label) incoming.label = Number(p[1]) + '/' + Number(p[2]) + '(' + wd + ')';
+              }
+              var ex = findHistoryEntry(incoming.date);
+              if (!ex) { HISTORY.dates.push(incoming); return; }
+              for (var k in incoming) {
+                var v = incoming[k];
+                if ((k === 'rows' || k === 'leads' || k === 'memo') && (!v || !v.length) && ex[k] && ex[k].length) continue;
+                if ((v == null || v === '') && ex[k] != null && ex[k] !== '') continue;
+                ex[k] = v;
+              }
+            });
+            HISTORY.dates.sort(function (a, b) {
+              return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+            });
+            if (!HISTORY.rosterA || !HISTORY.rosterA.length) {
+              if (j.rosterA && j.rosterA.length) HISTORY.rosterA = j.rosterA;
+            }
+            if (!appInited) return;
+            /* 오늘 배차 행이 이력 파일에만 있었다면 홈 카드 기준(DISPATCH)도 오늘로 맞춘다.
+               오늘 항목이 당직만 있는 빈 행이면 기존 DISPATCH를 건드리지 않는다. */
+            var todayEntry = findHistoryEntry(kstTodayIso());
+            if (todayEntry && todayEntry.rows && todayEntry.rows.length && DISPATCH.date !== todayEntry.date) {
+              applyTodayDispatch(null, {});
+            }
+            var prevDate = dState.date;
+            initDispatch();
+            /* 보던 날짜를 유지한다 (당직만 있는 날짜로 기본 선택이 바뀌어 빈 표가 뜨지 않게) */
+            if (prevDate && findHistoryEntry(prevDate)) applyDispatchDate(prevDate);
+            renderTodayCard();
+            renderLeadsCard();
+            renderNeighbors();
+            renderBrandSummary();
+          })
+          .catch(function () { /* 오프라인·파일 없음이면 박힌 HISTORY로 그대로 쓴다 */ });
+      }
+
       /* 심복 동기화 결과(data/dispatch.json)를 캐시 없이 새로 불러와 HISTORY에 합친다.
          배차는 index.html에 박힌 HISTORY만 읽으므로, 이 fetch가 없으면 새 배차표가 화면에 안 보인다. */
       var dispatchServerLoaded = false;
@@ -17762,8 +17818,12 @@
       } else {
         showLoginGate('');
       }
+      refreshHistoryFromServer();
       refreshDispatchFromServer();
-      setInterval(refreshDispatchFromServer, 600000);
+      setInterval(function () {
+        refreshHistoryFromServer();
+        refreshDispatchFromServer();
+      }, 600000);
     })();
   </script>
 </body>
