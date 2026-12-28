@@ -537,72 +537,6 @@
     }
     .menu-toggle[aria-expanded="true"] .menu-toggle-caret { transform: rotate(180deg); color: var(--accent); }
 
-    /* ══ 홈: 광주광역시 광산구청 서버 동기화 뱃지 (오늘의 배차 카드 바로 위) ══
-       BIS 연동화(녹색 펄스)와 구분되는 파란 pill — 점은 깜빡이지 않는다 */
-    .tt-sync-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0 0 8px;
-      min-width: 0;
-      flex-wrap: nowrap;
-      white-space: nowrap;
-    }
-    .tt-sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex: 0 0 auto;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-      color: #1d4ed8;
-      border: 1px solid #60a5fa;
-      box-shadow: 0 0 5px rgba(59, 130, 246, .40), 0 0 11px rgba(59, 130, 246, .16), inset 0 0 6px rgba(147, 197, 253, .65);
-      text-shadow: 0 0 6px rgba(59, 130, 246, .30);
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: .01em;
-      line-height: 1.35;
-      text-decoration: none;
-      white-space: nowrap;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .tt-sync-badge::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #3b82f6;
-      box-shadow: 0 0 4px #3b82f6, 0 0 8px rgba(59, 130, 246, .75);
-      flex: 0 0 auto;
-    }
-    .tt-sync-badge:active { transform: scale(.97); }
-    .tt-sync-meta {
-      flex: 0 1 auto;
-      min-width: 0;
-      margin-left: auto;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--sub);
-      opacity: .85;
-      letter-spacing: -0.01em;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    @media (prefers-color-scheme: dark) {
-      .tt-sync-badge {
-        background: linear-gradient(180deg, rgba(59, 130, 246, .18) 0%, rgba(59, 130, 246, .09) 100%);
-        color: #93c5fd;
-        border-color: rgba(96, 165, 250, .85);
-        box-shadow: 0 0 7px rgba(96, 165, 250, .45), 0 0 15px rgba(59, 130, 246, .22), inset 0 0 6px rgba(96, 165, 250, .20);
-        text-shadow: 0 0 7px rgba(96, 165, 250, .55);
-      }
-      .tt-sync-badge::before { background: #60a5fa; }
-    }
-
     /* ── 메인: 오늘의 배차 카드 ─────────────── */
     .today-card {
       position: relative;
@@ -5239,11 +5173,6 @@
       <button type="button" class="approval-banner" id="approvalBanner" hidden aria-label="로그인 승인 대기 관리"></button>
 
       <section class="msg-banner" id="driverMsgCard" hidden aria-label="관리자 전달사항"></section>
-
-      <div class="tt-sync-row" aria-label="심복IT-최심복 연동화">
-        <a class="tt-sync-badge" href="http://sbit.kr/app/menu.php" target="_blank" rel="noopener">심복IT-최심복 연동화</a>
-        <span class="tt-sync-meta">12.19 기준 · 12.27 확인</span>
-      </div>
 
       <article class="today-card" id="todayCard" aria-label="오늘의 내 배차"></article>
       <section class="lead-card" id="leadCard" aria-label="당직 정보"></section>
