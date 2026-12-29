@@ -15077,6 +15077,7 @@
          ========================================================= */
       var lpInited = false;
       var lpState = null;
+      var lpTouched = false; /* 사용자가 직접 고른 뒤에는 자동 다음 배차로 되돌리지 않는다 */
 
       function lpPad2(n) { return (n < 10 ? '0' : '') + n; }
       function lpIsoOf(dt) { return dt.getFullYear() + '-' + lpPad2(dt.getMonth() + 1) + '-' + lpPad2(dt.getDate()); }
@@ -15095,6 +15096,21 @@
           return Number(a.trip) - Number(b.trip);
         });
         return { entry: e, row: rows[0], rows: rows };
+      }
+      /* 오늘 이후 가장 가까운 본인 배차 (배차표·이력 전체에서) */
+      function lpNextSelf() {
+        var today = lpRealToday();
+        var dates = (HISTORY.dates || []).map(function (e) { return e && e.date; })
+          .filter(function (d) { return d && d >= today; }).sort();
+        for (var i = 0; i < dates.length; i++) {
+          var self = lpFindSelf(dates[i]);
+          if (self) return { date: dates[i], self: self };
+        }
+        return null;
+      }
+      function lpStartIso() {
+        var next = lpNextSelf();
+        return next ? next.date : lpRealToday();
       }
       function lpRoutes() {
         var out = [];
@@ -15232,9 +15248,23 @@
           parts.push('<div class="' + cls + '" style="' + css + '">' + body + '</div>');
         }
 
+        /* 승무 개시 = 첫 출발, 종료 = 마지막 도착 (시간표 기준 자동 입력) */
+        var lpFirstDep = '', lpLastArr = '';
+        legs.forEach(function (lg) {
+          if (lg.dep && (!lpFirstDep || lg.dep < lpFirstDep)) lpFirstDep = lg.dep;
+          if (lg.arr && (!lpLastArr || lg.arr > lpLastArr)) lpLastArr = lg.arr;
+        });
         for (i = 0; i < OS_TEXTS.length; i++) {
           o = OS_TEXTS[i];
-          txt(o.cx, o.cy, o.lines, o.size, o.bold, o.charspace || 0, o.align || 'center', o.x_right, o.leading);
+          var lpLines = o.lines;
+          if (lpFirstDep && lpLines.length === 1 && lpLines[0].indexOf('개시') === 0) {
+            var lpFp = lpFirstDep.split(':');
+            lpLines = ['개시 : ' + Number(lpFp[0]) + ' 시 ' + lpFp[1] + ' 분'];
+          } else if (lpLastArr && lpLines.length === 1 && lpLines[0].indexOf('종료') === 0) {
+            var lpLp = lpLastArr.split(':');
+            lpLines = ['종료 : ' + Number(lpLp[0]) + ' 시 ' + lpLp[1] + ' 분'];
+          }
+          txt(o.cx, o.cy, lpLines, o.size, o.bold, o.charspace || 0, o.align || 'center', o.x_right, o.leading);
         }
 
         /* 운행기초정보 값 (날짜 · 노선 · 차량 · 운전원) */
@@ -15272,7 +15302,16 @@
             if (leg && leg.dep) txt(cxDep, cy, [leg.dep], 5.1, true, 0, 'center');
             else if (rd) txt(cxDep, cy, ['—'], 4.6, false, 0, 'center');
             else txt(cxDep, cy, [':'], 4.4, false, 0, 'center');
-            txt(cxArr, cy, [':'], 4.4, false, 0, 'center');
+            /* 도착 예정·소요시간도 시간표로 자동 입력 (친절 칸만 손글씨) */
+            if (leg && leg.arr) txt(cxArr, cy, [leg.arr], 5.1, true, 0, 'center');
+            else txt(cxArr, cy, [':'], 4.4, false, 0, 'center');
+            if (leg && leg.dep && leg.arr) {
+              var lpDm = schTmin(leg.arr) - schTmin(leg.dep);
+              if (lpDm != null && lpDm > 0 && lpDm < 600) {
+                var colDur = dir === 0 ? 4 : 8;
+                txt((G.TT_X[colDur] + G.TT_X[colDur + 1]) / 2, cy, [String(lpDm)], 4.6, true, 0, 'center');
+              }
+            }
           }
           yTop = y1;
         }
@@ -15399,7 +15438,7 @@
         if (note) {
           var self = lpFindSelf(lpState.date);
           note.textContent = self
-            ? kDateShort(lpState.date) + ' 배차에서 자동 채움 · ' + self.row.route + '번 ' + self.row.trip + '편 · 차량 ' + (self.row.car || '미확인')
+            ? '다음 배차 자동 채움 · ' + kDateShort(lpState.date) + ' ' + self.row.route + '번 ' + self.row.trip + '편 · 차량 ' + (self.row.car || '미확인') + ' · ' + (self.row.origin || '') + ' ' + (self.row.time || '') + ' 출발'
             : kDateShort(lpState.date) + ' 배차에 ' + (homeDriverName() || '기사') + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
         }
       }
@@ -15430,9 +15469,9 @@
       }
 
       function lpResetForDriver() {
-        var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
+        lpTouched = false;
         var routes = lpRoutes();
-        var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
+        var startIso = lpStartIso();
         lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: homeDriverName(), withTt: false };
         lpSyncFromHistory(startIso, true);
         if (currentId() === 'logprint') { lpRenderControls(); lpRenderSheet(); }
@@ -15441,6 +15480,7 @@
       function renderLogPrint() {
         if (!lpInited) initLogPrint();
         if (!lpState) return;
+        if (!lpTouched) lpResetForDriver();
         lpRenderControls();
         lpRenderSheet();
       }
@@ -15448,20 +15488,20 @@
       function initLogPrint() {
         if (lpInited) return;
         lpInited = true;
-        var today = lpRealToday(), tomorrow = lpAddDays(today, 1);
         var routes = lpRoutes();
-        var startIso = lpFindSelf(tomorrow) ? tomorrow : today;
+        var startIso = lpStartIso();
         lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: homeDriverName(), withTt: false };
         lpSyncFromHistory(startIso, true);
 
         var dateEl = $('lpDate');
-        if (dateEl) dateEl.addEventListener('change', function () { lpSetDate(dateEl.value || lpRealToday()); });
+        if (dateEl) dateEl.addEventListener('change', function () { lpTouched = true; lpSetDate(dateEl.value || lpRealToday()); });
         var bToday = $('lpToday');
-        if (bToday) bToday.addEventListener('click', function () { lpSetDate(lpRealToday()); });
+        if (bToday) bToday.addEventListener('click', function () { lpTouched = true; lpSetDate(lpRealToday()); });
         var bTom = $('lpTomorrow');
-        if (bTom) bTom.addEventListener('click', function () { lpSetDate(lpAddDays(lpRealToday(), 1)); });
+        if (bTom) bTom.addEventListener('click', function () { lpTouched = true; lpSetDate(lpAddDays(lpRealToday(), 1)); });
         var routeEl = $('lpRoute');
         if (routeEl) routeEl.addEventListener('change', function () {
+          lpTouched = true;
           lpState.route = routeEl.value;
           var trips = lpTripList(lpState.route, lpState.date);
           if (trips.indexOf(Number(lpState.trip)) < 0) lpState.trip = trips[0] || 1;
@@ -15470,16 +15510,19 @@
         });
         var tripEl = $('lpTrip');
         if (tripEl) tripEl.addEventListener('change', function () {
+          lpTouched = true;
           lpState.trip = Number(tripEl.value) || 1;
           lpRenderSheet();
         });
         var carEl = $('lpCar');
         if (carEl) carEl.addEventListener('input', function () {
+          lpTouched = true;
           lpState.car = carEl.value.replace(/[^0-9A-Za-z가-힣]/g, '').trim();
           lpRenderSheet();
         });
         var nameEl = $('lpName');
         if (nameEl) nameEl.addEventListener('input', function () {
+          lpTouched = true;
           lpState.name = nameEl.value.trim();
           lpRenderSheet();
         });
