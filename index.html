@@ -15248,11 +15248,10 @@
           parts.push('<div class="' + cls + '" style="' + css + '">' + body + '</div>');
         }
 
-        /* 승무 개시 = 첫 출발, 종료 = 마지막 도착 (시간표 기준 자동 입력) */
-        var lpFirstDep = '', lpLastArr = '';
+        /* 승무 개시 = 첫 출발만 자동 입력, 종료는 손으로 쓰는 칸이라 빈칸 */
+        var lpFirstDep = '';
         legs.forEach(function (lg) {
           if (lg.dep && (!lpFirstDep || lg.dep < lpFirstDep)) lpFirstDep = lg.dep;
-          if (lg.arr && (!lpLastArr || lg.arr > lpLastArr)) lpLastArr = lg.arr;
         });
         for (i = 0; i < OS_TEXTS.length; i++) {
           o = OS_TEXTS[i];
@@ -15260,9 +15259,6 @@
           if (lpFirstDep && lpLines.length === 1 && lpLines[0].indexOf('개시') === 0) {
             var lpFp = lpFirstDep.split(':');
             lpLines = ['개시 : ' + Number(lpFp[0]) + ' 시 ' + lpFp[1] + ' 분'];
-          } else if (lpLastArr && lpLines.length === 1 && lpLines[0].indexOf('종료') === 0) {
-            var lpLp = lpLastArr.split(':');
-            lpLines = ['종료 : ' + Number(lpLp[0]) + ' 시 ' + lpLp[1] + ' 분'];
           }
           txt(o.cx, o.cy, lpLines, o.size, o.bold, o.charspace || 0, o.align || 'center', o.x_right, o.leading);
         }
