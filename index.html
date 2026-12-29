@@ -1395,6 +1395,9 @@
       letter-spacing: -0.02em;
       line-height: 1.25;
     }
+    /* 배차표 날짜 옆 구노선 배지 · 구노선 안내 문구 */
+    .sheet-date .badge-old-route { margin-left: 6px; padding: 3px 8px; font-size: 11px; vertical-align: middle; }
+    .dispatch-era-note { margin: 4px 0 0; font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; }
 
     .tag-row {
       display: flex;
@@ -1796,6 +1799,7 @@
       line-height: 1.4;
     }
     .dm-summary-line b { color: var(--text); font-weight: 800; }
+    .dm-era-note { margin-top: 5px; font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.4; word-break: keep-all; }
     .dm-range {
       font-size: 11.5px;
       font-weight: 700;
@@ -3269,6 +3273,7 @@
       background: var(--warn-soft); color: var(--warn); border: 1px solid transparent;
       font-size: 10px; font-weight: 800; line-height: 1.25; white-space: nowrap; letter-spacing: -0.02em;
     }
+    .log-card.is-old-route { border-left: 3px solid #fb923c; }
     /* 마을버스 700번 근무 이력 — 노선 번호 옆 '마을버스' + '석봉운수' 뱃지 */
     .badge-village {
       display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px;
@@ -5276,6 +5281,7 @@
           <span class="tag tag-team" id="dispatchTeam"></span>
           <span class="tag" id="dispatchMemo"></span>
         </div>
+        <p class="dispatch-era-note" id="dispatchEraNote" hidden>구노선(2026-10-31 노선 개편 전) 배차 기록입니다 · 노선 난이도·강도·예상시간 계산에서 제외</p>
         <div class="sheet-leads" id="dispatchLeads"></div>
       </div>
 
@@ -5370,6 +5376,7 @@
             <span class="dm-range" id="dmIntRange">체감 강도순</span>
           </div>
           <div class="dm-formula-note" id="dmFormulaNote">체감 강도 = 시간표 점수 60% + 노선 난이도 40% (노선 10점 만점)</div>
+          <div class="dm-era-note" id="dmEraNote">🔥 신노선(2026-10-31~) 배차만 집계 · 구노선(2026-06-01~10-30)은 순위·점수에서 제외</div>
         </div>
 
         <div class="dm-legend" id="dmIntLegend" aria-label="운행강도 막대 색상 범례"></div>
@@ -8120,6 +8127,7 @@
         if (id === 'ontime' && typeof renderOnTimeTab === 'function') renderOnTimeTab();
         if (id === 'meal' && typeof renderMealTab === 'function') renderMealTab();
         if (id === 'daemu' && typeof refreshDaemuNow === 'function') refreshDaemuNow();
+        if (id === 'records' && typeof renderRecJournal === 'function') renderRecJournal();
         if (id === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
         if (id === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (id === 'visits' && typeof renderVisitsTab === 'function') renderVisitsTab();
@@ -8232,9 +8240,13 @@
         hRoutes = [];
         hRows.forEach(function (r) { if (hRoutes.indexOf(r.route) < 0) hRoutes.push(r.route); });
 
+        /* 구노선(2026-06-01~10-30) 날짜: 날짜 옆에 '구노선' 배지 + 안내 문구 */
+        var oldEra = !!(entry && (entry.era === '구노선' || entry.date <= '2026-10-30'));
         $('dispDate').value = entry.date;
         $('dispatchTitle').textContent = '노선별 근무 배차 현황';
-        $('dispatchDate').textContent = fullDateLabel(entry.date);
+        $('dispatchDate').innerHTML = esc(fullDateLabel(entry.date)) + (oldEra ? ' <span class="badge-old-route">구노선</span>' : '');
+        var eraNoteEl = $('dispatchEraNote');
+        if (eraNoteEl) eraNoteEl.hidden = !oldEra;
 
         var teamEl = $('dispatchTeam');
         teamEl.textContent = entry.team ? entry.team : (entry.full ? '전 노선' : '대무(#) 발췌');
@@ -8285,7 +8297,8 @@
       function initDispatch() {
         var todayIso = homeTodayIso();
         $('dispDate').innerHTML = HISTORY.dates.map(function (e) {
-          var tag = e.full ? '전 노선' : '대무 발췌';
+          var oldEra = (e.era === '구노선' || e.date <= '2026-10-30');
+          var tag = oldEra ? '구노선' : (e.full ? '전 노선' : '대무 발췌');
           var todayTag = e.date === todayIso ? ' · 오늘' : '';
           return '<option value="' + e.date + '">' + esc(e.label + ' · ' + tag + todayTag) + '</option>';
         }).join('');
@@ -8298,10 +8311,13 @@
 
       function renderDispatch() {
         var q = norm(dState.q);
+        /* 구노선(2026-06-01~10-30)은 당시 이름 뒤 # 표시를 그대로 대무로 본다 (정식 18명 명단은 신노선 기준) */
+        var oldEra = !!(hEntry && (hEntry.era === '구노선' || hEntry.date <= '2026-10-30'));
+        function isDmRow(r) { return oldEra ? !!r.daemu : isOfficialDaemuRow(r); }
         var list = hRows.filter(function (r) {
           if (dState.route !== 'all' && r.route !== dState.route) return false;
-          if (dState.duty === 'daemu' && !isOfficialDaemuRow(r)) return false;
-          if (dState.duty === 'fixed' && isOfficialDaemuRow(r)) return false;
+          if (dState.duty === 'daemu' && !isDmRow(r)) return false;
+          if (dState.duty === 'fixed' && isDmRow(r)) return false;
           if (q && r.hay.indexOf(q) < 0) return false;
           return true;
         });
@@ -8315,16 +8331,16 @@
             '<td class="origin">' + esc(r.origin) + (r.note ? '<span class="row-note">' + esc(r.note) + '</span>' : '') + '</td>' +
             '<td class="time">' + esc(r.time) + '</td>' +
             '<td><span class="driver-cell"><span class="driver-name">' + esc(r.driver) + '</span>' +
-              (isOfficialDaemuRow(r) ? '<span class="badge-daemu">대무</span>' : '') +
+              (isDmRow(r) ? '<span class="badge-daemu">대무</span>' : '') +
             '</span></td>' +
             '</tr>';
         });
         $('dispatchBody').innerHTML = out;
         $('dispatchEmpty').hidden = list.length > 0;
 
-        var dmCount = list.filter(function (r) { return isOfficialDaemuRow(r); }).length;
+        var dmCount = list.filter(function (r) { return isDmRow(r); }).length;
         var filtered = q || dState.route !== 'all' || dState.duty !== 'all';
-        var scope = (hEntry && !hEntry.full) ? '대무 발췌 ' : (hEntry ? '전체 ' : '');
+        var scope = oldEra ? '구노선 ' : ((hEntry && !hEntry.full) ? '대무 발췌 ' : (hEntry ? '전체 ' : ''));
         $('dispatchSummary').innerHTML = (filtered ? '<b>' + list.length + '</b>편 표시' : scope + '<b>' + list.length + '</b>편');
         $('dispatchBreak').innerHTML = '대무 <b>' + dmCount + '</b> · 고정 <b>' + (list.length - dmCount) + '</b>';
 
@@ -8532,10 +8548,11 @@
         if (best) return best;
         return dmIsoFromYmd(mo < bm ? by + 1 : by, mo, da);
       }
-      /* 대무누적 포함 기준: 과거 날짜와 오늘(운행 전·운행 중·완료 포함)까지 포함, 내일 이후(미래)는 제외 */
+      /* 대무누적 포함 기준: 신노선(2026-10-31~) 과거 날짜와 오늘(운행 전·운행 중·완료 포함)까지 포함.
+         구노선(2026-06-01~10-30)은 노선·난이도 체계가 달라 순위·점수에서 제외하고, 내일 이후(미래)도 제외한다. */
       function dmTripIncluded(iso, nowKst) {
         if (!iso) return false;
-        return iso <= nowKst.iso;
+        return iso >= '2026-10-31' && iso <= nowKst.iso;
       }
       /* DAEMU 원본에서 오늘까지의 대무 배차만 남기고 기사별·전체 합계를 다시 계산한 유효 객체 */
       function dmBuildEffectiveDaemu(raw) {
@@ -8769,6 +8786,8 @@
           return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
         });
         dates.forEach(function (entry) {
+          /* 구노선(2026-06-01~10-30)은 순위·점수 계산에서 제외 — 신노선(2026-10-31~)만 집계 */
+          if (!entry || entry.era === '구노선' || entry.date < '2026-10-31') return;
           var day = dmDayTypeFromIso(entry.date);
           (entry.rows || []).forEach(function (r) {
             var raw = String(r.driver || '');
@@ -8786,9 +8805,14 @@
       }
       function dmDaemuOnlyStats(d) {
         var sum = 0, n = 0, ttSum = 0, ttN = 0, diffSum = 0, diffN = 0;
+        var nowKst = dmKstNow();
+        var rawRange = (typeof DAEMU_RAW !== 'undefined' && DAEMU_RAW && DAEMU_RAW.range) || null;
         d.routes.forEach(function (rt) {
           rt.tps.forEach(function (tp) {
             (tp.l || []).forEach(function (lab) {
+              /* 구노선·내일 이후 라벨은 점수에서 제외 (신노선 2026-10-31~ 오늘까지) */
+              var labIso = dmParseLabelIso(lab, rawRange);
+              if (labIso && !dmTripIncluded(labIso, nowKst)) return;
               var dayType = dmDayTypeFromLabel(lab);
               var sc = dmScore(rt.r, tp.t, dayType);
               if (sc == null) sc = dmScore(rt.r, tp.t, 'weekday');
@@ -8863,7 +8887,8 @@
         var rangeTxt = fmtIso(DAEMU.range[0]) + ' ~ ' + fmtIso(DAEMU.range[1]);
         $('dmDriverSummary').innerHTML =
           '<div class="dm-summary-top"><span class="sheet-kicker">👤 기사별 상세</span><span class="dm-range">' + esc(rangeTxt) + '</span></div>' +
-          '<div class="dm-summary-line">대무 <b>' + DAEMU.total + '</b>편 · 기사 <b>' + DAEMU.drivers.length + '</b>명 · 노선 <b>' + DAEMU.routeCount + '</b>개 ' + dmDoneNoteHtml() + '</div>';
+          '<div class="dm-summary-line">대무 <b>' + DAEMU.total + '</b>편 · 기사 <b>' + DAEMU.drivers.length + '</b>명 · 노선 <b>' + DAEMU.routeCount + '</b>개 ' + dmDoneNoteHtml() + '</div>' +
+          '<div class="dm-era-note">🔥 신노선(2026-10-31~) 배차만 집계 · 구노선(2026-06-01~10-30)은 순위·점수에서 제외</div>';
       }
 
       function renderDmDriverChips() {
@@ -9253,16 +9278,31 @@
         out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
         return out;
       }
-      /* 노선 개편(2026-10-31) 전 구노선 근무 이력 (RECORDS.oldRouteDays, 2026-06-16 ~ 2026-10-30)
-         - 날짜·노선·편수·대무 여부만 있는 캘린더 기록 (km·카드·승무시간·차량 없음)
-         - #records 운행이력에서만 표시: 월 필터·날짜별 목록에 노선 번호 옆 '구노선' 뱃지 */
+      /* 노선 개편(2026-10-31) 전 구노선 근무 이력 (2026-06-01 ~ 2026-10-30)
+         - 새 dispatch-history.json 의 실제 배차 행(노선·편수·차량·출발지·출발시간·운전원)으로 표시 (2026-12-29 지시)
+         - 배차 이력에 없는 날짜(달력 캡처 수기 기록, 예: 2026-09-07·09-26)는 RECORDS.oldRouteDays 로 남겨 보존
+         - #records 운행이력에서만 표시: 월 필터·날짜별 목록에 '구노선' 뱃지 (km·카드·승무시간 없음) */
       function recOldRouteDays(todayIso) {
         var today = todayIso || kstTodayIso();
-        var arr = (RECORDS && RECORDS.oldRouteDays) ? RECORDS.oldRouteDays : [];
-        var out = [];
-        arr.forEach(function (d) {
-          if (!d || !d.date) return;
+        var out = [], seen = {};
+        var ds = HISTORY.dates.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        ds.forEach(function (entry) {
+          var date = String((entry && entry.date) || '');
+          if (!date || date < '2026-06-01' || date > '2026-10-30') return;
+          if (today && date > today) return;
+          var rows = dMapRows(entry.rows || []).filter(function (r) { return r.driver === '이대연'; });
+          if (!rows.length) return;
+          rows.sort(function (a, b) {
+            if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+            return Number(a.trip) - Number(b.trip);
+          });
+          seen[date] = true;
+          out.push({ date: date, wd: entry.wd || '', rows: rows, oldDispatch: { date: date, wd: entry.wd || '', rows: rows } });
+        });
+        ((RECORDS && RECORDS.oldRouteDays) || []).forEach(function (d) {
+          if (!d || !d.date || seen[d.date]) return;
           if (today && d.date > today) return;
+          seen[d.date] = true;
           out.push({ date: d.date, wd: d.wd || '', oldRoute: d });
         });
         out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
@@ -9341,7 +9381,7 @@
             '<div class="rec-sum-item"><span>편도</span><b>' + fmtInt(st.legs) + '<small>회</small></b></div>' +
           '</div>' +
           '<p class="rec-sum-note">거리·카드·승무시간·편도는 운행일지 등록 ' + st.journalDays + '일 기록 기준입니다.' +
-            (legacyCount ? ' 구노선 ' + st.oldRouteDays + '일·석봉운수 마을버스 ' + st.villageDays + '일은 날짜·노선·편수만 기록되어 있습니다.' : '') + '</p>';
+            (legacyCount ? ' 구노선 ' + st.oldRouteDays + '일은 배차표 기록(노선·편수·차량·출발정보)' + (st.villageDays ? ', 석봉운수 마을버스 ' + st.villageDays + '일은 날짜·노선·편수만 기록되어 있습니다.' : '입니다.') : '') + '</p>';
       }
       /* 구노선(노선 개편 전) · 마을버스 700번 카드 — 노선 번호 옆에 구분 뱃지(구노선/마을버스), 날짜·노선·편수(+메모)만 표시 (가짜 km·카드 없음) */
       function recLegacyCardHtml(m, kind) {
@@ -9373,6 +9413,11 @@
         '</article>';
       }
       function recOldRouteCardHtml(m) { return recLegacyCardHtml(m, 'oldroute'); }
+      /* 구노선 날짜(2026-06-01~10-30) 실제 배차표 행 카드 — 구노선 뱃지 + 차량·출발·기점·상세 */
+      function recOldRouteHistCardHtml(m) {
+        var hd = (m && m.oldDispatch) ? m.oldDispatch : m;
+        return recHistDayCardHtml({ date: (m && m.date) || hd.date, wd: (m && m.wd) || hd.wd || '', rows: (hd && hd.rows) || [], oldRoute: true });
+      }
       function recVillageCardHtml(m) { return recLegacyCardHtml(m, 'village'); }
       /* 배차표 차량번호(4자리)를 카드 표기용 ○○○○호로 */
       function recCarShort2(car) {
@@ -9427,7 +9472,9 @@
             var p = String(entry.date).split('-');
             wd = WD_KO[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()];
           }
-          out.push({ date: entry.date, wd: wd, rows: rows });
+          /* 노선 개편 전 구노선(2026-06-01~10-30) 날짜는 카드에 '구노선' 뱃지를 붙인다 */
+          var oldEra = (entry.era === '구노선' || entry.date <= '2026-10-30');
+          out.push({ date: entry.date, wd: wd, rows: rows, oldRoute: oldEra });
         });
         return out;
       }
@@ -9435,12 +9482,16 @@
         var detailId = 'logDetail' + String(d.date || '').replace(/[^0-9]/g, '');
         var first = d.rows[0];
         var extra = d.rows.length - 1;
-        return '<article class="day-card log-card" data-log-day="' + esc(d.date) + '">' +
+        /* 구노선(2026-06-01~10-30) 날짜: 당시 이름 뒤 # 표시를 그대로 대무로 보고 '구노선' 뱃지를 붙인다 */
+        var oldEra = !!d.oldRoute;
+        function isDm(r) { return oldEra ? !!r.daemu : isOfficialDaemuRow(r); }
+        return '<article class="day-card log-card' + (oldEra ? ' is-old-route' : '') + '" data-log-day="' + esc(d.date) + '"' + (oldEra ? ' data-log-src="oldroute"' : '') + '>' +
           '<div class="log-card-top">' +
             '<span class="day-date">' + esc(mdLabel(d.date)) + ' <small>' + esc(d.wd) + '</small></span>' +
             '<span class="pill pill-route">' + esc(first.route) + '번</span>' +
+            (oldEra ? '<span class="badge-old-route">구노선</span>' : '') +
             '<span class="pill pill-trip">' + esc(first.trip) + '편' + (extra > 0 ? ' +' + extra : '') + '</span>' +
-            (isOfficialDaemuRow(first) ? '<span class="badge-daemu">대무</span>' : '') +
+            (isDm(first) ? '<span class="badge-daemu">대무</span>' : '') +
             '<button type="button" class="log-detail-btn" data-log-toggle="' + esc(detailId) + '" aria-expanded="false" aria-controls="' + esc(detailId) + '">상세</button>' +
           '</div>' +
           '<div class="log-sum">' +
@@ -9456,7 +9507,7 @@
                 '<b>차량 ' + esc(r.car) + '</b>' +
                 '<span>' + esc(r.origin) + '</span>' +
                 '<b>' + esc(r.time) + ' 출발</b>' +
-                (isOfficialDaemuRow(r) ? '<span class="badge-daemu">대무</span>' : '') +
+                (isDm(r) ? '<span class="badge-daemu">대무</span>' : '') +
               '</div>';
             }).join('') + '</div>' +
           '</div>' +
@@ -9607,6 +9658,7 @@
           if (!isMine) return recHistDayCardHtml(d);
           if (d.journal) return recDayCardHtml(d.journal);
           if (d.village) return recVillageCardHtml(d);
+          if (d.oldDispatch) return recOldRouteHistCardHtml(d);
           if (d.oldRoute) return recOldRouteCardHtml(d);
           return recDispatchOnlyCardHtml(d);
         }).join('') || '<div class="log-empty">이 달의 운행이력이 없습니다.</div>';
@@ -13988,6 +14040,8 @@
           ((RECORDS && RECORDS.villageDays) || []).forEach(function (d) { if (d && d.date) village[d.date] = d; });
         }
         HISTORY.dates.forEach(function (entry) {
+          /* 구노선(2026-06-01~10-30) 배차표는 달력의 일반 배차로 섞지 않는다 — 구노선 기록은 이대연 본인 RECORDS(oldRouteDays)로만 */
+          if (!entry || entry.era === '구노선' || entry.date <= '2026-10-30') return;
           var mine = dMapRows(entry.rows || []).filter(function (r) { return r.driver === who; });
           if (mine.length) hist[entry.date] = mine;
         });
@@ -14419,7 +14473,10 @@
         var byDate = {}, i, j;
         for (i = 0; i < dates.length; i++) {
           var e = dates[i];
-          if (e && e.date && String(e.date).slice(0, 7) === ym) byDate[e.date] = e;
+          if (!e || !e.date) continue;
+          /* 구노선(2026-06-01~10-30) 배차표는 일반 배차표 집계에서 제외 — 구노선은 RECORDS(oldRouteDays)로만 합산 */
+          if (e.era === '구노선' || e.date <= '2026-10-30') continue;
+          if (String(e.date).slice(0, 7) === ym) byDate[e.date] = e;
         }
         out.hasTable = Object.keys(byDate).length > 0;
 
@@ -14427,6 +14484,7 @@
            이 기사를 담고 있는지 판단하는 데만 쓴다 */
         var daemuEver = false, fixedEver = false;
         for (i = 0; i < dates.length; i++) {
+          if (!dates[i] || dates[i].era === '구노선' || dates[i].date <= '2026-10-30') continue;
           var all = dMapRows((dates[i] && dates[i].rows) || []);
           for (j = 0; j < all.length; j++) {
             if (all[j].driver !== who) continue;
@@ -16659,7 +16717,10 @@
       function salaryMonthList(history, today, records) {
         var set = {};
         ((history && history.dates) || []).forEach(function (e) {
-          if (e && e.date) set[String(e.date).slice(0, 7)] = true;
+          if (!e || !e.date) return;
+          /* 구노선(2026-06-01~10-30) 배차표는 급여 월 목록에 섞지 않는다 — 이대연 구노선 월은 RECORDS(oldRouteDays)로만 추가 */
+          if (e.era === '구노선' || e.date <= '2026-10-30') return;
+          set[String(e.date).slice(0, 7)] = true;
         });
         salaryOldRouteMonths(records).forEach(function (ym) { set[ym] = true; });
         salaryVillageMonths(records).forEach(function (ym) { set[ym] = true; });
@@ -16694,6 +16755,8 @@
         for (var i = 0; i < dates.length; i++) {
           var e = dates[i];
           if (!e || !e.date || String(e.date).slice(0, 7) !== ym) continue;
+          /* 구노선(2026-06-01~10-30) 배차표는 신노선 배차 일수로 세지 않는다 — 이대연 구노선 월은 아래 RECORDS(oldRouteDays) 합집합으로만 */
+          if (e.era === '구노선' || e.date <= '2026-10-30') continue;
           var rows = dMapRows(e.rows || []);
           for (var j = 0; j < rows.length; j++) {
             if (rows[j].driver === driver) {
@@ -17819,6 +17882,12 @@
             renderLeadsCard();
             renderNeighbors();
             renderBrandSummary();
+            /* 이력 파일이 새로 병합됐으므로(구노선 6/1~10/30 포함) 달력 캐시를 비우고 관련 화면을 다시 그린다 */
+            wcMapsCache = null;
+            if (typeof refreshDaemuNow === 'function') refreshDaemuNow();
+            if (currentId() === 'records' && typeof renderRecJournal === 'function') renderRecJournal();
+            if (currentId() === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
+            if (currentId() === 'salary' && typeof renderSalaryTab === 'function') renderSalaryTab();
           })
           .catch(function () { /* 오프라인·파일 없음이면 박힌 HISTORY로 그대로 쓴다 */ });
       }
