@@ -4119,7 +4119,7 @@
       display: inline-block; font-size: 1.05em; line-height: 1; vertical-align: -1px;
       font-style: normal; margin-right: 2px;
     }
-    /* 누적 기록 — 기사별 묶음(건수 많은 순) */
+    /* 누적 기록 — 기사별 묶음(조기도착 = 그날 최대 조착분 순 · 지연도착 = 평균 지연 순) */
     .early-drv-list { display: flex; flex-direction: column; gap: 9px; }
     .early-drv-group {
       border-radius: 17px; border: 1px solid var(--line); background: var(--card);
@@ -4145,6 +4145,7 @@
     .early-drv-meta b { font-size: 13px; font-weight: 900; color: var(--text); }
     .early-drv-meta.is-score { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; line-height: 1.2; }
     .early-drv-meta.is-score span { font-size: 10.5px; font-weight: 700; }
+    .early-drv-meta.is-max b { font-size: 15px; letter-spacing: -0.03em; }
     .early-drv-meta .ontime-caret { font-style: normal; font-size: 8.5px; line-height: 1; margin-left: 1px; }
     .early-drv-group .early-list { padding: 8px; gap: 6px; }
     .early-drv-group .early-card { padding: 9px 10px; border-radius: 12px; }
@@ -5759,7 +5760,7 @@
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조착레이더</h3>
-            <p class="guide-desc">종점 부근 <span class="gw">조기도착(8~40분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 보정 평균순 조회, 점수 정시 100점 기준 <span class="gw">1분당 −5점</span></p>
+            <p class="guide-desc">종점 부근 <span class="gw">조기도착(8~40분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 최대 조착분 순 조회, 점수 정시 100점 기준 <span class="gw">1분당 −5점</span></p>
           </div>
         </article>
         <article class="guide-card" data-accent="emerald">
@@ -12135,9 +12136,9 @@
       var EARLY_EARLY_MIN = 8;     /* 종점 부근 조착 기준: 8분 이상 빠름 */
       var EARLY_MAX_MIN = 40;      /* 조기도착 최대 상한: 40분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
       var EARLY_LATE_MIN = -15;    /* 종점 부근 지연도착 기준: 15분 이상 늦음(diffMin <= -15) */
-      var EARLY_BAYES_M = 3;       /* 베이지안 보정 평균(IMDb Top 250 방식, m=3): 적은 건수 기사의 평균을 그날 전체 평균 쪽으로 m건만큼 당겨 건수 거품을 걷어 낸다 */
+      var EARLY_BAYES_M = 3;       /* 베이지안 보정 평균(IMDb Top 250 방식, m=3): 적은 건수 기사의 평균을 그날 전체 평균 쪽으로 m건만큼 당겨 건수 거품을 걷어 낸다 — 시간준수(#ontime) 전용 */
       /* 베이지안 보정값 — (그날 전체 평균 × m + 기사 합계) ÷ (m + 기사 건수)
-         조착레이더 조기도착은 높을수록, 시간준수는 낮을수록 1위 (조착·시간준수 공용) */
+         시간준수는 낮을수록 1위 · 조착레이더(#early)는 그날 최대 조착분 내림차순(이 식을 쓰지 않는다) */
       function earlyBayesScore(sum, count, globalAvg) {
         return (globalAvg * EARLY_BAYES_M + sum) / (EARLY_BAYES_M + count);
       }
@@ -12340,8 +12341,8 @@
          ========================================================= */
       var EARLY_MEDAL_LOAD = { loading: {} };
       var EARLY_MEDAL_STYLES = ['g', 's', 'b'];
-      /* 시간준수(#ontime)·조착레이더(#early) 점수 — 순위가 아니라 정시 100점 기준에서 벗어난 보정 시간만큼 1분당 5점 감산(하한 0)
-         시간준수는 늦음 3분까지 정시(0분)로 취급한 유효 오차(punctualEffAbs) 기준 · 조착레이더는 보정 조착분 그대로
+      /* 시간준수(#ontime)·조착레이더(#early) 점수 — 순위가 아니라 정시 100점 기준에서 벗어난 시간만큼 1분당 5점 감산(하한 0)
+         시간준수는 늦음 3분까지 정시(0분)로 취급한 유효 오차(punctualEffAbs) 기준 · 조착레이더는 그날 최대 조착분(maxDiff) 그대로
          0분 100 · 1분 95 · 2분 90 · 3분 85 · 5분 75 · 7분 65 · 10분 50 · 15분 25 · 20분 이상 0 */
       var PUNCTUAL_SCORE_BASE = 100;
       var PUNCTUAL_PENALTY_PER_MIN = 5;
@@ -12361,7 +12362,7 @@
         if (n >= 75) return 'is-mid';
         return 'is-low';
       }
-      /* 기사 헤더 점수 배지 — score: punctualScoreFromDiff(보정 오차) 결과 점수, diffMin: 보정 오차(분), diffLabel: '보정 오차' | '보정 조착', note: 툴팁 끝에 붙이는 짧은 기준 메모 */
+      /* 기사 헤더 점수 배지 — score: punctualScoreFromDiff(보정 오차) 결과 점수, diffMin: 보정 오차(분), diffLabel: '보정 오차' | '최대 조착', note: 툴팁 끝에 붙이는 짧은 기준 메모 */
       function punctualScoreHtml(score, diffMin, diffLabel, note) {
         var s = Math.max(0, Math.round((Number(score) || 0) * 10) / 10);
         var cls = 'punctual-score ' + punctualScoreClass(s);
@@ -12387,11 +12388,11 @@
         });
         return earlyLogDriverGroups(arr, 'arr');
       }
-      /* 기존 정렬과 같은 비교(베이지안 보정값 기준) + 끝까지 동점이면 이름 가나다순(메달은 날마다 1·2·3위 1명씩)
+      /* 각 탭 정렬과 같은 비교 + 끝까지 동점이면 이름 가나다순(메달은 날마다 1·2·3위 1명씩)
          · 시간준수: 보정 오차(score = (그날 전체 평균 유효 |오차| × 3 + 기사 유효 |오차| 합계) ÷ (3 + 건수)) 오름차순 → 건수 내림차순 → 평균 유효 오차(avgAbs) 오름차순 → 최근 시각 내림차순 → 이름 가나다순
            (유효 오차는 punctualEffAbs — 늦음 3분까지는 정시 0분으로 취급)
-         · 조착레이더: 보정 평균(score = (그날 전체 평균 조착분 × 3 + 기사 합계 조착분) ÷ (3 + 건수)) 내림차순 → 건수 내림차순 → 평균 조착분 내림차순 → 최대 조착분(peakDiffMin) 내림차순 → 최근 시각 내림차순 → 이름 가나다순
-         (score 가 없는 묶음은 같은 날 묶음 전체 합계 ÷ 건수로 전체 평균을 계산해 같은 베이지안 식으로 보정한다) */
+         · 조착레이더: 그날 최대 조착분(peakDiffMin) 내림차순 → 건수 내림차순 → 평균 조착분 내림차순 → 최근 시각 내림차순 → 이름 가나다순
+         (score 가 없는 시간준수 묶음은 같은 날 묶음 전체 합계 ÷ 건수로 전체 평균을 계산해 같은 베이지안 식으로 보정한다) */
       function earlyMedalOrderGroups(kind, groups) {
         var list = groups || [];
         var totalSum = 0, totalCount = 0;
@@ -12413,14 +12414,11 @@
           } else {
             var aa = (a.avgDiffMin != null) ? a.avgDiffMin : (a.count ? (a.sumDiffMin || 0) / a.count : 0);
             var ab = (b.avgDiffMin != null) ? b.avgDiffMin : (b.count ? (b.sumDiffMin || 0) / b.count : 0);
-            var suma = (a.sumDiffMin != null) ? a.sumDiffMin : aa * (a.count || 0);
-            var sumb = (b.sumDiffMin != null) ? b.sumDiffMin : ab * (b.count || 0);
-            var sa = (a.score != null) ? a.score : earlyBayesScore(suma, a.count || 0, globalAvg);
-            var sb = (b.score != null) ? b.score : earlyBayesScore(sumb, b.count || 0, globalAvg);
-            if (sb !== sa) return sb - sa;
+            var ma = (a.peakDiffMin != null) ? a.peakDiffMin : ((a.maxDiffMin != null) ? a.maxDiffMin : 0);
+            var mb = (b.peakDiffMin != null) ? b.peakDiffMin : ((b.maxDiffMin != null) ? b.maxDiffMin : 0);
+            if (mb !== ma) return mb - ma;
             if (b.count !== a.count) return b.count - a.count;
             if (ab !== aa) return ab - aa;
-            if (b.peakDiffMin !== a.peakDiffMin) return b.peakDiffMin - a.peakDiffMin;
           }
           if (b.lastTs !== a.lastTs) return b.lastTs - a.lastTs;
           return String(a.name).localeCompare(String(b.name), 'ko');
@@ -13194,8 +13192,8 @@
         return (nm && nm !== '미정') ? nm : EARLY_LOG_UNKNOWN;
       }
       /* 기사별 묶음 — 평균 차이분(avgDiffMin = sumDiffMin / count) 기준
-         - 조기도착: 베이지안 보정 평균 score = (그날 전체 평균 조착분 × m + 기사 합계 조착분) ÷ (m + 건수), m = EARLY_BAYES_M = 3 내림차순
-           → 건수 내림차순 → 평균 조착분 내림차순 → 최대 조착분 내림차순 → 최근 시각 내림차순 → 이름 가나다순,
+         - 조기도착: 그날 최대 조착분(maxDiff = peakDiffMin) 내림차순
+           → 건수 내림차순 → 평균 조착분 내림차순 → 최근 시각 내림차순 → 이름 가나다순,
            묶음 안은 diffMin 내림차순(더 빠른 순)
          - 지연도착(mode 'late'): 평균 지연분 오름차순(-22.5 → -16.0, 더 많이 늦은 순) → 건수 내림차순 → 최대 늦음(peakDiffMin) 오름차순 → 최근 시각 내림차순 → 이름 가나다순 (보정 없음) */
       function earlyLogDriverGroups(items, mode) {
@@ -13224,9 +13222,9 @@
           g.count = g.items.length;
           g.avgDiffMin = g.count ? g.sumDiffMin / g.count : 0;
           g.globalAvg = globalAvg;
-          g.score = late ? g.avgDiffMin : earlyBayesScore(g.sumDiffMin, g.count, globalAvg);
           if (g.peakDiffMin === Infinity || g.peakDiffMin === -Infinity) g.peakDiffMin = 0;
-          g.maxDiffMin = g.peakDiffMin;   /* 기존 필드명 호환 */
+          g.maxDiffMin = g.peakDiffMin;   /* 기존 필드명 호환 · 조착레이더 순위 기준(그날 최대 조착분) */
+          g.score = late ? g.avgDiffMin : g.peakDiffMin;   /* 조착레이더 score = 그날 최대 조착분(maxDiff) */
           g.daemu = g.daemuYes >= g.daemuNo && g.daemuYes > 0;
           g.items.sort(function (a, b) {
             if (late) return earlyLateCmp(a, b);
@@ -13242,10 +13240,9 @@
             if (b.count !== a.count) return b.count - a.count;
             if (a.peakDiffMin !== b.peakDiffMin) return a.peakDiffMin - b.peakDiffMin;
           } else {
-            if (a.score !== b.score) return b.score - a.score;
+            if (a.peakDiffMin !== b.peakDiffMin) return b.peakDiffMin - a.peakDiffMin;
             if (b.count !== a.count) return b.count - a.count;
             if (a.avgDiffMin !== b.avgDiffMin) return b.avgDiffMin - a.avgDiffMin;
-            if (a.peakDiffMin !== b.peakDiffMin) return b.peakDiffMin - a.peakDiffMin;
           }
           if (b.lastTs !== a.lastTs) return b.lastTs - a.lastTs;
           return String(a.name).localeCompare(String(b.name), 'ko');
@@ -13264,22 +13261,21 @@
             medalRank++;
             medal = '<span class="early-medal" aria-label="' + medalRank + '위" title="조기도착 ' + medalRank + '위 기사">' + EARLY_LOG_MEDALS[medalRank - 1] + '</span>';
           }
-          /* 정시 기준 100점 감산 점수 — 조기도착 묶음에만(보정 조착분 g.score), 기사 미상 제외 */
+          /* 정시 기준 100점 감산 점수 — 조기도착 묶음에만(그날 최대 조착분 g.score = g.maxDiffMin), 기사 미상 제외 */
           var ptsBadge = '';
           if (!late && g.name !== EARLY_LOG_UNKNOWN) {
-            ptsBadge = punctualScoreHtml(punctualScoreFromDiff(g.score), g.score, '보정 조착');
+            ptsBadge = punctualScoreHtml(punctualScoreFromDiff(g.score), g.score, '최대 조착');
           }
           var badge = (g.name === EARLY_LOG_UNKNOWN) ? '' : earlyDriverBadgeHtml(g.name, g.daemu);
           /* 이름 옆 누적 메달 칩 — 조기도착 묶음에만(지연도착 묶음·기사 미상 제외) */
           var tally = (!late && g.name !== EARLY_LOG_UNKNOWN)
             ? earlyMedalTallyHtml(medalTotals ? medalTotals[g.name] : null) : '';
           var avgTxt = (Math.round(g.avgDiffMin * 10) / 10).toFixed(1);
-          var scoreTxt = (Math.round(g.score * 10) / 10).toFixed(1);
-          var gAvgTxt = (Math.round((g.globalAvg || 0) * 10) / 10).toFixed(1);
+          var maxTxt = String(Math.round(g.peakDiffMin * 10) / 10);
           var sumTxt = (Math.round(g.sumDiffMin * 10) / 10).toFixed(1);
           var meta = late
             ? '<div class="early-drv-meta" title="지연 합계 ' + (-g.sumDiffMin) + '분 · 최대 ' + Math.abs(g.peakDiffMin) + '분 늦음">평균 <b>' + avgTxt + '</b>분 · ' + g.count + '건</div>'
-            : '<div class="early-drv-meta is-score" title="베이지안 보정(m=' + EARLY_BAYES_M + ') = (전체 평균 ' + gAvgTxt + ' × ' + EARLY_BAYES_M + ' + 합계 ' + sumTxt + ') ÷ (' + EARLY_BAYES_M + ' + ' + g.count + ') = ' + scoreTxt + '분 · 최대 ' + g.peakDiffMin + '분"><b>' + scoreTxt + '분</b><span>평균 ' + avgTxt + '분·' + g.count + '건</span></div>';
+            : '<div class="early-drv-meta is-score is-max" title="그날 최대 조착분 순 · 최대 ' + maxTxt + '분 (평균 ' + avgTxt + '분 · ' + g.count + '건 · 합계 ' + sumTxt + '분)"><b>최대 ' + maxTxt + '분</b><span>평균 ' + avgTxt + '분·' + g.count + '건</span></div>';
           return '<div class="early-drv-group ' + tone + '">' +
             '<div class="early-drv-head ' + tone + '">' +
               '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + ptsBadge + '</div>' +
@@ -13381,7 +13377,7 @@
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : EARLY_SEC + '초 간격 자동 확인')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
           '<div class="early-sub is-medal-line">' + esc(medalBoard.line) + '</div>' +
-          '<div class="early-sub is-early-crit">점수 · 정시 100점 (1분당 −5점)</div>' +
+          '<div class="early-sub is-early-crit">순위 · 그날 최대 조착분 순 · 점수 · 정시 100점 (1분당 −5점)</div>' +
           '<div class="early-counts">' +
             '<div class="early-count is-early"><span>누적 조기도착</span><b>' + logArr.length + '<small>건</small></b></div>' +
             '<div class="early-count is-ontime"><span>누적 정착</span><b>' + logOntimeCount + '<small>건</small></b></div>' +
@@ -13400,11 +13396,11 @@
 
         if (!isToday) html += '<div class="early-past-note">' + esc(earlyDayFull(viewDay, todayDay)) + '에 저장된 누적 기록입니다 · 실시간 감지 현황은 오늘 날짜에서 표시됩니다.</div>';
 
-        /* 섹션 1 — 날짜별 누적 기록 (조기도착 기사별 묶음 · 보정 평균순 정렬 · 기사 1~3위 메달, 이어서 지연도착 기사별 묶음 · 평균 지연순) */
+        /* 섹션 1 — 날짜별 누적 기록 (조기도착 기사별 묶음 · 그날 최대 조착분 순 정렬 · 기사 1~3위 메달, 이어서 지연도착 기사별 묶음 · 평균 지연순) */
         html += '<section class="early-sec" aria-label="' + esc(dayShort) + ' 누적 조기도착·지연도착 기록">' +
-          '<div class="early-sec-head"><h3 class="early-sec-title">' + esc(dayShort) + ' 누적 기록</h3><span class="early-sec-meta">총 ' + logCardCount + '건 · 보정 평균순</span></div>';
+          '<div class="early-sec-head"><h3 class="early-sec-title">' + esc(dayShort) + ' 누적 기록</h3><span class="early-sec-meta">총 ' + logCardCount + '건 · 최대 조착분 순</span></div>';
         html += '<div class="early-log-group" data-early-log="arrive">' +
-          '<div class="early-log-subhead is-arr">조기도착 <b>(' + logArr.length + '건)</b> · 보정 평균순</div>';
+          '<div class="early-log-subhead is-arr">조기도착 <b>(' + logArr.length + '건)</b> · 최대 조착분 순</div>';
         if (logArr.length) html += earlyLogGroupsHtml(logArr, 'arr', medalBoard.totals);
         else html += '<div class="early-log-none">기록 없음</div>';
         html += '</div>';
