@@ -17919,6 +17919,8 @@
             if (currentId() === 'records' && typeof renderRecJournal === 'function') renderRecJournal();
             if (currentId() === 'calendar' && typeof renderWorkCal === 'function') renderWorkCal();
             if (currentId() === 'salary' && typeof renderSalaryTab === 'function') renderSalaryTab();
+            /* 이력이 늦게 합쳐지면 일지출력 자동 채움도 다시 맞춘다 (안 그러면 기본 노선 13번이 남는다) */
+            if (lpInited && !lpTouched) lpResetForDriver();
           })
           .catch(function () { /* 오프라인·파일 없음이면 박힌 HISTORY로 그대로 쓴다 */ });
       }
@@ -17958,6 +17960,7 @@
             renderLeadsCard();
             renderNeighbors();
             renderBrandSummary();
+            if (lpInited && !lpTouched) lpResetForDriver();
           })
           .catch(function () { /* 오프라인·파일 없음이면 박힌 HISTORY로 그대로 쓴다 */ });
       }
