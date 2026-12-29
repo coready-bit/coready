@@ -15302,16 +15302,8 @@
             if (leg && leg.dep) txt(cxDep, cy, [leg.dep], 5.1, true, 0, 'center');
             else if (rd) txt(cxDep, cy, ['—'], 4.6, false, 0, 'center');
             else txt(cxDep, cy, [':'], 4.4, false, 0, 'center');
-            /* 도착 예정·소요시간도 시간표로 자동 입력 (친절 칸만 손글씨) */
-            if (leg && leg.arr) txt(cxArr, cy, [leg.arr], 5.1, true, 0, 'center');
-            else txt(cxArr, cy, [':'], 4.4, false, 0, 'center');
-            if (leg && leg.dep && leg.arr) {
-              var lpDm = schTmin(leg.arr) - schTmin(leg.dep);
-              if (lpDm != null && lpDm > 0 && lpDm < 600) {
-                var colDur = dir === 0 ? 4 : 8;
-                txt((G.TT_X[colDur] + G.TT_X[colDur + 1]) / 2, cy, [String(lpDm)], 4.6, true, 0, 'center');
-              }
-            }
+            /* 도착시간·소요시간은 실제 운행 후 손으로 쓰는 칸 — 빈칸 유지 */
+            txt(cxArr, cy, [':'], 4.4, false, 0, 'center');
           }
           yTop = y1;
         }
