@@ -5344,6 +5344,16 @@
       </a>
     </div>
   </header>
+  <button type="button" id="noticeBar" aria-expanded="false" aria-controls="noticePanel" style="display:flex;align-items:center;gap:8px;width:calc(100% - 28px);max-width:452px;margin:10px auto 0;padding:16px;border-radius:14px;background:#fff1f2;color:#9f1239;font-weight:800;border:1px solid #fecdd3;font-size:20px;cursor:pointer;text-align:left;">📢 공지사항 <span style="margin-left:auto;font-weight:600;font-size:16px;" id="noticeBarHint">최근 한 달 보기 ›</span></button>
+  <section id="noticePanel" hidden style="margin:8px auto 0;width:calc(100% - 28px);max-width:452px;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #fecdd3;background:var(--card-bg,#fff);font-size:18px;">
+    <div id="noticeList"><p class="empty-msg" style="font-size:18px;">공지 불러오는 중…</p></div>
+    <div id="noticeDetail" hidden>
+      <button type="button" class="back-btn" id="noticeBack" style="font-size:17px;padding:10px 14px;">← 목록</button>
+      <h3 class="section-title" id="noticeTitle" style="font-size:22px;line-height:1.4;margin:12px 0 4px;"></h3>
+      <p class="sub" id="noticeDate" style="font-size:16px;"></p>
+      <div class="card" id="noticeBody" style="overflow-wrap:anywhere;font-size:18px;line-height:1.7;"></div>
+    </div>
+  </section>
 
   <main class="app-main">
     <!-- 홈: 메인 메뉴 -->
@@ -5410,10 +5420,6 @@
         <a class="menu-card" data-accent="rose" id="contactsMenuCard" href="#contacts" aria-label="비상연락망 열기">
           <span class="menu-icon" aria-hidden="true">📞</span>
           <span class="menu-label">비상연락망</span>
-        </a>
-        <a class="menu-card" data-accent="orange" href="#notices" aria-label="공지사항 열기">
-          <span class="menu-icon" aria-hidden="true">📢</span>
-          <span class="menu-label">공지사항</span>
         </a>
         <a class="menu-card dm-menu-card" data-accent="blue" id="messagesMenuCard" href="#messages" aria-label="쪽지 열기" hidden>
           <span class="menu-icon" aria-hidden="true">✉️</span>
@@ -5982,22 +5988,6 @@
     </section>
     <!-- 모든 탭 공통 최하단 여백(실제 박스) — 어떤 탭이 열려 있어도 마지막 카드가 화면 하단에 잘리지 않도록 -->
     <div class="app-bottom-space" aria-hidden="true"></div>
-    <!-- 공지사항 (심복 공지 한 달치) -->
-    <section class="view" id="notices" data-title="공지사항" hidden>
-      <div class="view-bar">
-        <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">공지사항</h2>
-        <span aria-hidden="true"></span>
-      </div>
-      <div id="noticeList"><p class="empty-msg">공지 불러오는 중…</p></div>
-      <div id="noticeDetail" hidden>
-        <button type="button" class="back-btn" id="noticeBack">← 목록</button>
-        <h3 class="section-title" id="noticeTitle"></h3>
-        <p class="sub" id="noticeDate"></p>
-        <div class="card" id="noticeBody" style="overflow-wrap:anywhere"></div>
-      </div>
-    </section>
-
   </main>
 
   <div class="nav-menu-panel" id="navMenuPanel" role="menu" aria-label="메뉴 바로가기" hidden></div>
@@ -18278,10 +18268,10 @@
     function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
     function renderList(){
       var box=document.getElementById('noticeList');
-      if(!items.length){box.innerHTML='<p class="empty-msg">최근 한 달 공지가 없습니다.</p>';return;}
+      if(!items.length){box.innerHTML='<p class="empty-msg" style="font-size:18px">최근 한 달 공지가 없습니다.</p>';return;}
       box.innerHTML=items.map(function(n,i){
-        return '<button type="button" class="card" data-notice="'+i+'" style="display:block;width:100%;text-align:left;margin:8px 0;cursor:pointer">'
-          +'<strong>'+esc(n.title)+'</strong><br><span class="sub">'+esc(n.date)+'</span></button>';
+        return '<button type="button" class="card" data-notice="'+i+'" style="display:block;width:100%;text-align:left;margin:10px 0;padding:16px;cursor:pointer;font-size:19px;line-height:1.5">'
+          +'<strong>'+esc(n.title)+'</strong><br><span class="sub" style="font-size:16px">'+esc(n.date)+'</span></button>';
       }).join('');
       box.querySelectorAll('[data-notice]').forEach(function(b){
         b.addEventListener('click',function(){openNotice(+b.getAttribute('data-notice'));});
@@ -18291,7 +18281,7 @@
       var n=items[i]; if(!n) return;
       document.getElementById('noticeTitle').textContent=n.title;
       document.getElementById('noticeDate').textContent=n.date;
-      document.getElementById('noticeBody').innerHTML=n.body||'<p>본문이 없습니다.</p>';
+      var nb=document.getElementById('noticeBody'); nb.innerHTML=n.body||'<p>본문이 없습니다.</p>'; nb.querySelectorAll('img').forEach(function(img){img.style.maxWidth='100%';img.style.height='auto';});
       document.getElementById('noticeList').hidden=true;
       document.getElementById('noticeDetail').hidden=false;
       window.scrollTo(0,0);
@@ -18301,13 +18291,20 @@
       fetch('data/notices.json?v='+Date.now(),{cache:'no-store'})
         .then(function(r){return r.json();})
         .then(function(d){items=Array.isArray(d)?d:[];renderList();})
-        .catch(function(){loaded=false;document.getElementById('noticeList').innerHTML='<p class="empty-msg">공지를 불러오지 못했습니다.</p>';});
+        .catch(function(){loaded=false;document.getElementById('noticeList').innerHTML='<p class="empty-msg" style="font-size:18px">공지를 불러오지 못했습니다.</p>';});
     }
     document.getElementById('noticeBack').addEventListener('click',function(){
       document.getElementById('noticeDetail').hidden=true;
       document.getElementById('noticeList').hidden=false;
     });
-    function maybe(){ if(location.hash==='#notices') load(); }
+    var bar=document.getElementById('noticeBar'),panel=document.getElementById('noticePanel'),hint=document.getElementById('noticeBarHint');
+    function toggle(open){
+      panel.hidden=!open; bar.setAttribute('aria-expanded',open?'true':'false');
+      hint.textContent=open?'접기 ⌄':'최근 한 달 보기 ›';
+      if(open) load();
+    }
+    bar.addEventListener('click',function(){toggle(panel.hidden);});
+    function maybe(){ if(location.hash==='#notices') toggle(true); }
     window.addEventListener('hashchange',maybe); maybe();
   })();
   </script>
