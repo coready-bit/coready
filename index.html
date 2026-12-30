@@ -7821,7 +7821,7 @@
       var GUEST_NAME = '게스트';
       var GUEST_PASS_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5';
       function loginUsesGuestPassword(name) {
-        return normDriverName(name) === GUEST_NAME;
+        return STAFF_VIEWER_NAMES.indexOf(normDriverName(name)) >= 0;
       }
       /* ── 열람 전용 계정 (기사 아님) ──
          게스트: 서버 /api/approvals 승인 완료 · 게스트 전용 비밀번호 사용.
@@ -7829,7 +7829,7 @@
          홈(오늘의 배차·앞차·뒷차) · 운행이력 · 일지출력 · 근무달력 · 예상급여 · 만남의 광장 · 사번 526027 · 1:1 쪽지(본인 이름 명의).
          막힘(이대연 전용): 접속수 · 로그인 승인/거절 관리.
          DAEMU.drivers(정식 대무 18명) · DRIVER_NAMES · 이대연 운행기록과 완전히 분리 — 절대 섞지 않는다. */
-      var STAFF_VIEWER_NAMES = ['게스트'];
+      var STAFF_VIEWER_NAMES = ['게스트', '계스트'];
       function isStaffViewer(name) {
         var n = normDriverName(name);
         return !!n && STAFF_VIEWER_NAMES.indexOf(n) >= 0;
@@ -15825,7 +15825,7 @@
           if (isBlockedDriverName(name)) return;
           var normName = normDriverName(name);
           if (normName === '이대연') { selfCount = count; return; }
-          if (normName === GUEST_NAME) { guestCount += count; return; }
+          if (isStaffViewer(normName)) { guestCount += count; return; }
           if (DRIVER_NAMES.indexOf(normName) >= 0) drivers.push({ name: name, count: count });
         });
         return { drivers: visitsSortList(drivers), selfCount: selfCount, guestCount: guestCount };
