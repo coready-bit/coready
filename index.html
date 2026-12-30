@@ -5093,6 +5093,182 @@
       .os-sheet * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       데스크탑(≥1024px) — 왼쪽 고정 사이드바형 풀 데스크탑 UI
+       · screen 전용(@media screen): 인쇄(@media print)·모바일(<1024px)에는 전혀 적용되지 않는다.
+       · 왼쪽 사이드바는 기존 홈 메뉴(#homeMenu)를 CSS 로 그대로 세로 고정 배치한다.
+       ══════════════════════════════════════════════════════════════ */
+    @media screen and (min-width: 1024px) {
+      :root { --sbw: 248px; }
+
+      /* ── 왼쪽 고정 사이드바 = #homeMenu ── */
+      #menuToggle, .nav-menu-btn, .nav-menu-panel { display: none !important; }
+      #home[hidden] { display: block !important; }
+      #home[hidden] > *:not(#homeMenu) { display: none !important; }
+      #homeMenu.menu-grid {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        z-index: 60;
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        width: var(--sbw);
+        margin: 0;
+        padding: 18px 12px 22px;
+        background-color: var(--card);
+        background-image: linear-gradient(180deg, rgba(37, 99, 235, .08) 0%, rgba(37, 99, 235, 0) 240px);
+        border-right: 1px solid var(--line);
+        box-shadow: 6px 0 24px rgba(30, 64, 175, .07);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #homeMenu.menu-grid::before {
+        content: "마이심복 메뉴";
+        display: block;
+        margin: 2px 4px 10px;
+        padding: 0 6px 10px;
+        border-bottom: 1px solid var(--line);
+        color: #1f5a33;
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: -.02em;
+      }
+      #homeMenu .menu-card {
+        grid-column: auto;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        padding: 6px 10px;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        box-shadow: none;
+      }
+      #homeMenu .menu-card .menu-icon {
+        width: 30px; height: 30px; border-radius: 9px; font-size: 15px;
+      }
+      #homeMenu .menu-card .menu-label {
+        font-size: 14px; font-weight: 800; letter-spacing: -.02em;
+      }
+      #homeMenu .menu-card .dm-menu-badge { margin-left: auto; }
+      #homeMenu .menu-card.is-active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+      #homeMenu .menu-card.is-active .menu-label { color: var(--accent); }
+      #homeMenu .menu-card:hover {
+        transform: none;
+        background: var(--row-alt);
+        border-color: var(--line);
+      }
+      #homeMenu .menu-card.is-active:hover {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+      @media (prefers-color-scheme: dark) {
+        #homeMenu.menu-grid::before { color: #86efac; }
+      }
+
+      /* ── 헤더 · 본문을 사이드바 오른쪽으로 ── */
+      .app-header { margin-left: var(--sbw); padding: 14px 28px 10px; }
+      .app-header .header-bar { max-width: 1320px; }
+      .app-header .home-link { max-width: none; }
+      .app-main {
+        margin-left: var(--sbw);
+        max-width: none;
+        padding: 20px 28px 44px;
+      }
+      .app-main > .view { max-width: 1320px; margin-left: auto; margin-right: auto; }
+      .app-bottom-space { height: 16px; }
+      .view-bar { margin-bottom: 18px; }
+      .view-title { font-size: 23px; }
+      #home > .driver-change-btn { max-width: 280px; margin-left: auto; margin-right: auto; }
+
+      /* ── 홈: 2단 그리드는 넓은 화면(≥1280px)에서 ── */
+
+      /* ── 표 공통: 넓은 화면에 맞춰 글자·여백 확대 ── */
+      .data-table { font-size: 14px; }
+      .data-table th { font-size: 12.5px; padding: 10px 10px; }
+      .data-table td { padding: 10px 10px; }
+
+      /* ── 배차표 ── */
+      #dispatch .date-bar { max-width: 420px; }
+      #dispatch .filter-panel { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+      #dispatch .filter-panel .search-box { flex: 1 1 260px; max-width: 380px; }
+      #dispatch .filter-panel .seg { flex: 0 0 260px; }
+      #dispatch .filter-panel .chip-wrap { flex: 1 1 100%; }
+      #dispatch .dispatch-table th, #dispatch .dispatch-table td { padding: 10px 10px; }
+      #dispatch .dispatch-table th { font-size: 12.5px; }
+      #dispatch .dispatch-table .route-no { font-size: 15px; }
+      #dispatch .dispatch-table .trip-no { font-size: 11.5px; }
+
+      /* ── 목록형 탭: 넓은 화면에서 2단/자동 그리드 ── */
+      .early-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; align-items: stretch; }
+      .dm-int-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
+      .ct-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
+      .dm-thread-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; }
+      .log-day-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+      .log-day-list .log-empty { grid-column: 1 / -1; }
+      .guide-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .live-buses { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 10px; align-items: start; }
+      #early .early-daybar, #ontime .early-daybar { max-width: 460px; }
+
+      /* ── 시간표: 회차 목록을 2단으로 ── */
+      #timetable .tt-rounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+      #timetable .tt-rounds .tt-empty { grid-column: 1 / -1; }
+
+      /* ── 쪽지: 목록/대화방 폭 제한 ── */
+      #messages #dmListView { max-width: 860px; margin-left: auto; margin-right: auto; }
+      #dmChatView { max-width: 920px; margin: 0 auto; }
+      .dm-bubbles { height: calc(100vh - 300px); height: calc(100dvh - 300px); min-height: 360px; }
+
+      /* ── 예상 급여 ── */
+      #salaryContent { max-width: 980px; margin: 0 auto; }
+
+      /* ── 일지출력: A4 미리보기 실제 크기(794px)로 중앙 배치 ── */
+      #logprint .lp-controls { max-width: 860px; margin-left: auto; margin-right: auto; }
+      #logprint .os-stage { max-width: 794px; margin-left: auto; margin-right: auto; }
+    }
+
+    /* ── 넓은 데스크탑(≥1280px): 홈 2단 그리드 (오늘의 배차 | 앞차·뒷차) ── */
+    @media screen and (min-width: 1280px) {
+      #home {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      #home > * { margin-bottom: 0; }
+      #home > .tt-sync-row { order: 1; grid-column: 1 / -1; }
+      #home > #approvalBanner { order: 2; grid-column: 1 / -1; }
+      #home > #driverMsgCard { order: 3; grid-column: 1 / -1; }
+      #home > #todayCard { order: 4; grid-column: 1; }
+      #home > #nbCard { order: 5; grid-column: 2; grid-row: span 2; }
+      #home > #leadCard { order: 6; grid-column: 1; }
+      #home > #schedCard { order: 7; grid-column: 1; }
+      #home > #plazaCard { order: 8; grid-column: 2; }
+      #home > .driver-change-btn { order: 9; grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 280px; }
+      #home > .driver-pw-btn { order: 10; }
+      #home > .pw-change-status { order: 11; grid-column: 1 / -1; }
+
+      /* 앞차·뒷차 행을 넓은 화면에서 가로형으로: 왼쪽 라벨 · 가운데 차량 · 오른쪽 간격/BIS */
+      #nbCard .nb-row {
+        grid-template-columns: 44px minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: start;
+        column-gap: 10px;
+      }
+      #nbCard .nb-label { grid-column: 1; grid-row: 1; }
+      #nbCard .nb-main { display: contents; }
+      #nbCard .nb-top { grid-column: 2; grid-row: 1; }
+      #nbCard .nb-bottom { grid-column: 2; grid-row: 2; }
+      #nbCard .nb-veh { grid-column: 2; grid-row: 3; }
+      #nbCard .nb-gap { grid-column: 3; grid-row: 1 / span 2; align-self: start; margin-top: 0; }
+      #nbCard .nb-bis { grid-column: 3; grid-row: 3; }
+    }
+
   </style>
 </head>
 <body>
@@ -8139,6 +8315,11 @@
           id = 'home';
         }
         for (var i = 0; i < views.length; i++) views[i].hidden = views[i].id !== id;
+        /* 데스크탑 왼쪽 사이드바(#homeMenu) 현재 탭 표시 */
+        var hmCards = document.querySelectorAll('#homeMenu .menu-card');
+        for (var hm = 0; hm < hmCards.length; hm++) {
+          hmCards[hm].classList.toggle('is-active', hmCards[hm].getAttribute('href') === '#' + id);
+        }
         var active = document.getElementById(id);
         var title = active.getAttribute('data-title');
         document.title = title ? title + ' · 마이심복' : '마이심복';
