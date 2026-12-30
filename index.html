@@ -11702,9 +11702,37 @@
         }
         return out;
       }
-      /* 반환: { dir, from, dep, depText, slots: [앞앞차, 앞차, 뒷차, 뒷뒷차] } (없는 자리는 leg·row null)
-         timeMin·origin: 내 배차 행의 출발시각·기점. routeRows: 그 날 그 노선 배차 행 목록(편수→행 연결용) */
-      function nbNeighborSlots(route, dayType, trip, timeMin, origin, routeRows) {
+      /* 지금 시각 기준으로 비교할 내 편도 하나를 고른다 (오늘 운행 중일 때).
+         배차 행의 첫 출발(예: 68번 7편 06:00 하남고)에 고정하면 한 바퀴 돈 뒤에는
+         앞차가 0개로 나오므로, 1) dep <= now <= arr 이면 운행 중인 편도,
+         2) 운행 전·휴게 중이면 앞으로 출발할 다음 편도, 3) 막차 도착 뒤면 마지막 편도. */
+      function nbActiveLeg(myLegs, nowMin) {
+        if (!myLegs || !myLegs.length || nowMin == null || !isFinite(nowMin)) return null;
+        var i, lg, ar, nx;
+        for (i = 0; i < myLegs.length; i++) {
+          lg = myLegs[i];
+          if (lg.dep == null || nowMin < lg.dep) continue;
+          ar = schTmin(lg.arr);
+          if (ar != null && nowMin <= ar) return lg;
+          if (ar == null) {
+            nx = myLegs[i + 1];
+            if (!nx || nowMin < nx.dep) return lg;
+          }
+        }
+        for (i = 0; i < myLegs.length; i++) if (myLegs[i].dep > nowMin) return myLegs[i];
+        return myLegs[myLegs.length - 1];
+      }
+      function nbNowLeg(route, dayType, trip, nowMin) {
+        if (nowMin == null) return null;
+        var legs = nbTimetableLegs(route, dayType);
+        var tc = Number(trip), my = [];
+        for (var k = 0; k < legs.length; k++) if (legs[k].trip === tc) my.push(legs[k]);
+        return nbActiveLeg(my, nowMin);
+      }
+      /* 반환: { dir, from, dep, depText, slots: [앞앞차, 앞차, 뒷차, 뒷뒷차], nowBasis } (없는 자리는 leg·row null)
+         timeMin·origin: 내 배차 행의 출발시각·기점. routeRows: 그 날 그 노선 배차 행 목록(편수→행 연결용)
+         nowMin: 오늘 운행 중일 때 현재 KST 분. 주면 그 시각 기준 진행 중/다음 편도로 앞뒤를 찾는다. */
+      function nbNeighborSlots(route, dayType, trip, timeMin, origin, routeRows, nowMin) {
         var rows = routeRows || [];
         var legs = nbTimetableLegs(route, dayType);
         if (!legs.length) return null;
@@ -11713,9 +11741,12 @@
         var myLegs = [], k;
         for (k = 0; k < legs.length; k++) if (legs[k].trip === tc) myLegs.push(legs[k]);
         if (!myLegs.length) return null;
-        /* 내 편도 기준: 1) 출발시각·기점 모두 일치 → 2) 출발시각 일치 → 3) 기점 일치(가까운 시각) → 4) 첫 편도 */
-        var base = null;
-        for (k = 0; k < myLegs.length; k++) if (myLegs[k].dep === timeMin && orig && myLegs[k].from === orig) { base = myLegs[k]; break; }
+        /* 내 편도 기준 — nowMin(오늘 운행 중)이 있으면 현재 시각 기준 진행 중/다음 편도,
+           없으면(내일·이전 배차) 배차 행의 첫 출발 기준:
+           1) 출발시각·기점 모두 일치 → 2) 출발시각 일치 → 3) 기점 일치(가까운 시각) → 4) 첫 편도 */
+        var liveBasis = (nowMin != null && isFinite(Number(nowMin)));
+        var base = liveBasis ? nbActiveLeg(myLegs, Number(nowMin)) : null;
+        if (!base) for (k = 0; k < myLegs.length; k++) if (myLegs[k].dep === timeMin && orig && myLegs[k].from === orig) { base = myLegs[k]; break; }
         if (!base) for (k = 0; k < myLegs.length; k++) if (myLegs[k].dep === timeMin) { base = myLegs[k]; break; }
         if (!base && orig) {
           var bestGap = Infinity;
@@ -11774,7 +11805,7 @@
           return { label: label, offset: offset, leg: (row ? leg : null), row: row };
         }
         return {
-          dir: dir, from: base.from, dep: base.dep, depText: base.depText,
+          dir: dir, from: base.from, dep: base.dep, depText: base.depText, nowBasis: liveBasis,
           slots: [
             mk('앞앞차', -2, pv[1]),
             mk('앞차', -1, pv[0]),
@@ -11815,9 +11846,11 @@
 
         var dayRows = nbDayRows(basis.date, basis.isToday);
         var basisDateLbl = kDateShort(basis.date);
+        /* 오늘 운행 중이면 배차 행의 첫 출발(06:00)이 아니라 지금 시각 기준 진행 중/다음 편도로 앞뒤를 찾는다 */
+        var nbNowMin = (basis.isToday && basis.date === kstTodayIso()) ? nowMinutes() : null;
         var subTxt = basis.rows.length === 1
-          ? basisDateLbl + ' · ' + basis.rows[0].route + '번 기준'
-          : basisDateLbl + ' · ' + basis.rows.length + '개 배차 기준';
+          ? basisDateLbl + ' · ' + basis.rows[0].route + '번' + (nbNowMin != null ? ' · 지금 기준' : ' 기준')
+          : basisDateLbl + ' · ' + basis.rows.length + '개 배차' + (nbNowMin != null ? ' · 지금 기준' : ' 기준');
 
         box.hidden = false;
         var html = '<div class="nb-head">' +
@@ -11837,9 +11870,10 @@
         basis.rows.forEach(function (me) {
           if (planSeen[me.route]) return;
           planSeen[me.route] = true;
-          var pp = headwayPlanAround(me.route, me.trip, hwDayType, hmToMin(me.time), me.origin);
+          var nowLeg = nbNowLeg(me.route, hwDayType, me.trip, nbNowMin);
+          var pp = headwayPlanAround(me.route, me.trip, hwDayType, nowLeg ? nowLeg.dep : hmToMin(me.time), nowLeg ? nowLeg.from : me.origin);
           if (!pp) return;
-          planBits.push({ route: me.route, ahead: pp.aheadGap, behind: pp.behindGap, time: me.time });
+          planBits.push({ route: me.route, ahead: pp.aheadGap, behind: pp.behindGap, time: nowLeg ? nowLeg.depText : me.time });
         });
         if (planBits.length) {
           html += '<div class="nb-plan">⏱ 계획 간격 ' + planBits.map(function (p) {
@@ -11906,7 +11940,7 @@
           var meBus = cache ? bisFindBus(cache.buses, meRow.car) : null;
 
           /* 같은 방향(기점 출발) 시간표 편도 순서에서 앞뒤 다른 차량 2편씩을 고른다 — 반대 기점 편수·하루 경계 (+1440분) 래핑 없음 */
-          var nbSeq = nbNeighborSlots(me.route, hwDayType, meRow.trip, hmToMin(meRow.time), meRow.origin, routeList);
+          var nbSeq = nbNeighborSlots(me.route, hwDayType, meRow.trip, hmToMin(meRow.time), meRow.origin, routeList, nbNowMin);
           var myMin = nbSeq ? nbSeq.dep : hmToMin(meRow.time);
           var kept = [];
           if (nbSeq) {
@@ -11952,6 +11986,7 @@
             var refNote = '';
             if (isMe) {
               if (!nbSeq) refNote = '시간표 기준 확인 불가';
+              else if (nbSeq.nowBasis && item.leg) refNote = '지금 기준 · ' + item.leg.from + ' ' + item.leg.depText + ' 출발 기준';
               else if (item.leg && item.leg.depText !== String(target.time)) refNote = '시간표 ' + item.leg.from + ' ' + item.leg.depText + ' 출발 기준';
             } else if (item.leg && item.leg.depText !== String(target.time)) {
               refNote = '같은 방향 ' + item.leg.from + ' ' + item.leg.depText + ' 출발 기준';
