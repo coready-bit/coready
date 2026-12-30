@@ -15,7 +15,7 @@
   <script>
     try {
       var _sn = (localStorage.getItem('mysim_driver_name') || '').replace(/#/g, '').trim();
-      if (_sn && _sn.toLowerCase() !== 'admin' && _sn.toLowerCase() !== 'adin' && _sn !== '게스트' && _sn !== '계스트') {
+      if (_sn && _sn.toLowerCase() !== 'admin' && _sn.toLowerCase() !== 'adin' && _sn !== '계스트') {
         document.documentElement.classList.add('has-driver');
       }
     } catch (e) {}
@@ -7804,9 +7804,9 @@
         var n = normDriverName(v).toLowerCase();
         return n === 'admin' || n === 'adin';
       }
-      /* ── 게스트·계스트 계정 차단 (2026-12-30 사용자 지시: 계정 삭제 · 접속 시도 시 '관리자 페이지 생성중 입니다' 표시) ──
+      /* ── '계스트'만 차단 (2026-12-30 사용자 정정: 게스트는 살리고 계스트만 로그인 시도 시 '관리자 페이지 생성중 입니다' 표시) ──
          로그인·승인 요청·세션 저장을 전혀 진행하지 않고 즉시 막는다. 접속수 집계에서도 계속 제외한다. */
-      var BLOCKED_GUEST_NAMES = ['게스트', '계스트'];
+      var BLOCKED_GUEST_NAMES = ['계스트'];
       var BLOCKED_GUEST_LOGIN_MSG = '관리자 페이지 생성중 입니다';
       function isBlockedGuestName(v) {
         var n = normDriverName(v);
@@ -7837,8 +7837,8 @@
          홈(오늘의 배차·앞차·뒷차) · 운행이력 · 일지출력 · 근무달력 · 예상급여 · 만남의 광장 · 사번 526027 · 1:1 쪽지(본인 이름 명의).
          막힘(이대연 전용): 접속수 · 로그인 승인/거절 관리.
          DAEMU.drivers(정식 대무 18명) · DRIVER_NAMES · 이대연 운행기록과 완전히 분리 — 절대 섞지 않는다. */
-      /* 2026-12-30 게스트·계스트 계정 삭제 — 열람 전용 계정 목록에서 뺀다(로그인 자동완성에서도 제외). */
-      var STAFF_VIEWER_NAMES = [];
+      /* 2026-12-30 게스트는 열람 전용 계정 유지, 계스트만 차단(BLOCKED_GUEST_NAMES) — 로그인 자동완성·전용 해시에도 계스트는 미포함. */
+      var STAFF_VIEWER_NAMES = ['게스트'];
       function isStaffViewer(name) {
         var n = normDriverName(name);
         return !!n && STAFF_VIEWER_NAMES.indexOf(n) >= 0;
@@ -15839,7 +15839,7 @@
           if (isBlockedDriverName(name)) return;
           var normName = normDriverName(name);
           if (normName === '이대연') { selfCount = count; return; }
-          if (isBlockedGuestName(normName)) { guestCount += count; return; }
+          if (isStaffViewer(normName) || isBlockedGuestName(normName)) { guestCount += count; return; }
           if (DRIVER_NAMES.indexOf(normName) >= 0) drivers.push({ name: name, count: count });
         });
         return { drivers: visitsSortList(drivers), selfCount: selfCount, guestCount: guestCount };
