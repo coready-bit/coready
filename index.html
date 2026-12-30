@@ -5411,6 +5411,10 @@
           <span class="menu-icon" aria-hidden="true">📞</span>
           <span class="menu-label">비상연락망</span>
         </a>
+        <a class="menu-card" data-accent="orange" href="#notices" aria-label="공지사항 열기">
+          <span class="menu-icon" aria-hidden="true">📢</span>
+          <span class="menu-label">공지사항</span>
+        </a>
         <a class="menu-card dm-menu-card" data-accent="blue" id="messagesMenuCard" href="#messages" aria-label="쪽지 열기" hidden>
           <span class="menu-icon" aria-hidden="true">✉️</span>
           <span class="menu-label">쪽지</span>
@@ -5978,6 +5982,22 @@
     </section>
     <!-- 모든 탭 공통 최하단 여백(실제 박스) — 어떤 탭이 열려 있어도 마지막 카드가 화면 하단에 잘리지 않도록 -->
     <div class="app-bottom-space" aria-hidden="true"></div>
+    <!-- 공지사항 (심복 공지 한 달치) -->
+    <section class="view" id="notices" data-title="공지사항" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">공지사항</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <div id="noticeList"><p class="empty-msg">공지 불러오는 중…</p></div>
+      <div id="noticeDetail" hidden>
+        <button type="button" class="back-btn" id="noticeBack">← 목록</button>
+        <h3 class="section-title" id="noticeTitle"></h3>
+        <p class="sub" id="noticeDate"></p>
+        <div class="card" id="noticeBody" style="overflow-wrap:anywhere"></div>
+      </div>
+    </section>
+
   </main>
 
   <div class="nav-menu-panel" id="navMenuPanel" role="menu" aria-label="메뉴 바로가기" hidden></div>
@@ -18251,6 +18271,45 @@
         refreshDispatchFromServer();
       }, 600000);
     })();
+  </script>
+  <script>
+  (function () {
+    var loaded = false, items = [];
+    function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+    function renderList(){
+      var box=document.getElementById('noticeList');
+      if(!items.length){box.innerHTML='<p class="empty-msg">최근 한 달 공지가 없습니다.</p>';return;}
+      box.innerHTML=items.map(function(n,i){
+        return '<button type="button" class="card" data-notice="'+i+'" style="display:block;width:100%;text-align:left;margin:8px 0;cursor:pointer">'
+          +'<strong>'+esc(n.title)+'</strong><br><span class="sub">'+esc(n.date)+'</span></button>';
+      }).join('');
+      box.querySelectorAll('[data-notice]').forEach(function(b){
+        b.addEventListener('click',function(){openNotice(+b.getAttribute('data-notice'));});
+      });
+    }
+    function openNotice(i){
+      var n=items[i]; if(!n) return;
+      document.getElementById('noticeTitle').textContent=n.title;
+      document.getElementById('noticeDate').textContent=n.date;
+      document.getElementById('noticeBody').innerHTML=n.body||'<p>본문이 없습니다.</p>';
+      document.getElementById('noticeList').hidden=true;
+      document.getElementById('noticeDetail').hidden=false;
+      window.scrollTo(0,0);
+    }
+    function load(){
+      if(loaded) return; loaded=true;
+      fetch('data/notices.json?v='+Date.now(),{cache:'no-store'})
+        .then(function(r){return r.json();})
+        .then(function(d){items=Array.isArray(d)?d:[];renderList();})
+        .catch(function(){loaded=false;document.getElementById('noticeList').innerHTML='<p class="empty-msg">공지를 불러오지 못했습니다.</p>';});
+    }
+    document.getElementById('noticeBack').addEventListener('click',function(){
+      document.getElementById('noticeDetail').hidden=true;
+      document.getElementById('noticeList').hidden=false;
+    });
+    function maybe(){ if(location.hash==='#notices') load(); }
+    window.addEventListener('hashchange',maybe); maybe();
+  })();
   </script>
 </body>
 </html>
