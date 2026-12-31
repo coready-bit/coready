@@ -6126,6 +6126,10 @@
           <span class="menu-icon" aria-hidden="true">📋</span>
           <span class="menu-label">대무누적</span>
         </a>
+        <a class="menu-card" data-accent="teal" href="#daemuhire" aria-label="대무기사 입사일 열기">
+          <span class="menu-icon" aria-hidden="true">🪪</span>
+          <span class="menu-label">대무 입사일</span>
+        </a>
         <a class="menu-card" data-accent="emerald" id="recordsMenuCard" href="#records">
           <span class="menu-icon" aria-hidden="true">📒</span>
           <span class="menu-label">운행이력</span>
@@ -6522,6 +6526,24 @@
           <p class="notice-detail-date" id="noticeDate"></p>
           <div class="card notice-body-card" id="noticeBody"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 대무기사 입사일 (전용 탭 · 오래된 순 · data/daemu-hire.json) -->
+    <section class="view" id="daemuhire" data-title="대무기사 입사일" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">🪪 대무기사 입사일</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <h3 class="section-title">입사일 오래된 순 <span class="sub" id="daemuHireSub"></span></h3>
+      <div class="table-card">
+        <table class="data-table" aria-label="대무기사 입사일">
+          <thead>
+            <tr><th>순번</th><th>이름</th><th>입사일</th></tr>
+          </thead>
+          <tbody id="daemuHireBody"><tr><td colspan="3">불러오는 중…</td></tr></tbody>
+        </table>
       </div>
     </section>
 
@@ -9393,6 +9415,7 @@
         if (id === 'messages' && typeof renderMessagesTab === 'function') renderMessagesTab();
         if (id === 'contacts' && typeof renderContactsTab === 'function') renderContactsTab();
         if (id === 'notices' && typeof renderNoticesTab === 'function') renderNoticesTab();
+        if (id === 'daemuhire' && typeof renderDaemuHireTab === 'function') renderDaemuHireTab();
         if (id === 'releases' && typeof renderReleasesTab === 'function') renderReleasesTab();
         if (id === 'home') setHomeMenuOpen(false);
         if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length && !(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) refreshHomeBis();
@@ -22038,6 +22061,46 @@
     if (back) back.addEventListener('click', function () { showList(); window.scrollTo(0, 0); });
     /* 메인 라우팅이 이 스크립트보다 먼저 실행되므로, #notices 로 바로 들어온 첫 로드도 처리 */
     if ((location.hash || '').replace(/^#\/?/, '') === 'notices') window.renderNoticesTab();
+  })();
+  </script>
+  <script>
+  (function () {
+    /* 🪪 대무기사 입사일 전용 탭(#daemuhire) — data/daemu-hire.json, 오래된 순 */
+    var loaded = false, loading = false;
+    function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+    function render(items) {
+      var body = document.getElementById('daemuHireBody');
+      var sub = document.getElementById('daemuHireSub');
+      if (!body) return;
+      var list = (Array.isArray(items) ? items.slice() : []).sort(function (a, b) {
+        if (!a.hireDate && !b.hireDate) return 0;
+        if (!a.hireDate) return 1;
+        if (!b.hireDate) return -1;
+        return a.hireDate < b.hireDate ? -1 : (a.hireDate > b.hireDate ? 1 : 0);
+      });
+      if (sub) sub.textContent = '총 ' + list.length + '명';
+      body.innerHTML = list.map(function (d, i) {
+        var self = d.name === '이대연';
+        var date = d.hireDate || (d.note || '—');
+        return '<tr' + (self ? ' style="background:var(--accent-soft);font-weight:800"' : '') + '>'
+          + '<td>' + (i + 1) + '</td>'
+          + '<td>' + esc(d.name) + '</td>'
+          + '<td>' + esc(date) + '</td></tr>';
+      }).join('') || '<tr><td colspan="3">자료가 없습니다.</td></tr>';
+    }
+    window.renderDaemuHireTab = function () {
+      if (loaded || loading) return;
+      loading = true;
+      fetch('data/daemu-hire.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { loaded = true; loading = false; render(d); })
+        .catch(function () {
+          loading = false;
+          var body = document.getElementById('daemuHireBody');
+          if (body) body.innerHTML = '<tr><td colspan="3">불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</td></tr>';
+        });
+    };
+    if ((location.hash || '').replace(/^#\/?/, '') === 'daemuhire') window.renderDaemuHireTab();
   })();
   </script>
 </body>
