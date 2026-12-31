@@ -559,10 +559,7 @@
     }
     .home-notice-tab .menu-icon { width: 26px; height: 26px; font-size: 15px; border-radius: 9px; }
     .home-notice-tab .menu-label { font-size: 17px; letter-spacing: -0.02em; }
-    .home-notice-tab .home-notice-tab-hint {
-      margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap;
-    }
-    .home-notice-tab .menu-card-arrow { font-size: 20px; font-weight: 800; color: var(--accent); line-height: 1; }
+    .home-notice-tab .menu-card-arrow { margin-left: auto; font-size: 20px; font-weight: 800; color: var(--accent); line-height: 1; }
     /* 모바일에서는 '공지사항'만 홈 상단 버튼이 탭 역할 → 메뉴 그리드 안 공지사항 타일은 데스크탑 왼쪽 사이드바 전용.
        🏆 명예의전당(#hofMenuCard) · #creditsMenuCard 는 3열 그리드 마지막 줄 맨 오른쪽 두 칸(쪽지 옆)의 일반 세로형 타일 — 모바일·데스크탑 모두 표시 */
     @media screen and (max-width: 1023.98px) {
@@ -6107,7 +6104,6 @@
       <a class="menu-card home-notice-tab" data-accent="rose" id="noticesTopBtn" href="#notices" aria-label="공지사항 열기">
         <span class="menu-icon" aria-hidden="true">📢</span>
         <span class="menu-label">공지사항</span>
-        <span class="home-notice-tab-hint">최근 한 달 보기</span>
         <span class="menu-card-arrow" aria-hidden="true">›</span>
       </a>
       <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="homeMenu">
