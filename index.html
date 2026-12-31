@@ -1537,6 +1537,29 @@
       color: var(--sub);
     }
 
+    /* 배차표 상단 휴가자 보기 버튼 · 하단 휴가자 표 (심복 하단 휴무자중형 표시) */
+    .vacation-btn {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--row-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .vacation-btn.is-open { background: var(--accent); border-color: transparent; color: #fff; }
+    .vacation-table { table-layout: fixed; }
+    .vacation-table th:nth-child(1) { width: 30%; }
+    .vacation-table th:nth-child(2), .vacation-table th:nth-child(3) { width: 35%; }
+    .vacation-table td { font-weight: 700; text-align: center; }
+    .vacation-table td.vacation-label { color: var(--sub); font-weight: 800; }
+    .vacation-table td.is-self { color: var(--accent); background: var(--accent-soft); font-weight: 800; }
+
     /* ── 필터/검색 ──────────────────────────── */
     .filter-panel {
       display: flex;
@@ -6241,6 +6264,7 @@
         </div>
         <p class="dispatch-era-note" id="dispatchEraNote" hidden>구노선(2026-10-31 노선 개편 전) 배차 기록입니다 · 노선 난이도·강도·예상시간 계산에서 제외</p>
         <div class="sheet-leads" id="dispatchLeads"></div>
+        <button type="button" class="vacation-btn" id="vacationToggle" aria-expanded="false" aria-controls="vacationBox">휴가자 보기</button>
       </div>
 
       <div class="filter-panel">
@@ -6269,6 +6293,19 @@
           <tbody id="dispatchBody"></tbody>
         </table>
         <p class="empty-msg" id="dispatchEmpty" hidden>조건에 맞는 배차가 없습니다.</p>
+      </div>
+
+      <div id="vacationBox" hidden>
+        <h3 class="section-title">휴가자 <span class="sub" id="vacationSub"></span></h3>
+        <div class="table-card">
+          <table class="data-table vacation-table" aria-label="휴가자 명단">
+            <thead>
+              <tr><th>구분</th><th>오전반</th><th>오후반</th></tr>
+            </thead>
+            <tbody id="vacationBody"></tbody>
+          </table>
+          <p class="empty-msg" id="vacationEmpty" hidden>이 날짜 휴가자 기록이 없습니다.</p>
+        </div>
       </div>
 
       <h3 class="section-title">A조 명단 <span class="sub" id="rosterSub">검색어와 일치하는 이름 강조</span></h3>
@@ -9441,6 +9478,21 @@
         if (findHistoryEntry(HISTORY.defaultDate)) return HISTORY.defaultDate;
         return (HISTORY.dates && HISTORY.dates.length) ? HISTORY.dates[0].date : '';
       }
+      /* 선택한 날짜의 휴가자(심복 배차표 하단 휴무자중형) — 오전반·오후반 다른 기사 */
+      function renderVacationers(entry) {
+        var list = (entry && entry.vacationers) ? entry.vacationers : [];
+        var me = activeDriver();
+        $('vacationBody').innerHTML = list.map(function (v) {
+          var am = v.am || '', pm = v.pm || '';
+          return '<tr><td class="vacation-label">휴가자</td>' +
+            '<td' + (am && normDriverName(am) === me ? ' class="is-self"' : '') + '>' + esc(am) + '</td>' +
+            '<td' + (pm && normDriverName(pm) === me ? ' class="is-self"' : '') + '>' + esc(pm) + '</td></tr>';
+        }).join('');
+        $('vacationEmpty').hidden = list.length > 0;
+        $('vacationSub').textContent = list.length ? '오전 ' + list.filter(function (v) { return v.am; }).length +
+          '명 · 오후 ' + list.filter(function (v) { return v.pm; }).length + '명' : '';
+      }
+
       function applyDispatchDate(iso) {
         var entry = findHistoryEntry(iso) || findHistoryEntry(dispatchDefaultIso());
         hEntry = entry;
@@ -9487,6 +9539,7 @@
 
         renderHistoryRouteChips();
         renderDispatch();
+        renderVacationers(entry);
       }
 
       function renderRosterTable() {
@@ -9567,6 +9620,16 @@
 
       $('dispDate').addEventListener('change', function () {
         applyDispatchDate(this.value);
+      });
+
+      $('vacationToggle').addEventListener('click', function () {
+        var box = $('vacationBox');
+        var open = box.hidden;
+        box.hidden = !open;
+        this.classList.toggle('is-open', open);
+        this.setAttribute('aria-expanded', open ? 'true' : 'false');
+        this.textContent = open ? '휴가자 닫기' : '휴가자 보기';
+        if (open && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       $('dispPrev').addEventListener('click', function () {
@@ -21710,7 +21773,7 @@
               if (!ex) { HISTORY.dates.push(incoming); return; }
               for (var k in incoming) {
                 var v = incoming[k];
-                if ((k === 'rows' || k === 'leads' || k === 'memo') && (!v || !v.length) && ex[k] && ex[k].length) continue;
+                if ((k === 'rows' || k === 'leads' || k === 'memo' || k === 'vacationers') && (!v || !v.length) && ex[k] && ex[k].length) continue;
                 if ((v == null || v === '') && ex[k] != null && ex[k] !== '') continue;
                 ex[k] = v;
               }
@@ -21761,7 +21824,7 @@
             var wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]))).getUTCDay()];
             var entry = {
               date: j.date, wd: wd, label: Number(p[1]) + '/' + Number(p[2]) + '(' + wd + ')',
-              team: j.team || '', memo: j.memo || [], leads: j.leads || [], rows: j.rows,
+              team: j.team || '', memo: j.memo || [], leads: j.leads || [], vacationers: j.vacationers || [], rows: j.rows,
               full: true, rowCount: j.rows.length, source: '심복 앱 전사', rosterA: j.rosterA || []
             };
             var ex = findHistoryEntry(j.date);
@@ -21769,6 +21832,7 @@
               for (var k in entry) {
                 /* 빈 leads 덮어쓰기 방지 가드 — sync가 leads: []를 보내도 기존 비어 있지 않은 당직 유지 */
                 if (k === 'leads' && Array.isArray(entry.leads) && entry.leads.length === 0 && ex.leads && ex.leads.length) continue;
+                if (k === 'vacationers' && Array.isArray(entry.vacationers) && entry.vacationers.length === 0 && ex.vacationers && ex.vacationers.length) continue;
                 ex[k] = entry[k];
               }
             }
