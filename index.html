@@ -16604,6 +16604,7 @@
       function earlyHofOpen() {
         var today = earlyOpDay();
         if (!earlyServer.checked) {
+          if (earlyHofState.loading) return;   /* 같은 순간에 두 번 불러도 /api/early?day=오늘 은 한 번만 */
           earlyHofState.loading = true;
           earlyHofState.error = '';
           earlyRenderCurrent();
