@@ -5745,6 +5745,13 @@
       background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff;
       font-size: 10px; font-weight: 800; letter-spacing: .01em; line-height: 1.25; white-space: nowrap;
     }
+    /* 🎖️ 최진용 전용 '팀장님' 뱃지 — 관리자 뱃지 옆에 나란히, 다른 계정에서는 숨김 */
+    .brand-leader-badge {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      padding: 2px 7px; border-radius: 999px;
+      background: linear-gradient(135deg, #b45309, #d97706); color: #fff;
+      font-size: 10px; font-weight: 800; letter-spacing: .01em; line-height: 1.25; white-space: nowrap;
+    }
     .adm-board { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
     .adm-head { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
     .adm-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -6013,6 +6020,7 @@
           <span class="brand-title-row">
             <span class="brand-title" id="brandTitle">마이심복</span>
             <span class="brand-admin-badge" id="brandAdminBadge" hidden>관리자</span>
+            <span class="brand-leader-badge" id="brandLeaderBadge" hidden>팀장님</span>
             <span class="brand-ver" aria-label="버전 2.1">VER 2.1</span>
           </span>
           <span class="brand-sub-row">
@@ -18768,6 +18776,9 @@
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
         var admBadge = $('brandAdminBadge');
         if (admBadge) admBadge.hidden = !(SELF_NAME && typeof isAdminMode === 'function' && isAdminMode());
+        /* 🎖️ 최진용 전용 '팀장님' 뱃지 — 최진용 계정에서만 이름 옆에 표시, 다른 계정은 절대 숨김 */
+        var leaderBadge = $('brandLeaderBadge');
+        if (leaderBadge) leaderBadge.hidden = !(SELF_NAME && normDriverName(SELF_NAME) === '최진용');
         /* 이대연 전용 간판 토글 — 두 모드 모두 이대연에게만 보이고, 다른 계정(관리자~관리자5·일반 기사)에는 숨긴다 */
         var ownerToggle = $('ownerAdminToggle');
         var ownerOn = !!(SELF_NAME && typeof isOwnerAccount === 'function' && isOwnerAccount());
