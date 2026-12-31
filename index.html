@@ -4430,6 +4430,9 @@
     .early-drv-group .early-card { padding: 9px 10px; border-radius: 12px; }
     .early-drv-group .early-card-title { font-size: 13.5px; }
 
+    /* 🪪 대무명단 (#daemuhire) — 이름 옆 A조/B조 뱃지 */
+    .dh-name { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .daemuhire-table td { vertical-align: middle; }
     /* 🏆 명예의 전당 (#hof) — 시간준수 연간(빛나는 금별) · 분기(빛나는 은별) · 월간(빛나는 동별) A조/B조 각 1위 별 뱃지 */
     #hof .view-title { display: inline-flex; align-items: center; justify-content: center; }
     .hof-star { display: inline-block; flex: 0 0 auto; vertical-align: middle; overflow: visible; }
@@ -4492,8 +4495,6 @@
     .hof-team-badge.is-b { background: linear-gradient(135deg, #059669, #047857); }
     .hof-team-badge.is-x { background: #64748b; }
     .hof-team-badge.is-sm { min-width: 0; padding: 1px 5px; font-size: 9.5px; vertical-align: 1px; }
-    .dh-name { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-    .daemuhire-table td { vertical-align: middle; }
     .hof-team-name { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 900; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hof-team-name .hof-co { display: inline-flex; padding: 1px 5px; border-radius: 999px; background: rgba(245, 158, 11, .16); color: #b45309; font-size: 9.5px; font-weight: 900; }
     .hof-rank-list { margin-top: 7px; display: flex; flex-direction: column; gap: 5px; }
@@ -6128,9 +6129,9 @@
           <span class="menu-icon" aria-hidden="true">📋</span>
           <span class="menu-label">대무누적</span>
         </a>
-        <a class="menu-card" data-accent="teal" href="#daemuhire" aria-label="대무 명단 입사일 열기">
+        <a class="menu-card" data-accent="teal" href="#daemuhire" aria-label="대무명단 열기">
           <span class="menu-icon" aria-hidden="true">🪪</span>
-          <span class="menu-label">대무 명단 입사일</span>
+          <span class="menu-label">대무명단</span>
         </a>
         <a class="menu-card" data-accent="emerald" id="recordsMenuCard" href="#records">
           <span class="menu-icon" aria-hidden="true">📒</span>
@@ -6150,11 +6151,11 @@
         </a>
         <a class="menu-card" data-accent="rose" href="#calendar">
           <span class="menu-icon" aria-hidden="true">📅</span>
-          <span class="menu-label">근무 달력</span>
+          <span class="menu-label">근무달력</span>
         </a>
-        <a class="menu-card" data-accent="gold" id="salaryMenuCard" href="#salary" aria-label="예상 급여 계산기 열기">
+        <a class="menu-card" data-accent="gold" id="salaryMenuCard" href="#salary" aria-label="예상급여 계산기 열기">
           <span class="menu-icon" aria-hidden="true">💰</span>
-          <span class="menu-label">예상 급여</span>
+          <span class="menu-label">예상급여</span>
         </a>
         <a class="menu-card" data-accent="red" href="#early" aria-label="조착레이더 열기">
           <span class="menu-icon" aria-hidden="true">⏱️</span>
@@ -6164,9 +6165,9 @@
           <span class="menu-icon" aria-hidden="true">🏅</span>
           <span class="menu-label">시간준수</span>
         </a>
-        <a class="menu-card" data-accent="blue" href="#earlydep" aria-label="조발 탐지 BETA 열기">
+        <a class="menu-card" data-accent="blue" href="#earlydep" aria-label="조발탐지 BETA 열기">
           <span class="menu-icon" aria-hidden="true">🚦</span>
-          <span class="menu-label">조발 탐지 <span class="early-beta">BETA</span></span>
+          <span class="menu-label">조발탐지 <span class="early-beta">BETA</span></span>
         </a>
         <a class="menu-card" data-accent="indigo" href="#guide" aria-label="기능설명 열기">
           <span class="menu-icon" aria-hidden="true">📖</span>
@@ -6494,10 +6495,10 @@
     </section>
 
     <!-- 🚦 조발 탐지 BETA (전용 탭 · /api/early 응답의 earlyDep 배열 재사용) -->
-    <section class="view" id="earlydep" data-title="조발 탐지" hidden>
+    <section class="view" id="earlydep" data-title="조발탐지" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">🚦 조발 탐지<span class="early-beta">BETA</span></h2>
+        <h2 class="view-title">🚦 조발탐지<span class="early-beta">BETA</span></h2>
         <span aria-hidden="true"></span>
       </div>
       <div id="earlyDepContent"><div class="early-empty">조발 탐지를 준비하는 중…</div></div>
@@ -6531,16 +6532,16 @@
       </div>
     </section>
 
-    <!-- 대무 명단 입사일 (전용 탭 · 오래된 순 · data/daemu-hire.json) -->
-    <section class="view" id="daemuhire" data-title="대무 명단 입사일" hidden>
+    <!-- 대무명단 (전용 탭 · 오래된 순 · data/daemu-hire.json) -->
+    <section class="view" id="daemuhire" data-title="대무명단" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">🪪 대무 명단 입사일</h2>
+        <h2 class="view-title">🪪 대무명단</h2>
         <span aria-hidden="true"></span>
       </div>
       <h3 class="section-title">입사일 오래된 순 <span class="sub" id="daemuHireSub"></span></h3>
       <div class="table-card">
-        <table class="data-table daemuhire-table" aria-label="대무 명단 입사일">
+        <table class="data-table daemuhire-table" aria-label="대무명단">
           <thead>
             <tr><th>순번</th><th>이름</th><th>입사일</th></tr>
           </thead>
@@ -6654,15 +6655,15 @@
     </section>
 
     <!-- 예상 급여·수당 계산기 -->
-    <section class="view" id="salary" data-title="예상 급여" hidden>
+    <section class="view" id="salary" data-title="예상급여" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">💰 예상 급여</h2>
+        <h2 class="view-title">💰 예상급여</h2>
         <span aria-hidden="true"></span>
       </div>
       <div class="adm-driver-bar" data-adm-driver-bar hidden>
         <label class="adm-driver-label" for="admDriverSalary">기사 선택</label>
-        <select id="admDriverSalary" class="adm-driver-select" data-adm-driver-select aria-label="예상 급여 볼 기사 선택"></select>
+        <select id="admDriverSalary" class="adm-driver-select" data-adm-driver-select aria-label="예상급여 볼 기사 선택"></select>
       </div>
       <div id="salaryContent"><div class="early-empty">예상 급여를 준비하는 중…</div></div>
     </section>
@@ -6690,16 +6691,16 @@
     </section>
 
     <!-- 근무 달력 -->
-    <section class="view" id="calendar" data-title="근무 달력" hidden>
+    <section class="view" id="calendar" data-title="근무달력" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">📅 근무 달력</h2>
+        <h2 class="view-title">📅 근무달력</h2>
         <span aria-hidden="true"></span>
       </div>
 
       <div class="adm-driver-bar" data-adm-driver-bar hidden>
         <label class="adm-driver-label" for="admDriverCalendar">기사 선택</label>
-        <select id="admDriverCalendar" class="adm-driver-select" data-adm-driver-select aria-label="근무 달력 볼 기사 선택"></select>
+        <select id="admDriverCalendar" class="adm-driver-select" data-adm-driver-select aria-label="근무달력 볼 기사 선택"></select>
       </div>
 
       <div class="wc-month-bar" aria-label="달력 월 이동">
@@ -6721,7 +6722,7 @@
           <span class="wc-weekday">금</span>
           <span class="wc-weekday is-sat">토</span>
         </div>
-        <div class="wc-grid" id="wcGrid" aria-label="근무 달력 날짜"></div>
+        <div class="wc-grid" id="wcGrid" aria-label="근무달력 날짜"></div>
         <div class="wc-legend" aria-hidden="true">
           <span class="wc-leg"><i class="wc-leg-dot is-worked"></i>근무</span>
           <span class="wc-leg"><i class="wc-leg-dot is-scheduled"></i>배정 예정</span>
@@ -15734,8 +15735,8 @@
             '<span class="early-sec-title early-dep-title">🚦 조발(조기출발) 감지<span class="early-beta">BETA</span></span>' +
             '<span class="early-sec-meta">' + (isToday ? '오늘 ' : '') + depList.length + '건 ' + (earlyState.showEarlyDep ? '▴ 접기' : '▾ 보기') + '</span>' +
           '</button>' +
-          '<a class="early-dep-open" href="#earlydep" aria-label="조발 탐지 BETA 전용 화면 열기">' +
-            '<span>🚦 조발 탐지 <span class="early-beta">BETA</span> 전용 화면</span>' +
+          '<a class="early-dep-open" href="#earlydep" aria-label="조발탐지 BETA 전용 화면 열기">' +
+            '<span>🚦 조발탐지 <span class="early-beta">BETA</span> 전용 화면</span>' +
             '<span class="early-dep-open-go">열기 ›</span>' +
           '</a>';
         if (earlyState.showEarlyDep) {
@@ -16200,7 +16201,7 @@
 
         html += '<div class="card early-summary is-dep-sum">' +
           '<div class="early-sum-top">' +
-            '<div class="bis-live-title"><span class="sheet-kicker">🚦 조발 탐지</span><span class="early-beta">BETA</span><span class="bis-live-badge">BIS 동기화</span></div>' +
+            '<div class="bis-live-title"><span class="sheet-kicker">🚦 조발탐지</span><span class="early-beta">BETA</span><span class="bis-live-badge">BIS 동기화</span></div>' +
             '<span class="early-badge is-dep' + (depList.length ? '' : ' is-zero') + '">' + (isToday ? '오늘 ' : '') + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : 'BIS 자동 감지')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
@@ -22067,7 +22068,7 @@
   </script>
   <script>
   (function () {
-    /* 🪪 대무 명단 입사일 전용 탭(#daemuhire) — data/daemu-hire.json, 오래된 순 · 이름 옆 A조/B조 뱃지 */
+    /* 🪪 대무명단 전용 탭(#daemuhire) — data/daemu-hire.json, 오래된 순 · 이름 옆 A조/B조 뱃지 */
     var loaded = false, loading = false;
     function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
     function render(items) {
