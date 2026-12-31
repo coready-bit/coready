@@ -15,7 +15,7 @@
   <script>
     try {
       var _sn = (localStorage.getItem('mysim_driver_name') || '').replace(/#/g, '').trim();
-      if (_sn && _sn.toLowerCase() !== 'admin' && _sn.toLowerCase() !== 'adin') {
+      if (_sn && _sn.toLowerCase() !== 'admin' && _sn.toLowerCase() !== 'adin' && _sn !== '게스트' && _sn !== '계스트') {
         document.documentElement.classList.add('has-driver');
       }
     } catch (e) {}
@@ -8354,10 +8354,12 @@
         var n = normDriverName(v).toLowerCase();
         return n === 'admin' || n === 'adin';
       }
-      /* ── 차단 계정 없음 (2026-12-31 사용자 지시 '계스트 승인하고 게스트랑 동급으로' — 계스트도 열람 전용 계정으로 복귀) ──
-         BLOCKED_GUEST_NAMES 는 비워 두고, 차단 분기·문구는 예전 흐름 그대로 둔다(걸릴 이름이 없다). 접속수 집계에서는 STAFF_VIEWER_NAMES 와 함께 guestCount 로 분리한다. */
-      var BLOCKED_GUEST_NAMES = [];
-      var BLOCKED_GUEST_LOGIN_MSG = '관리자 페이지 생성중 입니다';
+      /* ── 삭제된 계정 차단 (2026-12-31 10:42 사용자 지시 "게스트 계스트 계정 삭제") ──
+         게스트·계스트 계정을 삭제했다. 이름 단계에서 막아 비밀번호(12345·1234) 확인도, 신규 기사 승인 요청(/api/approvals)도
+         일어나지 않는다. 저장돼 있던 세션은 부팅 때 지우고 이 문구를 보여 준다.
+         접속수 집계에서는 지난 기록이 남아 있어도 guestCount 로 분리한다(순위·합계 제외). */
+      var BLOCKED_GUEST_NAMES = ['게스트', '계스트'];
+      var BLOCKED_GUEST_LOGIN_MSG = '삭제된 계정입니다';
       function isBlockedGuestName(v) {
         var n = normDriverName(v);
         return !!n && BLOCKED_GUEST_NAMES.indexOf(n) >= 0;
@@ -8430,8 +8432,9 @@
          홈(오늘의 배차·앞차·뒷차) · 운행이력 · 일지출력 · 근무달력 · 예상급여 · 만남의 광장 · 사번 526027 · 1:1 쪽지(본인 이름 명의).
          막힘(이대연 전용): 접속수 · 로그인 승인/거절 관리.
          DAEMU.drivers(정식 대무 18명) · DRIVER_NAMES · 이대연 운행기록과 완전히 분리 — 절대 섞지 않는다. */
-      /* 2026-12-31 계스트 승인 완료 · 게스트와 동급 열람 전용 계정(전용 비밀번호·자동완성 포함) — STAFF_VIEWER_NAMES 둘 다. */
-      var STAFF_VIEWER_NAMES = ['게스트', '계스트'];
+      /* 2026-12-31 10:42 사용자 지시 "게스트 계스트 계정 삭제" — 열람 전용 계정 둘 다 삭제(빈 배열).
+         게스트·계스트는 BLOCKED_GUEST_NAMES 로 차단되고, 로그인 자동완성(loginDatalistNames)에서도 빠진다. */
+      var STAFF_VIEWER_NAMES = [];
       function isStaffViewer(name) {
         var n = normDriverName(name);
         return !!n && STAFF_VIEWER_NAMES.indexOf(n) >= 0;
@@ -8572,6 +8575,8 @@
       }
       function getStoredDriverPwHash(name) {
         var n = normDriverName(name);
+        /* 삭제된 계정(게스트·계스트)은 어떤 비밀번호(12345·1234)로도 일치하지 않는다 */
+        if (isBlockedGuestName(n)) return '';
         /* 관리자 계정은 코드의 해시 고정 — 기기 localStorage 로 비밀번호가 바뀌지 않는다 */
         if (typeof isAdminAccountName === 'function' && isAdminAccountName(n)) return ADMIN_ACCOUNTS[n];
         var map = loadDriverPwHashes();
@@ -17884,7 +17889,7 @@
         });
       }
       /* all 맵을 순위 대상 기사 / 순위·합계 제외(이대연 본인 · 게스트)로 나눈다. 실제 기사가 아닌 이름(admin·adin 등)은 모두 제외
-         게스트(GUEST_NAME)는 열람 전용 계정이라 총 접속·접속 기사 수·기사 순위에서 빼고 guestCount 로 따로 센다(이대연 화면에만 표시). */
+         게스트·계스트는 삭제된 계정이지만 지난 접속수 기록이 남아 있으면 총 접속·접속 기사 수·기사 순위에서 빼고 guestCount 로 따로 센다(이대연 화면에만 표시). */
       function visitsSplit(all) {
         var drivers = [], selfCount = 0, guestCount = 0;
         Object.keys(all || {}).forEach(function (rawName) {
@@ -19940,6 +19945,8 @@
         var who = loginPendingName;
         var val = pw ? String(pw.value || '') : '';
         if (!who) { setLoginStep('name'); return; }
+        /* 삭제된 계정(게스트·계스트)은 비밀번호를 확인하지 않고 이름 단계로 되돌린다 */
+        if (isBlockedGuestName(who)) { setLoginStep('name'); showBlockedGuestLoginMessage(); return; }
         if (!val) {
           if (err) { err.hidden = false; err.textContent = '비밀번호를 입력해 주세요.'; }
           if (pw) { try { pw.focus(); } catch (e) {} }
@@ -19957,6 +19964,8 @@
          이대연은 즉시 로그인, 다른 기사는 서버 /api/approvals 로 상태 확인 후
          approved → 로그인 / none·pending → 승인 요청 후 대기 화면 / rejected → 거절 안내 / 오류 → 우회 금지 */
       function afterLoginPasswordVerified(who) {
+        /* 삭제된 계정(게스트·계스트)은 승인 확인(/api/approvals) 없이 차단 */
+        if (isBlockedGuestName(who)) { setLoginStep('name'); showBlockedGuestLoginMessage(); return; }
         if (loginRequiresOwnerPassword(who)) { completeLogin(who); return; }
         checkDriverApproval(who, function (res) {
           if (loginStep !== 'pw' || loginPendingName !== who) return;
