@@ -8665,6 +8665,13 @@
         '관리자4': '9c7ae951a03d52e44ffdad2da3d07ecf33081a5e0cd72ccb46d88d4d0a321508',
         '관리자5': '651fbeae5d7014cce44afd085559aefb7c07a23adba9feb01c285ba0e71537b5'
       };
+      /* ── 🔑 공동 소유자 계정 '김경주' (2026-12-31 사용자 지시) ──
+         "김경주 계정 한개 만들어줘 / 내 권한이랑 동일하게 만들어줘 / 아에 복사 수준으로" + "내 정보가 보이게"
+         이대연과 같은 권한(isOwnerAccount)을 쓰고, 홈·운행이력·일지출력·근무 달력·예상 급여 등 데이터는 이대연(OWNER_NAME) 기준을 그대로 본다.
+         평문 비밀번호는 코드에 두지 않고 이대연과 같은 salt('mysim-owner-v1:') + SHA-256 해시만 저장한다.
+         비밀번호 변경으로 바꾼 해시가 이 기기에 있으면 그 해시를 먼저 쓰고, 기본값만 아래 해시다. */
+      var CO_OWNER_NAME = '김경주';
+      var CO_OWNER_PW_SHA256 = 'ec3db9baef9c96982fc117a263ae75882af88df4944545dc7d922d0b7b684d86';
       var adminViewDriver = ''; /* 관리자 모드에서 운행이력·일지·달력·급여 탭이 보여 줄 기사(선택 전에는 '') */
       function isAdminAccountName(name) {
         var n = normDriverName(name);
@@ -8675,7 +8682,10 @@
          이대연 계정도 관리자 계정처럼 운행이력·일지출력·근무 달력·예상 급여 탭에서 '기사 선택' 드롭다운을 쓴다.
          홈(#home)은 기본 '내 모드'(개인 화면: 오늘의 배차·앞차뒷차·시간표·만남의 광장)이고,
          2026-12-31 간판 토글(isOwnerAdminPreview/isFleetHomeMode)로 '관리자 모드'에선 전체 운행 현황판을 본다. ── */
-      function isOwnerAccount() { return normDriverName(SELF_NAME) === OWNER_NAME; }
+      /* 공동 소유자 '김경주' — 이대연과 같은 권한(복사 수준). 데이터 기준 이름은 OWNER_NAME('이대연') 그대로 쓴다. */
+      function isCoOwnerName(name) { return normDriverName(name) === CO_OWNER_NAME; }
+      function isCoOwnerAccount() { return isCoOwnerName(SELF_NAME); }
+      function isOwnerAccount() { return normDriverName(SELF_NAME) === OWNER_NAME || (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()); }
       /* ── 2026-12-31 10:54 사용자 지시: "내 마이심복 간판에 관리자모드로 변경 할수있는 관리자 모드로 변경 버튼하나 달아줘"
          이대연 계정만 간판의 버튼으로 '내 모드'(개인 홈) ↔ '관리자 모드'(전체 운행 현황판 #admFleetBoard)를
          로그아웃 없이 오간다. 상태는 기기별 localStorage(mysim_owner_admin_view '1'/'0', 기본 '0' = 내 모드).
@@ -8721,6 +8731,7 @@
       function loginRequiresOwnerPassword(name) {
         var n = normDriverName(name);
         if (n === OWNER_NAME) return true;
+        if (typeof isCoOwnerName === 'function' && isCoOwnerName(n)) return true;
         return typeof isAdminAccountName === 'function' && isAdminAccountName(n);
       }
       /* ── 게스트 계정 전용 잠금: 열람 전용 '게스트'는 기사 공통 비밀번호와 다른 자기 비밀번호를 쓴다 ──
@@ -8747,7 +8758,8 @@
          쪽지(#messages)는 이 함수를 쓰지 않고 본인 이름(SELF_NAME) 명의로 연다. */
       function homeDriverName() {
         if (typeof isAdminMode === 'function' && isAdminMode()) return adminViewDriver;
-        return isStaffViewer(SELF_NAME) ? '이대연' : SELF_NAME;
+        /* 공동 소유자(김경주)도 이대연 정보를 본다 */
+        return (isStaffViewer(SELF_NAME) || (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount())) ? '이대연' : SELF_NAME;
       }
       /* 본인 소속조 — '오늘의 배차' 카드 이름 옆 뱃지용.
          그날의 근무조(DISPATCH.team)와 다른 값이다. 대무 명단(DAEMU.drivers)의 g('A조 대무'/'B조 대무')를
@@ -8886,6 +8898,8 @@
         var map = loadDriverPwHashes();
         var h = Object.prototype.hasOwnProperty.call(map, n) ? map[n] : '';
         if (typeof h === 'string' && /^[0-9a-f]{64}$/.test(h)) return h;
+        /* 공동 소유자(김경주)는 비밀번호 변경 해시(위 map) → 없으면 기본 해시 */
+        if (typeof isCoOwnerName === 'function' && isCoOwnerName(n)) return CO_OWNER_PW_SHA256;
         if (loginRequiresOwnerPassword(n)) return OWNER_PW_SHA256;
         if (loginUsesGuestPassword(n)) return GUEST_PASS_HASH;
         return DEFAULT_DRIVER_PASS_HASH;
@@ -9045,7 +9059,13 @@
       }
       try { LEGACY_ADMIN_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
       ownerAdminViewOn = readOwnerAdminView();
-      function activeDriver() { return SELF_NAME; }
+      /* 데이터·쪽지·관리자 전달사항 명의 — 공동 소유자(김경주)는 이대연을 그대로 쓴다.
+         간판 이름·접속수 집계·비밀번호 변경은 SELF_NAME(김경주) 그대로. */
+      function selfDataName() {
+        if (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()) return OWNER_NAME;
+        return SELF_NAME || '';
+      }
+      function activeDriver() { return (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()) ? OWNER_NAME : SELF_NAME; }
 
       function fmtIso(iso) {
         if (!iso) return '';
@@ -18701,7 +18721,7 @@
 
       /* ── 상단 간판 이름 ─────────────────── */
       var OWNER_EMP_NO = '526027';
-      function isOwnerBrandName(name) { return normDriverName(name) === OWNER_NAME; }
+      function isOwnerBrandName(name) { var n = normDriverName(name); return n === OWNER_NAME || (typeof isCoOwnerName === 'function' && isCoOwnerName(n)); }
       function renderBrandTitle() {
         var el = $('brandTitle');
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
@@ -18739,7 +18759,7 @@
         formOpen: false, editId: '', confirmId: '', formErr: '', draft: null
       };
 
-      function canManageReleases() { return normDriverName(SELF_NAME) === OWNER_NAME; }
+      function canManageReleases() { return normDriverName(SELF_NAME) === OWNER_NAME || (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()); }
 
       function releaseJsonFetch(url, opts) {
         return fetch(url, opts).then(function (r) {
@@ -19033,11 +19053,12 @@
       var VISIT_API = 'https://mysim-api.vercel.app/api/visit';
       var visitsState = { loading: false, loaded: false, error: '', all: {}, stamp: 0 };
 
-      function canSeeVisits() { return SELF_NAME === '이대연'; }
+      function canSeeVisits() { return SELF_NAME === '이대연' || (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()); }
       /* 대무누적 '힘든 순위' 탭 — 허용 계정(이대연·곽상우)만. 그 외 계정(게스트·타 기사·미로그인)은 탭·패널 자체가 없다 */
       var HARD_RANK_VIEWER_NAMES = ['이대연', '곽상우'];
       function canSeeHardRank() {
         var n = normDriverName(SELF_NAME);
+        if (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()) return true;
         return !!n && HARD_RANK_VIEWER_NAMES.indexOf(n) >= 0;
       }
       function visitSessionKey(name) { return 'mysim_visit_sent:' + name; }
@@ -19082,7 +19103,7 @@
           var count = Number(all[rawName]) || 0;
           if (isBlockedDriverName(name)) return;
           var normName = normDriverName(name);
-          if (normName === '이대연') { selfCount = count; return; }
+          if (normName === '이대연' || (typeof isCoOwnerName === 'function' && isCoOwnerName(normName))) { selfCount += count; return; }
           if (isStaffViewer(normName) || isBlockedGuestName(normName)) { guestCount += count; return; }
           /* 관리자 계정(관리자·관리자1~5)도 접속수에 그대로 센다 — DRIVER_NAMES(배차 데이터)에는 없는 이름이라 따로 포함 */
           if (DRIVER_NAMES.indexOf(normName) >= 0 || (typeof isAdminAccountName === 'function' && isAdminAccountName(normName))) drivers.push({ name: name, count: count });
@@ -19198,7 +19219,7 @@
         loading: false, loaded: false, error: '', busy: '', approvedOpen: false, stamp: 0
       };
 
-      function canManageApprovals() { return SELF_NAME === OWNER_NAME; }
+      function canManageApprovals() { return SELF_NAME === OWNER_NAME || (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()); }
 
       function approvalsJsonFetch(url, opts) {
         return fetch(url, opts).then(function (r) {
@@ -19631,7 +19652,8 @@
         }, 0);
       }
       function canSeeMessages() {
-        return !!SELF_NAME && (dmIsDaemuName(SELF_NAME) || isStaffViewer(SELF_NAME));
+        var who = selfDataName();
+        return !!who && (dmIsDaemuName(who) || isStaffViewer(who));
       }
 
       /* ── 순수 함수 (테스트 quickjs 로 그대로 실행) ── */
@@ -19748,12 +19770,12 @@
         }
       }
       function refreshDmInbox() {
-        var name = SELF_NAME;
+        var name = selfDataName();
         if (!name || !canSeeMessages()) { dmState.totalUnread = 0; syncDmMenuBadge(); return; }
         fetch(DM_API + '?user=' + encodeURIComponent(name), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j) {
-            if (SELF_NAME !== name) return;
+            if (selfDataName() !== name) return;
             if (j && j.ok) {
               if (Array.isArray(j.threads)) {
                 dmState.totalUnread = dmUnreadSum(dmFilterThreads(j.threads));
@@ -19781,14 +19803,14 @@
       function renderDmList() {
         var sel = $('dmPartnerSelect');
         if (sel) {
-          var names = dmPartnerNames(SELF_NAME, DRIVER_NAMES, dmDaemuNames());
+          var names = dmPartnerNames(selfDataName(), DRIVER_NAMES, dmDaemuNames());
           if (dmState.pick && names.indexOf(dmState.pick) < 0) dmState.pick = '';
           sel.innerHTML = dmPartnerOptionsHtml(names, dmState.pick);
           sel.value = dmState.pick || '';
         }
         var box = $('dmList');
         if (box) {
-          box.innerHTML = dmThreadListHtml(dmState.threads, SELF_NAME, dmState.listLoading && !dmState.listLoaded) +
+          box.innerHTML = dmThreadListHtml(dmState.threads, selfDataName(), dmState.listLoading && !dmState.listLoaded) +
             (dmState.listError ? '<p class="dm-list-err" role="alert">' + esc(dmState.listError) + '</p>' : '');
         }
         var meta = $('dmListMeta');
@@ -19806,7 +19828,7 @@
       function renderDmChat(scrollBottom) {
         var box = $('dmBubbles');
         if (box) {
-          box.innerHTML = dmChatHtml(dmState.messages, SELF_NAME, dmState.chatLoading && !dmState.chatLoaded) +
+          box.innerHTML = dmChatHtml(dmState.messages, selfDataName(), dmState.chatLoading && !dmState.chatLoaded) +
             (dmState.chatError ? '<div class="early-err">' + esc(dmState.chatError) + '</div>' : '');
           if (scrollBottom) box.scrollTop = box.scrollHeight;
         }
@@ -19830,7 +19852,7 @@
       }
       function dmOpenChat(partner) {
         partner = normDriverName(partner);
-        if (!canSeeMessages() || !partner || partner === SELF_NAME || !dmIsDaemuName(partner)) return;
+        if (!canSeeMessages() || !partner || partner === selfDataName() || !dmIsDaemuName(partner)) return;
         dmState.mode = 'chat';
         dmState.partner = partner;
         dmState.messages = [];
@@ -19850,15 +19872,15 @@
 
       /* ── 서버 통신 ── */
       function fetchDmList(quiet) {
-        if (!SELF_NAME || dmState.listLoading || !canSeeMessages()) return;
-        var name = SELF_NAME;
+        if (!selfDataName() || dmState.listLoading || !canSeeMessages()) return;
+        var name = selfDataName();
         dmState.listLoading = true;
         dmState.listError = '';
         if (!quiet) renderDmList();
         fetch(DM_API + '?user=' + encodeURIComponent(name), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
           .then(function (j) {
-            if (SELF_NAME !== name) return;
+            if (selfDataName() !== name) return;
             if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
             var list = Array.isArray(j.threads) ? j.threads : [];
             dmState.threads = dmFilterThreads(list);
@@ -19869,16 +19891,16 @@
             if (currentId() === 'messages' && dmState.mode === 'list') renderDmList();
           })
           .catch(function () {
-            if (SELF_NAME !== name) return;
+            if (selfDataName() !== name) return;
             dmState.listLoading = false;
             dmState.listError = '쪽지 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
             if (currentId() === 'messages' && dmState.mode === 'list') renderDmList();
           });
       }
       function fetchDmChat(scrollBottom, quiet) {
-        if (!SELF_NAME || !dmState.partner || dmState.chatLoading) return;
+        if (!selfDataName() || !dmState.partner || dmState.chatLoading) return;
         if (!canSeeMessages() || !dmIsDaemuName(dmState.partner)) return;
-        var name = SELF_NAME, partner = dmState.partner;
+        var name = selfDataName(), partner = dmState.partner;
         dmState.chatLoading = true;
         dmState.chatError = '';
         if (!quiet) renderDmChat(scrollBottom);
@@ -19886,7 +19908,7 @@
         fetch(url, { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
           .then(function (j) {
-            if (SELF_NAME !== name || dmState.partner !== partner) return;
+            if (selfDataName() !== name || dmState.partner !== partner) return;
             if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
             var prevLen = dmState.messages.length;
             var prevLast = prevLen ? dmState.messages[prevLen - 1].id : '';
@@ -19900,21 +19922,21 @@
             if (!quiet || dmState.totalUnread > 0) refreshDmInbox();
           })
           .catch(function () {
-            if (SELF_NAME !== name || dmState.partner !== partner) return;
+            if (selfDataName() !== name || dmState.partner !== partner) return;
             dmState.chatLoading = false;
             dmState.chatError = '쪽지를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
             if (currentId() === 'messages' && dmState.mode === 'chat' && dmState.partner === partner) renderDmChat(false);
           });
       }
       function sendDm() {
-        if (!SELF_NAME || !dmState.partner || dmState.mode !== 'chat') return;
+        if (!selfDataName() || !dmState.partner || dmState.mode !== 'chat') return;
         if (dmState.sending) return;
         if (!canSeeMessages() || !dmIsDaemuName(dmState.partner)) return;
         var inp = $('dmInput');
         var text = inp ? String(inp.value || '').replace(/\r\n?/g, '\n').trim() : '';
         if (!text) { if (inp) { try { inp.focus(); } catch (e) {} } return; }
         if (text.length > 500) text = text.slice(0, 500);
-        var from = SELF_NAME, to = dmState.partner;
+        var from = selfDataName(), to = dmState.partner;
         dmState.sending = true;
         dmState.chatError = '';
         renderDmChat(false);
@@ -19926,7 +19948,7 @@
           return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: false, j: null }; });
         }).then(function (res) {
           dmState.sending = false;
-          if (SELF_NAME !== from || dmState.partner !== to) return;
+          if (selfDataName() !== from || dmState.partner !== to) return;
           if (res.ok && res.j && res.j.ok && res.j.message) {
             if (inp) inp.value = '';
             dmState.messages = dmState.messages.concat([res.j.message]).slice(-200);
@@ -19942,7 +19964,7 @@
         }).catch(function () {
           dmState.sending = false;
           dmState.chatError = '쪽지를 보내지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.';
-          if (SELF_NAME === from && dmState.partner === to) renderDmChat(false);
+          if (selfDataName() === from && dmState.partner === to) renderDmChat(false);
         });
       }
 
@@ -19954,7 +19976,7 @@
         if (!canSeeMessages()) { dmStopPolling(); return; }
         if (dmState.timer) return;
         dmState.timer = setInterval(function () {
-          if (!appInited || !SELF_NAME || !canSeeMessages()) { dmStopPolling(); return; }
+          if (!appInited || !selfDataName() || !canSeeMessages()) { dmStopPolling(); return; }
           var visible = !document.visibilityState || document.visibilityState === 'visible';
           if (!visible || currentId() !== 'messages') { dmStopPolling(); return; }
           if (dmState.mode === 'chat' && dmState.partner) fetchDmChat(false, true);
@@ -19963,7 +19985,7 @@
       }
       function dmResetForDriver() {
         dmStopPolling();
-        dmState.name = SELF_NAME;
+        dmState.name = selfDataName();
         dmState.mode = 'list';
         dmState.partner = '';
         dmState.threads = [];
@@ -19978,14 +20000,14 @@
         refreshDmInbox();
       }
       function renderMessagesTab() {
-        if (!SELF_NAME || !canSeeMessages()) {
+        if (!selfDataName() || !canSeeMessages()) {
           dmStopPolling();
           if (currentId() === 'messages') {
             try { location.hash = '#home'; } catch (e) {}
           }
           return;
         }
-        dmState.name = SELF_NAME;
+        dmState.name = selfDataName();
         dmState.mode = 'list';
         dmState.partner = '';
         dmState.chatError = '';
@@ -20918,8 +20940,8 @@
       function renderDriverMsgBanner() {
         var box = $('driverMsgCard');
         if (!box) return;
-        if (!SELF_NAME) { box.hidden = true; box.innerHTML = ''; return; }
-        var unread = (driverMsgState.name === SELF_NAME ? driverMsgState.msgs : []).filter(function (m) { return !m.isRead; });
+        if (!selfDataName()) { box.hidden = true; box.innerHTML = ''; return; }
+        var unread = (driverMsgState.name === selfDataName() ? driverMsgState.msgs : []).filter(function (m) { return !m.isRead; });
         if (!unread.length) { box.hidden = true; box.innerHTML = ''; return; }
         box.hidden = false;
         box.innerHTML = unread.map(function (m) {
@@ -20938,11 +20960,11 @@
         }).join('');
       }
       function refreshDriverMsgs() {
-        if (!SELF_NAME) { renderDriverMsgBanner(); return; }
-        var name = SELF_NAME;
+        if (!selfDataName()) { renderDriverMsgBanner(); return; }
+        var name = selfDataName();
         if (driverMsgState.name !== name) { driverMsgState.name = name; driverMsgState.msgs = []; driverMsgState.acking = {}; renderDriverMsgBanner(); }
         msgGet('driver=' + encodeURIComponent(name)).then(function (j) {
-          if (SELF_NAME !== name) return;
+          if (selfDataName() !== name) return;
           if (j && j.ok && Array.isArray(j.messages)) {
             driverMsgState.msgs = j.messages;
             renderDriverMsgBanner();
@@ -20950,13 +20972,13 @@
         }).catch(function () {});
       }
       function ackDriverMsg(id) {
-        if (!SELF_NAME || !id || driverMsgState.acking[id]) return;
-        var name = SELF_NAME;
+        if (!selfDataName() || !id || driverMsgState.acking[id]) return;
+        var name = selfDataName();
         driverMsgState.acking[id] = true;
         renderDriverMsgBanner();
         msgPost({ action: 'read', id: id, driver: name }).then(function (j) {
           delete driverMsgState.acking[id];
-          if (SELF_NAME !== name) return;
+          if (selfDataName() !== name) return;
           if (j && j.ok) {
             driverMsgState.msgs = driverMsgState.msgs.filter(function (m) { return m.id !== id; });
             renderDriverMsgBanner();
@@ -20981,7 +21003,7 @@
           if (document.visibilityState && document.visibilityState !== 'visible') return;
           if (SELF_NAME) refreshDriverMsgs();
           if (SELF_NAME && currentId() === 'home' && typeof refreshDmInbox === 'function') refreshDmInbox();
-          if (SELF_NAME === OWNER_NAME) refreshApprovalsAdmin(true);
+          if (typeof canManageApprovals === 'function' && canManageApprovals()) refreshApprovalsAdmin(true);
         }, 30000);
         document.addEventListener('visibilitychange', function () {
           if (!appInited) return;
@@ -21016,7 +21038,7 @@
       /* 로그인 입력 보조 목록 = 기사 이름 + 열람 전용 계정 이름(DRIVER_NAMES 자체는 건드리지 않는다) */
       function loginDatalistNames() {
         var seen = {}, out = [];
-        DRIVER_NAMES.concat(STAFF_VIEWER_NAMES).forEach(function (raw) {
+        DRIVER_NAMES.concat(STAFF_VIEWER_NAMES, (typeof CO_OWNER_NAME === 'string' && CO_OWNER_NAME ? [CO_OWNER_NAME] : [])).forEach(function (raw) {
           var n = normDriverName(raw);
           if (!n || seen[n]) return;
           seen[n] = true;
