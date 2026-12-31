@@ -3369,6 +3369,103 @@
       background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     }
 
+    /* ══ 날씨 탭 ══ */
+    .wx-naver-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 10px; padding: 15px 16px; border-radius: 18px;
+      background: linear-gradient(135deg, #03c75a, #02b350);
+      color: #fff; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em;
+      text-decoration: none; box-shadow: 0 8px 18px rgba(3, 199, 90, .26);
+      transition: transform .12s ease;
+    }
+    .wx-naver-btn:active { transform: scale(.985); }
+    .wx-naver-btn .wx-naver-dot { font-size: 15px; line-height: 1; }
+    .wx-naver-btn .wx-naver-go { font-size: 15px; opacity: .92; }
+    .wx-region { margin-bottom: 10px; }
+    .wx-region .seg-btn { font-size: 13.5px; padding: 10px 4px; }
+    .wx-error { color: var(--warn); background: var(--warn-soft); border-color: rgba(245, 158, 11, .35); }
+    .wx-retry {
+      display: inline-block; margin-top: 9px; padding: 8px 15px; border-radius: 999px;
+      border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .wx-retry:active { transform: scale(.96); }
+    .wx-now { padding: 15px 16px 13px; display: flex; flex-direction: column; gap: 10px; }
+    .wx-now-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .wx-now-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .wx-now-icon { flex: 0 0 auto; font-size: 42px; line-height: 1; }
+    .wx-now-temp { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .wx-now-temp small { font-size: 18px; font-weight: 800; color: var(--sub); margin-left: 1px; }
+    .wx-now-cond { margin-top: 1px; font-size: 15px; font-weight: 800; }
+    .wx-now-loc { margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .wx-refresh {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+      padding: 7px 11px; border-radius: 999px; border: 1px solid var(--accent);
+      background: var(--accent-soft); color: var(--accent);
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .wx-refresh:disabled { opacity: .6; cursor: default; }
+    .wx-refresh:active:not(:disabled) { transform: scale(.96); }
+    .wx-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .wx-metric { padding: 8px 4px 7px; border-radius: 13px; background: var(--row-alt); border: 1px solid var(--line); text-align: center; }
+    .wx-m-label { display: block; font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .wx-m-val { display: block; margin-top: 2px; font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .wx-m-val small { font-size: 10.5px; font-weight: 700; color: var(--sub); margin-left: 1px; }
+    .wx-air { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .wx-air-tile { display: flex; align-items: center; gap: 6px; padding: 9px 10px; border-radius: 13px; background: var(--row-alt); border: 1px solid var(--line); }
+    .wx-air-info { min-width: 0; }
+    .wx-air-label { display: block; font-size: 10px; font-weight: 800; color: var(--sub); white-space: nowrap; letter-spacing: -0.02em; }
+    .wx-air-val { display: block; margin-top: 1px; font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .wx-air-val small { font-size: 9.5px; font-weight: 700; color: var(--sub); margin-left: 1px; }
+    .wx-air-grade { margin-left: auto; flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap; background: var(--row-alt); color: var(--sub); }
+    .wx-air-grade.is-good { color: #0369a1; background: rgba(14, 165, 233, .13); }
+    .wx-air-grade.is-normal { color: #15803d; background: rgba(22, 163, 74, .13); }
+    .wx-air-grade.is-bad { color: #c2410c; background: rgba(234, 88, 12, .14); }
+    .wx-air-grade.is-vbad { color: #b91c1c; background: rgba(220, 38, 38, .14); }
+    @media (prefers-color-scheme: dark) {
+      .wx-air-grade.is-good { color: #7dd3fc; }
+      .wx-air-grade.is-normal { color: #6ee7b7; }
+      .wx-air-grade.is-bad { color: #fdba74; }
+      .wx-air-grade.is-vbad { color: #fca5a5; }
+    }
+    .wx-updated { font-size: 11px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .wx-hourly {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 7px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+    }
+    .wx-hourly::-webkit-scrollbar { height: 4px; }
+    .wx-hourly::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+    .wx-hour { flex: 0 0 auto; width: 56px; padding: 8px 3px 7px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); text-align: center; }
+    .wx-hour.is-now { border-color: var(--accent); background: var(--accent-soft); }
+    .wx-h-time { display: block; font-size: 10.5px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+    .wx-hour.is-now .wx-h-time { color: var(--accent); }
+    .wx-h-icon { display: block; margin: 3px 0 1px; font-size: 20px; line-height: 1.15; }
+    .wx-h-temp { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .wx-h-pop { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wx-h-pop.is-high, .wx-d-pop.is-high { color: #1d4ed8; font-weight: 800; }
+    @media (prefers-color-scheme: dark) {
+      .wx-h-pop.is-high, .wx-d-pop.is-high { color: #93c5fd; }
+    }
+    .wx-daily { padding: 3px 12px; }
+    .wx-day {
+      display: grid; grid-template-columns: 46px 22px minmax(0, 1fr) auto auto;
+      align-items: center; gap: 6px; padding: 9px 0; border-bottom: 1px dashed var(--line);
+    }
+    .wx-day:last-child { border-bottom: 0; }
+    .wx-d-day { font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .wx-d-day small { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .wx-d-icon { font-size: 18px; text-align: center; line-height: 1; }
+    .wx-d-cond { min-width: 0; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wx-d-pop { font-size: 10.5px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wx-d-temps { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wx-temp-min { color: #1d4ed8; }
+    .wx-temp-max { color: #dc2626; }
+    @media (prefers-color-scheme: dark) {
+      .wx-temp-min { color: #7dd3fc; }
+      .wx-temp-max { color: #fca5a5; }
+    }
+
+
     /* ══ 근무 달력 탭 ══ */
     .wc-month-bar {
       display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -5497,6 +5594,57 @@
       font-size: 11px; font-weight: 800; text-decoration: none; white-space: nowrap;
     }
     .adm-go:active { background: var(--accent-soft); }
+    /* ── 관리자 홈: 오늘 지연·조착 알림 칩 ── */
+    .adm-alerts { display: flex; flex-direction: column; gap: 6px; }
+    .adm-sec-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 0 2px; }
+    .adm-sec-title { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -.02em; }
+    .adm-sec-sub { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .adm-alert-empty { padding: 8px 11px; border-radius: 12px; background: var(--card); border: 1px dashed var(--line); font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .adm-alert-strip { display: flex; gap: 5px; overflow-x: auto; padding: 1px 1px 5px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .adm-alert-strip::-webkit-scrollbar { height: 4px; }
+    .adm-alert-strip::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+    .adm-alert-strip.is-open { flex-wrap: wrap; overflow-x: visible; }
+    .adm-alert-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px 5px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: var(--shadow-sm); }
+    .adm-alert-chip:active { transform: scale(.97); }
+    .adm-alert-chip.is-early { border-color: rgba(220, 38, 38, .34); background: rgba(220, 38, 38, .06); }
+    .adm-alert-chip.is-late { border-color: rgba(180, 83, 9, .34); background: rgba(180, 83, 9, .07); }
+    .adm-ac-kind { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; line-height: 1.35; }
+    .adm-alert-chip.is-early .adm-ac-kind { background: rgba(220, 38, 38, .14); color: #b91c1c; }
+    .adm-alert-chip.is-late .adm-ac-kind { background: rgba(180, 83, 9, .16); color: #92400e; }
+    .adm-ac-route { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .adm-ac-name { font-weight: 800; }
+    .adm-ac-min { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .adm-alert-chip.is-early .adm-ac-min { color: #b91c1c; }
+    .adm-alert-chip.is-late .adm-ac-min { color: #92400e; }
+    .adm-ac-more { font-size: 10px; font-weight: 800; color: var(--sub); }
+    .adm-alert-more { align-self: flex-start; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--accent); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+    @media (prefers-color-scheme: dark) {
+      .adm-alert-chip.is-early .adm-ac-kind { background: rgba(248, 113, 113, .18); color: #fca5a5; }
+      .adm-alert-chip.is-late .adm-ac-kind { background: rgba(251, 191, 36, .18); color: #fcd34d; }
+      .adm-alert-chip.is-early .adm-ac-min { color: #fca5a5; }
+      .adm-alert-chip.is-late .adm-ac-min { color: #fcd34d; }
+    }
+
+    /* ── 관리자 홈: 전체 노선별 운행 요약(쏠림·공백 뱃지) ── */
+    .adm-routes-box { display: flex; flex-direction: column; gap: 6px; padding: 10px 11px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .adm-route-all { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .adm-routes { display: flex; flex-wrap: wrap; gap: 5px; }
+    .adm-route-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--row-alt); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .adm-route-chip:active { transform: scale(.97); }
+    .adm-route-chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .adm-rc-no { font-size: 13px; font-weight: 800; color: var(--accent); }
+    .adm-rc-cnt { font-size: 11px; font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .adm-rc-cnt b { color: #15803d; }
+    .adm-route-chip.is-active .adm-rc-cnt { color: var(--accent); }
+    .adm-flag { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.35; }
+    .adm-flag.is-bunch { background: rgba(245, 158, 11, .18); color: #b45309; }
+    .adm-flag.is-gap { background: rgba(234, 88, 12, .16); color: #c2410c; }
+    @media (prefers-color-scheme: dark) {
+      .adm-rc-cnt b { color: #4ade80; }
+      .adm-flag.is-bunch { background: rgba(251, 191, 36, .20); color: #fcd34d; }
+      .adm-flag.is-gap { background: rgba(251, 146, 60, .22); color: #fdba74; }
+    }
+    .adm-card.is-flash { box-shadow: 0 0 0 2px var(--accent), var(--shadow-sm); transition: box-shadow .2s ease; }
     .adm-driver-bar {
       display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 11px;
       border-radius: 14px; background: var(--card); border: 1px solid rgba(37, 99, 235, .30);
@@ -5658,6 +5806,10 @@
           <span class="menu-icon" aria-hidden="true">🍱</span>
           <span class="menu-label">식단표</span>
         </a>
+        <a class="menu-card" data-accent="gold" href="#weather" aria-label="날씨 열기">
+          <span class="menu-icon" aria-hidden="true">🌤️</span>
+          <span class="menu-label">날씨</span>
+        </a>
         <a class="menu-card" data-accent="rose" href="#calendar">
           <span class="menu-icon" aria-hidden="true">📅</span>
           <span class="menu-label">근무 달력</span>
@@ -5722,6 +5874,15 @@
           <div class="adm-kpi is-run"><span>운행중</span><b id="admKpiRun">—</b></div>
           <div class="adm-kpi is-wait"><span>운행대기</span><b id="admKpiWait">—</b></div>
           <div class="adm-kpi is-punct" title="오늘 누적 조착·시간준수"><span>조착 / 시간준수</span><b id="admKpiPunct">—</b></div>
+        </div>
+        <div class="adm-alerts" id="admAlerts" aria-label="오늘 지연·조착 알림"></div>
+        <div class="adm-routes-box" id="admRoutesBox" aria-label="전체 노선별 운행 요약">
+          <div class="adm-sec-head">
+            <span class="adm-sec-title">🚏 노선별 운행 요약</span>
+            <span class="adm-sec-sub" id="admRoutesSub"></span>
+            <button type="button" class="adm-route-all" id="admRouteAll" hidden>전체 노선</button>
+          </div>
+          <div class="adm-routes" id="admRoutes"></div>
         </div>
         <div class="adm-filters">
           <div class="seg adm-seg" id="admFilterStatus" role="group" aria-label="운행 상태 필터">
@@ -6089,7 +6250,27 @@
       <div id="salaryContent"><div class="early-empty">예상 급여를 준비하는 중…</div></div>
     </section>
 
+    <!-- 날씨 -->
+    <section class="view" id="weather" data-title="날씨" hidden>
+      <div class="view-bar">
+        <a class="back-btn" href="#home">← 홈</a>
+        <h2 class="view-title">날씨</h2>
+        <span aria-hidden="true"></span>
+      </div>
 
+      <a class="wx-naver-btn" id="wxNaverBtn" href="https://weather.naver.com/today/18240120" target="_blank" rel="noopener">
+        <span class="wx-naver-dot" aria-hidden="true">🟢</span>
+        <span class="wx-naver-text">네이버 날씨에서 보기</span>
+        <span class="wx-naver-go" aria-hidden="true">↗</span>
+      </a>
+
+      <div class="seg seg-lg wx-region" id="wxRegion" role="tablist" aria-label="날씨 지역 선택">
+        <button type="button" class="seg-btn is-active" data-wx-region="gwangju" role="tab" aria-selected="true">🚌 광주 (운행지)</button>
+        <button type="button" class="seg-btn" data-wx-region="naju" role="tab" aria-selected="false">🏠 나주 남평읍 (도래)</button>
+      </div>
+
+      <div id="wxContent"></div>
+    </section>
 
     <!-- 근무 달력 -->
     <section class="view" id="calendar" data-title="근무 달력" hidden>
@@ -6285,6 +6466,13 @@
           <div class="guide-body">
             <h3 class="guide-name">식단표</h3>
             <p class="guide-desc">구내식당 주간 식단(<span class="gw">조식·중식·석식</span>) 확인</p>
+          </div>
+        </article>
+        <article class="guide-card" data-accent="gold">
+          <span class="guide-ico" aria-hidden="true">🌤️</span>
+          <div class="guide-body">
+            <h3 class="guide-name">날씨</h3>
+            <p class="guide-desc"><span class="gw">광주·나주</span> 남평읍 날씨와 미세먼지 확인</p>
           </div>
         </article>
         <article class="guide-card" data-accent="rose">
@@ -8683,11 +8871,6 @@
       var views = document.querySelectorAll('.view');
       function parseHash() {
         var raw = (location.hash || '').replace(/^#\/?/, '');
-        if (raw === 'weather') {
-          /* 삭제된 날씨 탭 직접 진입 → 홈으로 안전 리다이렉트 */
-          try { history.replaceState(null, '', '#home'); } catch (e) {}
-          raw = 'home';
-        }
         if (raw === 'timetable-rank' || raw === 'timetable-list') raw = 'timetable';
         if (raw === 'release-notes' || raw === 'releasenotes') raw = 'releases';
         var el = raw ? document.getElementById(raw) : null;
@@ -8730,6 +8913,7 @@
         if (id === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (id === 'early' && typeof renderEarlyTab === 'function') renderEarlyTab();
         if (id === 'ontime' && typeof renderOnTimeTab === 'function') renderOnTimeTab();
+        if (id === 'weather' && typeof renderWeatherTab === 'function') renderWeatherTab();
         if (id === 'meal' && typeof renderMealTab === 'function') renderMealTab();
         if (id === 'daemu' && typeof refreshDaemuNow === 'function') refreshDaemuNow();
         if (id === 'records' && typeof renderRecJournal === 'function') renderRecJournal();
@@ -12003,7 +12187,7 @@
          - 운행중 = /api/early live item(status run) 우선 · 없으면 오늘 시간표(earlyLegFind) 기준 '시간표 추정'
          - 위치·정류장은 BIS live item 이 있을 때만 표시한다(시간표 추정일 때는 정류장을 지어내지 않고 '위치 대기')
          ========================================================= */
-      var admBoard = { status: 'all', kind: 'all', q: '', busy: false, lastTry: 0, optsKey: '' };
+      var admBoard = { status: 'all', kind: 'all', q: '', route: '', alertsOpen: false, busy: false, lastTry: 0, optsKey: '' };
 
       /* 오늘(KST) 배차 — HISTORY의 오늘 항목 우선, 없으면 오늘 날짜의 DISPATCH */
       function admTodayDispatch() {
@@ -12099,6 +12283,232 @@
         return { punct: punct, early: early, totalP: totalP, totalE: totalE };
       }
 
+      /* ── 오늘 지연(15분+)·조착(8분+) 알림 — 오늘 /api/early 버킷 items 집계(추가 호출 없음) ── */
+      function admTodayAlerts(bucket) {
+        var earlyMap = {}, lateMap = {}, earlyOrder = [], lateOrder = [];
+        var eTotal = 0, lTotal = 0;
+        ((bucket && bucket.items) || []).forEach(function (it) {
+          if (!it || it.error) return;
+          if (it.diffMin == null || it.diffMin === '') return;
+          var d = Number(it.diffMin);
+          if (!isFinite(d)) return;
+          var nm = String(it.driver == null ? '' : it.driver).trim();
+          if (!nm || nm === '미정' || nm === '기사 미상') return;
+          var k = earlyDriverMatchKey(nm);
+          if (!k) return;
+          var kind = '';
+          if (it.type === 'arrive' && d >= EARLY_EARLY_MIN && d <= EARLY_MAX_MIN) kind = 'early';
+          else if (it.type === 'late' && d <= EARLY_LATE_MIN) kind = 'late';
+          if (!kind) return;
+          if (kind === 'early') eTotal++; else lTotal++;
+          var map = kind === 'early' ? earlyMap : lateMap;
+          var order = kind === 'early' ? earlyOrder : lateOrder;
+          var absd = Math.abs(d);
+          var cur = map[k];
+          if (!cur) {
+            cur = map[k] = { kind: kind, driver: nm, route: String(it.route || ''), trip: it.trip, round: it.round, min: absd, count: 0, schedArr: it.schedArr || '', estTime: it.estTime || '', time: it.time || '', ts: Number(it.ts) || 0 };
+            order.push(k);
+          }
+          cur.count++;
+          if (absd > cur.min || (absd === cur.min && (Number(it.ts) || 0) > cur.ts)) {
+            cur.min = absd; cur.route = String(it.route || ''); cur.trip = it.trip; cur.round = it.round;
+            cur.schedArr = it.schedArr || ''; cur.estTime = it.estTime || ''; cur.time = it.time || ''; cur.ts = Number(it.ts) || 0;
+          }
+        });
+        function pick(order, map) {
+          return order.map(function (k) { return map[k]; }).sort(function (a, b) {
+            if (b.min !== a.min) return b.min - a.min;
+            return (b.ts || 0) - (a.ts || 0);
+          });
+        }
+        return { early: pick(earlyOrder, earlyMap), late: pick(lateOrder, lateMap), earlyTotal: eTotal, lateTotal: lTotal };
+      }
+
+      function admAlertChipHtml(a) {
+        var kindLabel = a.kind === 'early' ? '조착' : '지연';
+        var sign = a.kind === 'early' ? '-' : '+';
+        var runTxt = a.route ? (a.route + (a.trip != null && a.trip !== '' ? '-' + a.trip : '')) : '';
+        var tip = kindLabel + ' ' + runTxt + ' ' + a.driver + (a.round ? ' · ' + a.round + '회차' : '') +
+          (a.schedArr && a.estTime ? ' · 예정 ' + a.schedArr + ' → 추정 ' + a.estTime : '') +
+          ' · ' + a.min + '분 ' + (a.kind === 'early' ? '빠름' : '늦음') + (a.count > 1 ? ' · 오늘 ' + a.count + '건' : '');
+        return '<button type="button" class="adm-alert-chip is-' + a.kind + '" data-adm-alert-driver="' + esc(a.driver) + '" title="' + esc(tip) + '">' +
+          '<span class="adm-ac-kind">' + kindLabel + '</span>' +
+          '<span class="adm-ac-route">' + esc(runTxt) + '</span>' +
+          '<span class="adm-ac-name">' + esc(a.driver) + '</span>' +
+          '<span class="adm-ac-min">' + sign + a.min + '분</span>' +
+          (a.count > 1 ? '<span class="adm-ac-more">×' + a.count + '</span>' : '') +
+          '</button>';
+      }
+
+      function renderAdmAlerts(bucket) {
+        var box = $('admAlerts');
+        if (!box) return;
+        var al = admTodayAlerts(bucket);
+        var all = al.early.concat(al.late);
+        var html = '<div class="adm-sec-head">' +
+            '<span class="adm-sec-title">⏱️ 오늘 지연(15분+) · 조착(8분+)</span>' +
+            '<span class="adm-sec-sub">조착 ' + al.earlyTotal + '건 · 지연 ' + al.lateTotal + '건</span>' +
+          '</div>';
+        if (!all.length) {
+          html += '<div class="adm-alert-empty">오늘 감지된 조착(8분+ 빠름)·지연(15분+ 늦음)이 없습니다.</div>';
+          box.innerHTML = html;
+          return;
+        }
+        var LIMIT = 6;
+        var open = !!admBoard.alertsOpen;
+        var show = (open || all.length <= LIMIT) ? all : all.slice(0, LIMIT);
+        html += '<div class="adm-alert-strip' + (open ? ' is-open' : '') + '">' + show.map(admAlertChipHtml).join('') + '</div>';
+        if (all.length > LIMIT) {
+          html += '<button type="button" class="adm-alert-more" id="admAlertMore" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+            (open ? '접기 ▴' : '전체 ' + all.length + '건 보기 ▾') + '</button>';
+        }
+        box.innerHTML = html;
+      }
+
+      /* ── 노선별 운행 요약 — 전체 노선 · 배차 간격 쏠림/공백 (오늘 배차 + TIMETABLE + /api/early live 만 사용) ── */
+      var ADM_ROUTE_TT_CACHE = {};
+      function admRouteTt(route, dayType) {
+        var key = dayType + '|' + String(route);
+        if (ADM_ROUTE_TT_CACHE[key]) return ADM_ROUTE_TT_CACHE[key];
+        var out = [{ deps: [], headway: null }, { deps: [], headway: null }];
+        var tt = TIMETABLE[dayType];
+        var info = tt && tt.routes ? tt.routes[String(route)] : null;
+        var lists = [[], []];
+        if (info && info.cars && info.cars.length) {
+          for (var i = 0; i < info.cars.length; i++) {
+            var legs = schLegs(info.cars[i]);
+            for (var j = 0; j < legs.length; j++) {
+              var dp = schTmin(legs[j].dep);
+              if (dp == null) continue;
+              lists[legs[j].dir === 1 ? 1 : 0].push(dp);
+            }
+          }
+        }
+        for (var d = 0; d < 2; d++) {
+          var arr = lists[d].sort(function (a, b) { return a - b; });
+          var diffs = [];
+          for (var k = 1; k < arr.length; k++) {
+            var df = arr[k] - arr[k - 1];
+            if (df > 0) diffs.push(df);
+          }
+          diffs.sort(function (a, b) { return a - b; });
+          out[d] = { deps: arr, headway: diffs.length ? diffs[Math.floor(diffs.length / 2)] : null };
+        }
+        ADM_ROUTE_TT_CACHE[key] = out;
+        return out;
+      }
+      function admNearNowMin(m, nowMin) {
+        if (m == null) return null;
+        if (m < nowMin - 720) m += 1440;
+        if (m > nowMin + 720) m -= 1440;
+        return m;
+      }
+      function admRouteSummary(rowsAll, dayType, nowMin) {
+        var map = {}, order = [];
+        rowsAll.forEach(function (x) {
+          var rt = String(x.route);
+          var r = map[rt];
+          if (!r) {
+            r = map[rt] = { route: rt, total: 0, run: 0, bunch: false, gap: false, tip: [] };
+            order.push(rt);
+          }
+          r.total++;
+          if (x.state.status === 'run') r.run++;
+        });
+        order.sort(function (a, b) {
+          var ra = admRouteOrder(a), rb = admRouteOrder(b);
+          if (ra !== rb) return ra - rb;
+          return String(a).localeCompare(String(b), 'ko', { numeric: true });
+        });
+        order.forEach(function (rt) {
+          var r = map[rt];
+          if (r.run < 2) return; /* 운행중이 1대 이하면 경고하지 않는다(운행대기·첫차·막차 오탐 방지) */
+          var tt = admRouteTt(rt, dayType);
+          for (var dir = 0; dir < 2 && !(r.bunch && r.gap); dir++) {
+            var hw = tt[dir] && tt[dir].headway;
+            if (!hw || hw <= 0) continue;
+            var deps = tt[dir].deps || [];
+            var buses = [];
+            rowsAll.forEach(function (x) {
+              if (String(x.route) !== rt || x.state.status !== 'run' || x.state.dir !== dir) return;
+              var dm = schTmin(x.state.dep);
+              if (dm == null) return;
+              var am = schTmin(x.state.arr);
+              var dur = (am != null && am > dm) ? (am - dm) : null;
+              buses.push({ name: x.g.name, dep: admNearNowMin(dm, nowMin), prog: x.state.prog, dur: dur, source: x.state.source });
+            });
+            if (buses.length < 2) continue;
+            buses.sort(function (a, b) { return a.dep - b.dep; });
+            /* 공백: 연속 운행 차량의 출발 시각 간격이 2×배차(최소 30분) 이상이고,
+               그 사이에 이미 출발 시각이 지난 예정 편이 있는데 운행중 차량이 없을 때만 */
+            for (var i = 0; i + 1 < buses.length && !r.gap; i++) {
+              var g = buses[i + 1].dep - buses[i].dep;
+              if (g < Math.max(hw * 2, 30)) continue;
+              var missing = 0;
+              for (var s = 0; s < deps.length; s++) {
+                var sd = admNearNowMin(deps[s], nowMin);
+                if (sd <= buses[i].dep + 2 || sd >= buses[i + 1].dep - 2) continue;
+                if (sd > nowMin + 1) continue; /* 아직 출발 전인 예정 편은 세지 않는다 */
+                var matched = false;
+                for (var b = 0; b < buses.length; b++) { if (Math.abs(buses[b].dep - sd) <= 2) { matched = true; break; } }
+                if (!matched) missing++;
+              }
+              if (missing > 0) {
+                r.gap = true;
+                r.tip.push('공백: ' + buses[i].name + ' → ' + buses[i + 1].name + ' ' + Math.round(g) + '분 간격 (평균 배차 ' + hw + '분 · 예정 ' + missing + '편 누락)');
+              }
+            }
+            /* 쏠림: 실제 위치(진행률) 기준 연속 두 대 간격이 평균 배차의 40% 이하이거나 6분 이하 */
+            if (!r.bunch) {
+              var live = [];
+              for (var k = 0; k < buses.length; k++) {
+                var bx = buses[k];
+                if (bx.source !== 'live' || bx.prog == null || bx.dur == null) continue;
+                var el = nowMin - bx.dep;
+                if (el < 0) continue;
+                if (el > bx.dur * 1.5 + 30) continue; /* 오래된 위치값 제외 */
+                if (earlyTooSoon(bx.dur, bx.prog, el)) continue; /* 출발 직후 반대편 종점 위치 오탐 제외 */
+                live.push(bx);
+              }
+              live.sort(function (a, b) { return b.prog - a.prog; });
+              var bthr = Math.max(6, hw * 0.4);
+              for (var j = 0; j + 1 < live.length; j++) {
+                var gapMin = (live[j].prog - live[j + 1].prog) * ((live[j].dur + live[j + 1].dur) / 2);
+                if (gapMin <= bthr) {
+                  r.bunch = true;
+                  r.tip.push('쏠림: ' + live[j].name + ' · ' + live[j + 1].name + ' 약 ' + Math.max(1, Math.round(gapMin)) + '분 간격 (평균 배차 ' + hw + '분)');
+                  break;
+                }
+              }
+            }
+          }
+        });
+        return order.map(function (rt) { return map[rt]; });
+      }
+
+      function renderAdmRoutes(rowsAll, dayType, nowMin) {
+        var box = $('admRoutes');
+        if (!box) return;
+        var rows = admRouteSummary(rowsAll, dayType, nowMin);
+        var nRun = 0, nBunch = 0, nGap = 0;
+        rows.forEach(function (r) { nRun += r.run; if (r.bunch) nBunch++; if (r.gap) nGap++; });
+        var sub = $('admRoutesSub');
+        if (sub) sub.textContent = rows.length + '개 노선 · 운행중 ' + nRun + '대' + ((nBunch || nGap) ? (' · 쏠림 ' + nBunch + ' · 공백 ' + nGap) : '');
+        var cur = admBoard.route || '';
+        box.innerHTML = rows.map(function (r) {
+          var on = cur && String(cur) === String(r.route);
+          var tip = r.route + '번 · ' + r.run + '/' + r.total + '대 운행' + (r.tip.length ? (' · ' + r.tip.join(' / ')) : '') + ' · 누르면 이 노선만 보기';
+          return '<button type="button" class="adm-route-chip' + (on ? ' is-active' : '') + '" data-adm-route="' + esc(r.route) + '" title="' + esc(tip) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+            '<span class="adm-rc-no">' + esc(r.route) + '번</span>' +
+            '<span class="adm-rc-cnt"><b>' + r.run + '</b>/' + r.total + ' 운행</span>' +
+            (r.bunch ? '<span class="adm-flag is-bunch">쏠림</span>' : '') +
+            (r.gap ? '<span class="adm-flag is-gap">공백</span>' : '') +
+            '</button>';
+        }).join('');
+        var allBtn = $('admRouteAll');
+        if (allBtn) allBtn.hidden = !cur;
+      }
+
       /* 기사 한 명의 지금 상태 — BIS live 우선, 없으면 오늘 시간표(시간표 추정) */
       function admDriverRunningInfo(g, liveByDriver, nowMin, dayType) {
         var r0 = g.rows[0];
@@ -12106,13 +12516,14 @@
         var legs = car ? schLegs(car) : [];
         var sched = legs.length ? earlyLegFind(legs, nowMin) : null;
         var liveIt = liveByDriver[earlyDriverMatchKey(g.name)] || null;
-        var out = { status: 'wait', source: '', pos: '', to: '', round: '', dep: '', arr: '', nextDep: '', prog: null, sub: '' };
+        var out = { status: 'wait', source: '', pos: '', to: '', round: '', dep: '', arr: '', nextDep: '', prog: null, dir: null, sub: '' };
         var hasRound = function (v) { return v !== '' && v != null; };
         if (liveIt && liveIt.status === 'run') {
           out.status = 'run'; out.source = 'live';
           out.pos = liveIt.stopName || ''; out.to = liveIt.to || '';
           out.round = hasRound(liveIt.round) ? String(liveIt.round) : '';
           out.dep = liveIt.dep || ''; out.arr = liveIt.arr || '';
+          out.dir = (liveIt.dir !== '' && liveIt.dir != null && isFinite(Number(liveIt.dir))) ? Number(liveIt.dir) : null;
           var lp = Number(liveIt.prog);
           out.prog = isFinite(lp) ? Math.max(0, Math.min(1, lp)) : null;
           if (liveIt.phase === 'near') out.prog = 1;
@@ -12122,6 +12533,7 @@
           out.status = 'run'; out.source = 'sched';
           var lg = sched.leg;
           out.to = lg.to || ''; out.round = hasRound(lg.no) ? String(lg.no) : ''; out.dep = lg.dep || ''; out.arr = lg.arr || '';
+          out.dir = (lg.dir === 1) ? 1 : 0;
           var d0 = schTmin(lg.dep), a0 = schTmin(lg.arr);
           if (d0 != null && a0 != null && a0 > d0) out.prog = Math.max(0, Math.min(1, (nowMin - d0) / (a0 - d0)));
           return out;
@@ -12262,6 +12674,8 @@
         if (kRun) kRun.textContent = String(nRun);
         if (kWait) kWait.textContent = String(rowsAll.length - nRun);
         if (kP) kP.textContent = counts.totalE + '건 / ' + counts.totalP + '건';
+        renderAdmAlerts(bucket);
+        renderAdmRoutes(rowsAll, dayType, nowMin);
         var stamp = $('admStamp');
         if (stamp) {
           var ls = bucket && bucket.lastScan ? new Date(bucket.lastScan) : null;
@@ -12279,6 +12693,7 @@
           if (admBoard.status === 'wait' && x.state.status === 'run') return false;
           if (admBoard.kind === 'daemu' && !x.g.daemu) return false;
           if (admBoard.kind === 'fixed' && x.g.daemu) return false;
+          if (admBoard.route && String(x.route) !== admBoard.route) return false;
           if (q) {
             var hay = norm([x.g.name, x.route, x.trip, x.car].join(' '));
             if (hay.indexOf(q) < 0) return false;
@@ -12393,6 +12808,46 @@
             if (t.closest('#admRefresh')) {
               admBoard.lastTry = 0;
               earlyServer.lastTry = 0;
+              renderAdminFleetBoard();
+              return;
+            }
+            var al = t.closest('[data-adm-alert-driver]');
+            if (al) {
+              /* 알림 칩 → 필터를 풀고 그 기사 카드로 스크롤(없으면 조착레이더 탭) */
+              var dn = al.getAttribute('data-adm-alert-driver') || '';
+              admBoard.status = 'all'; admBoard.kind = 'all'; admBoard.route = ''; admBoard.q = '';
+              var si = $('admSearch'); if (si) si.value = '';
+              var sb0 = board.querySelectorAll('[data-adm-status]');
+              for (var s0 = 0; s0 < sb0.length; s0++) sb0[s0].classList.toggle('is-active', sb0[s0].getAttribute('data-adm-status') === 'all');
+              var kb0 = board.querySelectorAll('[data-adm-kind]');
+              for (var k0 = 0; k0 < kb0.length; k0++) kb0[k0].classList.toggle('is-active', kb0[k0].getAttribute('data-adm-kind') === 'all');
+              renderAdminFleetBoard();
+              var cards = board.querySelectorAll('[data-adm-card]');
+              var hitCard = null;
+              for (var ci = 0; ci < cards.length; ci++) { if (cards[ci].getAttribute('data-adm-card') === dn) { hitCard = cards[ci]; break; } }
+              if (hitCard) {
+                try { hitCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e1) { try { hitCard.scrollIntoView(); } catch (e2) {} }
+                hitCard.classList.add('is-flash');
+                setTimeout(function () { if (hitCard) hitCard.classList.remove('is-flash'); }, 2200);
+              } else {
+                try { location.hash = '#early'; } catch (e3) {}
+              }
+              return;
+            }
+            var rtBtn = t.closest('[data-adm-route]');
+            if (rtBtn) {
+              var rv = rtBtn.getAttribute('data-adm-route') || '';
+              admBoard.route = (String(admBoard.route || '') === String(rv)) ? '' : rv;
+              renderAdminFleetBoard();
+              return;
+            }
+            if (t.closest('#admRouteAll')) {
+              admBoard.route = '';
+              renderAdminFleetBoard();
+              return;
+            }
+            if (t.closest('#admAlertMore')) {
+              admBoard.alertsOpen = !admBoard.alertsOpen;
               renderAdminFleetBoard();
               return;
             }
@@ -15030,6 +15485,298 @@
         }, BIS_AUTO_SEC * 1000);
       }
       bisConsumeUrlKey();
+
+      /* =========================================================
+         날씨 탭 (Open-Meteo · 인증키 불필요)
+         ========================================================= */
+      var WX_REGIONS = {
+        gwangju: {
+          key: 'gwangju', name: '광주 (운행지)',
+          lat: 35.1595, lon: 126.8526,
+          naver: 'https://weather.naver.com/today/18240120'
+        },
+        naju: {
+          key: 'naju', name: '나주 남평읍 (도래)',
+          lat: 35.0160, lon: 126.8550,
+          naver: 'https://weather.naver.com/today/18170250'
+        }
+      };
+      var WX_TTL_MS = 10 * 60 * 1000;
+      var wxState = { region: 'gwangju', cache: {}, loading: null, error: '', seq: 0 };
+
+      function wxRegion() { return WX_REGIONS[wxState.region] || WX_REGIONS.gwangju; }
+
+      function wxIconInfo(code, isDay) {
+        var c = Number(code);
+        var day = isDay !== 0 && isDay !== false;
+        if (c === 0) return { icon: day ? '☀️' : '🌙', label: '맑음' };
+        if (c === 1) return { icon: day ? '🌤️' : '🌙', label: '대체로 맑음' };
+        if (c === 2) return { icon: day ? '⛅' : '☁️', label: '구름조금' };
+        if (c === 3) return { icon: '☁️', label: '흐림' };
+        if (c === 45 || c === 48) return { icon: '🌫️', label: '안개' };
+        if (c === 51 || c === 53 || c === 55) return { icon: '🌦️', label: '이슬비' };
+        if (c === 56 || c === 57) return { icon: '🌧️', label: '어는 이슬비' };
+        if (c === 61) return { icon: '🌦️', label: '약한 비' };
+        if (c === 63) return { icon: '🌧️', label: '비' };
+        if (c === 65) return { icon: '🌧️', label: '강한 비' };
+        if (c === 66 || c === 67) return { icon: '🌧️', label: '어는 비' };
+        if (c === 71) return { icon: '🌨️', label: '약한 눈' };
+        if (c === 73) return { icon: '❄️', label: '눈' };
+        if (c === 75) return { icon: '❄️', label: '강한 눈' };
+        if (c === 77) return { icon: '🌨️', label: '눈 입자' };
+        if (c === 80) return { icon: '🌦️', label: '약한 소나기' };
+        if (c === 81) return { icon: '🌧️', label: '소나기' };
+        if (c === 82) return { icon: '⛈️', label: '강한 소나기' };
+        if (c === 85) return { icon: '🌨️', label: '약한 소낙눈' };
+        if (c === 86) return { icon: '❄️', label: '소낙눈' };
+        if (c === 95) return { icon: '⛈️', label: '뇌우' };
+        if (c === 96 || c === 99) return { icon: '⛈️', label: '우박 동반 뇌우' };
+        return { icon: '🌡️', label: '날씨' };
+      }
+
+      function wxPad2(n) { return (n < 10 ? '0' : '') + n; }
+      function wxStamp(d) {
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + wxPad2(d.getHours()) + ':' + wxPad2(d.getMinutes());
+      }
+      function wxTemp1(v) {
+        if (v == null || isNaN(v)) return '–';
+        return (Math.round(Number(v) * 10) / 10) + '°';
+      }
+      function wxTempInt(v) {
+        if (v == null || isNaN(v)) return '–';
+        return Math.round(Number(v)) + '°';
+      }
+      function wxPm(kind, v) {
+        if (v == null || isNaN(v)) return { val: '–', label: '정보 없음', cls: 'is-unknown' };
+        var n = Number(v);
+        var g;
+        if (kind === 'pm10') {
+          g = n <= 30 ? 0 : n <= 80 ? 1 : n <= 150 ? 2 : 3;
+        } else {
+          g = n <= 15 ? 0 : n <= 35 ? 1 : n <= 75 ? 2 : 3;
+        }
+        return {
+          val: (Math.round(n * 10) / 10) + '<small>㎍/㎥</small>',
+          label: ['좋음', '보통', '나쁨', '매우나쁨'][g],
+          cls: ['is-good', 'is-normal', 'is-bad', 'is-vbad'][g]
+        };
+      }
+
+      function wxForecastUrl(reg) {
+        return 'https://api.open-meteo.com/v1/forecast?latitude=' + reg.lat + '&longitude=' + reg.lon +
+          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day,precipitation' +
+          '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
+          '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+          '&timezone=Asia%2FSeoul&wind_speed_unit=ms&forecast_days=7';
+      }
+      function wxAirUrl(reg) {
+        return 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + reg.lat + '&longitude=' + reg.lon +
+          '&current=pm10,pm2_5,european_aqi&timezone=Asia%2FSeoul';
+      }
+
+      function wxRenderRegion() {
+        var reg = wxRegion();
+        var wrap = $('wxRegion');
+        if (wrap) {
+          var btns = wrap.querySelectorAll('.seg-btn');
+          for (var i = 0; i < btns.length; i++) {
+            var on = btns[i].getAttribute('data-wx-region') === wxState.region;
+            btns[i].classList.toggle('is-active', on);
+            btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+          }
+        }
+        var link = $('wxNaverBtn');
+        if (link) link.setAttribute('href', reg.naver);
+      }
+
+      function wxLoad() {
+        var key = wxState.region;
+        var reg = WX_REGIONS[key];
+        if (!reg) return;
+        var seq = ++wxState.seq;
+        wxState.loading = key;
+        wxState.error = '';
+        wxRenderContent();
+        var fp = fetch(wxForecastUrl(reg)).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        });
+        var ap = fetch(wxAirUrl(reg)).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).catch(function () { return null; });
+        Promise.all([fp, ap]).then(function (res) {
+          if (seq !== wxState.seq) return;
+          wxState.loading = null;
+          wxState.cache[key] = { fetchedAt: new Date(), forecast: res[0], air: res[1] };
+          wxState.error = '';
+          wxRenderContent();
+        }).catch(function (e) {
+          if (seq !== wxState.seq) return;
+          wxState.loading = null;
+          wxState.error = '날씨 정보를 불러오지 못했습니다. (' + (e && e.message ? e.message : '네트워크 오류') + ')';
+          wxRenderContent();
+        });
+      }
+
+      function wxRenderContent() {
+        var box = $('wxContent');
+        if (!box) return;
+        var key = wxState.region;
+        var reg = WX_REGIONS[key] || wxRegion();
+        var entry = wxState.cache[key];
+        var loading = wxState.loading === key;
+        var err = wxState.error;
+
+        if (!entry) {
+          if (err) {
+            box.innerHTML = '<div class="wx-state wx-error" role="alert"><div>' + esc(err) + '</div>' +
+              '<button type="button" class="wx-retry" data-wx-retry>다시 시도</button></div>';
+            return;
+          }
+          box.innerHTML = '<div class="wx-state" role="status">🌤️ ' + esc(reg.name) + ' 날씨를 불러오는 중…</div>';
+          return;
+        }
+
+        var f = entry.forecast || {};
+        var cur = f.current || {};
+        var hourly = f.hourly || {};
+        var daily = f.daily || {};
+        var air = (entry.air && entry.air.current) ? entry.air.current : {};
+        var nowInfo = wxIconInfo(cur.weather_code, cur.is_day);
+        var pm10 = wxPm('pm10', air.pm10);
+        var pm25 = wxPm('pm25', air.pm2_5);
+        var hum = cur.relative_humidity_2m != null ? Math.round(cur.relative_humidity_2m) + '<small>%</small>' : '–';
+        var wind = cur.wind_speed_10m != null ? (Math.round(cur.wind_speed_10m * 10) / 10) + '<small>m/s</small>' : '–';
+
+        var html = '';
+        if (err) {
+          html += '<div class="wx-state wx-error" role="alert"><div>' + esc(err) + '</div>' +
+            '<button type="button" class="wx-retry" data-wx-retry>다시 시도</button></div>';
+        }
+        html += '<section class="card wx-now" aria-label="' + esc(reg.name) + ' 현재 날씨">';
+        html += '<div class="wx-now-top">' +
+          '<div class="wx-now-main">' +
+            '<span class="wx-now-icon" aria-hidden="true">' + nowInfo.icon + '</span>' +
+            '<div>' +
+              '<div class="wx-now-temp">' + wxTemp1(cur.temperature_2m).replace('°', '<small>°C</small>') + '</div>' +
+              '<div class="wx-now-cond">' + esc(nowInfo.label) + '</div>' +
+              '<div class="wx-now-loc">📍 ' + esc(reg.name) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="wx-refresh" data-wx-refresh' + (loading ? ' disabled' : '') + '>' +
+            (loading ? '⏳ 불러오는 중' : '🔄 새로고침') + '</button>' +
+        '</div>';
+        html += '<div class="wx-metrics">' +
+          '<div class="wx-metric"><span class="wx-m-label">체감</span><span class="wx-m-val">' + wxTemp1(cur.apparent_temperature) + '</span></div>' +
+          '<div class="wx-metric"><span class="wx-m-label">습도</span><span class="wx-m-val">' + hum + '</span></div>' +
+          '<div class="wx-metric"><span class="wx-m-label">풍속</span><span class="wx-m-val">' + wind + '</span></div>' +
+        '</div>';
+        html += '<div class="wx-air">' +
+          '<div class="wx-air-tile"><div class="wx-air-info"><span class="wx-air-label">미세먼지 PM10</span><span class="wx-air-val">' + pm10.val + '</span></div>' +
+            '<span class="wx-air-grade ' + pm10.cls + '">' + pm10.label + '</span></div>' +
+          '<div class="wx-air-tile"><div class="wx-air-info"><span class="wx-air-label">초미세먼지 PM2.5</span><span class="wx-air-val">' + pm25.val + '</span></div>' +
+            '<span class="wx-air-grade ' + pm25.cls + '">' + pm25.label + '</span></div>' +
+        '</div>';
+        html += '<div class="wx-updated">🕘 마지막 업데이트 ' + wxStamp(entry.fetchedAt) +
+          (cur.time ? ' · 관측 ' + esc(String(cur.time).slice(11, 16)) : '') + '</div>';
+        html += '</section>';
+
+        /* 시간별 예보 (향후 24시간) */
+        var hTimes = hourly.time || [];
+        var hTemps = hourly.temperature_2m || [];
+        var hPop = hourly.precipitation_probability || [];
+        var hCodes = hourly.weather_code || [];
+        var hDay = hourly.is_day || [];
+        var curHour = String(cur.time || '').slice(0, 13);
+        var start = 0;
+        if (curHour) {
+          for (var i = 0; i < hTimes.length; i++) {
+            if (String(hTimes[i]).slice(0, 13) >= curHour) { start = i; break; }
+          }
+        }
+        var hEnd = Math.min(hTimes.length, start + 24);
+        html += '<h3 class="section-title">시간별 예보 <span class="sub">향후 ' + Math.max(0, hEnd - start) + '시간</span></h3>';
+        html += '<div class="wx-hourly" role="list" aria-label="시간별 예보">';
+        for (var j = start; j < hEnd; j++) {
+          var hi = wxIconInfo(hCodes[j], hDay[j]);
+          var hourNum = Number(String(hTimes[j]).slice(11, 13));
+          var pop = hPop[j];
+          html += '<div class="wx-hour' + (j === start ? ' is-now' : '') + '" role="listitem">' +
+            '<span class="wx-h-time">' + (j === start ? '지금' : hourNum + '시') + '</span>' +
+            '<span class="wx-h-icon" aria-hidden="true">' + hi.icon + '</span>' +
+            '<b class="wx-h-temp">' + wxTempInt(hTemps[j]) + '</b>' +
+            '<span class="wx-h-pop' + (pop != null && pop >= 50 ? ' is-high' : '') + '">💧' + (pop != null ? Math.round(pop) + '%' : '–') + '</span>' +
+          '</div>';
+        }
+        html += '</div>';
+
+        /* 주간 예보 (7일) */
+        var dTimes = daily.time || [];
+        var dCodes = daily.weather_code || [];
+        var dMax = daily.temperature_2m_max || [];
+        var dMin = daily.temperature_2m_min || [];
+        var dPop = daily.precipitation_probability_max || [];
+        var wdKo = ['일', '월', '화', '수', '목', '금', '토'];
+        html += '<h3 class="section-title">주간 예보 <span class="sub">' + dTimes.length + '일 · 최저/최고</span></h3>';
+        html += '<div class="card wx-daily">';
+        for (var k = 0; k < dTimes.length; k++) {
+          var dStr = String(dTimes[k]).split('-');
+          var dObj = new Date(Number(dStr[0]), Number(dStr[1]) - 1, Number(dStr[2]));
+          var wd = wdKo[dObj.getDay()];
+          var dayLabel = k === 0 ? '오늘' : (k === 1 ? '내일' : wd + '요일');
+          var di = wxIconInfo(dCodes[k], 1);
+          var popD = dPop[k];
+          html += '<div class="wx-day">' +
+            '<span class="wx-d-day">' + dayLabel + '<small>' + Number(dStr[1]) + '/' + Number(dStr[2]) + '</small></span>' +
+            '<span class="wx-d-icon" aria-hidden="true">' + di.icon + '</span>' +
+            '<span class="wx-d-cond">' + esc(di.label) + '</span>' +
+            '<span class="wx-d-pop' + (popD != null && popD >= 50 ? ' is-high' : '') + '">💧' + (popD != null ? Math.round(popD) + '%' : '–') + '</span>' +
+            '<span class="wx-d-temps"><span class="wx-temp-min">' + wxTempInt(dMin[k]) + '</span> / <span class="wx-temp-max">' + wxTempInt(dMax[k]) + '</span></span>' +
+          '</div>';
+        }
+        html += '</div>';
+
+        box.innerHTML = html;
+      }
+
+      function renderWeatherTab() {
+        wxRenderRegion();
+        var key = wxState.region;
+        var entry = wxState.cache[key];
+        var stale = !entry || (new Date().getTime() - entry.fetchedAt.getTime() > WX_TTL_MS);
+        if (stale && wxState.loading !== key) { wxLoad(); return; }
+        wxRenderContent();
+      }
+
+      function initWeather() {
+        wxRenderRegion();
+        var wrap = $('wxRegion');
+        if (wrap) {
+          wrap.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('.seg-btn') : null;
+            if (!btn) return;
+            var key = btn.getAttribute('data-wx-region');
+            if (!key || !WX_REGIONS[key] || key === wxState.region) return;
+            wxState.region = key;
+            wxState.error = '';
+            wxRenderRegion();
+            var entry = wxState.cache[key];
+            var fresh = entry && (new Date().getTime() - entry.fetchedAt.getTime() <= WX_TTL_MS);
+            if (!fresh) { wxLoad(); }
+            else { wxState.seq++; wxState.loading = null; wxRenderContent(); }
+          });
+        }
+        var content = $('wxContent');
+        if (content) {
+          content.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-wx-refresh], [data-wx-retry]') : null;
+            if (!btn) return;
+            if (wxState.loading) return;
+            wxLoad();
+          });
+        }
+      }
 
       /* =========================================================
          식단표: 주간메뉴표 (선택한 날의 조식·중식·석식)
@@ -19345,6 +20092,7 @@
         initLive();
         initEarly();
         initOnTime();
+        initWeather();
         initMeal();
         initWorkCal();
         initLogPrint();
