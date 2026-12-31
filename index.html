@@ -5402,6 +5402,137 @@
       #nbCard .nb-bis { grid-column: 3; grid-row: 3; }
     }
 
+
+    /* ══════════════════════════════════════════════════════════
+       🛡️ 관리자 모드 (관리자 · 관리자1~5) — 전체 운행 현황판 · 기사 선택 바
+       ══════════════════════════════════════════════════════════ */
+    .brand-admin-badge {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      padding: 2px 7px; border-radius: 999px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff;
+      font-size: 10px; font-weight: 800; letter-spacing: .01em; line-height: 1.25; white-space: nowrap;
+    }
+    .adm-board { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .adm-head { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
+    .adm-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .adm-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+    .adm-stamp { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .adm-refresh {
+      margin-left: auto; -webkit-appearance: none; appearance: none;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--card); color: var(--accent); font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .adm-sub { font-size: 12px; font-weight: 700; color: var(--sub); letter-spacing: -.02em; }
+    .adm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .adm-kpi {
+      display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+      padding: 9px 4px; border-radius: 14px; background: var(--card);
+      border: 1px solid var(--line); box-shadow: var(--shadow-sm); text-align: center;
+    }
+    .adm-kpi span { font-size: 10.5px; font-weight: 700; color: var(--sub); letter-spacing: -.03em; white-space: nowrap; }
+    .adm-kpi b { font-size: 20px; font-weight: 800; letter-spacing: -.03em; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .adm-kpi.is-run { border-color: rgba(22, 163, 74, .38); background: rgba(22, 163, 74, .08); }
+    .adm-kpi.is-run b { color: #15803d; }
+    .adm-kpi.is-wait b { color: var(--sub); }
+    .adm-kpi.is-punct b { font-size: 13px; line-height: 1.5; white-space: nowrap; }
+    @media (prefers-color-scheme: dark) {
+      .adm-kpi.is-run b { color: #4ade80; }
+      .adm-kpi.is-run { border-color: rgba(74, 222, 128, .34); background: rgba(74, 222, 128, .10); }
+    }
+    .adm-filters { display: flex; flex-direction: column; gap: 6px; }
+    .adm-seg { width: 100%; }
+    .adm-seg .seg-btn { font-size: 13px; padding: 8px 4px; }
+    .adm-search-box { display: flex; }
+    .adm-search {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--card); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600;
+      -webkit-appearance: none; appearance: none;
+    }
+    .adm-search::placeholder { color: var(--sub); font-weight: 600; }
+    .adm-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .adm-empty { padding: 26px 12px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--sub); }
+    .adm-card {
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 11px 12px 10px; border-radius: 16px; background: var(--card);
+      border: 1px solid var(--line); border-left: 4px solid rgba(100, 116, 139, .35);
+      box-shadow: var(--shadow-sm);
+    }
+    .adm-card.is-run { border-left-color: #16a34a; }
+    .adm-card-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .adm-name { font-size: 16px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+    .adm-status {
+      margin-left: auto; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+    }
+    .adm-status.is-run { background: rgba(22, 163, 74, .14); color: #15803d; }
+    .adm-status.is-wait { background: var(--row-alt); color: var(--sub); }
+    @media (prefers-color-scheme: dark) { .adm-status.is-run { background: rgba(74, 222, 128, .16); color: #4ade80; } }
+    .adm-route-line { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .adm-route b { font-size: 17px; font-weight: 800; color: var(--accent); }
+    .adm-sep { color: var(--sub); }
+    .adm-car { font-variant-numeric: tabular-nums; }
+    .adm-veh { font-size: 11px; font-weight: 700; }
+    .adm-run-box { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; padding: 8px 9px; border-radius: 12px; background: rgba(22, 163, 74, .07); }
+    .adm-run-box .adm-pos { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .adm-run-box .adm-pos.is-est { color: var(--warn); }
+    .adm-round { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 800; }
+    .adm-prog { display: flex; align-items: center; gap: 8px; }
+    .adm-prog-track { flex: 1 1 auto; height: 8px; border-radius: 999px; background: rgba(100, 116, 139, .2); overflow: hidden; }
+    .adm-prog-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #16a34a); min-width: 2px; }
+    .adm-prog-pct { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #15803d; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+    .adm-prog-sub { font-size: 10.5px; font-weight: 700; color: var(--sub); letter-spacing: -.02em; }
+    .adm-wait-box { margin-top: 2px; padding: 8px 9px; border-radius: 12px; background: var(--row-alt); font-size: 12.5px; font-weight: 700; color: var(--sub); }
+    .adm-card-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; padding-top: 7px; border-top: 1px dashed var(--line); }
+    .adm-counts { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .adm-counts b { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .adm-c-punct b { color: #0f766e; }
+    .adm-c-early b { color: #c2410c; }
+    .adm-c-dot { color: var(--line); }
+    .adm-links { margin-left: auto; display: inline-flex; gap: 4px; }
+    .adm-go {
+      display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--card); color: var(--accent);
+      font-size: 11px; font-weight: 800; text-decoration: none; white-space: nowrap;
+    }
+    .adm-go:active { background: var(--accent-soft); }
+    .adm-driver-bar {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 11px;
+      border-radius: 14px; background: var(--card); border: 1px solid rgba(37, 99, 235, .30);
+      box-shadow: var(--shadow-sm);
+    }
+    .adm-driver-label { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: -.02em; }
+    .adm-driver-select {
+      flex: 1 1 auto; min-width: 0; padding: 9px 10px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--row-alt); color: var(--text);
+      font-family: inherit; font-size: 14px; font-weight: 700;
+    }
+    .adm-pick-guide-card { padding: 6px 2px; }
+    .adm-pick-guide { padding: 24px 10px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--sub); }
+    .wc-grid > .adm-pick-guide { grid-column: 1 / -1; padding: 40px 10px; }
+    .badge-admin-visit {
+      display: inline-flex; align-items: center; padding: 2px 5px; border-radius: 6px;
+      background: rgba(37, 99, 235, .12); color: var(--accent);
+      font-size: 10px; font-weight: 800; line-height: 1.25; white-space: nowrap;
+    }
+    .adm-sal-note {
+      margin: 0 0 10px; padding: 10px 12px; border-radius: 14px;
+      background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .35);
+      color: var(--warn); font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.4;
+    }
+    @media screen and (min-width: 1024px) {
+      .adm-grid { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+      .adm-filters { flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .adm-seg { width: auto; flex: 0 0 250px; }
+      .adm-search-box { flex: 1 1 240px; max-width: 360px; }
+      .adm-kpis { gap: 10px; }
+      .adm-kpi b { font-size: 24px; }
+      .adm-kpi.is-punct b { font-size: 15px; }
+    }
+    @media screen and (min-width: 1280px) {
+      #home > #admFleetBoard { order: 2; grid-column: 1 / -1; margin-bottom: 0; }
+    }
   </style>
 </head>
 <body>
@@ -5468,6 +5599,7 @@
           </span>
           <span class="brand-title-row">
             <span class="brand-title" id="brandTitle">마이심복</span>
+            <span class="brand-admin-badge" id="brandAdminBadge" hidden>관리자</span>
             <span class="brand-ver" aria-label="버전 2.0">VER 2.0</span>
           </span>
           <span class="brand-empno" id="brandEmpNo" hidden></span>
@@ -5574,6 +5706,40 @@
         <a class="tt-sync-badge" href="http://sbit.kr/app/menu.php" target="_blank" rel="noopener">심복IT-최심복 동기화</a>
         <span class="tt-sync-meta">12.19 기준 · 12.27 확인</span>
       </div>
+
+      <!-- 🛡️ 관리자 모드 전용: 전체 운행 현황판 (고정 + 대무) — 관리자·관리자1~5 에게만 표시 -->
+      <section class="adm-board" id="admFleetBoard" aria-label="전체 운행 현황판" hidden>
+        <div class="adm-head">
+          <div class="adm-title-row">
+            <h2 class="adm-title">🚌 전체 운행 현황</h2>
+            <span class="adm-stamp" id="admStamp">—</span>
+            <button type="button" class="adm-refresh" id="admRefresh" aria-label="현황 새로고침">↻ 새로고침</button>
+          </div>
+          <div class="adm-sub" id="admSub">오늘 배차를 불러오는 중…</div>
+        </div>
+        <div class="adm-kpis" aria-label="오늘 요약">
+          <div class="adm-kpi"><span>전체 기사</span><b id="admKpiAll">—</b></div>
+          <div class="adm-kpi is-run"><span>운행중</span><b id="admKpiRun">—</b></div>
+          <div class="adm-kpi is-wait"><span>운행대기</span><b id="admKpiWait">—</b></div>
+          <div class="adm-kpi is-punct" title="오늘 누적 조착·시간준수"><span>조착 / 시간준수</span><b id="admKpiPunct">—</b></div>
+        </div>
+        <div class="adm-filters">
+          <div class="seg adm-seg" id="admFilterStatus" role="group" aria-label="운행 상태 필터">
+            <button type="button" class="seg-btn is-active" data-adm-status="all">전체</button>
+            <button type="button" class="seg-btn" data-adm-status="run">운행중</button>
+            <button type="button" class="seg-btn" data-adm-status="wait">운행대기</button>
+          </div>
+          <div class="seg adm-seg" id="admFilterKind" role="group" aria-label="고정·대무 필터">
+            <button type="button" class="seg-btn is-active" data-adm-kind="all">전체</button>
+            <button type="button" class="seg-btn" data-adm-kind="fixed">고정</button>
+            <button type="button" class="seg-btn" data-adm-kind="daemu">대무</button>
+          </div>
+          <div class="adm-search-box">
+            <input type="search" id="admSearch" class="adm-search" placeholder="이름 · 노선 · 차량번호 검색" aria-label="기사 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="adm-grid" id="admGrid"></div>
+      </section>
 
       <article class="today-card" id="todayCard" aria-label="오늘의 내 배차"></article>
       <section class="lead-card" id="leadCard" aria-label="당직 정보"></section>
@@ -5746,6 +5912,11 @@
         <span aria-hidden="true"></span>
       </div>
 
+      <div class="adm-driver-bar" data-adm-driver-bar hidden>
+        <label class="adm-driver-label" for="admDriverRecords">기사 선택</label>
+        <select id="admDriverRecords" class="adm-driver-select" data-adm-driver-select aria-label="운행이력 볼 기사 선택"></select>
+      </div>
+
       <div id="recSummary" class="rec-sum-card" hidden></div>
       <div class="chip-wrap log-month-chips" id="logMonthChips" role="tablist" aria-label="운행이력 월 선택"></div>
       <div class="log-day-list" id="recDayList"></div>
@@ -5911,6 +6082,10 @@
         <h2 class="view-title">💰 예상 급여</h2>
         <span aria-hidden="true"></span>
       </div>
+      <div class="adm-driver-bar" data-adm-driver-bar hidden>
+        <label class="adm-driver-label" for="admDriverSalary">기사 선택</label>
+        <select id="admDriverSalary" class="adm-driver-select" data-adm-driver-select aria-label="예상 급여 볼 기사 선택"></select>
+      </div>
       <div id="salaryContent"><div class="early-empty">예상 급여를 준비하는 중…</div></div>
     </section>
 
@@ -5922,6 +6097,11 @@
         <a class="back-btn" href="#home">← 홈</a>
         <h2 class="view-title">📅 근무 달력</h2>
         <span aria-hidden="true"></span>
+      </div>
+
+      <div class="adm-driver-bar" data-adm-driver-bar hidden>
+        <label class="adm-driver-label" for="admDriverCalendar">기사 선택</label>
+        <select id="admDriverCalendar" class="adm-driver-select" data-adm-driver-select aria-label="근무 달력 볼 기사 선택"></select>
       </div>
 
       <div class="wc-month-bar" aria-label="달력 월 이동">
@@ -5992,6 +6172,12 @@
         <h2 class="view-title">🖨️ 일지출력</h2>
         <span aria-hidden="true"></span>
       </div>
+
+      <div class="adm-driver-bar no-print" data-adm-driver-bar hidden>
+        <label class="adm-driver-label" for="admDriverLogprint">기사 선택</label>
+        <select id="admDriverLogprint" class="adm-driver-select" data-adm-driver-select aria-label="운행일지 볼 기사 선택"></select>
+      </div>
+      <div class="adm-pick-guide no-print" id="admLpGuide" hidden>기사 이름을 선택하면 그 기사의 배차 기준으로 운행일지가 표시됩니다.</div>
 
       <div class="lp-controls no-print" aria-label="운행일지 설정">
         <div class="lp-ctl-row">
@@ -7994,11 +8180,31 @@
       var OWNER_NAME = '이대연';
       var OWNER_PW_SALT = 'mysim-owner-v1:';
       var OWNER_PW_SHA256 = '0885995829f8951f286fcb93c0e63b2ef817741f5bb55b7bb75d7ea7ac4c33b7';
+      /* ── 🛡️ 관리자 모드 계정 6개 (2026-12-31 사용자 지시) ──
+         평문 비밀번호는 코드에 두지 않고 이대연과 같은 salt('mysim-owner-v1:') + SHA-256 해시만 저장한다.
+         관리자·관리자1~5 는 승인 대기 없이 바로 로그인하고(이대연과 같은 잠금 경로),
+         홈은 전체 운행 현황판 · 접속수/승인 관리/힘든 순위/릴리스 노트 작성은 이대연 전용 그대로 숨긴다. */
+      var ADMIN_ACCOUNTS = {
+        '관리자': '0885995829f8951f286fcb93c0e63b2ef817741f5bb55b7bb75d7ea7ac4c33b7',
+        '관리자1': 'ca919cf8750da3e931f8ba513c45c877c566894e6351316ec8b4534c2bd882fa',
+        '관리자2': '5d69122868cb4618a2bb7202ec1704b97f9231c08958cb758b22a63e610781ab',
+        '관리자3': '9804c2e67b5e6a2b0bacdc9de02b2ab2ba3e766a89e73b357b8baa07876323f8',
+        '관리자4': '9c7ae951a03d52e44ffdad2da3d07ecf33081a5e0cd72ccb46d88d4d0a321508',
+        '관리자5': '651fbeae5d7014cce44afd085559aefb7c07a23adba9feb01c285ba0e71537b5'
+      };
+      var adminViewDriver = ''; /* 관리자 모드에서 운행이력·일지·달력·급여 탭이 보여 줄 기사(선택 전에는 '') */
+      function isAdminAccountName(name) {
+        var n = normDriverName(name);
+        return !!n && Object.prototype.hasOwnProperty.call(ADMIN_ACCOUNTS, n);
+      }
+      function isAdminMode() { return isAdminAccountName(SELF_NAME); }
       /* ── 운전원 공통 잠금: 이대연 외 모든 기사는 같은 비밀번호를 쓴다 ──
          평문 비밀번호는 코드에 두지 않고 SHA-256 해시만 비교한다. */
       var DEFAULT_DRIVER_PASS_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
       function loginRequiresOwnerPassword(name) {
-        return normDriverName(name) === OWNER_NAME;
+        var n = normDriverName(name);
+        if (n === OWNER_NAME) return true;
+        return typeof isAdminAccountName === 'function' && isAdminAccountName(n);
       }
       /* ── 게스트 계정 전용 잠금: 열람 전용 '게스트'는 기사 공통 비밀번호와 다른 자기 비밀번호를 쓴다 ──
          평문 비밀번호는 코드에 두지 않고 SHA-256 해시만 비교한다(다른 기사 공통 비밀번호는 그대로). */
@@ -8021,7 +8227,10 @@
       }
       /* 데이터 기준 기사 이름: 열람 전용 계정은 이대연 님 기준 데이터를 본다.
          쪽지(#messages)는 이 함수를 쓰지 않고 본인 이름(SELF_NAME) 명의로 연다. */
-      function homeDriverName() { return isStaffViewer(SELF_NAME) ? '이대연' : SELF_NAME; }
+      function homeDriverName() {
+        if (typeof isAdminMode === 'function' && isAdminMode()) return adminViewDriver;
+        return isStaffViewer(SELF_NAME) ? '이대연' : SELF_NAME;
+      }
       /* 본인 소속조 — '오늘의 배차' 카드 이름 옆 뱃지용.
          그날의 근무조(DISPATCH.team)와 다른 값이다. 대무 명단(DAEMU.drivers)의 g('A조 대무'/'B조 대무')를
          먼저 보고, 명단에 없는 기사(고정 기사 등)는 A조 명단(DISPATCH.rosterA / HISTORY.rosterA)이면 'A조',
@@ -8152,6 +8361,8 @@
       }
       function getStoredDriverPwHash(name) {
         var n = normDriverName(name);
+        /* 관리자 계정은 코드의 해시 고정 — 기기 localStorage 로 비밀번호가 바뀌지 않는다 */
+        if (typeof isAdminAccountName === 'function' && isAdminAccountName(n)) return ADMIN_ACCOUNTS[n];
         var map = loadDriverPwHashes();
         var h = Object.prototype.hasOwnProperty.call(map, n) ? map[n] : '';
         if (typeof h === 'string' && /^[0-9a-f]{64}$/.test(h)) return h;
@@ -10026,6 +10237,15 @@
         var listBox = $('recDayList');
         var sumBox = $('recSummary');
         if (!chipsBox || !listBox) return;
+        if (typeof isAdminMode === 'function' && isAdminMode()) {
+          syncAdmDriverBars();
+          if (!adminViewDriver) {
+            chipsBox.innerHTML = '';
+            if (sumBox) { sumBox.innerHTML = ''; sumBox.hidden = true; }
+            listBox.innerHTML = '<div class="log-empty adm-pick-guide">기사 이름을 선택하면 운행이력이 표시됩니다.</div>';
+            return;
+          }
+        }
         var who = homeDriverName();
         var isMine = who === '이대연';
         var todayIso = kstTodayIso();
@@ -11754,6 +11974,7 @@
       function renderPlazaCard(nowMs) {
         var el = $('plazaCard');
         if (!el) return;
+        if (typeof isAdminMode === 'function' && isAdminMode()) { el.hidden = true; el.innerHTML = ''; return; }
         if (!canSeePlaza()) { el.hidden = true; el.innerHTML = ''; return; }
         el.hidden = false;
         if (!el.__plazaBound) {
@@ -11774,7 +11995,449 @@
         el.innerHTML = plazaHtml(plazaData(nowMs));
       }
 
+      /* =========================================================
+         🛡️ 관리자 모드 (관리자 · 관리자1~5) — 전체 운행 현황판 · 기사 선택
+         - 데이터: 이미 받아 둔 /api/early 오늘 버킷(earlyServer.byDay) · DISPATCH/HISTORY · TIMETABLE · BUS_FLEET
+           → 기사 수만큼 추가 Redis 호출 없음. 홈을 열 때 오늘 버킷이 60초 넘게 오래됐을 때만 1회 읽고,
+             홈을 보는 동안 60초마다 1회 갱신한다(early 탭의 60초 갱신과 같은 양).
+         - 운행중 = /api/early live item(status run) 우선 · 없으면 오늘 시간표(earlyLegFind) 기준 '시간표 추정'
+         - 위치·정류장은 BIS live item 이 있을 때만 표시한다(시간표 추정일 때는 정류장을 지어내지 않고 '위치 대기')
+         ========================================================= */
+      var admBoard = { status: 'all', kind: 'all', q: '', busy: false, lastTry: 0, optsKey: '' };
+
+      /* 오늘(KST) 배차 — HISTORY의 오늘 항목 우선, 없으면 오늘 날짜의 DISPATCH */
+      function admTodayDispatch() {
+        var today = kstTodayIso();
+        var e = findHistoryEntry(today);
+        var rows = null, team = '', label = '';
+        if (e && e.rows && e.rows.length) {
+          rows = dMapRows(e.rows); team = e.team || ''; label = e.label || '';
+        } else if (DISPATCH && DISPATCH.date === today && DISPATCH.rows && DISPATCH.rows.length) {
+          rows = dMapRows(DISPATCH.rows); team = DISPATCH.team || ''; label = DISPATCH.dateLabel || '';
+        }
+        if (!rows) return null;
+        return { date: today, team: team, label: label, rows: rows };
+      }
+
+      /* 기사별 묶음 — 오늘 배차의 고정 + 대무 전체 */
+      function admGroupEntries(disp) {
+        var map = {}, order = [];
+        ((disp && disp.rows) ? disp.rows : []).forEach(function (r) {
+          var key = r.driver || '';
+          if (!key) return;
+          var g = map[key];
+          if (!g) { g = map[key] = { name: key, rows: [], daemu: false }; order.push(key); }
+          g.rows.push(r);
+          if (isOfficialDaemuRow(r)) g.daemu = true;
+        });
+        return order.map(function (k) {
+          var g = map[k];
+          g.rows.sort(function (a, b) {
+            if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+            return (Number(a.trip) || 0) - (Number(b.trip) || 0);
+          });
+          return g;
+        });
+      }
+
+      /* 오늘 /api/early 버킷 — 이미 받아 둔 게 60초 이내면 그대로 재사용, 아니면 1회만 읽는다(earlyServer 공유) */
+      function admEnsureTodayBucket() {
+        var today = earlyOpDay();
+        var have = earlyServer.byDay[today];
+        if (earlyServer.ok && have && (Date.now() - (earlyServer.lastTry || 0)) < 60000) return;
+        if (admBoard.busy) return;
+        if ((Date.now() - (admBoard.lastTry || 0)) < 15000) return;
+        admBoard.busy = true;
+        admBoard.lastTry = Date.now();
+        var url = EARLY_API + '?day=' + encodeURIComponent(today) + '&_=' + Date.now();
+        fetch(url, { method: 'GET', cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+          .then(function (j) {
+            admBoard.busy = false;
+            if (j && j.ok) earlyServerApplyJson(j, today);
+            if (typeof isAdminMode === 'function' && isAdminMode() && currentId() === 'home') renderAdminFleetBoard();
+          })
+          .catch(function () {
+            admBoard.busy = false;
+            if (typeof isAdminMode === 'function' && isAdminMode() && currentId() === 'home') renderAdminFleetBoard();
+          });
+      }
+
+      /* live item(운행/휴게/운행 전) — 기사 이름 기준 */
+      function admLiveByDriver(bucket) {
+        var out = {};
+        var items = (bucket && bucket.live && bucket.live.items) ? bucket.live.items : [];
+        items.forEach(function (it) {
+          if (!it || it.error) return;
+          if (it.status !== 'run' && it.status !== 'break' && it.status !== 'before') return;
+          var k = earlyDriverMatchKey(it.driver);
+          if (!k) return;
+          var prev = out[k];
+          if (!prev || (it.status === 'run' && prev.status !== 'run')) out[k] = it;
+        });
+        return out;
+      }
+
+      /* 오늘 기사별 시간준수(punctualMap, 조착 기사 제외 규칙 그대로) · 조착(items arrive 8~40분) 건수 */
+      function admEarlyCounts(bucket) {
+        var punct = {}, early = {}, totalP = 0, totalE = 0;
+        var dayView = punctualDayView(bucket || earlyEmptyDay(), 'all');
+        (dayView.items || []).forEach(function (it) {
+          var k = earlyDriverMatchKey(it.driver);
+          if (!k) return;
+          punct[k] = (punct[k] || 0) + 1; totalP++;
+        });
+        ((bucket && bucket.items) || []).forEach(function (it) {
+          if (!it || it.type !== 'arrive') return;
+          if (String(it.route) === '47') return;
+          var d = Number(it.diffMin);
+          if (!isFinite(d) || d < EARLY_EARLY_MIN || d > EARLY_MAX_MIN) return;
+          var k = earlyDriverMatchKey(it.driver);
+          if (!k) return;
+          early[k] = (early[k] || 0) + 1; totalE++;
+        });
+        return { punct: punct, early: early, totalP: totalP, totalE: totalE };
+      }
+
+      /* 기사 한 명의 지금 상태 — BIS live 우선, 없으면 오늘 시간표(시간표 추정) */
+      function admDriverRunningInfo(g, liveByDriver, nowMin, dayType) {
+        var r0 = g.rows[0];
+        var car = schCarFor(r0.route, r0.trip, dayType);
+        var legs = car ? schLegs(car) : [];
+        var sched = legs.length ? earlyLegFind(legs, nowMin) : null;
+        var liveIt = liveByDriver[earlyDriverMatchKey(g.name)] || null;
+        var out = { status: 'wait', source: '', pos: '', to: '', round: '', dep: '', arr: '', nextDep: '', prog: null, sub: '' };
+        var hasRound = function (v) { return v !== '' && v != null; };
+        if (liveIt && liveIt.status === 'run') {
+          out.status = 'run'; out.source = 'live';
+          out.pos = liveIt.stopName || ''; out.to = liveIt.to || '';
+          out.round = hasRound(liveIt.round) ? String(liveIt.round) : '';
+          out.dep = liveIt.dep || ''; out.arr = liveIt.arr || '';
+          var lp = Number(liveIt.prog);
+          out.prog = isFinite(lp) ? Math.max(0, Math.min(1, lp)) : null;
+          if (liveIt.phase === 'near') out.prog = 1;
+          return out;
+        }
+        if (sched && sched.kind === 'run') {
+          out.status = 'run'; out.source = 'sched';
+          var lg = sched.leg;
+          out.to = lg.to || ''; out.round = hasRound(lg.no) ? String(lg.no) : ''; out.dep = lg.dep || ''; out.arr = lg.arr || '';
+          var d0 = schTmin(lg.dep), a0 = schTmin(lg.arr);
+          if (d0 != null && a0 != null && a0 > d0) out.prog = Math.max(0, Math.min(1, (nowMin - d0) / (a0 - d0)));
+          return out;
+        }
+        if (liveIt && (liveIt.status === 'break' || liveIt.status === 'before')) {
+          out.source = 'live'; out.to = liveIt.to || ''; out.nextDep = liveIt.nextDep || '';
+          out.round = hasRound(liveIt.round) ? String(liveIt.round) : '';
+          out.sub = liveIt.status === 'break' ? '휴게 중' : '운행 전';
+          return out;
+        }
+        if (sched && sched.kind === 'break') {
+          out.source = 'sched'; out.nextDep = sched.leg.dep || ''; out.to = sched.leg.to || ''; out.sub = '휴게 중';
+          return out;
+        }
+        if (sched && sched.kind === 'before') {
+          out.source = 'sched'; out.nextDep = sched.leg.dep || ''; out.sub = '운행 전';
+          return out;
+        }
+        if (sched && sched.kind === 'end') { out.sub = '오늘 운행 종료'; return out; }
+        out.sub = legs.length ? '운행 대기' : '시간표 없음';
+        return out;
+      }
+
+      function admRouteOrder(route) {
+        var i = EARLY_ROUTES.indexOf(String(route));
+        return i < 0 ? 99 : i;
+      }
+
+      function admCardHtml(g, info) {
+        var r0 = g.rows[0];
+        var extra = g.rows.length - 1;
+        var stat = info.state;
+        var isRun = stat.status === 'run';
+        var escName = esc(g.name);
+        var html = '<article class="adm-card ' + (isRun ? 'is-run' : 'is-wait') + '" data-adm-card="' + escName + '">';
+        html += '<div class="adm-card-top">' +
+            '<span class="adm-name">' + escName + '</span>' +
+            (g.daemu ? '<span class="badge-daemu">대무</span>' : '<span class="badge-fixed">고정</span>') +
+            '<span class="adm-status ' + (isRun ? 'is-run' : 'is-wait') + '">' + (isRun ? '운행중' : '운행대기') + '</span>' +
+          '</div>';
+        html += '<div class="adm-route-line">' +
+            '<span class="adm-route"><b>' + esc(r0.route) + '</b>번</span>' +
+            '<span class="adm-sep">·</span><span>' + esc(r0.trip) + '편' + (extra > 0 ? ' +' + extra : '') + '</span>' +
+            '<span class="adm-sep">·</span><span class="adm-car">' + esc(r0.car) + '호</span>' +
+          '</div>';
+        html += '<div class="adm-veh">차량정보 · ' + vehicleHtml(r0.car) + '</div>';
+        if (isRun) {
+          var pct = stat.prog != null ? Math.round(stat.prog * 100) : null;
+          html += '<div class="adm-run-box">';
+          if (stat.source === 'live') {
+            html += '<div class="adm-pos">📍 <b>' + esc(stat.to) + ' 방면</b>' + (stat.pos ? ' · ' + esc(stat.pos) : '') +
+              (stat.round ? ' <span class="adm-round">' + esc(stat.round) + '회차</span>' : '') + '</div>';
+          } else {
+            html += '<div class="adm-pos is-est">🕒 <b>시간표 추정 · 위치 대기</b>' +
+              (stat.round ? ' <span class="adm-round">' + esc(stat.round) + '회차</span>' : '') +
+              (stat.to ? ' <span class="adm-to">→ ' + esc(stat.to) + ' 방면</span>' : '') + '</div>';
+          }
+          var pv = pct == null ? 0 : pct;
+          html += '<div class="adm-prog"><div class="adm-prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pv + '">' +
+            '<i style="width:' + pv + '%"></i></div>' +
+            '<span class="adm-prog-pct">' + (pct == null ? '—' : pct + '%') + '</span></div>';
+          var bits = [];
+          if (stat.dep && stat.arr) bits.push(esc(stat.dep) + ' 출발 → ' + esc(stat.arr) + ' 도착');
+          bits.push(stat.source === 'live' ? 'BIS 실위치' : 'BIS 미수신 · 시간표 기준');
+          html += '<div class="adm-prog-sub">' + bits.join(' · ') + '</div>';
+          html += '</div>';
+        } else {
+          var wtxt = stat.sub || '운행 대기';
+          if (stat.nextDep) wtxt += ' · ' + (stat.sub === '운행 전' ? '첫차 ' : '다음 ') + esc(stat.nextDep) + ' 출발';
+          html += '<div class="adm-wait-box">🕒 ' + wtxt + '</div>';
+        }
+        html += '<div class="adm-card-foot">' +
+            '<span class="adm-counts"><span class="adm-c-punct">시간준수 <b>' + (info.punct || 0) + '</b>건</span>' +
+              '<span class="adm-c-dot">·</span><span class="adm-c-early">조착 <b>' + (info.early || 0) + '</b>건</span></span>' +
+            '<span class="adm-links">' +
+              '<a class="adm-go" href="#records" data-adm-go="records" data-adm-driver="' + escName + '">이력</a>' +
+              '<a class="adm-go" href="#logprint" data-adm-go="logprint" data-adm-driver="' + escName + '">일지</a>' +
+              '<a class="adm-go" href="#calendar" data-adm-go="calendar" data-adm-driver="' + escName + '">달력</a>' +
+              '<a class="adm-go" href="#salary" data-adm-go="salary" data-adm-driver="' + escName + '">급여</a>' +
+            '</span>' +
+          '</div>';
+        html += '</article>';
+        return html;
+      }
+
+      function adminBrandSummaryText() {
+        /* 상단 카드에는 날짜만 — 사번·조(A조/B조)·'배차 없음' 문구를 넣지 않는다(관리자 아이디는 간판 제목에) */
+        var disp = admTodayDispatch();
+        return '오늘 ' + kDateShort(disp ? disp.date : kstTodayIso());
+      }
+
+      /* 관리자 홈: 개인 카드(오늘의 배차·앞차뒷차·시간표·만남의 광장·비밀번호 변경) 숨김 — 일반 계정에는 손대지 않는다 */
+      function syncAdminHomeUi() {
+        var on = (typeof isAdminMode === 'function' && isAdminMode());
+        var board = $('admFleetBoard');
+        if (board) board.hidden = !on;
+        var ids = ['todayCard', 'nbCard', 'schedCard', 'plazaCard', 'driverPwChangeBtn'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = $(ids[i]);
+          if (!el) continue;
+          if (on) { el.hidden = true; el.__admHidden = true; }
+          else if (el.__admHidden) { el.hidden = false; el.__admHidden = false; }
+        }
+      }
+
+      function renderAdminFleetBoard() {
+        if (!(typeof isAdminMode === 'function' && isAdminMode())) return;
+        var board = $('admFleetBoard');
+        var grid = $('admGrid');
+        if (!board || !grid) return;
+        syncAdminHomeUi();
+        admEnsureTodayBucket();
+        var disp = admTodayDispatch();
+        var bucket = earlyServer.byDay[earlyOpDay()] || null;
+        var nowMin = nowMinutes();
+        var entries = disp ? admGroupEntries(disp) : [];
+        var dayType = schDayType(disp ? disp.date : kstTodayIso());
+        var liveByDriver = admLiveByDriver(bucket);
+        var counts = admEarlyCounts(bucket);
+        var rowsAll = entries.map(function (g) {
+          var key = earlyDriverMatchKey(g.name);
+          return {
+            g: g,
+            state: admDriverRunningInfo(g, liveByDriver, nowMin, dayType),
+            punct: counts.punct[key] || 0,
+            early: counts.early[key] || 0,
+            route: g.rows[0].route, trip: Number(g.rows[0].trip) || 0, car: g.rows[0].car
+          };
+        });
+        var nRun = 0, nDaemu = 0;
+        rowsAll.forEach(function (x) { if (x.state.status === 'run') nRun++; if (x.g.daemu) nDaemu++; });
+        var kAll = $('admKpiAll'), kRun = $('admKpiRun'), kWait = $('admKpiWait'), kP = $('admKpiPunct');
+        if (kAll) kAll.textContent = String(rowsAll.length);
+        if (kRun) kRun.textContent = String(nRun);
+        if (kWait) kWait.textContent = String(rowsAll.length - nRun);
+        if (kP) kP.textContent = counts.totalE + '건 / ' + counts.totalP + '건';
+        var stamp = $('admStamp');
+        if (stamp) {
+          var ls = bucket && bucket.lastScan ? new Date(bucket.lastScan) : null;
+          stamp.textContent = ls ? (earlyHm(ls) + ' 기준') : (admBoard.busy ? '불러오는 중…' : '기준 없음');
+        }
+        var sub = $('admSub');
+        if (sub) {
+          sub.textContent = disp
+            ? kDateShort(disp.date) + ' · 배차 ' + rowsAll.length + '명 (고정 ' + (rowsAll.length - nDaemu) + ' · 대무 ' + nDaemu + ')'
+            : kDateShort(kstTodayIso());
+        }
+        var q = norm(admBoard.q || '');
+        var list = rowsAll.filter(function (x) {
+          if (admBoard.status === 'run' && x.state.status !== 'run') return false;
+          if (admBoard.status === 'wait' && x.state.status === 'run') return false;
+          if (admBoard.kind === 'daemu' && !x.g.daemu) return false;
+          if (admBoard.kind === 'fixed' && x.g.daemu) return false;
+          if (q) {
+            var hay = norm([x.g.name, x.route, x.trip, x.car].join(' '));
+            if (hay.indexOf(q) < 0) return false;
+          }
+          return true;
+        });
+        list.sort(function (a, b) {
+          var ar = a.state.status === 'run', br = b.state.status === 'run';
+          if (ar !== br) return ar ? -1 : 1;
+          var ra = admRouteOrder(a.route), rb = admRouteOrder(b.route);
+          if (ra !== rb) return ra - rb;
+          if (String(a.route) !== String(b.route)) return String(a.route).localeCompare(String(b.route), 'ko', { numeric: true });
+          if (a.trip !== b.trip) return a.trip - b.trip;
+          return String(a.g.name).localeCompare(String(b.g.name), 'ko');
+        });
+        if (!rowsAll.length) {
+          grid.innerHTML = '<div class="adm-empty">' + kDateShort(kstTodayIso()) + ' 오늘 배차표가 아직 없습니다.</div>';
+        } else if (!list.length) {
+          grid.innerHTML = '<div class="adm-empty">조건에 맞는 기사가 없습니다.</div>';
+        } else {
+          grid.innerHTML = list.map(function (x) {
+            return admCardHtml(x.g, { state: x.state, punct: x.punct, early: x.early });
+          }).join('');
+        }
+      }
+
+      /* ── 운행이력·일지출력·근무 달력·예상 급여: 기사 선택 드롭다운 ── */
+      function admDriverSelectOptionsHtml() {
+        var disp = admTodayDispatch();
+        var seen = {}, today = [], todayInfo = {};
+        if (disp) {
+          disp.rows.forEach(function (r) {
+            if (!r.driver) return;
+            if (!todayInfo[r.driver]) todayInfo[r.driver] = r.route + '번 ' + r.trip + '편';
+            if (!seen[r.driver]) { seen[r.driver] = true; today.push(r.driver); }
+          });
+        }
+        today.sort(function (a, b) { return String(a).localeCompare(String(b), 'ko'); });
+        var rest = [];
+        ((typeof DRIVER_NAMES !== 'undefined' && DRIVER_NAMES) || []).forEach(function (n) {
+          if (!n || seen[n]) return;
+          if (typeof isAdminAccountName === 'function' && isAdminAccountName(n)) return;
+          seen[n] = true; rest.push(n);
+        });
+        rest.sort(function (a, b) { return String(a).localeCompare(String(b), 'ko'); });
+        var html = '<option value="">기사 선택</option>';
+        today.forEach(function (n) {
+          html += '<option value="' + esc(n) + '">' + esc(n) + ' · ' + esc(todayInfo[n] || '오늘 배차') + '</option>';
+        });
+        rest.forEach(function (n) {
+          html += '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+        });
+        return html;
+      }
+
+      function syncAdmDriverBars() {
+        var on = (typeof isAdminMode === 'function' && isAdminMode());
+        var bars = document.querySelectorAll ? document.querySelectorAll('[data-adm-driver-bar]') : [];
+        for (var i = 0; i < bars.length; i++) bars[i].hidden = !on;
+        if (!on) return;
+        var sels = document.querySelectorAll('[data-adm-driver-select]');
+        if (!sels || !sels.length) return;
+        var disp = admTodayDispatch();
+        var key = (disp ? disp.rows.length + '|' + disp.date : '0') + '|' + ((typeof DRIVER_NAMES !== 'undefined' && DRIVER_NAMES) ? DRIVER_NAMES.length : 0);
+        var needFill = (admBoard.optsKey !== key);
+        var html = needFill ? admDriverSelectOptionsHtml() : '';
+        for (var s = 0; s < sels.length; s++) {
+          var sel = sels[s];
+          if (needFill || !sel.options || sel.options.length <= 1) sel.innerHTML = html || admDriverSelectOptionsHtml();
+          sel.value = adminViewDriver || '';
+          if (sel.value !== (adminViewDriver || '')) sel.value = '';
+        }
+        admBoard.optsKey = key;
+      }
+
+      /* 관리자 모드에서 볼 기사 변경 — 탭별 상태를 그 기사 기준으로 되돌린다 */
+      function admSetDriver(name) {
+        if (!(typeof isAdminMode === 'function' && isAdminMode())) return;
+        adminViewDriver = normDriverName(name || '');
+        if (rState && typeof rState === 'object') rState.month = null;
+        if (typeof wcState === 'object' && wcState) { wcState.month = ''; wcState.selected = ''; }
+        if (typeof wcLoadStore === 'function') wcStore = wcLoadStore();
+        wcMapsCache = null;
+        if (typeof salaryState === 'object' && salaryState) salaryState.month = '';
+        lpTouched = false;
+        if (lpInited && typeof lpResetForDriver === 'function') lpResetForDriver();
+        syncAdmDriverBars();
+      }
+
+      function initAdminMode() {
+        var board = $('admFleetBoard');
+        if (board) {
+          board.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!t || !t.closest) return;
+            var st = t.closest('[data-adm-status]');
+            if (st) {
+              admBoard.status = st.getAttribute('data-adm-status') || 'all';
+              var sb = board.querySelectorAll('[data-adm-status]');
+              for (var i = 0; i < sb.length; i++) sb[i].classList.toggle('is-active', sb[i] === st);
+              renderAdminFleetBoard();
+              return;
+            }
+            var kd = t.closest('[data-adm-kind]');
+            if (kd) {
+              admBoard.kind = kd.getAttribute('data-adm-kind') || 'all';
+              var kb = board.querySelectorAll('[data-adm-kind]');
+              for (var j = 0; j < kb.length; j++) kb[j].classList.toggle('is-active', kb[j] === kd);
+              renderAdminFleetBoard();
+              return;
+            }
+            if (t.closest('#admRefresh')) {
+              admBoard.lastTry = 0;
+              earlyServer.lastTry = 0;
+              renderAdminFleetBoard();
+              return;
+            }
+            var go = t.closest('[data-adm-go]');
+            if (go) {
+              /* 이동할 탭을 그 기사로 미리 골라 둔다 — href 해시가 화면을 바꾼다 */
+              admSetDriver(go.getAttribute('data-adm-driver') || '');
+              return;
+            }
+          });
+          board.addEventListener('input', function (e) {
+            if (e.target && e.target.id === 'admSearch') {
+              admBoard.q = e.target.value || '';
+              renderAdminFleetBoard();
+            }
+          });
+        }
+        document.addEventListener('change', function (e) {
+          var t = e.target;
+          if (!t || !t.getAttribute) return;
+          if (t.getAttribute('data-adm-driver-select') === null) return;
+          admSetDriver(t.value || '');
+          var id = currentId();
+          if (id === 'records') renderRecJournal();
+          else if (id === 'calendar') renderWorkCal();
+          else if (id === 'salary') renderSalaryTab();
+          else if (id === 'logprint') { lpTouched = false; if (lpInited) lpResetForDriver(); renderLogPrint(); }
+        });
+        /* 홈 현황판 60초 자동 갱신(관리자 모드 + 홈 화면 + 보이는 중일 때만) — 오늘 버킷 1회 재사용 */
+        setInterval(function () {
+          if (!appInited || !(typeof isAdminMode === 'function' && isAdminMode())) return;
+          if (currentId() !== 'home') return;
+          if (document.visibilityState && document.visibilityState !== 'visible') return;
+          admBoard.lastTry = 0;
+          renderAdminFleetBoard();
+        }, 60000);
+      }
+
       function renderTodayCard() {
+        if (typeof isAdminMode === 'function' && isAdminMode()) {
+          /* 관리자 모드: 개인 배차 카드 대신 전체 운행 현황판을 그린다 */
+          var admCard0 = $('todayCard');
+          if (admCard0) { admCard0.hidden = true; admCard0.innerHTML = ''; }
+          var admSched0 = $('schedCard');
+          if (admSched0) admSched0.innerHTML = '';
+          syncAdminHomeUi();
+          renderAdminFleetBoard();
+          return;
+        }
         var card = $('todayCard');
         if (card) card.setAttribute('aria-label', '오늘의 ' + (homeDriverName() || '내') + ' 배차');
         var todayIso = homeTodayIso();
@@ -12212,6 +12875,10 @@
 
       function renderNeighbors() {
         var box = $('nbCard');
+        if (typeof isAdminMode === 'function' && isAdminMode()) {
+          if (box) { box.hidden = true; box.innerHTML = ''; }
+          return;
+        }
         var hasKey = true; /* Vercel /api/bis 중계 — 인증키 입력 없이 항상 조회 가능 */
         var todayRunning = selfTodayRunning();
         var todayIso = homeTodayIso();
@@ -15446,6 +16113,22 @@
       function renderWorkCal() {
         var today = wcTodayIso();
         var curYm = today.slice(0, 7);
+        if (typeof isAdminMode === 'function' && isAdminMode()) {
+          syncAdmDriverBars();
+          if (!adminViewDriver) {
+            var admWcLbl = $('wcMonthLabel'); if (admWcLbl) admWcLbl.textContent = ymLabel(wcState.month || curYm);
+            var admWcSum = $('wcSummary'); if (admWcSum) { admWcSum.innerHTML = ''; admWcSum.hidden = true; }
+            var admWcMon = $('wcMonthly'); if (admWcMon) { admWcMon.innerHTML = ''; admWcMon.hidden = true; }
+            var admWcDet = $('wcDetail'); if (admWcDet) { admWcDet.innerHTML = ''; admWcDet.hidden = true; }
+            var admWcGrid = $('wcGrid'); if (admWcGrid) admWcGrid.innerHTML = '<div class="log-empty adm-pick-guide">기사 이름을 선택하면 근무 달력이 표시됩니다.</div>';
+            var admWcVac = $('wcVacCard'); if (admWcVac) { admWcVac.hidden = true; admWcVac.__admHidden = true; }
+            var admWcVacL = $('wcVacList'); if (admWcVacL) admWcVacL.innerHTML = '';
+            return;
+          }
+        }
+        var admWcShown = $('wcSummary'); if (admWcShown) admWcShown.hidden = false;
+        admWcShown = $('wcMonthly'); if (admWcShown) admWcShown.hidden = false;
+        admWcShown = $('wcDetail'); if (admWcShown) admWcShown.hidden = false;
         if (!wcState.month) wcState.month = curYm;
         if (!wcState.selected) wcState.selected = wcState.month === curYm ? today : '';
         var label = $('wcMonthLabel');
@@ -15476,6 +16159,17 @@
         var detail = $('wcDetail');
         if (detail) detail.innerHTML = wcDetailHtml(wcState.selected, today);
         renderWorkCalVac();
+        /* 관리자 모드: 남의 달력을 고치지 못하게 상세 버튼·휴가 등록 카드를 숨긴다(보기 전용) */
+        var admWc = (typeof isAdminMode === 'function' && isAdminMode());
+        var vacCard = $('wcVacCard');
+        if (vacCard) {
+          if (admWc) { vacCard.hidden = true; vacCard.__admHidden = true; }
+          else if (vacCard.__admHidden) { vacCard.hidden = false; vacCard.__admHidden = false; }
+        }
+        if (admWc && detail) {
+          var admWcActs = detail.querySelectorAll ? detail.querySelectorAll('.wc-detail-actions') : [];
+          for (var admWi = 0; admWi < admWcActs.length; admWi++) admWcActs[admWi].hidden = true;
+        }
       }
       /* 달력 월 이동 하한: 마을버스 700번 첫 근무 달(2026년 2월) */
       var WC_MIN_MONTH = '2026-02';
@@ -15578,6 +16272,7 @@
       function renderBrandSummary() {
         var el = $('brandSummary');
         if (!el) return;
+        if (typeof isAdminMode === 'function' && isAdminMode()) { el.textContent = adminBrandSummaryText(); return; }
         var mine = findSelfRows();
         var dateLbl = kDateShort(DISPATCH.date).replace('(', ' (');
         var what = mine.length
@@ -15975,6 +16670,20 @@
       function renderLogPrint() {
         if (!lpInited) initLogPrint();
         if (!lpState) return;
+        var admLp = (typeof isAdminMode === 'function' && isAdminMode());
+        if (admLp) syncAdmDriverBars();
+        var admLpGuide = $('admLpGuide');
+        var admLpStage = $('osStage');
+        var admLpCtrls = document.querySelector ? document.querySelector('#logprint .lp-controls') : null;
+        if (admLp && !adminViewDriver) {
+          if (admLpGuide) admLpGuide.hidden = false;
+          if (admLpStage) admLpStage.hidden = true;
+          if (admLpCtrls) admLpCtrls.hidden = true;
+          return;
+        }
+        if (admLpGuide) admLpGuide.hidden = true;
+        if (admLpStage) admLpStage.hidden = false;
+        if (admLpCtrls) admLpCtrls.hidden = false;
         if (!lpTouched) lpResetForDriver();
         lpRenderControls();
         lpRenderSheet();
@@ -16038,6 +16747,8 @@
       function renderBrandTitle() {
         var el = $('brandTitle');
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
+        var admBadge = $('brandAdminBadge');
+        if (admBadge) admBadge.hidden = !(SELF_NAME && typeof isAdminMode === 'function' && isAdminMode());
         var emp = $('brandEmpNo');
         if (emp) {
           var owner = isOwnerBrandName(SELF_NAME) || isStaffViewer(SELF_NAME);
@@ -16403,7 +17114,8 @@
           var normName = normDriverName(name);
           if (normName === '이대연') { selfCount = count; return; }
           if (isStaffViewer(normName) || isBlockedGuestName(normName)) { guestCount += count; return; }
-          if (DRIVER_NAMES.indexOf(normName) >= 0) drivers.push({ name: name, count: count });
+          /* 관리자 계정(관리자·관리자1~5)도 접속수에 그대로 센다 — DRIVER_NAMES(배차 데이터)에는 없는 이름이라 따로 포함 */
+          if (DRIVER_NAMES.indexOf(normName) >= 0 || (typeof isAdminAccountName === 'function' && isAdminAccountName(normName))) drivers.push({ name: name, count: count });
         });
         return { drivers: visitsSortList(drivers), selfCount: selfCount, guestCount: guestCount };
       }
@@ -16414,6 +17126,8 @@
         var badge = dmDriverByName(r.name)
           ? '<span class="badge-daemu">대무</span>'
           : '<span class="badge-fixed">고정</span>';
+        /* 관리자 계정(관리자·관리자1~5)은 고정이 아니라 '관리자' 뱃지 */
+        if (typeof isAdminAccountName === 'function' && isAdminAccountName(r.name)) badge = '<span class="badge-admin-visit">관리자</span>';
         return '<div class="vis-row' + (rank <= 3 ? ' is-top' : '') + '">' +
           '<span class="vis-rank ' + rankCls + '" aria-label="' + rank + '위">' + (medal || rank) + '</span>' +
           '<div class="vis-main">' +
@@ -18140,13 +18854,30 @@
         if (!canSeeSalary()) return;
         var box = $('salaryContent');
         if (!box) return;
+        var admSal = (typeof isAdminMode === 'function' && isAdminMode());
+        if (admSal) {
+          syncAdmDriverBars();
+          if (!adminViewDriver) {
+            box.innerHTML = '<div class="card adm-pick-guide-card"><div class="adm-pick-guide">기사 이름을 선택하면 예상 급여가 표시됩니다.</div></div>';
+            return;
+          }
+        }
         var salRecs = salaryRecordsFor(homeDriverName(), RECORDS);
         var list = salaryMonthList(HISTORY, salaryCurMonth(), salRecs);
         if (!salaryState.month) salaryState.month = salaryCurMonth();
         if (list.indexOf(salaryState.month) < 0) { list.push(salaryState.month); list.sort(); }
         var idx = list.indexOf(salaryState.month);
         var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, homeDriverName());
-        box.innerHTML = salaryViewHtml(salaryCfg, stats, salaryState.month, idx > 0, idx < list.length - 1);
+        var salHtml = salaryViewHtml(salaryCfg, stats, salaryState.month, idx > 0, idx < list.length - 1);
+        if (admSal) {
+          var salWho = homeDriverName();
+          /* 이대연 개인 명세서(9~11월 확정·석봉운수 2~5월)는 이대연을 골랐을 때만 · 다른 기사는 배차표 기반 추정임을 명시 */
+          salHtml = '<div class="adm-sal-note">' + (salWho === OWNER_NAME
+            ? '👤 ' + esc(salWho) + ' 기사 · 이대연 개인 급여명세서(9~11월) 검증 공식과 과거 명세서 기준'
+            : '👤 ' + esc(salWho) + ' 기사 · 개인 급여명세서 기록이 없어 배차표 근무일수 기반 <b>예상치(추정)</b>입니다. 실제 급여와 다를 수 있어요.') +
+            '</div>' + salHtml;
+        }
+        box.innerHTML = salHtml;
       }
       function initSalary() {
         document.addEventListener('input', function (e) {
@@ -18640,6 +19371,9 @@
         for (var i = 0; i < gb.length; i++) {
           gb[i].classList.toggle('is-active', gb[i].getAttribute('data-group') === 'all');
         }
+        adminViewDriver = '';
+        syncAdminHomeUi();
+        syncAdmDriverBars();
         syncDmHardRankUi();
         syncVisitsUi();
         syncDmUi();
@@ -18795,6 +19529,7 @@
       });
 
       /* ── 초기화 ─────────────────────────── */
+      initAdminMode();
       initMsgUi();
       initNavMenu();
       initLoginGate();
