@@ -557,7 +557,7 @@
     }
     .home-notice-tab .menu-card-arrow { font-size: 20px; font-weight: 800; color: var(--accent); line-height: 1; }
     /* 모바일에서는 '공지사항'만 홈 상단 버튼이 탭 역할 → 메뉴 그리드 안 공지사항 타일은 데스크탑 왼쪽 사이드바 전용.
-       🏆 명예의 전당(#hofMenuCard)은 메뉴 서랍 안쪽 하단, 맨 아래 크레딧 타일 바로 위 전체폭 한 줄 타일 — 모바일·데스크탑 모두 표시 */
+       🏆 명예의전당(#hofMenuCard) · #creditsMenuCard 는 3열 그리드 마지막 줄 맨 오른쪽 두 칸(쪽지 옆)의 일반 세로형 타일 — 모바일·데스크탑 모두 표시 */
     @media screen and (max-width: 1023.98px) {
       #homeMenu #noticesMenuCard { display: none; }
       #homeMenu.menu-grid #noticesMenuCard[hidden] { display: none; }
@@ -6191,16 +6191,14 @@
           <span class="menu-label">쪽지</span>
           <span class="dm-menu-badge" id="dmMenuBadge" hidden></span>
         </a>
-        <!-- 🏆 명예의 전당 — 메뉴 서랍(#homeMenu) 안쪽 하단 전체폭 한 줄 (전 계정 표시 · 모바일·데스크탑 공통) -->
-        <a class="menu-card menu-card-full" data-accent="gold" id="hofMenuCard" href="#hof" aria-label="명예의 전당 열기">
+        <!-- 🏆 명예의전당 · #creditsMenuCard — 메뉴 서랍(#homeMenu) 3열 타일 마지막 줄 빈칸 두 자리(쪽지 옆) · 일반 세로형 타일 (전 계정 표시 · 모바일·데스크탑 공통) -->
+        <a class="menu-card" data-accent="gold" id="hofMenuCard" href="#hof" aria-label="명예의전당 열기">
           <span class="menu-icon" aria-hidden="true">🏆</span>
-          <span class="menu-label">명예의 전당</span>
-          <span class="menu-card-arrow" aria-hidden="true">›</span>
+          <span class="menu-label">명예의전당</span>
         </a>
-        <a class="menu-card menu-card-full credits-menu-card" data-accent="slate" id="creditsMenuCard" href="#credits" aria-label="제작자 열기">
+        <a class="menu-card credits-menu-card" data-accent="slate" id="creditsMenuCard" href="#credits" aria-label="제작자 열기">
           <span class="menu-icon" aria-hidden="true">👥</span>
           <span class="menu-label">제작자</span>
-          <span class="menu-card-arrow" aria-hidden="true">›</span>
         </a>
       </nav>
 
