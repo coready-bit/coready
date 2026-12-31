@@ -4492,6 +4492,8 @@
     .hof-team-badge.is-b { background: linear-gradient(135deg, #059669, #047857); }
     .hof-team-badge.is-x { background: #64748b; }
     .hof-team-badge.is-sm { min-width: 0; padding: 1px 5px; font-size: 9.5px; vertical-align: 1px; }
+    .dh-name { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .daemuhire-table td { vertical-align: middle; }
     .hof-team-name { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 900; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hof-team-name .hof-co { display: inline-flex; padding: 1px 5px; border-radius: 999px; background: rgba(245, 158, 11, .16); color: #b45309; font-size: 9.5px; font-weight: 900; }
     .hof-rank-list { margin-top: 7px; display: flex; flex-direction: column; gap: 5px; }
@@ -6126,9 +6128,9 @@
           <span class="menu-icon" aria-hidden="true">📋</span>
           <span class="menu-label">대무누적</span>
         </a>
-        <a class="menu-card" data-accent="teal" href="#daemuhire" aria-label="대무기사 입사일 열기">
+        <a class="menu-card" data-accent="teal" href="#daemuhire" aria-label="대무 명단 입사일 열기">
           <span class="menu-icon" aria-hidden="true">🪪</span>
-          <span class="menu-label">대무 입사일</span>
+          <span class="menu-label">대무 명단 입사일</span>
         </a>
         <a class="menu-card" data-accent="emerald" id="recordsMenuCard" href="#records">
           <span class="menu-icon" aria-hidden="true">📒</span>
@@ -6529,16 +6531,16 @@
       </div>
     </section>
 
-    <!-- 대무기사 입사일 (전용 탭 · 오래된 순 · data/daemu-hire.json) -->
-    <section class="view" id="daemuhire" data-title="대무기사 입사일" hidden>
+    <!-- 대무 명단 입사일 (전용 탭 · 오래된 순 · data/daemu-hire.json) -->
+    <section class="view" id="daemuhire" data-title="대무 명단 입사일" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">🪪 대무기사 입사일</h2>
+        <h2 class="view-title">🪪 대무 명단 입사일</h2>
         <span aria-hidden="true"></span>
       </div>
       <h3 class="section-title">입사일 오래된 순 <span class="sub" id="daemuHireSub"></span></h3>
       <div class="table-card">
-        <table class="data-table" aria-label="대무기사 입사일">
+        <table class="data-table daemuhire-table" aria-label="대무 명단 입사일">
           <thead>
             <tr><th>순번</th><th>이름</th><th>입사일</th></tr>
           </thead>
@@ -22065,7 +22067,7 @@
   </script>
   <script>
   (function () {
-    /* 🪪 대무기사 입사일 전용 탭(#daemuhire) — data/daemu-hire.json, 오래된 순 */
+    /* 🪪 대무 명단 입사일 전용 탭(#daemuhire) — data/daemu-hire.json, 오래된 순 · 이름 옆 A조/B조 뱃지 */
     var loaded = false, loading = false;
     function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
     function render(items) {
@@ -22082,9 +22084,13 @@
       body.innerHTML = list.map(function (d, i) {
         var self = d.name === '이대연';
         var date = d.hireDate || (d.note || '—');
+        var team = (d.team === 'A조' || d.team === 'B조') ? d.team : '';
+        var teamBadge = team
+          ? '<span class="hof-team-badge is-sm ' + (team === 'A조' ? 'is-a' : 'is-b') + '">' + team + '</span>'
+          : '';
         return '<tr' + (self ? ' style="background:var(--accent-soft);font-weight:800"' : '') + '>'
           + '<td>' + (i + 1) + '</td>'
-          + '<td>' + esc(d.name) + '</td>'
+          + '<td><span class="dh-name">' + esc(d.name) + teamBadge + '</span></td>'
           + '<td>' + esc(date) + '</td></tr>';
       }).join('') || '<tr><td colspan="3">자료가 없습니다.</td></tr>';
     }
