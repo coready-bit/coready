@@ -232,6 +232,55 @@
       white-space: nowrap;
     }
 
+    /* ── 이대연 전용: 간판 안 '관리자 모드로 변경 ↔ 내 모드로' 토글 (2026-12-31) ── */
+    .brand-sub-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-top: 4px;
+      min-width: 0;
+    }
+    .brand-sub-row .brand-empno { margin-top: 0; align-self: center; }
+    .owner-mode-toggle {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border: 1.4px solid #2d7a47;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2f8f55, #1f6f40);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(31, 111, 64, .22);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .owner-mode-toggle[hidden] { display: none; }
+    .owner-mode-toggle:active { transform: scale(.96); }
+    .owner-mode-toggle.is-admin-view {
+      background: rgba(45, 106, 69, .10);
+      color: #1f5a33;
+      box-shadow: none;
+    }
+    .brand-owner-badge {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      padding: 2px 7px; border-radius: 999px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff;
+      font-size: 10px; font-weight: 800; letter-spacing: .01em; line-height: 1.25; white-space: nowrap;
+    }
+    .brand-owner-badge[hidden] { display: none; }
+    @media (prefers-color-scheme: dark) {
+      .owner-mode-toggle { border-color: #86efac; }
+      .owner-mode-toggle.is-admin-view { background: rgba(134, 239, 172, .14); color: #86efac; }
+    }
+
     .header-bar { max-width: 480px; margin: 0 auto; }
 
     .brand-summary {
@@ -5750,7 +5799,11 @@
             <span class="brand-admin-badge" id="brandAdminBadge" hidden>관리자</span>
             <span class="brand-ver" aria-label="버전 2.0">VER 2.0</span>
           </span>
-          <span class="brand-empno" id="brandEmpNo" hidden></span>
+          <span class="brand-sub-row">
+            <span class="brand-empno" id="brandEmpNo" hidden></span>
+            <span class="brand-owner-badge" id="brandOwnerAdminBadge" hidden>관제중</span>
+            <button type="button" class="owner-mode-toggle" id="ownerAdminToggle" hidden aria-pressed="false">관리자 모드로 변경</button>
+          </span>
           <span class="brand-summary" id="brandSummary">오늘 · A조 · 배차 없음</span>
         </span>
         <img class="brand-bus" src="bus-banner.png" alt="94번 마이심복 버스">
@@ -8390,8 +8443,29 @@
       function isAdminMode() { return isAdminAccountName(SELF_NAME); }
       /* ── 2026-12-31 10:15 사용자 지시: "내 계정 탭은 관리자 탭은 다보이게 해줘 메인페이지는 내거쓰고"
          이대연 계정도 관리자 계정처럼 운행이력·일지출력·근무 달력·예상 급여 탭에서 '기사 선택' 드롭다운을 쓴다.
-         홈(#home)은 지금처럼 isAdminMode() 만 — 이대연 홈은 본인 개인 화면(오늘의 배차·앞차뒷차·시간표·만남의 광장) 그대로다. ── */
+         홈(#home)은 기본 '내 모드'(개인 화면: 오늘의 배차·앞차뒷차·시간표·만남의 광장)이고,
+         2026-12-31 간판 토글(isOwnerAdminPreview/isFleetHomeMode)로 '관리자 모드'에선 전체 운행 현황판을 본다. ── */
       function isOwnerAccount() { return normDriverName(SELF_NAME) === OWNER_NAME; }
+      /* ── 2026-12-31 10:54 사용자 지시: "내 마이심복 간판에 관리자모드로 변경 할수있는 관리자 모드로 변경 버튼하나 달아줘"
+         이대연 계정만 간판의 버튼으로 '내 모드'(개인 홈) ↔ '관리자 모드'(전체 운행 현황판 #admFleetBoard)를
+         로그아웃 없이 오간다. 상태는 기기별 localStorage(mysim_owner_admin_view '1'/'0', 기본 '0' = 내 모드).
+         isOwnerAccount() 는 두 모드 모두 true 라 접속수·승인 관리·힘든 순위·릴리스 노트 작성·기사 선택 같은
+         이대연 권한은 그대로 유지되고, 홈 화면 분기만 isFleetHomeMode() 로 넓힌다. ── */
+      var OWNER_ADMIN_VIEW_KEY = 'mysim_owner_admin_view';
+      var ownerAdminViewOn = false;
+      function readOwnerAdminView() {
+        try { return localStorage.getItem(OWNER_ADMIN_VIEW_KEY) === '1'; } catch (e) { return false; }
+      }
+      function writeOwnerAdminView(on) {
+        ownerAdminViewOn = !!on;
+        try { localStorage.setItem(OWNER_ADMIN_VIEW_KEY, ownerAdminViewOn ? '1' : '0'); } catch (e) {}
+      }
+      function isOwnerAdminPreview() {
+        return typeof isOwnerAccount === 'function' && isOwnerAccount() && ownerAdminViewOn === true;
+      }
+      function isFleetHomeMode() {
+        return (typeof isAdminMode === 'function' && isAdminMode()) || isOwnerAdminPreview();
+      }
       function canSelectAnyDriver() {
         return (typeof isAdminAccountName === 'function' && isAdminAccountName(SELF_NAME)) || isOwnerAccount();
       }
@@ -8721,6 +8795,9 @@
         setPwChangeOpen(false);
         SELF_NAME = '';
         setStoredDriver('');
+        /* 로그아웃하면 보기 모드도 '내 모드'(0)로 되돌린다 — 다음 이대연 로그인은 개인 홈부터 */
+        try { localStorage.setItem(OWNER_ADMIN_VIEW_KEY, '0'); } catch (e) {}
+        ownerAdminViewOn = false;
         document.documentElement.classList.remove('has-driver');
         showLoginGate('');
         if (typeof syncDmHardRankUi === 'function') syncDmHardRankUi();
@@ -8737,6 +8814,7 @@
         setStoredDriver('');
       }
       try { LEGACY_ADMIN_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+      ownerAdminViewOn = readOwnerAdminView();
       function activeDriver() { return SELF_NAME; }
 
       function fmtIso(iso) {
@@ -8954,7 +9032,7 @@
         if (id === 'notices' && typeof renderNoticesTab === 'function') renderNoticesTab();
         if (id === 'releases' && typeof renderReleasesTab === 'function') renderReleasesTab();
         if (id === 'home') setHomeMenuOpen(false);
-        if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
+        if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length && !(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) refreshHomeBis();
         if (id === 'home') refreshDriverMsgs();
         if (id === 'home' && typeof refreshDmInbox === 'function') refreshDmInbox();
         window.scrollTo(0, 0);
@@ -12186,7 +12264,7 @@
       function renderPlazaCard(nowMs) {
         var el = $('plazaCard');
         if (!el) return;
-        if (typeof isAdminMode === 'function' && isAdminMode()) { el.hidden = true; el.innerHTML = ''; return; }
+        if (typeof isFleetHomeMode === 'function' && isFleetHomeMode()) { el.hidden = true; el.innerHTML = ''; return; }
         if (!canSeePlaza()) { el.hidden = true; el.innerHTML = ''; return; }
         el.hidden = false;
         if (!el.__plazaBound) {
@@ -12267,11 +12345,11 @@
           .then(function (j) {
             admBoard.busy = false;
             if (j && j.ok) earlyServerApplyJson(j, today);
-            if (typeof isAdminMode === 'function' && isAdminMode() && currentId() === 'home') renderAdminFleetBoard();
+            if (typeof isFleetHomeMode === 'function' && isFleetHomeMode() && currentId() === 'home') renderAdminFleetBoard();
           })
           .catch(function () {
             admBoard.busy = false;
-            if (typeof isAdminMode === 'function' && isAdminMode() && currentId() === 'home') renderAdminFleetBoard();
+            if (typeof isFleetHomeMode === 'function' && isFleetHomeMode() && currentId() === 'home') renderAdminFleetBoard();
           });
       }
 
@@ -12659,7 +12737,7 @@
 
       /* 관리자 홈: 개인 카드(오늘의 배차·앞차뒷차·시간표·만남의 광장·비밀번호 변경) 숨김 — 일반 계정에는 손대지 않는다 */
       function syncAdminHomeUi() {
-        var on = (typeof isAdminMode === 'function' && isAdminMode());
+        var on = (typeof isFleetHomeMode === 'function' && isFleetHomeMode());
         var board = $('admFleetBoard');
         if (board) board.hidden = !on;
         var ids = ['todayCard', 'nbCard', 'schedCard', 'plazaCard', 'driverPwChangeBtn'];
@@ -12672,7 +12750,7 @@
       }
 
       function renderAdminFleetBoard() {
-        if (!(typeof isAdminMode === 'function' && isAdminMode())) return;
+        if (!(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) return;
         var board = $('admFleetBoard');
         var grid = $('admGrid');
         if (!board || !grid) return;
@@ -12817,6 +12895,14 @@
       }
 
       function initAdminMode() {
+        /* 간판 토글(이대연 전용) — 로그아웃 없이 개인 홈 ↔ 관리자 홈(전체 운행 현황판) 전환 */
+        var ownerToggle = $('ownerAdminToggle');
+        if (ownerToggle) {
+          ownerToggle.addEventListener('click', function (e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            toggleOwnerAdminView();
+          });
+        }
         var board = $('admFleetBoard');
         if (board) {
           board.addEventListener('click', function (e) {
@@ -12911,7 +12997,7 @@
         });
         /* 홈 현황판 60초 자동 갱신(관리자 모드 + 홈 화면 + 보이는 중일 때만) — 오늘 버킷 1회 재사용 */
         setInterval(function () {
-          if (!appInited || !(typeof isAdminMode === 'function' && isAdminMode())) return;
+          if (!appInited || !(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) return;
           if (currentId() !== 'home') return;
           if (document.visibilityState && document.visibilityState !== 'visible') return;
           admBoard.lastTry = 0;
@@ -12919,9 +13005,24 @@
         }, 60000);
       }
 
+      /* 이대연 전용 간판 토글 — '관리자 모드로 변경' ↔ '내 모드로'.
+         로그아웃 없이 개인 홈 ↔ 관리자 홈(전체 운행 현황판 #admFleetBoard)을 즉시 전환한다.
+         /api/visit 추가 호출 없음(countVisitSilent 를 부르지 않는다) · 현황판 데이터는 기존 /api/early 60초 캐시 재사용. */
+      function toggleOwnerAdminView() {
+        if (!(typeof isOwnerAccount === 'function' && isOwnerAccount())) return;
+        writeOwnerAdminView(!ownerAdminViewOn);
+        renderBrandTitle();
+        syncAdminHomeUi();
+        renderTodayCard();
+        renderLeadsCard();
+        renderNeighbors();
+        renderBrandSummary();
+        if (currentId() !== 'home') { try { location.hash = '#home'; } catch (e) {} }
+      }
+
       function renderTodayCard() {
-        if (typeof isAdminMode === 'function' && isAdminMode()) {
-          /* 관리자 모드: 개인 배차 카드 대신 전체 운행 현황판을 그린다 */
+        if (typeof isFleetHomeMode === 'function' && isFleetHomeMode()) {
+          /* 관리자 홈(관리자~관리자5 · 이대연 관리자 모드 보기): 개인 배차 카드 대신 전체 운행 현황판을 그린다 */
           var admCard0 = $('todayCard');
           if (admCard0) { admCard0.hidden = true; admCard0.innerHTML = ''; }
           var admSched0 = $('schedCard');
@@ -13367,7 +13468,7 @@
 
       function renderNeighbors() {
         var box = $('nbCard');
-        if (typeof isAdminMode === 'function' && isAdminMode()) {
+        if (typeof isFleetHomeMode === 'function' && isFleetHomeMode()) {
           if (box) { box.hidden = true; box.innerHTML = ''; }
           return;
         }
@@ -17057,7 +17158,7 @@
       function renderBrandSummary() {
         var el = $('brandSummary');
         if (!el) return;
-        if (typeof isAdminMode === 'function' && isAdminMode()) { el.textContent = adminBrandSummaryText(); return; }
+        if (typeof isFleetHomeMode === 'function' && isFleetHomeMode()) { el.textContent = adminBrandSummaryText(); return; }
         var mine = findSelfRows();
         var dateLbl = kDateShort(DISPATCH.date).replace('(', ' (');
         var what = mine.length
@@ -17534,6 +17635,18 @@
         if (el) el.textContent = SELF_NAME ? '마이심복 ' + SELF_NAME : '마이심복';
         var admBadge = $('brandAdminBadge');
         if (admBadge) admBadge.hidden = !(SELF_NAME && typeof isAdminMode === 'function' && isAdminMode());
+        /* 이대연 전용 간판 토글 — 두 모드 모두 이대연에게만 보이고, 다른 계정(관리자~관리자5·일반 기사)에는 숨긴다 */
+        var ownerToggle = $('ownerAdminToggle');
+        var ownerOn = !!(SELF_NAME && typeof isOwnerAccount === 'function' && isOwnerAccount());
+        var ownerPreview = ownerOn && ownerAdminViewOn === true;
+        if (ownerToggle) {
+          ownerToggle.hidden = !ownerOn;
+          ownerToggle.textContent = ownerPreview ? '내 모드로' : '관리자 모드로 변경';
+          ownerToggle.setAttribute('aria-pressed', ownerPreview ? 'true' : 'false');
+          if (ownerToggle.classList && ownerToggle.classList.toggle) ownerToggle.classList.toggle('is-admin-view', ownerPreview);
+        }
+        var ownerBadge = $('brandOwnerAdminBadge');
+        if (ownerBadge) ownerBadge.hidden = !ownerPreview;
         var emp = $('brandEmpNo');
         if (emp) {
           var owner = isOwnerBrandName(SELF_NAME) || isStaffViewer(SELF_NAME);
@@ -20195,7 +20308,7 @@
         if (currentId() === 'salary' && typeof renderSalaryTab === 'function') renderSalaryTab();
         if (currentId() === 'messages' && typeof renderMessagesTab === 'function') renderMessagesTab();
         if (currentId() === 'releases' && typeof renderReleasesTab === 'function') renderReleasesTab();
-        if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length) refreshHomeBis();
+        if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length && !(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) refreshHomeBis();
       }
 
       /* 배차 이력(data/dispatch-history.json)을 캐시 없이 새로 불러와 HISTORY에 합친다.
