@@ -4438,6 +4438,7 @@
     .hof-sec { margin-bottom: 15px; }
     .hof-empty, .hof-prev-none { padding: 12px 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sub); background: var(--card); border: 1px dashed var(--line); border-radius: 13px; line-height: 1.5; word-break: keep-all; }
     .hof-prev-none { margin-top: 7px; padding: 8px 10px; font-size: 11.5px; }
+    .hof-prev-note { margin-top: 7px; padding: 8px 12px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--sub); background: var(--card); border: 1px dashed var(--line); border-radius: 12px; line-height: 1.5; word-break: keep-all; }
     .hof-prev-card { border-radius: 16px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow-sm); padding: 10px 11px; }
     .hof-prev-card + .hof-prev-card { margin-top: 8px; }
     .hof-prev-card.is-year { border-color: rgba(245, 158, 11, .42); }
@@ -16109,6 +16110,15 @@
          ========================================================= */
       var EARLY_HOF_STAR_KINDS = ['year', 'quarter', 'month'];   /* 금(연간) → 은(분기) → 동(월간) */
       var EARLY_HOF_FILTERS = ['all', 'year', 'quarter', 'month'];
+      /* 집계 시작 하한 — 2026-12-31 사용자 지시 '내일부터 월간부터 나오게 하자' (12월 말 데이터로 분기·연간 별을 주지 않는다)
+         · 월간: 2026-12 이상 → 2027-01-01 에 2026년 12월 A조·B조 각 1위 첫 확정
+         · 분기: 2027-Q1 이상 → 2027-04-01 에 2027년 1분기 첫 확정 (2026-Q4 제외)
+         · 연간: 2027 이상 → 2028-01-01 에 2027년 첫 확정 (2026년 제외) */
+      var HOF_MIN_MONTH = '2026-12';
+      var HOF_MIN_QUARTER = '2027-Q1';
+      var HOF_MIN_YEAR = '2027';
+      var HOF_MIN_KEYS = { month: HOF_MIN_MONTH, quarter: HOF_MIN_QUARTER, year: HOF_MIN_YEAR };
+      var HOF_LEVEL_NAMES = { month: '월간', quarter: '분기', year: '연간' };
       var EARLY_HOF_STAR_PATH = 'M16.00 6.00 L18.76 13.40 L26.65 13.74 L20.47 18.65 L22.58 26.26 L16.00 21.90 L9.42 26.26 L11.53 18.65 L5.35 13.74 L13.24 13.40 Z';
       var EARLY_HOF_SPARK_A = 'M26.80 1.20 Q26.80 5.60 31.20 5.60 Q26.80 5.60 26.80 10.00 Q26.80 5.60 22.40 5.60 Q26.80 5.60 26.80 1.20 Z';
       var EARLY_HOF_SPARK_B = 'M5.40 2.40 Q5.40 5.40 8.40 5.40 Q5.40 5.40 5.40 8.40 Q5.40 5.40 2.40 5.40 Q5.40 5.40 5.40 2.40 Z';
@@ -16276,9 +16286,11 @@
         return list.filter(function (x) { return x.g === top.g && x.s === top.s && x.b === top.b; });
       }
       /* 기간별 합산 — 그 기간의 완료 날짜 버킷을 earlyMedalSum('ontime') 으로 합쳐 A조·B조 1위를 각각 뽑는다
-         · key < 오늘 기간키 → 확정(done) · key === 오늘 기간키 → 진행 중 미리보기(live) · key > 오늘 → 무시 */
-      function earlyHofPeriods(buckets, todayDay, level) {
+         · key < 오늘 기간키 → 확정(done) · key === 오늘 기간키 → 진행 중 미리보기(live) · key > 오늘 → 무시
+         · minKey(집계 시작 하한) 미만 기간은 확정·미리보기 모두 제외 */
+      function earlyHofPeriods(buckets, todayDay, level, minKey) {
         var todayKey = earlyHofTodayKey(level, todayDay);
+        var min = String(minKey || '');
         var byKey = {}, keys = [];
         (buckets || []).forEach(function (b) {
           if (!b || !b.day || !b.log) return;
@@ -16290,6 +16302,7 @@
         });
         var done = [], live = null;
         keys.sort().reverse().forEach(function (key) {
+          if (min && key < min) return;
           if (key > todayKey) return;
           var sum = earlyMedalSum('ontime', byKey[key], todayDay);
           if (!sum.days.length) return;
@@ -16345,9 +16358,9 @@
       function earlyHofBoard(todayDay, localDays) {
         todayDay = todayDay || earlyOpDay();
         var col = earlyHofCollectBuckets(todayDay, localDays);
-        var months = earlyHofPeriods(col.buckets, todayDay, 'month');
-        var quarters = earlyHofPeriods(col.buckets, todayDay, 'quarter');
-        var years = earlyHofPeriods(col.buckets, todayDay, 'year');
+        var months = earlyHofPeriods(col.buckets, todayDay, 'month', HOF_MIN_MONTH);
+        var quarters = earlyHofPeriods(col.buckets, todayDay, 'quarter', HOF_MIN_QUARTER);
+        var years = earlyHofPeriods(col.buckets, todayDay, 'year', HOF_MIN_YEAR);
         var stars = {};
         function addStar(entry, kind) {
           var ws = (entry.winnersA || []).concat(entry.winnersB || []);
@@ -16463,6 +16476,15 @@
         }
         return html + '</div>';
       }
+      /* 1️⃣ 미리보기 한 칸 — 집계 시작 하한 전(분기·연간)은 카드 대신 짧은 안내 한 줄만 */
+      function earlyHofPreviewBlockHtml(level, entry, todayDay) {
+        var min = HOF_MIN_KEYS[level] || '';
+        var todayKey = earlyHofTodayKey(level, todayDay);
+        if (min && todayKey < min) {
+          return '<div class="hof-prev-note is-' + level + '">' + esc((HOF_LEVEL_NAMES[level] || '') + ': ' + earlyHofPeriodLabel(min, level) + '부터 집계') + '</div>';
+        }
+        return earlyHofPreviewCardHtml(level, entry, todayDay);
+      }
       /* ③④⑤ 확정 수상 목록 — 연간(금별) · 분기(은별) · 월간(동별) · 기간마다 A조 1위 / B조 1위 */
       function earlyHofAwardListHtml(list, level) {
         var cls = level === 'year' ? 'is-year' : (level === 'quarter' ? 'is-quarter' : 'is-month');
@@ -16538,9 +16560,9 @@
         /* 1️⃣ 현재 선두 미리보기 — 진행 중인 이번 달 · 이번 분기 · 올해 */
         html += '<section class="early-sec hof-sec" aria-label="현재 선두 미리보기">' +
           '<div class="early-sec-head"><h3 class="early-sec-title">1️⃣ 현재 선두 미리보기</h3><span class="early-sec-meta">진행 중 · 미리보기</span></div>';
-        if (showMonth) html += earlyHofPreviewCardHtml('month', board.preview.month, todayDay);
-        if (showQuarter) html += earlyHofPreviewCardHtml('quarter', board.preview.quarter, todayDay);
-        if (showYear) html += earlyHofPreviewCardHtml('year', board.preview.year, todayDay);
+        if (showMonth) html += earlyHofPreviewBlockHtml('month', board.preview.month, todayDay);
+        if (showQuarter) html += earlyHofPreviewBlockHtml('quarter', board.preview.quarter, todayDay);
+        if (showYear) html += earlyHofPreviewBlockHtml('year', board.preview.year, todayDay);
         html += '</section>';
 
         /* 2️⃣ 명예의 전당 누적 랭킹 — 별 뱃지 보유자 */
