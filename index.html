@@ -12127,10 +12127,14 @@
           return out;
         }
         if (liveIt && (liveIt.status === 'break' || liveIt.status === 'before')) {
-          out.source = 'live'; out.to = liveIt.to || ''; out.nextDep = liveIt.nextDep || '';
-          out.round = hasRound(liveIt.round) ? String(liveIt.round) : '';
-          out.sub = liveIt.status === 'break' ? '휴게 중' : '운행 전';
-          return out;
+          /* BIS 스캔이 "휴게/운행 전(다음 HH:MM 출발)"이라고 했어도 그 출발 시각이 지났으면 시간표 기준으로 내려간다 */
+          var ndLive = schTmin(liveIt.nextDep);
+          if (ndLive == null || nowMin < ndLive) {
+            out.source = 'live'; out.to = liveIt.to || ''; out.nextDep = liveIt.nextDep || '';
+            out.round = hasRound(liveIt.round) ? String(liveIt.round) : '';
+            out.sub = liveIt.status === 'break' ? '휴게 중' : '운행 전';
+            return out;
+          }
         }
         if (sched && sched.kind === 'break') {
           out.source = 'sched'; out.nextDep = sched.leg.dep || ''; out.to = sched.leg.to || ''; out.sub = '휴게 중';
