@@ -1568,8 +1568,11 @@
       font-weight: 700;
       line-height: 1.2;
       white-space: nowrap;
+      gap: 4px;
     }
     .vacation-chip.is-self { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 800; }
+    .vacation-chip .roster-badge { padding: 1px 4px; border-radius: 999px; font-size: 9.5px; line-height: 1.35; letter-spacing: -.02em; flex: 0 0 auto; }
+    .vacation-chip .roster-badge.badge-fixed { background: var(--row-alt); color: var(--sub); box-shadow: inset 0 0 0 1px var(--line); }
 
     /* ── 필터/검색 ──────────────────────────── */
     .filter-panel {
@@ -9503,8 +9506,12 @@
             names.push(nm);
           });
         });
+        /* 이름 옆 대무/고정 뱃지 — 정식 대무 18명 명단(isInDaemuRoster)이면 대무, 아니면 고정. 명단 A조/B조(.roster-badge)와 같은 톤 */
         $('vacationGrid').innerHTML = names.map(function (nm) {
-          return '<span class="vacation-chip' + (nm === me ? ' is-self' : '') + '" role="listitem">' + esc(nm) + '</span>';
+          var dm = isInDaemuRoster(nm);
+          return '<span class="vacation-chip' + (nm === me ? ' is-self' : '') + '" role="listitem" data-duty="' + (dm ? 'daemu' : 'fixed') + '">' +
+            '<span class="vacation-name">' + esc(nm) + '</span>' +
+            '<span class="roster-badge ' + (dm ? 'badge-daemu' : 'badge-fixed') + '">' + (dm ? '대무' : '고정') + '</span></span>';
         }).join('');
         $('vacationEmpty').hidden = names.length > 0;
         $('vacationSub').textContent = names.length ? '총 ' + names.length + '명' : '';
