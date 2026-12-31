@@ -15,7 +15,7 @@
   <script>
     try {
       var _sn = (localStorage.getItem('mysim_driver_name') || '').replace(/#/g, '').trim();
-      if (_sn && _sn.toLowerCase() !== 'admin' && _sn.toLowerCase() !== 'adin' && _sn !== '계스트') {
+      if (_sn && _sn.toLowerCase() !== 'admin' && _sn.toLowerCase() !== 'adin') {
         document.documentElement.classList.add('has-driver');
       }
     } catch (e) {}
@@ -7814,9 +7814,9 @@
         var n = normDriverName(v).toLowerCase();
         return n === 'admin' || n === 'adin';
       }
-      /* ── '계스트'만 차단 (2026-12-30 사용자 정정: 게스트는 살리고 계스트만 로그인 시도 시 '관리자 페이지 생성중 입니다' 표시) ──
-         로그인·승인 요청·세션 저장을 전혀 진행하지 않고 즉시 막는다. 접속수 집계에서도 계속 제외한다. */
-      var BLOCKED_GUEST_NAMES = ['계스트'];
+      /* ── 차단 계정 없음 (2026-12-31 사용자 지시 '계스트 승인하고 게스트랑 동급으로' — 계스트도 열람 전용 계정으로 복귀) ──
+         BLOCKED_GUEST_NAMES 는 비워 두고, 차단 분기·문구는 예전 흐름 그대로 둔다(걸릴 이름이 없다). 접속수 집계에서는 STAFF_VIEWER_NAMES 와 함께 guestCount 로 분리한다. */
+      var BLOCKED_GUEST_NAMES = [];
       var BLOCKED_GUEST_LOGIN_MSG = '관리자 페이지 생성중 입니다';
       function isBlockedGuestName(v) {
         var n = normDriverName(v);
@@ -7847,8 +7847,8 @@
          홈(오늘의 배차·앞차·뒷차) · 운행이력 · 일지출력 · 근무달력 · 예상급여 · 만남의 광장 · 사번 526027 · 1:1 쪽지(본인 이름 명의).
          막힘(이대연 전용): 접속수 · 로그인 승인/거절 관리.
          DAEMU.drivers(정식 대무 18명) · DRIVER_NAMES · 이대연 운행기록과 완전히 분리 — 절대 섞지 않는다. */
-      /* 2026-12-30 게스트는 열람 전용 계정 유지, 계스트만 차단(BLOCKED_GUEST_NAMES) — 로그인 자동완성·전용 해시에도 계스트는 미포함. */
-      var STAFF_VIEWER_NAMES = ['게스트'];
+      /* 2026-12-31 계스트 승인 완료 · 게스트와 동급 열람 전용 계정(전용 비밀번호·자동완성 포함) — STAFF_VIEWER_NAMES 둘 다. */
+      var STAFF_VIEWER_NAMES = ['게스트', '계스트'];
       function isStaffViewer(name) {
         var n = normDriverName(name);
         return !!n && STAFF_VIEWER_NAMES.indexOf(n) >= 0;
@@ -12506,6 +12506,75 @@
       var EARLY_SERVER_STALE_MS = 100000;
       var earlyServer = { checked: false, ok: false, loading: false, days: [], byDay: {}, error: '', lastTry: 0 };
 
+      /* ── 과거(이미 끝난) 날짜 버킷 localStorage 캐시 ──
+         #early/#ontime 탭을 열 때마다 지난 날짜 버킷을 서버에서 다시 받으면(9일 ~1.58MB + Upstash 읽기) 대역폭이 새므로,
+         끝난 날짜는 이 기기에 저장해 두고 먼저 쓴다. 오늘 날짜 버킷은 캐시하지 않고 /api/early 로 항상 새로 받는다.
+         버킷 형식이 바뀌면 EARLY_BUCKET_CACHE_VER 를 올려 옛 캐시를 버린다. */
+      var EARLY_BUCKET_CACHE_VER = 'v1';
+      var EARLY_BUCKET_CACHE_ALL_PREFIX = 'mysim_early_bucket_';
+      var EARLY_BUCKET_CACHE_PREFIX = EARLY_BUCKET_CACHE_ALL_PREFIX + EARLY_BUCKET_CACHE_VER + ':';
+      var EARLY_BUCKET_CACHE_MAX_DAYS = 14;
+      function earlyBucketCacheKey(day) { return EARLY_BUCKET_CACHE_PREFIX + day; }
+      function earlyBucketCacheGet(day) {
+        day = String(day || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+        if (!(day < String(earlyOpDay()))) return null; /* 오늘·미래 날짜는 캐시하지 않는다 */
+        try {
+          var raw = localStorage.getItem(earlyBucketCacheKey(day));
+          if (!raw) return null;
+          var j = JSON.parse(raw);
+          if (!j || j.day !== day) return null;
+          return earlyServerDayFromJson(j, day);
+        } catch (e) { return null; }
+      }
+      function earlyBucketCachePrune() {
+        try {
+          var days = [], i, k;
+          for (i = 0; i < localStorage.length; i++) {
+            k = localStorage.key(i);
+            if (!k || k.indexOf(EARLY_BUCKET_CACHE_ALL_PREFIX) !== 0) continue;
+            if (k.indexOf(EARLY_BUCKET_CACHE_PREFIX) !== 0) { try { localStorage.removeItem(k); } catch (e0) {} continue; } /* 옛 버전 캐시 삭제 */
+            days.push(k.slice(EARLY_BUCKET_CACHE_PREFIX.length));
+          }
+          days.sort();
+          while (days.length > EARLY_BUCKET_CACHE_MAX_DAYS) {
+            try { localStorage.removeItem(EARLY_BUCKET_CACHE_PREFIX + days.shift()); } catch (e1) {}
+          }
+        } catch (e) {}
+      }
+      function earlyBucketCacheSet(day, bucket) {
+        day = String(day || '');
+        if (!bucket || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+        if (!(day < String(earlyOpDay()))) return; /* 오늘 날짜는 캐시하지 않는다 */
+        var copy = {
+          day: day,
+          items: bucket.items || [],
+          ontimeMap: bucket.ontimeMap || {},
+          lateMap: bucket.lateMap || {},
+          punctualMap: bucket.punctualMap || {},
+          lastScan: Number(bucket.lastScan) || 0,
+          scanCount: Number(bucket.scanCount) || 0,
+          live: null /* 지난 날짜 표시에는 쓰지 않는다(저장 용량 절약) */
+        };
+        try {
+          localStorage.setItem(earlyBucketCacheKey(day), JSON.stringify(copy));
+        } catch (e) {
+          /* 저장 공간 부족 등 — 오래된 절반을 지우고 한 번 더 시도 */
+          try {
+            var days = [], i, k;
+            for (i = 0; i < localStorage.length; i++) {
+              k = localStorage.key(i);
+              if (k && k.indexOf(EARLY_BUCKET_CACHE_PREFIX) === 0) days.push(k.slice(EARLY_BUCKET_CACHE_PREFIX.length));
+            }
+            days.sort();
+            var drop = Math.max(1, Math.ceil(days.length / 2));
+            for (var d = 0; d < drop && d < days.length; d++) localStorage.removeItem(EARLY_BUCKET_CACHE_PREFIX + days[d]);
+            localStorage.setItem(earlyBucketCacheKey(day), JSON.stringify(copy));
+          } catch (e2) {}
+        }
+        earlyBucketCachePrune();
+      }
+
       function earlyServerHasData(b) {
         if (!b) return false;
         if (b.items && b.items.length) return true;
@@ -12587,7 +12656,9 @@
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
           .then(function (j) {
             if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
-            return earlyServerApplyJson(j, day);
+            var bucket = earlyServerApplyJson(j, day);
+            earlyBucketCacheSet(day, bucket); /* 끝난 날짜는 기기에 저장 — 다음 탭 열기부터는 서버를 다시 부르지 않는다 */
+            return bucket;
           })
           .catch(function () { return null; });
       }
@@ -12765,7 +12836,8 @@
           '<span class="mt-item mt-bronze">🥉<b>' + b + '</b></span>' +
         '</span>';
       }
-      /* 지난 날짜(day < 오늘) 버킷 중 아직 서버에서 안 불러온 날을 동시 3개씩 조용히 불러와 누적 메달을 채운다 */
+      /* 지난 날짜(day < 오늘) 버킷 중 아직 서버에서 안 불러온 날을 누적 메달에 채운다
+         · 끝난 날짜는 기기 localStorage 캐시를 먼저 쓰고(서버 재요청 없음), 없을 때만 동시 3개씩 조용히 불러와 캐시에 저장한다 */
       function earlyServerEnsureMedalDays(todayDay) {
         if (!earlyServer.ok) return Promise.resolve();
         todayDay = todayDay || earlyOpDay();
@@ -12774,8 +12846,15 @@
         });
         var todo = past.filter(function (d) { return !earlyServer.byDay[d] && !EARLY_MEDAL_LOAD.loading[d]; });
         if (!todo.length) return Promise.resolve();
-        todo.forEach(function (d) { EARLY_MEDAL_LOAD.loading[d] = true; });
-        var tasks = todo.map(function (d) {
+        var fetchDays = [], fromCache = 0;
+        todo.forEach(function (d) {
+          var cached = earlyBucketCacheGet(d);
+          if (cached) { earlyServer.byDay[d] = cached; fromCache++; }
+          else fetchDays.push(d);
+        });
+        if (!fetchDays.length) { if (fromCache) earlyRenderCurrent(); return Promise.resolve(); }
+        fetchDays.forEach(function (d) { EARLY_MEDAL_LOAD.loading[d] = true; });
+        var tasks = fetchDays.map(function (d) {
           return function () {
             return earlyServerFetchQuiet(d).then(function (b) {
               delete EARLY_MEDAL_LOAD.loading[d];
@@ -12794,6 +12873,12 @@
         day = day || earlyOpDay();
         var have = earlyServer.byDay[day];
         if (have && have.lastScan && (Date.now() - earlyServer.lastTry) < 60000) return;
+        /* 지난 날짜는 끝난 기록이라 기기 캐시(또는 이미 받은 버킷)가 있으면 서버를 다시 부르지 않는다 */
+        if (String(day) < String(earlyOpDay())) {
+          if (have) return;
+          var cached = earlyBucketCacheGet(day);
+          if (cached) { earlyServer.byDay[day] = cached; earlyRenderCurrent(); return; }
+        }
         earlyServerFetch(day).then(function () { earlyRenderCurrent(); });
       }
       /* 서버 /api/early-scan 을 찌르고 최신 /api/early 를 다시 읽는다.
