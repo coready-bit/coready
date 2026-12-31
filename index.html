@@ -1553,12 +1553,23 @@
       font-weight: 800;
     }
     .vacation-btn.is-open { background: var(--accent); border-color: transparent; color: #fff; }
-    .vacation-table { table-layout: fixed; }
-    .vacation-table th:nth-child(1) { width: 30%; }
-    .vacation-table th:nth-child(2), .vacation-table th:nth-child(3) { width: 35%; }
-    .vacation-table td { font-weight: 700; text-align: center; }
-    .vacation-table td.vacation-label { color: var(--sub); font-weight: 800; }
-    .vacation-table td.is-self { color: var(--accent); background: var(--accent-soft); font-weight: 800; }
+    /* 휴가자: 반복 라벨 없는 이름 칩 격자 (총 N명 · 본인 강조) */
+    .vacation-card { padding: 12px; }
+    .vacation-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vacation-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--row-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .vacation-chip.is-self { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 800; }
 
     /* ── 필터/검색 ──────────────────────────── */
     .filter-panel {
@@ -1833,12 +1844,12 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 13px;
+      font-size: 12.5px;
       font-variant-numeric: tabular-nums;
     }
 
     .roster-table td {
-      padding: 10px 3px;
+      padding: 8px 2px;
       text-align: center;
       font-weight: 700;
       border-bottom: 1px solid var(--line);
@@ -1851,6 +1862,10 @@
     .roster-table td.is-self { color: var(--accent); background: var(--accent-soft); }
     .roster-table td.dim { opacity: .28; }
     .roster-table td.hit { background: var(--daemu-soft); color: var(--daemu); box-shadow: inset 0 0 0 2px var(--daemu); }
+    .roster-cell-in { display: inline-flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; }
+    .roster-name { white-space: nowrap; letter-spacing: -.02em; }
+    .roster-table .roster-badge { padding: 1px 4px; border-radius: 999px; font-size: 9.5px; line-height: 1.35; letter-spacing: -.02em; flex: 0 0 auto; }
+    .roster-table .roster-badge.badge-fixed { background: var(--row-alt); color: var(--sub); box-shadow: inset 0 0 0 1px var(--line); }
 
     /* ── 시간표 ─────────────────────────────── */
     .tt-routes { margin-top: 12px; }
@@ -6297,15 +6312,13 @@
 
       <div id="vacationBox" hidden>
         <h3 class="section-title">휴가자 <span class="sub" id="vacationSub"></span></h3>
-        <div class="table-card">
-          <table class="data-table vacation-table" aria-label="휴가자 명단">
-            <tbody id="vacationBody"></tbody>
-          </table>
+        <div class="table-card vacation-card">
+          <div class="vacation-grid" id="vacationGrid" role="list" aria-label="휴가자 명단"></div>
           <p class="empty-msg" id="vacationEmpty" hidden>이 날짜 휴가자 기록이 없습니다.</p>
         </div>
       </div>
 
-      <h3 class="section-title">A조 명단 <span class="sub" id="rosterSub">검색어와 일치하는 이름 강조</span></h3>
+      <h3 class="section-title" id="rosterTitle"><span id="rosterTitleText">A조 명단</span> <span class="sub" id="rosterSub">검색어와 일치하는 이름 강조</span></h3>
       <div class="table-card">
         <table class="roster-table" id="rosterTable" aria-label="A조 명단"></table>
       </div>
@@ -9475,19 +9488,26 @@
         if (findHistoryEntry(HISTORY.defaultDate)) return HISTORY.defaultDate;
         return (HISTORY.dates && HISTORY.dates.length) ? HISTORY.dates[0].date : '';
       }
-      /* 선택한 날짜의 휴가자(심복 배차표 하단 휴무자중형) — 오전반·오후반 다른 기사 */
+      /* 선택한 날짜의 휴가자(심복 배차표 하단 휴무자중형) — 오전반·오후반 이름을 반복 라벨 없는 칩 격자로.
+         · am·pm 이름을 모두 꺼내 빈 값 제외·중복 제거 · 본인(activeDriver())은 is-self 파란 강조 · 제목 옆 '총 N명' */
       function renderVacationers(entry) {
         var list = (entry && entry.vacationers) ? entry.vacationers : [];
         var me = activeDriver();
-        $('vacationBody').innerHTML = list.map(function (v) {
-          var am = v.am || '', pm = v.pm || '';
-          return '<tr><td class="vacation-label">휴가자</td>' +
-            '<td' + (am && normDriverName(am) === me ? ' class="is-self"' : '') + '>' + esc(am) + '</td>' +
-            '<td' + (pm && normDriverName(pm) === me ? ' class="is-self"' : '') + '>' + esc(pm) + '</td></tr>';
+        var names = [], seen = {};
+        list.forEach(function (v) {
+          if (!v) return;
+          ['am', 'pm'].forEach(function (key) {
+            var nm = normDriverName(v[key]);
+            if (!nm || Object.prototype.hasOwnProperty.call(seen, nm)) return;
+            seen[nm] = true;
+            names.push(nm);
+          });
+        });
+        $('vacationGrid').innerHTML = names.map(function (nm) {
+          return '<span class="vacation-chip' + (nm === me ? ' is-self' : '') + '" role="listitem">' + esc(nm) + '</span>';
         }).join('');
-        $('vacationEmpty').hidden = list.length > 0;
-        $('vacationSub').textContent = list.length ? '오전 ' + list.filter(function (v) { return v.am; }).length +
-          '명 · 오후 ' + list.filter(function (v) { return v.pm; }).length + '명' : '';
+        $('vacationEmpty').hidden = names.length > 0;
+        $('vacationSub').textContent = names.length ? '총 ' + names.length + '명' : '';
       }
 
       function applyDispatchDate(iso) {
@@ -9535,23 +9555,63 @@
         $('dispNext').disabled = asc[asc.length - 1].date === entry.date;
 
         renderHistoryRouteChips();
+        renderRosterTable(entry);
         renderDispatch();
         renderVacationers(entry);
       }
 
-      function renderRosterTable() {
-        var roster = HISTORY.rosterA || DISPATCH.rosterA, cols = 5, html = '<tbody>';
-        for (var i = 0; i < roster.length; i += cols) {
+      /* 배차표 하단 명단 — 선택한 날짜의 근무조(A조/B조) 전체 근무 인원(고정+대무)으로 자동 전환.
+         · 제목 'A조 명단 (85명)' / 'B조 명단 (85명)' · 조 정보가 없으면 '근무자 명단 (N명)' · aria-label 도 같은 이름
+         · 그날 배차표 rows 기준으로 이름 옆에 '대무'/'고정' 뱃지 (같은 이름이 대무·고정 둘 다면 대무 우선) · 이름 중복 제거
+         · rows 가 비어 있는 날만 기존 rosterA 폴백(뱃지 없음) */
+      function renderRosterTable(entry) {
+        var e = entry || hEntry || (dState.date ? findHistoryEntry(dState.date) : null);
+        var cols = 4, items = [], html = '<tbody>';
+        var rawRows = (e && e.rows && e.rows.length) ? e.rows : null;
+        if (rawRows) {
+          var oldEra = !!(e.era === '구노선' || e.date <= '2026-10-30');
+          var mapped = dMapRows(rawRows), seen = {};
+          mapped.forEach(function (r) {
+            var nm = r.driver;
+            if (!nm) return;
+            var dm = oldEra ? !!r.daemu : isOfficialDaemuRow(r);
+            if (Object.prototype.hasOwnProperty.call(seen, nm)) {
+              if (dm) items[seen[nm]].daemu = true;
+              return;
+            }
+            seen[nm] = items.length;
+            items.push({ name: nm, daemu: dm, badge: true });
+          });
+        } else {
+          var roster = (e && e.rosterA && e.rosterA.length) ? e.rosterA : (HISTORY.rosterA || DISPATCH.rosterA || []);
+          for (var k = 0; k < roster.length; k++) {
+            var fb = normDriverName(roster[k]);
+            if (fb) items.push({ name: fb, daemu: false, badge: false });
+          }
+        }
+        var team = (e && e.team) ? String(e.team).trim() : '';
+        var title = team ? (team + ' 명단') : '근무자 명단';
+        var titleEl = $('rosterTitleText');
+        if (titleEl) titleEl.textContent = title + ' (' + items.length + '명)';
+        var tbl = $('rosterTable');
+        if (tbl) tbl.setAttribute('aria-label', title);
+        for (var i = 0; i < items.length; i += cols) {
           html += '<tr>';
           for (var j = 0; j < cols; j++) {
-            var nm = roster[i + j];
-            if (nm == null) { html += '<td></td>'; continue; }
-            html += '<td class="roster-cell' + (normDriverName(nm) === activeDriver() ? ' is-self' : '') + '" data-name="' + esc(nm) + '">' + esc(nm) + '</td>';
+            var it = items[i + j];
+            if (!it) { html += '<td></td>'; continue; }
+            var cls = 'roster-cell' + (it.name === activeDriver() ? ' is-self' : '') +
+              (it.badge ? (it.daemu ? ' is-daemu' : ' is-fixed') : '');
+            html += '<td class="' + cls + '" data-name="' + esc(it.name) + '"' +
+              (it.badge ? ' data-duty="' + (it.daemu ? 'daemu' : 'fixed') + '"' : '') + '>' +
+              '<span class="roster-cell-in"><span class="roster-name">' + esc(it.name) + '</span>' +
+              (it.badge ? '<span class="roster-badge ' + (it.daemu ? 'badge-daemu' : 'badge-fixed') + '">' + (it.daemu ? '대무' : '고정') + '</span>' : '') +
+              '</span></td>';
           }
           html += '</tr>';
         }
         html += '</tbody>';
-        $('rosterTable').innerHTML = html;
+        if (tbl) tbl.innerHTML = html;
       }
 
       function initDispatch() {
