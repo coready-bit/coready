@@ -13638,6 +13638,8 @@
         return y + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
       }
       function leadListFor(iso) {
+        /* 🛡️ data/leads.json 우선 — 배차 동기화가 leads를 비워도 당직이 살아남는다 */
+        if (LEADS_OVERRIDES[iso] && LEADS_OVERRIDES[iso].length) return LEADS_OVERRIDES[iso].slice();
         var e = findHistoryEntry(iso);
         if (e && e.leads && e.leads.length) return e.leads.slice();
         if (iso === DISPATCH.date && DISPATCH.leads && DISPATCH.leads.length) return DISPATCH.leads.slice();
@@ -21576,6 +21578,48 @@
         if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length && !(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) refreshHomeBis();
       }
 
+      /* 🛡️ 당직(leads) 영구 보호 — data/leads.json (날짜 YYYY-MM-DD → 문자열 배열).
+         배차 자동 동기화(data/dispatch.json·dispatch-history.json)가 leads를 빈 배열로 덮어써도
+         여기 값이 비어 있지 않으면 항상 그 값으로 되덮는다. fetch 실패는 조용히 무시한다. */
+      var LEADS_OVERRIDES = {};
+      function mergeLeadsOverrides(overrides) {
+        if (!overrides || typeof overrides !== 'object') return LEADS_OVERRIDES;
+        for (var iso in overrides) {
+          if (!Object.prototype.hasOwnProperty.call(overrides, iso)) continue;
+          var arr = overrides[iso];
+          if (Array.isArray(arr) && arr.length) LEADS_OVERRIDES[iso] = arr.slice();
+        }
+        return LEADS_OVERRIDES;
+      }
+      function applyLeadsOverrides() {
+        for (var iso in LEADS_OVERRIDES) {
+          var arr = LEADS_OVERRIDES[iso];
+          if (!arr || !arr.length) continue;
+          var e = findHistoryEntry(iso);
+          if (e) e.leads = arr.slice();
+        }
+        if (DISPATCH && DISPATCH.date && LEADS_OVERRIDES[DISPATCH.date] && LEADS_OVERRIDES[DISPATCH.date].length) {
+          DISPATCH.leads = LEADS_OVERRIDES[DISPATCH.date].slice();
+        }
+        return LEADS_OVERRIDES;
+      }
+      function refreshLeadsOverrides() {
+        fetch('data/leads.json?v=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j || typeof j !== 'object' || Array.isArray(j)) return;
+            var before = JSON.stringify(LEADS_OVERRIDES);
+            mergeLeadsOverrides(j);
+            var changed = JSON.stringify(LEADS_OVERRIDES) !== before;
+            applyLeadsOverrides();
+            if (!appInited) return;
+            renderLeadsCard();
+            /* 값이 새로 늘었을 때만 배차표 화면을 다시 그린다 (보던 노선 필터를 건드리지 않게) */
+            if (changed && currentId() === 'dispatch' && dState.date && findHistoryEntry(dState.date)) applyDispatchDate(dState.date);
+          })
+          .catch(function () { /* 오프라인·일시 오류면 조용히 무시하고 기존 동작 유지 */ });
+      }
+
       /* 배차 이력(data/dispatch-history.json)을 캐시 없이 새로 불러와 HISTORY에 합친다.
          당직만 먼저 반영된 날짜(예: 배차 행 없이 leads만 있는 12/29)는 index.html에 박힌
          HISTORY에 없어서 당직 카드에 '미확인'으로 뜨므로, 이 fetch로 날짜별 항목을 채운다.
@@ -21607,6 +21651,7 @@
                 ex[k] = v;
               }
             });
+            applyLeadsOverrides();
             HISTORY.dates.sort(function (a, b) {
               return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
             });
@@ -21656,8 +21701,17 @@
               full: true, rowCount: j.rows.length, source: '심복 앱 전사', rosterA: j.rosterA || []
             };
             var ex = findHistoryEntry(j.date);
-            if (ex) { for (var k in entry) ex[k] = entry[k]; }
+            if (ex) {
+              for (var k in entry) {
+                /* 빈 leads 덮어쓰기 방지 가드 — sync가 leads: []를 보내도 기존 비어 있지 않은 당직 유지 */
+                if (k === 'leads' && Array.isArray(entry.leads) && entry.leads.length === 0 && ex.leads && ex.leads.length) continue;
+                ex[k] = entry[k];
+              }
+            }
             else HISTORY.dates.unshift(entry);
+            /* data/leads.json 우선값을 항상 되덮는다 (빈 값 가드·동기화와 무관하게 당직 보존) */
+            applyLeadsOverrides();
+            if (ex) entry.leads = Array.isArray(ex.leads) ? ex.leads.slice() : entry.leads;
             if (j.rosterA && j.rosterA.length) HISTORY.rosterA = j.rosterA;
             if (j.date === kstTodayIso()) {
               DISPATCH = dispatchFromHistoryEntry(entry, DISPATCH_BASE) || DISPATCH;
@@ -21716,9 +21770,11 @@
         showLoginGate('');
         if (storedBlockedGuest) showBlockedGuestLoginMessage();
       }
+      refreshLeadsOverrides();
       refreshHistoryFromServer();
       refreshDispatchFromServer();
       setInterval(function () {
+        refreshLeadsOverrides();
         refreshHistoryFromServer();
         refreshDispatchFromServer();
       }, 600000);
