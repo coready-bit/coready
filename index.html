@@ -5654,6 +5654,17 @@
     .adm-prog-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #16a34a); min-width: 2px; }
     .adm-prog-pct { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #15803d; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
     .adm-prog-sub { font-size: 10.5px; font-weight: 700; color: var(--sub); letter-spacing: -.02em; }
+    /* 운행중 카드 빠름·정상·늦음 뱃지 — 진행률 % 옆에 붙고 줄바꿈 없이 한 줄 */
+    .adm-pace { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .adm-pace.is-fast { background: rgba(225, 29, 72, .12); color: #be123c; }
+    .adm-pace.is-normal { background: rgba(22, 163, 74, .13); color: #15803d; }
+    .adm-pace.is-late { background: rgba(217, 119, 6, .15); color: #b45309; }
+    .adm-pace.is-check { background: var(--row-alt); color: var(--sub); }
+    @media (prefers-color-scheme: dark) {
+      .adm-pace.is-fast { background: rgba(251, 113, 133, .18); color: #fda4af; }
+      .adm-pace.is-normal { background: rgba(74, 222, 128, .16); color: #4ade80; }
+      .adm-pace.is-late { background: rgba(251, 191, 36, .18); color: #fbbf24; }
+    }
     .adm-wait-box { margin-top: 2px; padding: 8px 9px; border-radius: 12px; background: var(--row-alt); font-size: 12.5px; font-weight: 700; color: var(--sub); }
     .adm-card-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; padding-top: 7px; border-top: 1px dashed var(--line); }
     .adm-counts { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
@@ -12652,6 +12663,47 @@
         if (allBtn) allBtn.hidden = !cur;
       }
 
+      /* ── 운행중 카드 빠름·정상·늦음 — BIS 실위치 진행률(prog) vs 시간표 경과 추정만 비교(추가 BIS/네트워크 호출 없음) ── */
+      var ADM_PACE_FAST_MIN = 3;   /* +3분 이상 빠름(조기) */
+      var ADM_PACE_LATE_MIN = -3;  /* -3분 이하 늦음(지연) — 시간준수 '3분 늦음까지 정시'와 같은 결 */
+      var ADM_PACE_MAX_MIN = 45;   /* |편차| 45분 초과는 이상치 → 숫자 대신 '확인 필요' */
+
+      /* BIS live 매칭(source==='live' && prog!=null)된 운행중일 때만 값을 낸다.
+         시간표 추정(source==='sched')·운행대기·운행 전·휴게는 null → 카드에 뱃지를 붙이지 않는다(가짜 정상 금지). */
+      function admPaceInfo(stat, nowMin) {
+        if (!stat || stat.status !== 'run' || stat.source !== 'live' || stat.prog == null) return null;
+        var prog = Number(stat.prog);
+        if (!isFinite(prog) || nowMin == null || !isFinite(Number(nowMin))) return null;
+        nowMin = Number(nowMin);
+        var depMin = schTmin(stat.dep), arrMin = schTmin(stat.arr);
+        if (depMin == null || arrMin == null) return null;
+        depMin = admNearNowMin(depMin, nowMin);
+        arrMin = admNearNowMin(arrMin, nowMin);
+        if (arrMin <= depMin) arrMin += 1440;  /* 자정 넘김 편도 */
+        var dur = arrMin - depMin;
+        if (!(dur >= 5) || dur > 240) return null;  /* 편도 소요 5~240분만 유효 */
+        var schedProg = (nowMin - depMin) / dur;  /* 시간표상 지금쯤 진행률 */
+        var deltaMin = Math.round((prog - schedProg) * dur);  /* + 빠름 · - 늦음 */
+        if (!isFinite(deltaMin)) return null;
+        var kind = 'normal', label = '정상';
+        if (Math.abs(deltaMin) > ADM_PACE_MAX_MIN) { kind = 'check'; label = '확인 필요'; }
+        else if (deltaMin >= ADM_PACE_FAST_MIN) { kind = 'fast'; label = deltaMin + '분 빠름'; }
+        else if (deltaMin <= ADM_PACE_LATE_MIN) { kind = 'late'; label = Math.abs(deltaMin) + '분 늦음'; }
+        var pctNow = Math.round(prog * 100);
+        var pctSched = Math.round(Math.min(1, Math.max(0, schedProg)) * 100);
+        var tip = 'BIS 실위치 진행률 ' + pctNow + '% vs 시간표 경과 추정 ' + pctSched + '%' +
+          (stat.dep && stat.arr ? ' · ' + stat.dep + ' 출발 → ' + stat.arr + ' 도착' : '') + ' · ' +
+          (kind === 'check' ? ('편차 ' + deltaMin + '분(±' + ADM_PACE_MAX_MIN + '분 초과라 숫자 보류)') :
+            kind === 'fast' ? ('시간표보다 ' + deltaMin + '분 빠름') :
+            kind === 'late' ? ('시간표보다 ' + Math.abs(deltaMin) + '분 늦음') : '시간표와 ±2분 이내');
+        return { kind: kind, label: label, deltaMin: deltaMin, prog: prog, schedProg: schedProg, tip: tip };
+      }
+
+      function admPaceBadgeHtml(pace) {
+        if (!pace) return '';
+        return '<span class="adm-pace is-' + pace.kind + '" data-adm-pace="' + pace.kind + '" title="' + esc(pace.tip) + '">' + esc(pace.label) + '</span>';
+      }
+
       /* 기사 한 명의 지금 상태 — BIS live 우선, 없으면 오늘 시간표(시간표 추정) */
       function admDriverRunningInfo(g, liveByDriver, nowMin, dayType) {
         var r0 = g.rows[0];
@@ -12659,7 +12711,7 @@
         var legs = car ? schLegs(car) : [];
         var sched = legs.length ? earlyLegFind(legs, nowMin) : null;
         var liveIt = liveByDriver[earlyDriverMatchKey(g.name)] || null;
-        var out = { status: 'wait', source: '', pos: '', to: '', round: '', dep: '', arr: '', nextDep: '', prog: null, dir: null, sub: '' };
+        var out = { status: 'wait', source: '', pos: '', to: '', round: '', dep: '', arr: '', nextDep: '', prog: null, pace: null, dir: null, sub: '' };
         var hasRound = function (v) { return v !== '' && v != null; };
         if (liveIt && liveIt.status === 'run') {
           out.status = 'run'; out.source = 'live';
@@ -12670,6 +12722,7 @@
           var lp = Number(liveIt.prog);
           out.prog = isFinite(lp) ? Math.max(0, Math.min(1, lp)) : null;
           if (liveIt.phase === 'near') out.prog = 1;
+          out.pace = admPaceInfo(out, nowMin);
           return out;
         }
         if (sched && sched.kind === 'run') {
@@ -12741,7 +12794,8 @@
           var pv = pct == null ? 0 : pct;
           html += '<div class="adm-prog"><div class="adm-prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pv + '">' +
             '<i style="width:' + pv + '%"></i></div>' +
-            '<span class="adm-prog-pct">' + (pct == null ? '—' : pct + '%') + '</span></div>';
+            '<span class="adm-prog-pct">' + (pct == null ? '—' : pct + '%') + '</span>' +
+            (stat.source === 'live' ? admPaceBadgeHtml(stat.pace) : '') + '</div>';
           var bits = [];
           if (stat.dep && stat.arr) bits.push(esc(stat.dep) + ' 출발 → ' + esc(stat.arr) + ' 도착');
           bits.push(stat.source === 'live' ? 'BIS 실위치' : 'BIS 미수신 · 시간표 기준');
