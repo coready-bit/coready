@@ -5765,6 +5765,12 @@
     }
     @media screen and (min-width: 1280px) {
       #home > #admFleetBoard { order: 2; grid-column: 1 / -1; margin-bottom: 0; }
+      /* 🛡️ 관리자 홈 전용: 당직 카드(#leadCard)를 전체폭으로 맨 위(현황판 위)에 — 개인 홈(!is-fleet-home)은 기존 order 6 그대로 */
+      #home.is-fleet-home > #approvalBanner { order: 0; }
+      #home.is-fleet-home > #driverMsgCard { order: 0; }
+      #home.is-fleet-home > .tt-sync-row { order: 1; grid-column: 1 / -1; }
+      #home.is-fleet-home > #leadCard { order: 1; grid-column: 1 / -1; margin-bottom: 0; }
+      #home.is-fleet-home > #admFleetBoard { order: 2; }
     }
   </style>
 </head>
@@ -12831,6 +12837,19 @@
         var on = (typeof isFleetHomeMode === 'function' && isFleetHomeMode());
         var board = $('admFleetBoard');
         if (board) board.hidden = !on;
+        var homeEl = $('home');
+        if (homeEl && homeEl.classList) homeEl.classList.toggle('is-fleet-home', on);
+        /* 🛡️ 관리자 모드(관리자~관리자5 · 이대연 관리자 보기)에서만 당직 카드를 관리자 콘텐츠 맨 위(전체 운행 현황판 앞)로 올린다.
+           개인 홈(이대연 내 모드 · 일반 기사)은 원래 자리(오늘의 배차 아래 · 앞차·뒷차 위) 그대로 둔다. */
+        var lead = $('leadCard');
+        if (lead && lead.parentNode && board && board.parentNode === lead.parentNode) {
+          if (on) {
+            if (lead.nextElementSibling !== board) lead.parentNode.insertBefore(lead, board);
+          } else {
+            var nb = $('nbCard');
+            if (nb && nb.parentNode === lead.parentNode && lead.nextElementSibling !== nb) lead.parentNode.insertBefore(lead, nb);
+          }
+        }
         var ids = ['todayCard', 'nbCard', 'schedCard', 'plazaCard', 'driverPwChangeBtn'];
         for (var i = 0; i < ids.length; i++) {
           var el = $(ids[i]);
