@@ -16349,33 +16349,44 @@
         return (Number(t && t.g) || 0) * 3 + (Number(t && t.s) || 0) * 2 + (Number(t && t.b) || 0) * 1;
       }
       /* 조착 감점 — 2026-12-31 사용자 지시 '명예의 전당 순위는 조착 데이터를 감산 요인으로 감안해야함'
-         선택지 1: 점수 감산 — 🥇3·🥈2·🥉1점 − 조착 1건당 1점 */
-      function earlyHofPenaltyOf(penaltyMap, name) {
-        return (penaltyMap && Number(penaltyMap[name])) ? Number(penaltyMap[name]) : 0;
+         확정 공식: 시간준수 초과 10분당 −1점 (지연도착 제외)
+         · 조착(8~EARLY_MAX_MIN분 빠름) 건마다 시간준수(7분) 초과분 = max(0, diffMin − (EARLY_EARLY_MIN − 1))
+         · 기간 합산 초과분 earlyExcessMin → 감점 earlyPenalty = floor(earlyExcessMin / 10) */
+      var EARLY_HOF_EXCESS_BASE = 7;   /* 시간준수 빠름 상한(PUNCTUAL_FAST_LIMIT=7) 초과분부터 감산 */
+      function earlyHofExcessOf(diffMin) {
+        var d = Number(diffMin);
+        if (!isFinite(d)) return 0;
+        var over = d - EARLY_HOF_EXCESS_BASE;
+        return over > 0 ? over : 0;
       }
-      /* 점수 요약 문구 — 예: '조착 2건(−2) → 6점' */
+      function earlyHofExcessOfMap(excessMap, name) {
+        return (excessMap && Number(excessMap[name])) ? Number(excessMap[name]) : 0;
+      }
+      /* 점수 요약 문구 — 예: '조착 초과 20분(−2점) → 6점' · 초과 0분이면 '조착 초과 0분 → 3점' */
       function earlyHofScoreText(x) {
         if (!x) return '';
-        var pen = Number(x.earlyPenalty) || 0;
+        var ex = Number(x.earlyExcessMin) || 0;
+        var pen = (x.earlyPenalty != null) ? Number(x.earlyPenalty) : Math.floor(ex / 10);
         var sc = (x.score != null) ? Number(x.score) : (earlyHofMedalPoints(x) - pen);
-        return '조착 ' + pen + '건' + (pen > 0 ? '(−' + pen + ')' : '') + ' → ' + sc + '점';
+        return '조착 초과 ' + ex + '분' + (pen > 0 ? '(−' + pen + '점)' : '') + ' → ' + sc + '점';
       }
-      /* 정렬: 최종 점수(score = 메달 점수 − 조착 건수) 내림차순 → 조착 적은 순(earlyPenalty 오름차순)
-         → 금(g) 내림차순 → 은(s) 내림차순 → 동(b) 내림차순 → 이름 가나다순 */
-      function earlyHofSortTallies(totals, penaltyMap) {
+      /* 정렬: 최종 점수(score = 메달 점수 − 시간준수 초과 10분당 1점) 내림차순
+         → 조착 초과분 적은 순(earlyExcessMin 오름차순) → 금(g) → 은(s) → 동(b) 내림차순 → 이름 가나다순 */
+      function earlyHofSortTallies(totals, excessMap) {
         var list = [];
         Object.keys(totals || {}).forEach(function (name) {
           if (!name || name === EARLY_LOG_UNKNOWN) return;
           var t = totals[name] || {};
           var g = Number(t.g) || 0, s = Number(t.s) || 0, b = Number(t.b) || 0;
           if (!(g + s + b > 0)) return;
-          var ep = earlyHofPenaltyOf(penaltyMap, name);
+          var ex = earlyHofExcessOfMap(excessMap, name);
+          var pen = Math.floor(ex / 10);
           var pts = earlyHofMedalPoints({ g: g, s: s, b: b });
-          list.push({ name: name, g: g, s: s, b: b, medalPts: pts, earlyPenalty: ep, score: pts - ep });
+          list.push({ name: name, g: g, s: s, b: b, medalPts: pts, earlyExcessMin: ex, earlyPenalty: pen, score: pts - pen });
         });
         list.sort(function (a, b) {
           if (b.score !== a.score) return b.score - a.score;
-          if (a.earlyPenalty !== b.earlyPenalty) return a.earlyPenalty - b.earlyPenalty;
+          if (a.earlyExcessMin !== b.earlyExcessMin) return a.earlyExcessMin - b.earlyExcessMin;
           if (b.g !== a.g) return b.g - a.g;
           if (b.s !== a.s) return b.s - a.s;
           if (b.b !== a.b) return b.b - a.b;
@@ -16384,17 +16395,17 @@
         return list;
       }
       /* 1위 = 최상위 기사. 최종 점수가 0 이하이면 1위 없음(전원 <= 0 이면 등재 없음).
-         점수·조착 건수·금·은·동까지 완전히 같으면 공동 1위 허용(이름순 나열) */
+         점수·조착 초과분·금·은·동까지 완전히 같으면 공동 1위 허용(이름순 나열) */
       function earlyHofTopWinners(list) {
         if (!list || !list.length) return [];
         var top = list[0];
         if (!(top.g + top.s + top.b > 0)) return [];
-        var topScore = (top.score != null) ? Number(top.score) : earlyHofMedalPoints(top);
+        var topScore = (top.score != null) ? Number(top.score) : (earlyHofMedalPoints(top) - Math.floor((Number(top.earlyExcessMin) || 0) / 10));
         if (!(topScore > 0)) return [];
-        var topPen = Number(top.earlyPenalty) || 0;
+        var topEx = Number(top.earlyExcessMin) || 0;
         return list.filter(function (x) {
-          var sc = (x.score != null) ? Number(x.score) : earlyHofMedalPoints(x);
-          return sc === topScore && (Number(x.earlyPenalty) || 0) === topPen
+          var sc = (x.score != null) ? Number(x.score) : (earlyHofMedalPoints(x) - Math.floor((Number(x.earlyExcessMin) || 0) / 10));
+          return sc === topScore && (Number(x.earlyExcessMin) || 0) === topEx
             && x.g === top.g && x.s === top.s && x.b === top.b;
         });
       }
@@ -16419,16 +16430,19 @@
           if (key > todayKey) return;
           var sum = earlyMedalSum('ontime', byKey[key], todayDay);
           if (!sum.days.length) return;
-          /* 조착 감점 — 같은 기간 완료 날짜의 유효 조착 건수(8~EARLY_MAX_MIN분 · 47번·미상 제외, earlyMedalDayGroups('early') 와 같은 필터) */
-          var earlyPenalty = {};
+          /* 조착 감점 — 같은 기간 완료 날짜의 유효 조착 초과분(8~EARLY_MAX_MIN분 · 47번·미상 제외, earlyMedalDayGroups('early') 와 같은 필터)
+             건마다 시간준수(7분) 초과분 = max(0, diffMin − 7) → 합산 earlyExcessMin → 감점 floor(초과분 / 10) */
+          var earlyExcess = {};
           byKey[key].forEach(function (b) {
             if (!b || !b.log || !(String(b.day) < String(todayDay)) || !earlyServerHasData(b.log)) return;
             earlyMedalDayGroups('early', b.log).forEach(function (g) {
               if (!g || !g.name || g.name === EARLY_LOG_UNKNOWN) return;
-              earlyPenalty[g.name] = (earlyPenalty[g.name] || 0) + (Number(g.count) || 0);
+              var ex = 0;
+              (g.items || []).forEach(function (it) { ex += earlyHofExcessOf(it && it.diffMin); });
+              earlyExcess[g.name] = (earlyExcess[g.name] || 0) + ex;
             });
           });
-          var list = earlyHofSortTallies(sum.totals, earlyPenalty);
+          var list = earlyHofSortTallies(sum.totals, earlyExcess);
           /* 조 판별 — 정식 명단 우선, 명단 밖이면 그 기사가 메달을 받은 날의 근무조 */
           if (list.length) {
             var dayOfName = {};
@@ -16449,7 +16463,7 @@
             key: key, label: earlyHofPeriodLabel(key, level),
             days: sum.days.length, from: sum.from, to: sum.to,
             list: list, listA: listA, listB: listB, other: other,
-            earlyPenalty: earlyPenalty,
+            earlyExcess: earlyExcess,
             winnersA: winnersA, winnersB: winnersB,
             topA: winnersA.length ? winnersA[0] : null, topB: winnersB.length ? winnersB[0] : null
           };
@@ -16666,7 +16680,7 @@
             '<span class="hof-hero-badge">시간준수</span>' +
           '</div>' +
           '<div class="hof-hero-title">시간준수 월간·연간·분기 A조/B조 각 1위</div>' +
-          '<div class="hof-hero-sub">베이지안 m=3 · 금→은→동 순 · 🥇3·🥈2·🥉1점 − 조착 1건당 1점 · A조 1명 · B조 1명 각각 선정 · 완료된 달·분기·연도만 확정 등재 (오늘 제외)</div>' +
+          '<div class="hof-hero-sub">베이지안 m=3 · 금→은→동 순 · 🥇3·🥈2·🥉1점 − 시간준수 초과 10분당 1점 (지연 제외) · A조 1명 · B조 1명 각각 선정 · 완료된 달·분기·연도만 확정 등재 (오늘 제외)</div>' +
           '<div class="hof-legend" aria-label="별 뱃지 범례">' +
             '<span class="hof-legend-item is-year">' + hofStarSvg('year') + '<span>연간 1위 <b>×1</b></span></span>' +
             '<span class="hof-legend-item is-quarter">' + hofStarSvg('quarter') + '<span>분기 1위 <b>×1</b></span></span>' +
@@ -16687,7 +16701,7 @@
         /* 1️⃣ 현재 선두 미리보기 — 진행 중인 이번 달 · 이번 분기 · 올해 */
         html += '<section class="early-sec hof-sec" aria-label="현재 선두 미리보기">' +
           '<div class="early-sec-head"><h3 class="early-sec-title">1️⃣ 현재 선두 미리보기</h3><span class="early-sec-meta">진행 중 · 미리보기</span></div>' +
-          '<div class="hof-score-rule">점수 = 🥇3·🥈2·🥉1점 − 조착 1건당 1점 (동점이면 조착 적은 기사 우선 · 0점 이하면 1위 없음)</div>';
+          '<div class="hof-score-rule">점수 = 🥇3·🥈2·🥉1점 − 시간준수 초과 10분당 1점 (지연 제외 · 동점이면 초과분 적은 기사 우선 · 0점 이하면 1위 없음)</div>';
         if (showMonth) html += earlyHofPreviewBlockHtml('month', board.preview.month, todayDay);
         if (showQuarter) html += earlyHofPreviewBlockHtml('quarter', board.preview.quarter, todayDay);
         if (showYear) html += earlyHofPreviewBlockHtml('year', board.preview.year, todayDay);
