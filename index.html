@@ -19103,7 +19103,7 @@
           var count = Number(all[rawName]) || 0;
           if (isBlockedDriverName(name)) return;
           var normName = normDriverName(name);
-          if (normName === '이대연' || (typeof isCoOwnerName === 'function' && isCoOwnerName(normName))) { selfCount += count; return; }
+          if (normName === '이대연') { selfCount = count; return; }
           if (isStaffViewer(normName) || isBlockedGuestName(normName)) { guestCount += count; return; }
           /* 관리자 계정(관리자·관리자1~5)도 접속수에 그대로 센다 — DRIVER_NAMES(배차 데이터)에는 없는 이름이라 따로 포함 */
           if (DRIVER_NAMES.indexOf(normName) >= 0 || (typeof isAdminAccountName === 'function' && isAdminAccountName(normName))) drivers.push({ name: name, count: count });
