@@ -4442,7 +4442,9 @@
     .hof-prev-deadline { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--sub); }
     .hof-prev-deadline b { color: #b45309; font-weight: 900; }
     .hof-team-rows { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
-    .hof-team-row { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 10px; background: var(--row-alt); min-width: 0; }
+    .hof-team-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 5px 8px; border-radius: 10px; background: var(--row-alt); min-width: 0; }
+    .hof-score-line { flex: 1 1 100%; font-size: 11px; font-weight: 800; color: var(--sub); line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .hof-score-rule { margin: 0 0 7px; padding: 6px 9px; border-radius: 10px; background: var(--row-alt); font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.35; word-break: keep-all; }
     .hof-team-row.is-win { background: linear-gradient(90deg, rgba(245, 158, 11, .13), rgba(245, 158, 11, .02)); border: 1px solid rgba(245, 158, 11, .26); }
     .hof-team-row.is-none { opacity: .65; }
     .hof-team-badge { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 2px 6px; border-radius: 7px; font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
@@ -16342,17 +16344,38 @@
         }
         return k ? (k + '년') : '';
       }
-      /* 올림픽식 정렬: 금(g) 내림차순 → 은(s) 내림차순 → 동(b) 내림차순 → 이름 가나다순 */
-      function earlyHofSortTallies(totals) {
+      /* 메달 점수: 🥇3 · 🥈2 · 🥉1 */
+      function earlyHofMedalPoints(t) {
+        return (Number(t && t.g) || 0) * 3 + (Number(t && t.s) || 0) * 2 + (Number(t && t.b) || 0) * 1;
+      }
+      /* 조착 감점 — 2026-12-31 사용자 지시 '명예의 전당 순위는 조착 데이터를 감산 요인으로 감안해야함'
+         선택지 1: 점수 감산 — 🥇3·🥈2·🥉1점 − 조착 1건당 1점 */
+      function earlyHofPenaltyOf(penaltyMap, name) {
+        return (penaltyMap && Number(penaltyMap[name])) ? Number(penaltyMap[name]) : 0;
+      }
+      /* 점수 요약 문구 — 예: '조착 2건(−2) → 6점' */
+      function earlyHofScoreText(x) {
+        if (!x) return '';
+        var pen = Number(x.earlyPenalty) || 0;
+        var sc = (x.score != null) ? Number(x.score) : (earlyHofMedalPoints(x) - pen);
+        return '조착 ' + pen + '건' + (pen > 0 ? '(−' + pen + ')' : '') + ' → ' + sc + '점';
+      }
+      /* 정렬: 최종 점수(score = 메달 점수 − 조착 건수) 내림차순 → 조착 적은 순(earlyPenalty 오름차순)
+         → 금(g) 내림차순 → 은(s) 내림차순 → 동(b) 내림차순 → 이름 가나다순 */
+      function earlyHofSortTallies(totals, penaltyMap) {
         var list = [];
         Object.keys(totals || {}).forEach(function (name) {
           if (!name || name === EARLY_LOG_UNKNOWN) return;
           var t = totals[name] || {};
           var g = Number(t.g) || 0, s = Number(t.s) || 0, b = Number(t.b) || 0;
           if (!(g + s + b > 0)) return;
-          list.push({ name: name, g: g, s: s, b: b });
+          var ep = earlyHofPenaltyOf(penaltyMap, name);
+          var pts = earlyHofMedalPoints({ g: g, s: s, b: b });
+          list.push({ name: name, g: g, s: s, b: b, medalPts: pts, earlyPenalty: ep, score: pts - ep });
         });
         list.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          if (a.earlyPenalty !== b.earlyPenalty) return a.earlyPenalty - b.earlyPenalty;
           if (b.g !== a.g) return b.g - a.g;
           if (b.s !== a.s) return b.s - a.s;
           if (b.b !== a.b) return b.b - a.b;
@@ -16360,12 +16383,20 @@
         });
         return list;
       }
-      /* 1위 = 최상위 기사. 금·은·동까지 완전히 같으면 공동 1위 허용(이름순 나열) */
+      /* 1위 = 최상위 기사. 최종 점수가 0 이하이면 1위 없음(전원 <= 0 이면 등재 없음).
+         점수·조착 건수·금·은·동까지 완전히 같으면 공동 1위 허용(이름순 나열) */
       function earlyHofTopWinners(list) {
         if (!list || !list.length) return [];
         var top = list[0];
         if (!(top.g + top.s + top.b > 0)) return [];
-        return list.filter(function (x) { return x.g === top.g && x.s === top.s && x.b === top.b; });
+        var topScore = (top.score != null) ? Number(top.score) : earlyHofMedalPoints(top);
+        if (!(topScore > 0)) return [];
+        var topPen = Number(top.earlyPenalty) || 0;
+        return list.filter(function (x) {
+          var sc = (x.score != null) ? Number(x.score) : earlyHofMedalPoints(x);
+          return sc === topScore && (Number(x.earlyPenalty) || 0) === topPen
+            && x.g === top.g && x.s === top.s && x.b === top.b;
+        });
       }
       /* 기간별 합산 — 그 기간의 완료 날짜 버킷을 earlyMedalSum('ontime') 으로 합쳐 A조·B조 1위를 각각 뽑는다
          · key < 오늘 기간키 → 확정(done) · key === 오늘 기간키 → 진행 중 미리보기(live) · key > 오늘 → 무시
@@ -16388,7 +16419,16 @@
           if (key > todayKey) return;
           var sum = earlyMedalSum('ontime', byKey[key], todayDay);
           if (!sum.days.length) return;
-          var list = earlyHofSortTallies(sum.totals);
+          /* 조착 감점 — 같은 기간 완료 날짜의 유효 조착 건수(8~EARLY_MAX_MIN분 · 47번·미상 제외, earlyMedalDayGroups('early') 와 같은 필터) */
+          var earlyPenalty = {};
+          byKey[key].forEach(function (b) {
+            if (!b || !b.log || !(String(b.day) < String(todayDay)) || !earlyServerHasData(b.log)) return;
+            earlyMedalDayGroups('early', b.log).forEach(function (g) {
+              if (!g || !g.name || g.name === EARLY_LOG_UNKNOWN) return;
+              earlyPenalty[g.name] = (earlyPenalty[g.name] || 0) + (Number(g.count) || 0);
+            });
+          });
+          var list = earlyHofSortTallies(sum.totals, earlyPenalty);
           /* 조 판별 — 정식 명단 우선, 명단 밖이면 그 기사가 메달을 받은 날의 근무조 */
           if (list.length) {
             var dayOfName = {};
@@ -16409,8 +16449,9 @@
             key: key, label: earlyHofPeriodLabel(key, level),
             days: sum.days.length, from: sum.from, to: sum.to,
             list: list, listA: listA, listB: listB, other: other,
+            earlyPenalty: earlyPenalty,
             winnersA: winnersA, winnersB: winnersB,
-            topA: listA.length ? listA[0] : null, topB: listB.length ? listB[0] : null
+            topA: winnersA.length ? winnersA[0] : null, topB: winnersB.length ? winnersB[0] : null
           };
           if (key < todayKey) { entry.confirmed = true; if (winnersA.length || winnersB.length) done.push(entry); }
           else if (key === todayKey) live = entry;
@@ -16530,14 +16571,17 @@
           var ep = endIso.split('-');
           deadline = Number(ep[1]) + '/' + Number(ep[2]) + ' 마감 예정 · <b>D-' + left + '</b>';
         }
-        function teamRow(team, list) {
+        function teamRow(team, winners) {
           var cls = team === 'A조' ? 'is-a' : 'is-b';
-          if (list && list.length) {
-            var w = list[0];
+          if (winners && winners.length) {
+            var w = winners[0];
+            var nm = winners.map(function (x) { return x.name; }).join(' · ');
+            var multi = winners.length > 1;
             return '<div class="hof-team-row is-win">' +
               '<span class="hof-team-badge ' + cls + '">' + team + ' 1위</span>' +
-              '<span class="hof-rank-name">' + esc(w.name) + '</span>' +
+              '<span class="hof-rank-name">' + esc(nm) + (multi ? ' <small class="hof-co">공동 1위</small>' : '') + '</span>' +
               '<span class="hof-rank-tally">' + esc(earlyHofTallyText(w)) + '</span>' +
+              '<span class="hof-score-line">' + esc(earlyHofScoreText(w)) + '</span>' +
             '</div>';
           }
           return '<div class="hof-team-row is-none">' +
@@ -16552,7 +16596,7 @@
           '</div>' +
           '<div class="hof-prev-deadline">' + deadline + ' · 완료 ' + (entry ? entry.days : 0) + '일 기준 (오늘 제외)</div>';
         if (entry && (entry.listA.length || entry.listB.length)) {
-          html += '<div class="hof-team-rows">' + teamRow('A조', entry.listA) + teamRow('B조', entry.listB) + '</div>';
+          html += '<div class="hof-team-rows">' + teamRow('A조', entry.winnersA) + teamRow('B조', entry.winnersB) + '</div>';
         } else {
           html += '<div class="hof-prev-none">이번 기간에 완료된 날짜 기록이 아직 없습니다</div>';
         }
@@ -16587,7 +16631,8 @@
             var multi = winners.length > 1;
             return '<div class="hof-team-row is-win"><span class="hof-team-badge ' + tcls + '">' + team + '</span>' +
               '<span class="hof-team-name">' + esc(names) + (multi ? ' <small class="hof-co">공동 1위</small>' : '') + '</span>' +
-              '<span class="hof-rank-tally">' + esc(earlyHofTallyText(top)) + '</span></div>';
+              '<span class="hof-rank-tally">' + esc(earlyHofTallyText(top)) + '</span>' +
+              '<span class="hof-score-line">' + esc(earlyHofScoreText(top)) + '</span></div>';
           }
           return '<div class="hof-award ' + cls + '">' +
             '<div class="hof-award-head">' +
@@ -16621,7 +16666,7 @@
             '<span class="hof-hero-badge">시간준수</span>' +
           '</div>' +
           '<div class="hof-hero-title">시간준수 월간·연간·분기 A조/B조 각 1위</div>' +
-          '<div class="hof-hero-sub">베이지안 m=3 · 금→은→동 순 · A조 1명 · B조 1명 각각 선정 · 완료된 달·분기·연도만 확정 등재 (오늘 제외)</div>' +
+          '<div class="hof-hero-sub">베이지안 m=3 · 금→은→동 순 · 🥇3·🥈2·🥉1점 − 조착 1건당 1점 · A조 1명 · B조 1명 각각 선정 · 완료된 달·분기·연도만 확정 등재 (오늘 제외)</div>' +
           '<div class="hof-legend" aria-label="별 뱃지 범례">' +
             '<span class="hof-legend-item is-year">' + hofStarSvg('year') + '<span>연간 1위 <b>×1</b></span></span>' +
             '<span class="hof-legend-item is-quarter">' + hofStarSvg('quarter') + '<span>분기 1위 <b>×1</b></span></span>' +
@@ -16641,7 +16686,8 @@
 
         /* 1️⃣ 현재 선두 미리보기 — 진행 중인 이번 달 · 이번 분기 · 올해 */
         html += '<section class="early-sec hof-sec" aria-label="현재 선두 미리보기">' +
-          '<div class="early-sec-head"><h3 class="early-sec-title">1️⃣ 현재 선두 미리보기</h3><span class="early-sec-meta">진행 중 · 미리보기</span></div>';
+          '<div class="early-sec-head"><h3 class="early-sec-title">1️⃣ 현재 선두 미리보기</h3><span class="early-sec-meta">진행 중 · 미리보기</span></div>' +
+          '<div class="hof-score-rule">점수 = 🥇3·🥈2·🥉1점 − 조착 1건당 1점 (동점이면 조착 적은 기사 우선 · 0점 이하면 1위 없음)</div>';
         if (showMonth) html += earlyHofPreviewBlockHtml('month', board.preview.month, todayDay);
         if (showQuarter) html += earlyHofPreviewBlockHtml('quarter', board.preview.quarter, todayDay);
         if (showYear) html += earlyHofPreviewBlockHtml('year', board.preview.year, todayDay);
