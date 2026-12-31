@@ -4807,6 +4807,15 @@
       margin: 0; font-size: 12.5px; font-weight: 700; color: var(--sub);
       text-align: center; line-height: 1.45; word-break: keep-all;
     }
+    .login-phone-guide {
+      display: flex; align-items: flex-start; gap: 7px; padding: 10px 12px;
+      border-radius: 14px; background: var(--ap-soft); border: 1px solid rgba(15, 118, 110, .30);
+      color: var(--ap); font-size: 12.5px; font-weight: 800; line-height: 1.45;
+      letter-spacing: -0.02em; word-break: keep-all; text-align: left;
+    }
+    .login-phone-guide-icon { flex: 0 0 auto; font-size: 14px; line-height: 1.3; }
+    .ap-phone { font-weight: 800; color: var(--ap); font-variant-numeric: tabular-nums; }
+    .ap-phone.is-missing { color: var(--sub); font-weight: 700; }
     .approval-banner {
       width: 100%; display: flex; align-items: center; gap: 7px;
       margin: 0 0 12px; padding: 11px 13px; border-radius: 16px;
@@ -4853,7 +4862,7 @@
     .ap-row-main { flex: 1; min-width: 0; }
     .ap-row-name {
       font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      line-height: 1.35; overflow-wrap: anywhere;
     }
     .ap-row-sub { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--sub); line-height: 1.35; overflow-wrap: anywhere; }
     .ap-badge {
@@ -5740,7 +5749,7 @@
         <div class="login-title" id="loginTitle">마이심복</div>
         <div class="login-sub" id="loginSub">을로운수 운전원 이름으로 시작합니다</div>
       </div>
-      <form class="login-form" id="loginForm" autocomplete="off">
+      <form class="login-form" id="loginForm" autocomplete="off" novalidate>
         <div class="login-step" id="loginNameStep">
           <label class="login-label" for="loginName">운전원 이름</label>
           <input type="text" id="loginName" class="login-input" list="driverNames" placeholder="이름 입력 (예: 이대연)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="20">
@@ -5757,10 +5766,22 @@
           <button type="submit" class="login-start" id="loginPwSubmit">확인</button>
           <button type="button" class="login-cancel" id="loginPwBack">← 다른 이름으로</button>
         </div>
+        <div class="login-step" id="loginPhoneStep" hidden>
+          <div class="login-pw-who" id="loginPhoneWho">계정 신청</div>
+          <div class="login-phone-guide" id="loginPhoneGuide">
+            <span class="login-phone-guide-icon" aria-hidden="true">🪪</span>
+            <span id="loginPhoneGuideText">최심복에 등록된 이름과 전화번호를 입력해 주세요. 관리자가 본인 확인 후 승인합니다.</span>
+          </div>
+          <label class="login-label" for="loginPhone">전화번호</label>
+          <input type="tel" id="loginPhone" class="login-input" inputmode="numeric" required aria-required="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="13" placeholder="예: 010-1234-5678">
+          <p class="login-err" id="loginPhoneErr" hidden>전화번호를 입력해 주세요.</p>
+          <button type="submit" class="login-start" id="loginPhoneSubmit">승인 요청</button>
+          <button type="button" class="login-cancel" id="loginPhoneBack">← 다른 이름으로</button>
+        </div>
         <div class="login-step" id="loginApprovalStep" hidden>
           <div class="login-pw-who" id="loginApprovalWho">승인 확인</div>
-          <p class="login-approval-title" id="loginApprovalTitle">이대연 관리자 승인 대기 중입니다.</p>
-          <p class="login-approval-msg" id="loginApprovalMsg">승인이 완료된 뒤 다시 확인해 주세요.</p>
+          <p class="login-approval-title" id="loginApprovalTitle">승인 대기 중입니다.</p>
+          <p class="login-approval-msg" id="loginApprovalMsg">관리자가 이름·전화번호 확인 후 승인하면 바로 이용하실 수 있습니다.</p>
           <button type="submit" class="login-start" id="loginApprovalRetry">승인 상태 다시 확인</button>
           <button type="button" class="login-cancel" id="loginApprovalBack">← 다른 이름으로</button>
         </div>
@@ -18142,29 +18163,25 @@
       }
       function fetchApprovalStatus(name, cb) {
         approvalsJsonFetch(APPROVAL_API + '?action=status&name=' + encodeURIComponent(name) + '&_=' + Date.now(), { method: 'GET', cache: 'no-store' })
-          .then(function (j) { cb({ ok: true, status: j.status || 'none', requestedAt: j.requestedAt || '' }); })
+          .then(function (j) { cb({ ok: true, status: j.status || 'none', requestedAt: j.requestedAt || '', hasPhone: j.hasPhone !== false }); })
           .catch(function () { cb({ ok: false, status: 'error' }); });
       }
-      function requestDriverApproval(name, cb) {
+      /* 전화번호(2026-12-31): 최초 계정 신청 때 최심복에 등록된 이름·전화번호로 관리자가 본인 확인 */
+      function requestDriverApproval(name, phone, cb) {
+        var payload = { action: 'request', name: name };
+        if (phone) payload.phone = phone;
         approvalsJsonFetch(APPROVAL_API, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'request', name: name })
+          body: JSON.stringify(payload)
         }).then(function (j) { cb({ ok: true, status: j.status || 'pending', requestedAt: j.requestedAt || '' }); })
-          .catch(function () { cb({ ok: false, status: 'error' }); });
+          .catch(function (e) { cb({ ok: false, status: 'error', error: (e && e.message) || '' }); });
       }
-      /* status 조회 → none/pending 이면 request → 최종 상태(approved/pending/rejected/error) 반환 */
+      /* status 조회만 한다 — none · 전화번호 없는 pending 은 전화번호 입력 단계로, 번호가 있는 pending 은 대기 화면으로 */
       function checkDriverApproval(name, cb) {
         fetchApprovalStatus(name, function (st) {
           if (!st.ok) { cb({ status: 'error' }); return; }
-          if (st.status === 'approved') { cb({ status: 'approved' }); return; }
-          if (st.status === 'rejected') { cb({ status: 'rejected' }); return; }
-          requestDriverApproval(name, function (rq) {
-            if (!rq.ok) { cb({ status: 'error' }); return; }
-            if (rq.status === 'approved') { cb({ status: 'approved' }); return; }
-            if (rq.status === 'rejected') { cb({ status: 'rejected' }); return; }
-            cb({ status: 'pending', requestedAt: rq.requestedAt || st.requestedAt || '' });
-          });
+          cb({ status: st.status, requestedAt: st.requestedAt || '', hasPhone: !!st.hasPhone });
         });
       }
 
@@ -18247,12 +18264,18 @@
         var p2 = function (n) { return n < 10 ? '0' + n : '' + n; };
         return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
       }
+      /* 이름 옆에 신청 전화번호 — 최심복 등록 번호와 대조해 승인/거절. 기존 기록은 '전화번호 미등록' */
+      function apPhoneHtml(it) {
+        var phone = String((it && it.phone) || '').trim();
+        if (!phone) return '<span class="ap-phone is-missing"> · 전화번호 미등록</span>';
+        return '<span class="ap-phone"> · ' + esc(phone) + '</span>';
+      }
       function approvalPendingRowHtml(it) {
         var name = String((it && it.name) || '');
         var dis = approvalAdmin.busy ? ' disabled' : '';
         return '<div class="ap-row">' +
           '<div class="ap-row-main">' +
-            '<div class="ap-row-name">' + esc(name) + '</div>' +
+            '<div class="ap-row-name">' + esc(name) + apPhoneHtml(it) + '</div>' +
             '<div class="ap-row-sub">요청 ' + esc(apFmtWhen(it && it.at)) + '</div>' +
           '</div>' +
           '<div class="ap-row-actions">' +
@@ -18267,7 +18290,7 @@
         var dis = approvalAdmin.busy ? ' disabled' : '';
         return '<div class="ap-row">' +
           '<div class="ap-row-main">' +
-            '<div class="ap-row-name">' + esc(name) + badge + '</div>' +
+            '<div class="ap-row-name">' + esc(name) + apPhoneHtml(it) + badge + '</div>' +
             '<div class="ap-row-sub">승인 ' + esc(apFmtWhen(it && it.at)) + '</div>' +
           '</div>' +
           '<div class="ap-row-actions">' +
@@ -18280,7 +18303,7 @@
         var dis = approvalAdmin.busy ? ' disabled' : '';
         return '<div class="ap-row">' +
           '<div class="ap-row-main">' +
-            '<div class="ap-row-name">' + esc(name) + '</div>' +
+            '<div class="ap-row-name">' + esc(name) + apPhoneHtml(it) + '</div>' +
             '<div class="ap-row-sub">거절 ' + esc(apFmtWhen(it && it.at)) + '</div>' +
           '</div>' +
           '<div class="ap-row-actions">' +
@@ -18302,7 +18325,7 @@
           '</div>' +
           '<div class="ap-sum">승인 대기 <b>' + a.pending.length + '</b>명 · 승인 완료 <b>' + a.approved.length + '</b>명' +
             (a.rejected.length ? ' · 거절 <b>' + a.rejected.length + '</b>명' : '') + '</div>' +
-          '<div class="ap-note">신규 기사는 이대연 승인 후 로그인할 수 있습니다. 기존 접속자는 자동 승인됩니다.</div>' +
+          '<div class="ap-note">신규 기사는 최심복에 등록된 이름·전화번호를 입력하면 관리자 확인 후 승인됩니다. 기존 접속자는 자동 승인됩니다.</div>' +
           (a.error ? '<div class="ap-err">' + esc(a.error) + '</div>' : '') +
         '</div>';
 
@@ -19964,11 +19987,29 @@
       var LOGIN_APPROVAL_SUB = '관리자 승인 확인';
       var loginApprovalKind = '';
       var loginApprovalBusy = false;
+      var LOGIN_PHONE_GUIDE = '최심복에 등록된 이름과 전화번호를 입력해 주세요. 관리자가 본인 확인 후 승인합니다.';
       var LOGIN_APPROVAL_TEXT = {
-        pending: { title: '이대연 관리자 승인 대기 중입니다.', msg: '승인이 완료된 뒤 다시 확인해 주세요.' },
+        pending: { title: '승인 대기 중입니다.', msg: '관리자가 이름·전화번호 확인 후 승인하면 바로 이용하실 수 있습니다.' },
         rejected: { title: '승인이 거절되었습니다.', msg: '관리자에게 문의해 주세요.' },
         error: { title: '서버 확인에 실패했습니다.', msg: '잠시 후 다시 시도해 주세요.' }
       };
+      /* 전화번호 입력: 숫자만 남겨 010-1234-5678 형태로 자동 하이픈 · 01 로 시작하는 10~11자리만 유효 */
+      function loginPhoneDigits(raw) {
+        var d = String(raw == null ? '' : raw).replace(/[^0-9]/g, '');
+        if (d.indexOf('82') === 0 && d.length >= 11 && d.length <= 13) d = '0' + d.slice(2);
+        return d;
+      }
+      function formatLoginPhone(raw) {
+        var d = loginPhoneDigits(raw).slice(0, 11);
+        if (!d) return '';
+        if (d.indexOf('010') !== 0 && d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+        if (d.length <= 3) return d;
+        if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+        return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      }
+      function loginPhoneIsValid(raw) {
+        return /^01[0-9]{8,9}$/.test(loginPhoneDigits(raw));
+      }
       function setLoginStep(step, name) {
         loginStep = step === 'pw' ? 'pw' : 'name';
         loginPendingName = loginStep === 'pw' ? normDriverName(name || '') : '';
@@ -19985,6 +20026,12 @@
         if (pwStep) pwStep.hidden = loginStep !== 'pw';
         var apStep = $('loginApprovalStep');
         if (apStep) apStep.hidden = true;
+        var phStep = $('loginPhoneStep');
+        if (phStep) phStep.hidden = true;
+        var phInp = $('loginPhone');
+        if (phInp) phInp.value = '';
+        var phErr = $('loginPhoneErr');
+        if (phErr) phErr.hidden = true;
         loginApprovalKind = '';
         loginApprovalBusy = false;
         if (sub) sub.textContent = loginStep === 'pw' ? LOGIN_PW_SUB : LOGIN_NAME_SUB;
@@ -20083,7 +20130,80 @@
         checkDriverApproval(who, function (res) {
           if (loginStep !== 'pw' || loginPendingName !== who) return;
           if (res && res.status === 'approved') { completeLogin(who); return; }
+          if (res && res.status === 'none') { showLoginPhoneStep(who); return; }
+          if (res && res.status === 'pending' && res.hasPhone === false) { showLoginPhoneStep(who); return; }
           showLoginApprovalStep((res && res.status) || 'error', who);
+        });
+      }
+      /* 최초 계정 신청 · 번호 미등록 대기 건: 최심복 등록 이름·전화번호 안내 + 전화번호 입력 */
+      function showLoginPhoneStep(name) {
+        var who = normDriverName(name || loginPendingName);
+        loginStep = 'phone';
+        loginPendingName = who;
+        loginApprovalKind = '';
+        loginApprovalBusy = false;
+        var nameStep = $('loginNameStep');
+        var pwStep = $('loginPwStep');
+        var apStep = $('loginApprovalStep');
+        var phStep = $('loginPhoneStep');
+        if (nameStep) nameStep.hidden = true;
+        if (pwStep) pwStep.hidden = true;
+        if (apStep) apStep.hidden = true;
+        if (phStep) phStep.hidden = false;
+        var sub = $('loginSub');
+        if (sub) sub.textContent = LOGIN_APPROVAL_SUB;
+        var whoEl = $('loginPhoneWho');
+        if (whoEl) whoEl.textContent = (who || '기사') + ' 님 · 계정 신청';
+        var guide = $('loginPhoneGuideText');
+        if (guide) guide.textContent = LOGIN_PHONE_GUIDE;
+        var ph = $('loginPhone');
+        if (ph) ph.value = '';
+        var perr = $('loginPhoneErr');
+        if (perr) { perr.hidden = true; perr.textContent = '전화번호를 입력해 주세요.'; }
+        var btn = $('loginPhoneSubmit');
+        if (btn) { btn.disabled = false; btn.textContent = '승인 요청'; }
+        var err = $('loginErr');
+        if (err) err.hidden = true;
+        var pw = $('loginPw');
+        if (pw) pw.value = '';
+        var cancel = $('loginCancel');
+        if (cancel) cancel.hidden = true;
+        if (ph) { try { ph.focus(); } catch (e) {} }
+      }
+      function submitLoginPhone() {
+        if (loginApprovalBusy) return;
+        if (loginStep !== 'phone') return;
+        var who = loginPendingName;
+        if (!who) { setLoginStep('name'); return; }
+        var inp = $('loginPhone');
+        var err = $('loginPhoneErr');
+        var raw = inp ? String(inp.value || '') : '';
+        if (!loginPhoneDigits(raw)) {
+          if (err) { err.hidden = false; err.textContent = '전화번호를 입력해 주세요.'; }
+          if (inp) { try { inp.focus(); } catch (e) {} }
+          return;
+        }
+        if (!loginPhoneIsValid(raw)) {
+          if (err) { err.hidden = false; err.textContent = '전화번호 형식이 올바르지 않습니다. 예: 010-1234-5678'; }
+          if (inp) { try { inp.focus(); } catch (e) {} }
+          return;
+        }
+        var phone = formatLoginPhone(raw);
+        if (inp) inp.value = phone;
+        loginApprovalBusy = true;
+        var btn = $('loginPhoneSubmit');
+        if (btn) { btn.disabled = true; btn.textContent = '요청 중…'; }
+        requestDriverApproval(who, phone, function (rq) {
+          loginApprovalBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = '승인 요청'; }
+          if (loginStep !== 'phone' || loginPendingName !== who) return;
+          if (!rq.ok) {
+            if (err) { err.hidden = false; err.textContent = '요청을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
+            return;
+          }
+          if (rq.status === 'approved') { completeLogin(who); return; }
+          if (rq.status === 'rejected') { showLoginApprovalStep('rejected', who); return; }
+          showLoginApprovalStep('pending', who);
         });
       }
       function showLoginApprovalStep(kind, name) {
@@ -20096,8 +20216,10 @@
         var nameStep = $('loginNameStep');
         var pwStep = $('loginPwStep');
         var apStep = $('loginApprovalStep');
+        var phStep = $('loginPhoneStep');
         if (nameStep) nameStep.hidden = true;
         if (pwStep) pwStep.hidden = true;
+        if (phStep) phStep.hidden = true;
         if (apStep) apStep.hidden = false;
         var sub = $('loginSub');
         if (sub) sub.textContent = LOGIN_APPROVAL_SUB;
@@ -20134,6 +20256,8 @@
           loginApprovalBusy = false;
           if (loginStep !== 'approval' || loginPendingName !== who) return;
           if (res && res.status === 'approved') { completeLogin(who); return; }
+          if (res && res.status === 'none') { showLoginPhoneStep(who); return; }
+          if (res && res.status === 'pending' && res.hasPhone === false) { showLoginPhoneStep(who); return; }
           showLoginApprovalStep((res && res.status) || 'error', who);
         });
       }
@@ -20156,6 +20280,7 @@
           form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (loginStep === 'pw') submitLoginPassword();
+            else if (loginStep === 'phone') submitLoginPhone();
             else if (loginStep === 'approval') retryLoginApproval();
             else submitLoginName(inp ? inp.value : '');
           });
@@ -20176,6 +20301,17 @@
         }
         var apBack = $('loginApprovalBack');
         if (apBack) apBack.addEventListener('click', function () { backToNameFromApproval(); });
+        var phBack = $('loginPhoneBack');
+        if (phBack) phBack.addEventListener('click', function () { backToNameFromApproval(); });
+        var phInp = $('loginPhone');
+        if (phInp) {
+          phInp.addEventListener('input', function () {
+            var formatted = formatLoginPhone(phInp.value);
+            if (phInp.value !== formatted) phInp.value = formatted;
+            var pe = $('loginPhoneErr');
+            if (pe) pe.hidden = true;
+          });
+        }
         var pw = $('loginPw');
         if (pw) {
           pw.addEventListener('input', function () {
