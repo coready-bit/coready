@@ -6828,7 +6828,7 @@
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조착레이더</h3>
-            <p class="guide-desc">종점 부근 <span class="gw">조기도착(8~40분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 최대 조착분 순 조회, 점수 정시 100점 기준 <span class="gw">1분당 −5점</span></p>
+            <p class="guide-desc">종점 부근 <span class="gw">조기도착(8~45분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 최대 조착분 순 조회, 점수 정시 100점 기준 <span class="gw">1분당 −5점</span></p>
           </div>
         </article>
         <article class="guide-card" data-accent="emerald">
@@ -12680,7 +12680,7 @@
         return out;
       }
 
-      /* 오늘 기사별 시간준수(punctualMap, 조착 기사 제외 규칙 그대로) · 조착(items arrive 8~40분) 건수 */
+      /* 오늘 기사별 시간준수(punctualMap, 조착 기사 제외 규칙 그대로) · 조착(items arrive 8~45분) 건수 */
       function admEarlyCounts(bucket) {
         var punct = {}, early = {}, totalP = 0, totalE = 0;
         var dayView = punctualDayView(bucket || earlyEmptyDay(), 'all');
@@ -14194,7 +14194,7 @@
       var EARLY_NEAR_PROG = 0.85;
       var EARLY_NEAR_STOPS = 5;
       var EARLY_EARLY_MIN = 8;     /* 종점 부근 조착 기준: 8분 이상 빠름 */
-      var EARLY_MAX_MIN = 40;      /* 조기도착 최대 상한: 40분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
+      var EARLY_MAX_MIN = 45;      /* 조기도착 최대 상한: 45분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
       var EARLY_LATE_MIN = -15;    /* 종점 부근 지연도착 기준: 15분 이상 늦음(diffMin <= -15) */
       var EARLY_BAYES_M = 3;       /* 베이지안 보정 평균(IMDb Top 250 방식, m=3): 적은 건수 기사의 평균을 그날 전체 평균 쪽으로 m건만큼 당겨 건수 거품을 걷어 낸다 — 시간준수(#ontime) 전용 */
       /* 베이지안 보정값 — (그날 전체 평균 × m + 기사 합계) ÷ (m + 기사 건수)
@@ -14511,7 +14511,7 @@
       function earlyMedalEmptyTally() { return { g: 0, s: 0, b: 0 }; }
       /* 그 날짜 버킷의 기사별 묶음 — 기존 탭과 같은 기준
          · 시간준수: 조기도착 기사 제외(punctualDayView) 후 punctualDriverGroups 정렬
-         · 조착레이더: 유효한 조기도착(type arrive, 8~40분)만 earlyLogDriverGroups('arr') 정렬 */
+         · 조착레이더: 유효한 조기도착(type arrive, 8~45분)만 earlyLogDriverGroups('arr') 정렬 */
       function earlyMedalDayGroups(kind, log) {
         if (!log) return [];
         if (kind === 'ontime') return punctualDriverGroups(punctualDayView(log, 'all').items);
@@ -14842,7 +14842,7 @@
             if (!it) { purged = true; continue; }
             if (String(it.route) === '47') { purged = true; continue; }
             if (it.type === 'depart') { purged = true; continue; }   /* 조기출발 기능 삭제: 저장된 조기출발 기록 자동 삭제 */
-            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) { purged = true; continue; }   /* 40분 초과·8분 미만·값 없는 조기도착 기록 자동 삭제 */
+            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) { purged = true; continue; }   /* 45분 초과·8분 미만·값 없는 조기도착 기록 자동 삭제 */
             if (it.type === 'late' && (it.diffMin == null || it.diffMin === '' || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_LATE_MIN)) { purged = true; continue; }   /* 값 없음·15분 미만 늦음 같은 잘못된 지연도착 기록 자동 삭제 */
             kept.push(it);
           }
@@ -15120,7 +15120,7 @@
                   rec.verdict = 'run';
                   rec.note = '출발 직후 위치 확인';
                 } else if (near && rec.diffMin > EARLY_MAX_MIN) {
-                  /* 40분 초과는 차고지 대기·단말기 미갱신·회차 경계 등 비정상 값 — 조기도착·정착·지연도착 어디에도 넣지 않는다 */
+                  /* 45분 초과는 차고지 대기·단말기 미갱신·회차 경계 등 비정상 값 — 조기도착·정착·지연도착 어디에도 넣지 않는다 */
                   rec.phase = 'course';
                   rec.verdict = 'run';
                   rec.note = '차고지·단말기 확인';
