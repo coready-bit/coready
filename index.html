@@ -8386,6 +8386,29 @@
         return !!n && Object.prototype.hasOwnProperty.call(ADMIN_ACCOUNTS, n);
       }
       function isAdminMode() { return isAdminAccountName(SELF_NAME); }
+      /* ── 2026-12-31 10:15 사용자 지시: "내 계정 탭은 관리자 탭은 다보이게 해줘 메인페이지는 내거쓰고"
+         이대연 계정도 관리자 계정처럼 운행이력·일지출력·근무 달력·예상 급여 탭에서 '기사 선택' 드롭다운을 쓴다.
+         홈(#home)은 지금처럼 isAdminMode() 만 — 이대연 홈은 본인 개인 화면(오늘의 배차·앞차뒷차·시간표·만남의 광장) 그대로다. ── */
+      function isOwnerAccount() { return normDriverName(SELF_NAME) === OWNER_NAME; }
+      function canSelectAnyDriver() {
+        return (typeof isAdminAccountName === 'function' && isAdminAccountName(SELF_NAME)) || isOwnerAccount();
+      }
+      /* 탭(운행이력·일지출력·근무 달력·예상 급여)이 보여 줄 기사 — 관리자 계정과 이대연 계정은 '기사 선택' 값,
+         그 밖의 계정(게스트·계스트·일반 기사)은 지금처럼 homeDriverName() 그대로(드롭다운 없음).
+         홈 카드·앞차뒷차·시간표·만남의 광장은 homeDriverName() 을 그대로 쓰므로 이대연 홈은 영향받지 않는다. */
+      function viewDriverName() {
+        if (typeof canSelectAnyDriver === 'function' && canSelectAnyDriver()) {
+          if (adminViewDriver) return adminViewDriver;
+          return (typeof isOwnerAccount === 'function' && isOwnerAccount()) ? OWNER_NAME : '';
+        }
+        return homeDriverName();
+      }
+      /* 기사 선택 드롭다운에서 '이대연' 본인이 아닌 다른 기사를 보고 있는지 — 관리자 계정은 늘 true(보기 전용) */
+      function isViewingOtherDriver() {
+        if (typeof isAdminMode === 'function' && isAdminMode()) return true;
+        if (typeof isOwnerAccount === 'function' && isOwnerAccount()) return normDriverName(viewDriverName()) !== OWNER_NAME;
+        return false;
+      }
       /* ── 운전원 공통 잠금: 이대연 외 모든 기사는 같은 비밀번호를 쓴다 ──
          평문 비밀번호는 코드에 두지 않고 SHA-256 해시만 비교한다. */
       var DEFAULT_DRIVER_PASS_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
@@ -10421,7 +10444,7 @@
         var listBox = $('recDayList');
         var sumBox = $('recSummary');
         if (!chipsBox || !listBox) return;
-        if (typeof isAdminMode === 'function' && isAdminMode()) {
+        if (typeof canSelectAnyDriver === 'function' && canSelectAnyDriver()) {
           syncAdmDriverBars();
           if (!adminViewDriver) {
             chipsBox.innerHTML = '';
@@ -10430,7 +10453,7 @@
             return;
           }
         }
-        var who = homeDriverName();
+        var who = viewDriverName();
         var isMine = who === '이대연';
         var todayIso = kstTodayIso();
         var allDays = isMine ? recSelfTimelineDays(todayIso) : recHistDays(who);
@@ -12750,10 +12773,12 @@
       }
 
       function syncAdmDriverBars() {
-        var on = (typeof isAdminMode === 'function' && isAdminMode());
+        var on = (typeof canSelectAnyDriver === 'function' && canSelectAnyDriver());
         var bars = document.querySelectorAll ? document.querySelectorAll('[data-adm-driver-bar]') : [];
         for (var i = 0; i < bars.length; i++) bars[i].hidden = !on;
         if (!on) return;
+        /* 이대연 계정의 기본 선택은 본인('이대연') — 처음 열어도 예전처럼 본인 기록이 바로 보인다 */
+        if (typeof isOwnerAccount === 'function' && isOwnerAccount() && !adminViewDriver) adminViewDriver = OWNER_NAME;
         var sels = document.querySelectorAll('[data-adm-driver-select]');
         if (!sels || !sels.length) return;
         var disp = admTodayDispatch();
@@ -12771,8 +12796,11 @@
 
       /* 관리자 모드에서 볼 기사 변경 — 탭별 상태를 그 기사 기준으로 되돌린다 */
       function admSetDriver(name) {
-        if (!(typeof isAdminMode === 'function' && isAdminMode())) return;
-        adminViewDriver = normDriverName(name || '');
+        if (!(typeof canSelectAnyDriver === 'function' && canSelectAnyDriver())) return;
+        var nextAdmDriver = normDriverName(name || '');
+        /* 이대연 계정은 '기사 선택' 안내 옵션(빈 값)을 골라도 본인 선택으로 되돌린다 */
+        if (!nextAdmDriver && typeof isOwnerAccount === 'function' && isOwnerAccount()) nextAdmDriver = OWNER_NAME;
+        adminViewDriver = nextAdmDriver;
         if (rState && typeof rState === 'object') rState.month = null;
         if (typeof wcState === 'object' && wcState) { wcState.month = ''; wcState.selected = ''; }
         if (typeof wcLoadStore === 'function') wcStore = wcLoadStore();
@@ -15929,7 +15957,7 @@
       }
       /* 이대연은 기존 저장소를 그대로 쓰고, 다른 기사는 이름별로 분리 저장 */
       function wcStoreKey() {
-        var who = homeDriverName();
+        var who = viewDriverName();
         if (!who || who === '이대연') return WC_STORE_KEY;
         return WC_STORE_KEY + '_' + who;
       }
@@ -15962,7 +15990,7 @@
       function wcMaps() {
         if (wcMapsCache) return wcMapsCache;
         var hist = {}, recs = {}, oldRoute = {}, village = {};
-        var who = homeDriverName();
+        var who = viewDriverName();
         if (who === '이대연') {
           RECORDS.days.forEach(function (d) { if (d && d.date) recs[d.date] = d; });
           /* 노선 개편 전 구노선(2026-06~10) · 석봉운수 마을버스 700번(2026-02~05) — 이대연 본인(열람 전용 게스트 포함)만 */
@@ -16021,7 +16049,7 @@
         ]
       };
       function wcVacationRange(iso) {
-        var who = homeDriverName();
+        var who = viewDriverName();
         if (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) {
           var list = WC_DEFAULT_VACATIONS[who] || [];
           for (var i = 0; i < list.length; i++) {
@@ -16091,7 +16119,7 @@
         return r ? wcRangeDates(r.start, r.end) : [];
       }
       function wcVacItems() {
-        var out = [], who = homeDriverName(), i, j;
+        var out = [], who = viewDriverName(), i, j;
         var defs = (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) ? (WC_DEFAULT_VACATIONS[who] || []) : [];
         for (i = 0; i < defs.length; i++) {
           var days = wcRangeDates(defs[i].from, defs[i].to), active = 0;
@@ -16136,7 +16164,7 @@
         id = String(id || '');
         if (!id) return false;
         if (id.indexOf('def:') === 0) {
-          var who = homeDriverName(), from = id.slice(4);
+          var who = viewDriverName(), from = id.slice(4);
           var defs = (who && Object.prototype.hasOwnProperty.call(WC_DEFAULT_VACATIONS, who)) ? (WC_DEFAULT_VACATIONS[who] || []) : [];
           for (var i = 0; i < defs.length; i++) {
             if (defs[i].from !== from) continue;
@@ -16864,7 +16892,7 @@
       function renderWorkCal() {
         var today = wcTodayIso();
         var curYm = today.slice(0, 7);
-        if (typeof isAdminMode === 'function' && isAdminMode()) {
+        if (typeof canSelectAnyDriver === 'function' && canSelectAnyDriver()) {
           syncAdmDriverBars();
           if (!adminViewDriver) {
             var admWcLbl = $('wcMonthLabel'); if (admWcLbl) admWcLbl.textContent = ymLabel(wcState.month || curYm);
@@ -16886,11 +16914,11 @@
         if (label) label.textContent = ymLabel(wcState.month);
         var s = wcMonthSummary(wcState.month, today);
         renderWorkCalSummary(s, today);
-        renderWorkCalMonthly(homeDriverName());
+        renderWorkCalMonthly(viewDriverName());
         /* 범례: 이대연 화면에서 그 달에 구노선·마을버스 기록이 있을 때만 보여 준다 */
         var legOld = $('wcLegOld'), legVil = $('wcLegVillage');
         if (legOld || legVil) {
-          var legWho = homeDriverName(), hasOld = false, hasVil = false;
+          var legWho = viewDriverName(), hasOld = false, hasVil = false;
           if (legWho === '이대연') {
             var legMaps = wcMaps(), legKey;
             for (legKey in legMaps.oldRoute) {
@@ -16910,8 +16938,9 @@
         var detail = $('wcDetail');
         if (detail) detail.innerHTML = wcDetailHtml(wcState.selected, today);
         renderWorkCalVac();
-        /* 관리자 모드: 남의 달력을 고치지 못하게 상세 버튼·휴가 등록 카드를 숨긴다(보기 전용) */
-        var admWc = (typeof isAdminMode === 'function' && isAdminMode());
+        /* 관리자 계정이거나, 이대연 계정이 다른 기사를 골랐을 때만 상세 버튼·휴가 등록 카드를 숨긴다(보기 전용)
+           이대연이 본인 달력을 볼 때는 예전처럼 휴가 등록·근무/휴무 편집 그대로 */
+        var admWc = (typeof isViewingOtherDriver === 'function' && isViewingOtherDriver());
         var vacCard = $('wcVacCard');
         if (vacCard) {
           if (admWc) { vacCard.hidden = true; vacCard.__admHidden = true; }
@@ -17051,7 +17080,7 @@
       function lpFindSelf(iso) {
         var e = findHistoryEntry(iso);
         if (!e) return null;
-        var rows = (e.rows || []).filter(function (r) { return normDriverName(r.driver) === homeDriverName(); });
+        var rows = (e.rows || []).filter(function (r) { return normDriverName(r.driver) === viewDriverName(); });
         if (!rows.length) return null;
         rows.sort(function (a, b) {
           if (a.time !== b.time) return a.time < b.time ? -1 : 1;
@@ -17380,7 +17409,7 @@
           var self = lpFindSelf(lpState.date);
           note.textContent = self
             ? '다음 배차 자동 채움 · ' + kDateShort(lpState.date) + ' ' + self.row.route + '번 ' + self.row.trip + '편 · 차량 ' + (self.row.car || '미확인') + ' · ' + (self.row.origin || '') + ' ' + (self.row.time || '') + ' 출발'
-            : kDateShort(lpState.date) + ' 배차에 ' + (homeDriverName() || '기사') + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
+            : kDateShort(lpState.date) + ' 배차에 ' + (viewDriverName() || '기사') + ' 배정이 없어 노선·편수·차량을 직접 선택·입력합니다';
         }
       }
 
@@ -17392,7 +17421,7 @@
           if (routes.indexOf(String(r.route)) >= 0) lpState.route = String(r.route);
           lpState.trip = Number(r.trip) || 1;
           lpState.car = String(r.car || '');
-          lpState.name = homeDriverName();
+          lpState.name = viewDriverName();
         } else if (clearCarWhenNone) {
           lpState.car = '';
         }
@@ -17413,7 +17442,7 @@
         lpTouched = false;
         var routes = lpRoutes();
         var startIso = lpStartIso();
-        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: homeDriverName(), withTt: false };
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: viewDriverName(), withTt: false };
         lpSyncFromHistory(startIso, true);
         if (currentId() === 'logprint') { lpRenderControls(); lpRenderSheet(); }
       }
@@ -17421,7 +17450,7 @@
       function renderLogPrint() {
         if (!lpInited) initLogPrint();
         if (!lpState) return;
-        var admLp = (typeof isAdminMode === 'function' && isAdminMode());
+        var admLp = (typeof canSelectAnyDriver === 'function' && canSelectAnyDriver());
         if (admLp) syncAdmDriverBars();
         var admLpGuide = $('admLpGuide');
         var admLpStage = $('osStage');
@@ -17445,7 +17474,7 @@
         lpInited = true;
         var routes = lpRoutes();
         var startIso = lpStartIso();
-        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: homeDriverName(), withTt: false };
+        lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: viewDriverName(), withTt: false };
         lpSyncFromHistory(startIso, true);
 
         var dateEl = $('lpDate');
@@ -19320,7 +19349,7 @@
       /* 석봉운수 마을버스 700번(2026-02~05) 급여명세서 대조 카드 — 을로운수 공식·모드 탭·입력 폼 대신 이 카드만 보여 준다.
          출처: 노동청 제출 요약서(2026.12.10 작성) 표 1·2 — downloads/0000_석봉운수_실제급여_및_청구금액_요약-5.pdf */
       function salarySeokbongData(ym) {
-        if (normDriverName(homeDriverName()) !== '이대연') return null;
+        if (normDriverName(viewDriverName()) !== '이대연') return null;
         if (!ym || !Object.prototype.hasOwnProperty.call(SALARY_SEOKBONG, ym)) return null;
         return SALARY_SEOKBONG[ym];
       }
@@ -19549,7 +19578,7 @@
       }
       function salaryPastHtml() {
         /* 지난 실수령액은 이대연 본인 급여명세서 수치 — 이대연 및 이대연 기준으로 보는 열람 전용 계정에만 보여 준다 */
-        if (homeDriverName() !== '이대연') return '';
+        if (viewDriverName() !== '이대연') return '';
         var s = '';
         for (var i = 0; i < SALARY_PAST_NET.length; i++) {
           s += '<span class="sal-past-item"><b>' + SALARY_PAST_NET[i][0] + '</b> ' + fmtInt(SALARY_PAST_NET[i][1]) + '원</span>';
@@ -19566,7 +19595,7 @@
       function salaryRefreshResult() {
         var res = $('salaryResult');
         if (!res) return;
-        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, homeDriverName());
+        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, viewDriverName());
         res.innerHTML = salaryResultHtml(salaryCalc(salaryCfg, stats));
         var gi = $('salGeneralDays');
         var gh = $('salGeneralHint');
@@ -19605,7 +19634,7 @@
         if (!canSeeSalary()) return;
         var box = $('salaryContent');
         if (!box) return;
-        var admSal = (typeof isAdminMode === 'function' && isAdminMode());
+        var admSal = (typeof canSelectAnyDriver === 'function' && canSelectAnyDriver());
         if (admSal) {
           syncAdmDriverBars();
           if (!adminViewDriver) {
@@ -19613,20 +19642,23 @@
             return;
           }
         }
-        var salRecs = salaryRecordsFor(homeDriverName(), RECORDS);
+        var salRecs = salaryRecordsFor(viewDriverName(), RECORDS);
         var list = salaryMonthList(HISTORY, salaryCurMonth(), salRecs);
         if (!salaryState.month) salaryState.month = salaryCurMonth();
         if (list.indexOf(salaryState.month) < 0) { list.push(salaryState.month); list.sort(); }
         var idx = list.indexOf(salaryState.month);
-        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, homeDriverName());
+        var stats = salaryMonthStats(salaryState.month, HISTORY, RECORDS, viewDriverName());
         var salHtml = salaryViewHtml(salaryCfg, stats, salaryState.month, idx > 0, idx < list.length - 1);
         if (admSal) {
-          var salWho = homeDriverName();
-          /* 이대연 개인 명세서(9~11월 확정·석봉운수 2~5월)는 이대연을 골랐을 때만 · 다른 기사는 배차표 기반 추정임을 명시 */
-          salHtml = '<div class="adm-sal-note">' + (salWho === OWNER_NAME
-            ? '👤 ' + esc(salWho) + ' 기사 · 이대연 개인 급여명세서(9~11월) 검증 공식과 과거 명세서 기준'
-            : '👤 ' + esc(salWho) + ' 기사 · 개인 급여명세서 기록이 없어 배차표 근무일수 기반 <b>예상치(추정)</b>입니다. 실제 급여와 다를 수 있어요.') +
-            '</div>' + salHtml;
+          var salWho = viewDriverName();
+          /* 이대연 개인 명세서(9~11월 확정·석봉운수 2~5월)는 이대연을 골랐을 때만 · 다른 기사는 배차표 기반 추정임을 명시
+             이대연 계정이 본인을 볼 때는 예전 화면 그대로 — 안내 줄은 관리자 계정이거나 다른 기사를 고른 경우에만 */
+          if ((typeof isAdminMode === 'function' && isAdminMode()) || normDriverName(salWho) !== OWNER_NAME) {
+            salHtml = '<div class="adm-sal-note">' + (salWho === OWNER_NAME
+              ? '👤 ' + esc(salWho) + ' 기사 · 이대연 개인 급여명세서(9~11월) 검증 공식과 과거 명세서 기준'
+              : '👤 ' + esc(salWho) + ' 기사 · 개인 급여명세서 기록이 없어 배차표 근무일수 기반 <b>예상치(추정)</b>입니다. 실제 급여와 다를 수 있어요.') +
+              '</div>' + salHtml;
+          }
         }
         box.innerHTML = salHtml;
       }
@@ -19655,7 +19687,7 @@
           if (monthBtn) {
             if (!canSeeSalary() || monthBtn.disabled) return;
             var delta = Number(monthBtn.getAttribute('data-sal-month')) || 0;
-            salaryState.month = salaryShiftMonth(salaryState.month || salaryCurMonth(), delta, HISTORY, salaryRecordsFor(homeDriverName(), RECORDS));
+            salaryState.month = salaryShiftMonth(salaryState.month || salaryCurMonth(), delta, HISTORY, salaryRecordsFor(viewDriverName(), RECORDS));
             renderSalaryTab();
           }
         });
@@ -20070,6 +20102,7 @@
       function startApp() {
         if (appInited) return;
         appInited = true;
+        adminViewDriver = (typeof isOwnerAccount === 'function' && isOwnerAccount()) ? OWNER_NAME : '';
         wcStore = wcLoadStore();
         wcMapsCache = null;
         renderBrandTitle();
@@ -20123,7 +20156,7 @@
         for (var i = 0; i < gb.length; i++) {
           gb[i].classList.toggle('is-active', gb[i].getAttribute('data-group') === 'all');
         }
-        adminViewDriver = '';
+        adminViewDriver = (typeof isOwnerAccount === 'function' && isOwnerAccount()) ? OWNER_NAME : '';
         syncAdminHomeUi();
         syncAdmDriverBars();
         syncDmHardRankUi();
