@@ -5752,6 +5752,12 @@
       background: linear-gradient(135deg, #b45309, #d97706); color: #fff;
       font-size: 10px; font-weight: 800; letter-spacing: .01em; line-height: 1.25; white-space: nowrap;
     }
+    /* 🎖️ 최진용 간판: 이름 + 관리자 + 팀장님 + VER 2.1 한 줄이 390px 안에 들어오게 살짝 조밀하게 */
+    .brand-title-row.has-leader { gap: 3px; }
+    .brand-title-row.has-leader .brand-title { font-size: 18.5px; }
+    .brand-title-row.has-leader .brand-admin-badge,
+    .brand-title-row.has-leader .brand-leader-badge { padding: 2px 4px; font-size: 9px; }
+    .brand-title-row.has-leader .brand-ver { padding: 2px 4px; font-size: 9px; }
     .adm-board { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
     .adm-head { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
     .adm-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -18778,7 +18784,11 @@
         if (admBadge) admBadge.hidden = !(SELF_NAME && typeof isAdminMode === 'function' && isAdminMode());
         /* 🎖️ 최진용 전용 '팀장님' 뱃지 — 최진용 계정에서만 이름 옆에 표시, 다른 계정은 절대 숨김 */
         var leaderBadge = $('brandLeaderBadge');
-        if (leaderBadge) leaderBadge.hidden = !(SELF_NAME && normDriverName(SELF_NAME) === '최진용');
+        if (leaderBadge) {
+          leaderBadge.hidden = !(SELF_NAME && normDriverName(SELF_NAME) === '최진용');
+          var titleRow = leaderBadge.parentNode;
+          if (titleRow && titleRow.classList && titleRow.classList.toggle) titleRow.classList.toggle('has-leader', !leaderBadge.hidden);
+        }
         /* 이대연 전용 간판 토글 — 두 모드 모두 이대연에게만 보이고, 다른 계정(관리자~관리자5·일반 기사)에는 숨긴다 */
         var ownerToggle = $('ownerAdminToggle');
         var ownerOn = !!(SELF_NAME && typeof isOwnerAccount === 'function' && isOwnerAccount());
