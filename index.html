@@ -4276,6 +4276,22 @@
     @media (prefers-color-scheme: dark) {
       .early-card.is-late { border-color: rgba(251, 191, 36, .32); }
     }
+    /* 🚦 조발(조기출발) 감지 — 조착레이더 순위·메달과 분리된 별도 섹션 (BETA) */
+    .early-dep-sec { margin-bottom: 15px; }
+    .early-dep-head { align-items: center; }
+    .early-dep-title { display: inline-flex; align-items: center; gap: 5px; }
+    .early-beta {
+      display: inline-flex; align-items: center; padding: 2px 6px 1px; border-radius: 6px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+      font-size: 9.5px; font-weight: 900; letter-spacing: .08em; line-height: 1.2;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, .35); white-space: nowrap;
+    }
+    .early-dep-note { margin: 0 2px 7px; font-size: 11px; font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .early-card.is-dep { background: var(--accent-soft); border-color: rgba(37, 99, 235, .28); }
+    @media (prefers-color-scheme: dark) {
+      .early-card.is-dep { border-color: rgba(96, 165, 250, .32); }
+    }
+    .early-diff.is-dep { color: var(--accent); }
     .early-type-badge {
       display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 6px;
       font-size: 10px; font-weight: 800; vertical-align: 1px; white-space: nowrap;
@@ -13944,7 +13960,8 @@
         prev: {},
         lastLines: {},
         cooldownUntil: 0,
-        showRunning: true
+        showRunning: true,
+        showEarlyDep: true   /* 🚦 조발(조기출발) 감지 섹션 펼침 여부 */
       };
 
       /* =========================================================
@@ -14004,6 +14021,7 @@
           ontimeMap: bucket.ontimeMap || {},
           lateMap: bucket.lateMap || {},
           punctualMap: bucket.punctualMap || {},
+          earlyDep: bucket.earlyDep || [],
           lastScan: Number(bucket.lastScan) || 0,
           scanCount: Number(bucket.scanCount) || 0,
           live: null /* 지난 날짜 표시에는 쓰지 않는다(저장 용량 절약) */
@@ -14033,6 +14051,7 @@
         if (b.ontimeMap && Object.keys(b.ontimeMap).length) return true;
         if (b.lateMap && Object.keys(b.lateMap).length) return true;
         if (b.punctualMap && Object.keys(b.punctualMap).length) return true;
+        if (b.earlyDep && b.earlyDep.length) return true;
         return false;
       }
       function earlyServerDayFromJson(j, day) {
@@ -14042,6 +14061,7 @@
           ontimeMap: (j.ontimeMap && typeof j.ontimeMap === 'object') ? j.ontimeMap : {},
           lateMap: (j.lateMap && typeof j.lateMap === 'object') ? j.lateMap : {},
           punctualMap: (j.punctualMap && typeof j.punctualMap === 'object') ? j.punctualMap : {},
+          earlyDep: Array.isArray(j.earlyDep) ? j.earlyDep : [],
           lastScan: Number(j.lastScan) || 0,
           scanCount: Number(j.scanCount) || 0,
           live: (j.live && typeof j.live === 'object') ? j.live : null
@@ -14428,7 +14448,7 @@
         min = ((Math.round(min) % 1440) + 1440) % 1440;
         return earlyPad2(Math.floor(min / 60)) + ':' + earlyPad2(min % 60);
       }
-      function earlyEmptyDay() { return { items: [], ontimeMap: {}, lateMap: {}, punctualMap: {} }; }
+      function earlyEmptyDay() { return { items: [], ontimeMap: {}, lateMap: {}, punctualMap: {}, earlyDep: [] }; }
       function earlySaveDays(days) {
         try { localStorage.setItem(EARLY_DAYS_KEY, JSON.stringify(days)); } catch (e) {}
       }
@@ -14983,6 +15003,26 @@
           '</div>' +
         '</article>';
       }
+      /* 🚦 조발(조기출발) 카드 — 정시 출발 → 추정 출발 역산 (조착레이더 카드와 별도 푸른 톤) */
+      function earlyDepCardHtml(d) {
+        var roundText = (d.round !== '' && d.round != null) ? ' ' + esc(d.round) + '회차' : '';
+        var title = esc(d.route) + '번 ' + esc(d.run) + '편' + roundText + ' · ' + esc(d.vehicle) + '호';
+        var driver = d.driver ? esc(d.driver) + earlyDriverBadgeHtml(d.driver, !!d.daemu) : '';
+        var at = d.at ? String(d.at).slice(11, 16) : '';
+        var relTxt = '기점 출발 후 ' + esc(d.relOrd) + '번째';
+        return '<article class="early-card is-dep">' +
+          '<div class="early-card-l">' +
+            '<div class="early-card-title">' + title + '</div>' +
+            '<div class="early-card-driver">' + driver + '</div>' +
+            '<div class="early-card-route">정시 ' + esc(d.schedDep) + ' → 추정 ' + esc(d.estDep) + ' · ' + esc(d.stopName) + ' (' + relTxt + ')</div>' +
+          '</div>' +
+          '<div class="early-card-r">' +
+            '<span class="bis-live-badge">BIS 동기화</span>' +
+            '<div class="early-diff is-dep">-' + esc(d.diffMin) + '분</div>' +
+            '<div class="early-times">' + (at ? esc(at) + ' 감지' : '') + '</div>' +
+          '</div>' +
+        '</article>';
+      }
       var EARLY_LOG_UNKNOWN = '기사 미상';
       function earlyLogDriverName(it) {
         var nm = String(it && it.driver != null ? it.driver : '').trim().replace(/#/g, '').trim();
@@ -15192,6 +15232,26 @@
         '</div>';
 
         if (!isToday) html += '<div class="early-past-note">' + esc(earlyDayFull(viewDay, todayDay)) + '에 저장된 누적 기록입니다 · 실시간 감지 현황은 오늘 날짜에서 표시됩니다.</div>';
+
+        /* 🚦 조발(조기출발) 감지 — 조착레이더 순위·점수·메달과 완전히 분리된 별도 목록 (BETA) */
+        var depAll = (log.earlyDep && log.earlyDep.length) ? log.earlyDep : [];
+        var depList = depAll.filter(function (d) {
+          if (!d) return false;
+          if (earlyState.filter !== 'all' && String(d.route) !== String(earlyState.filter)) return false;
+          return true;
+        });
+        depList.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+        html += '<section class="early-sec early-dep-sec" aria-label="조발(조기출발) 감지">' +
+          '<button type="button" class="early-sec-head early-dep-head" data-early-toggle="earlydep" aria-expanded="' + (earlyState.showEarlyDep ? 'true' : 'false') + '">' +
+            '<span class="early-sec-title early-dep-title">🚦 조발(조기출발) 감지<span class="early-beta">BETA</span></span>' +
+            '<span class="early-sec-meta">' + (isToday ? '오늘 ' : '') + depList.length + '건 ' + (earlyState.showEarlyDep ? '▴ 접기' : '▾ 보기') + '</span>' +
+          '</button>';
+        if (earlyState.showEarlyDep) {
+          html += '<div class="early-dep-note">기점 출발 후 2~8번째 정류장 · 정시 출발보다 1~15분 빠름 · 종점 GPS 2.5km 검증</div>';
+          if (depList.length) html += '<div class="early-list early-dep-list">' + depList.map(function (d) { return earlyDepCardHtml(d); }).join('') + '</div>';
+          else html += '<div class="early-log-none">' + (isToday ? '오늘 감지된 조발 내역이 없습니다' : '이 날짜에 감지된 조발 내역이 없습니다') + '</div>';
+        }
+        html += '</section>';
 
         /* 섹션 1 — 날짜별 누적 기록 (조기도착 기사별 묶음 · 그날 최대 조착분 순 정렬 · 기사 1~3위 메달, 이어서 지연도착 기사별 묶음 · 평균 지연순) */
         html += '<section class="early-sec" aria-label="' + esc(dayShort) + ' 누적 조기도착·지연도착 기록">' +
@@ -15588,6 +15648,12 @@
           var tog = t.closest('[data-early-toggle="running"]');
           if (tog) {
             earlyState.showRunning = !earlyState.showRunning;
+            renderEarly();
+            return;
+          }
+          var togDep = t.closest('[data-early-toggle="earlydep"]');
+          if (togDep) {
+            earlyState.showEarlyDep = !earlyState.showEarlyDep;
             renderEarly();
             return;
           }
