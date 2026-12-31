@@ -480,7 +480,7 @@
       justify-content: center;
       gap: 3px;
       min-height: 49px;
-      padding: 5px 4px 5px;
+      padding: 5px 2px 5px;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--line);
@@ -507,9 +507,16 @@
     .menu-card .menu-label {
       font-size: 11.5px;
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: 0.35em;
       line-height: 1.2;
       white-space: nowrap;
+    }
+    /* 자간 0.35em 확대로 마지막 글자 뒤 여백이 생겨 오른쪽으로 치우쳐 보이는 세로형 타일 보정 — 가로형·사이드바·상단 공지 버튼에는 적용하지 않는다 */
+    @media screen and (max-width: 1023.98px) {
+      #homeMenu .menu-card:not(.menu-card-full) .menu-label { padding-left: 0.35em; }
+    }
+    @media screen and (max-width: 374px) {
+      #homeMenu .menu-card:not(.menu-card-full) { padding-left: 1px; padding-right: 1px; }
     }
 
     .menu-card[data-accent="blue"]   { --accent: #2563eb; --accent-soft: #dbeafe; }
@@ -4331,7 +4338,7 @@
     .early-dep-note { margin: 0 2px 7px; font-size: 11px; font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; }
     /* 🚦 조발 탐지 BETA — 메뉴 타일 뱃지 · 전용 탭(#earlydep) */
     .menu-card .menu-label .early-beta {
-      margin-left: 3px; padding: 1px 4px 0; font-size: 8.5px; letter-spacing: .06em; line-height: 1.25;
+      margin-left: 2px; padding: 1px 3px 0; font-size: 8.5px; letter-spacing: .02em; line-height: 1.25;
       vertical-align: 1px;
     }
     .view-title .early-beta { margin-left: 5px; padding: 3px 7px 2px; font-size: 10px; letter-spacing: .08em; vertical-align: 2px; }
@@ -6123,7 +6130,7 @@
         </a>
         <a class="menu-card" data-accent="sky" href="#live">
           <span class="menu-icon" aria-hidden="true">📍</span>
-          <span class="menu-label">실시간 위치</span>
+          <span class="menu-label">실시간위치</span>
         </a>
         <a class="menu-card" data-accent="violet" href="#daemu">
           <span class="menu-icon" aria-hidden="true">📋</span>
@@ -6165,17 +6172,17 @@
           <span class="menu-icon" aria-hidden="true">🏅</span>
           <span class="menu-label">시간준수</span>
         </a>
-        <a class="menu-card" data-accent="blue" href="#earlydep" aria-label="조발탐지 BETA 열기">
+        <a class="menu-card" data-accent="blue" href="#earlydep" aria-label="조발탐지BETA 열기">
           <span class="menu-icon" aria-hidden="true">🚦</span>
-          <span class="menu-label">조발탐지 <span class="early-beta">BETA</span></span>
+          <span class="menu-label">조발탐지<span class="early-beta">BETA</span></span>
         </a>
         <a class="menu-card" data-accent="indigo" href="#guide" aria-label="기능설명 열기">
           <span class="menu-icon" aria-hidden="true">📖</span>
           <span class="menu-label">기능설명</span>
         </a>
-        <a class="menu-card" data-accent="teal" href="#releases" aria-label="릴리스 노트 열기">
+        <a class="menu-card" data-accent="teal" href="#releases" aria-label="릴리스노트 열기">
           <span class="menu-icon" aria-hidden="true">📋</span>
-          <span class="menu-label">릴리스 노트</span>
+          <span class="menu-label">릴리스노트</span>
         </a>
         <a class="menu-card" data-accent="gold" id="visitsMenuCard" href="#visits" aria-label="접속수 순위 열기" hidden>
           <span class="menu-icon" aria-hidden="true">👑</span>
@@ -6445,10 +6452,10 @@
     </section>
 
     <!-- 실시간 위치 조회 -->
-    <section class="view" id="live" data-title="실시간 위치" hidden>
+    <section class="view" id="live" data-title="실시간위치" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">실시간 위치</h2>
+        <h2 class="view-title">실시간위치</h2>
         <span aria-hidden="true"></span>
       </div>
 
@@ -6549,10 +6556,10 @@
     </section>
 
     <!-- 릴리스 노트 -->
-    <section class="view" id="releases" data-title="릴리스 노트" hidden>
+    <section class="view" id="releases" data-title="릴리스노트" hidden>
       <div class="view-bar">
         <a class="back-btn" href="#home">← 홈</a>
-        <h2 class="view-title">📋 릴리스 노트</h2>
+        <h2 class="view-title">📋 릴리스노트</h2>
         <span aria-hidden="true"></span>
       </div>
       <div id="releasesContent"><div class="early-empty">릴리스 노트를 불러오는 중…</div></div>
