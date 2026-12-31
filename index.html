@@ -12637,6 +12637,7 @@
           .then(function (j) {
             if (!j || !j.ok) throw new Error((j && j.message) || '응답 오류');
             var bucket = earlyServerApplyJson(j, day);
+            earlyBucketCacheSet(day, bucket); /* 지난 날짜를 직접 골라 불러온 경우에도 기기에 저장(오늘은 저장 안 함) */
             /* 누적 메달 집계용 지난 날짜 기록도 함께 불러온다 */
             earlyServerEnsureMedalDays(earlyOpDay());
             return bucket;
