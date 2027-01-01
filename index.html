@@ -5893,6 +5893,10 @@
     .adm-speed { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .adm-speed-line { margin-top: 4px; }
     .bus-pace-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    /* 오늘 도착·시간준수 횟수 뱃지 — 평속·페이스 뱃지와 같은 톤, 줄바꿈 없이 한 줄 */
+    .adm-day-counts { flex: 0 0 auto; display: inline-flex; align-items: center; max-width: 100%; padding: 1px 7px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--sub); font-size: 10.5px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .adm-day-counts.is-pending { opacity: .8; }
+    .adm-day-counts-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     /* 운행중 카드 빠름·정상·지연 뱃지 — 진행률 % 옆에 붙고 줄바꿈 없이 한 줄 */
     .adm-pace { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .adm-pace.is-fast { background: rgba(225, 29, 72, .12); color: #be123c; }
@@ -12101,6 +12105,7 @@
         var ref = liveRefDispatch();
         var todayIso = homeTodayIso();
         var refToday = !!(ref.today && ref.date === todayIso);
+        if (typeof admEnsureTodayBucket === 'function') admEnsureTodayBucket(); /* 오늘 버킷 없으면 1회만 조용히 받아 온다(60초 캐시 공유) */
         var refWord = refToday ? '오늘 배차' : (kDateShort(ref.date) + ' 배차');
         var nowMin = nowMinutes();
         var lineIsEul = isEulLineName(ln.LINE_NAME);
@@ -12116,6 +12121,7 @@
         buses.forEach(function (b) {
           var hit = liveTodayDispRow(ln.LINE_NAME, b.car4, ref);
           var dRow = (hit && hit.sameRoute) ? hit.row : null;
+          var dayCntHtml = (dRow && typeof earlyDayCountsBadgeHtml === 'function') ? earlyDayCountsBadgeHtml(dRow.driver) : '';
           var isMine = !!(dRow && dRow.driver === activeDriver());
           var paceHtml = '';
           if (dRow && refToday && b.stopOk !== false) {
@@ -12180,7 +12186,7 @@
               '<span>📍 ' + esc(b.stopName) + '</span>' +
               '<span>' + b.stopNum + ' / ' + b.total + ' 정류장 · ' + b.pct + '%</span>' +
             '</div>' +
-            (paceHtml ? '<div class="bus-pace-row">' + paceHtml + '</div>' : '') +
+            ((paceHtml || dayCntHtml) ? '<div class="bus-pace-row">' + paceHtml + dayCntHtml + '</div>' : '') +
             '<div class="bus-prog"><div class="bis-track"><div class="bis-fill" style="width:' + b.pct + '%"></div></div></div>' +
             '<div class="bus-veh">차량정보 · ' + vehicleHtml(b.car4) + '</div>' +
             '</article>';
@@ -12969,6 +12975,7 @@
             admBoard.busy = false;
             if (j && j.ok) earlyServerApplyJson(j, today);
             if (typeof isFleetHomeMode === 'function' && isFleetHomeMode() && currentId() === 'home') renderAdminFleetBoard();
+            if (j && j.ok) earlyRedrawCardsAfterBucket();
           })
           .catch(function () {
             admBoard.busy = false;
@@ -13403,6 +13410,7 @@
           if (stat.nextDep) wtxt += ' · ' + (stat.sub === '운행 전' ? '첫차 ' : '다음 ') + esc(stat.nextDep) + ' 출발';
           html += '<div class="adm-wait-box">🕒 ' + wtxt + '</div>';
         }
+        if (info.dayCounts) html += '<div class="adm-day-counts-line">' + info.dayCounts + '</div>';
         html += '<div class="adm-card-foot">' +
             '<span class="adm-counts"><span class="adm-c-punct">시간준수 <b>' + (info.punct || 0) + '</b>건</span>' +
               '<span class="adm-c-dot">·</span><span class="adm-c-early">조착 <b>' + (info.early || 0) + '</b>건</span></span>' +
@@ -13471,6 +13479,7 @@
             state: admDriverRunningInfo(g, liveByDriver, nowMin, dayType),
             punct: counts.punct[key] || 0,
             early: counts.early[key] || 0,
+            dayCounts: earlyDayCountsBadgeHtml(g.name, bucket || null),
             route: g.rows[0].route, trip: Number(g.rows[0].trip) || 0, car: g.rows[0].car
           };
         });
@@ -13522,7 +13531,7 @@
           grid.innerHTML = '<div class="adm-empty">조건에 맞는 기사가 없습니다.</div>';
         } else {
           grid.innerHTML = list.map(function (x) {
-            return admCardHtml(x.g, { state: x.state, punct: x.punct, early: x.early });
+            return admCardHtml(x.g, { state: x.state, punct: x.punct, early: x.early, dayCounts: x.dayCounts });
           }).join('');
         }
       }
@@ -13858,12 +13867,15 @@
       }
 
       function neighborBisHtml(slot, target, bus, meBus, ctx) {
+        /* 오늘 도착·시간준수 횟수 — 오늘 실시간 카드에만(다른 날짜 기준 카드에는 오늘 숫자를 붙이지 않는다) */
+        var dayCntBit = (ctx && ctx.isToday && typeof earlyDayCountsBadgeHtml === 'function') ? earlyDayCountsBadgeHtml(target && target.driver) : '';
         if (!bus) {
           var st = (ctx && ctx.isToday) ? nbScheduleState(target.route, target.trip, ctx.date) : 'before';
           return '<div class="nb-bis">' +
             '<div class="nb-bis-top">' +
               '<span class="nb-bis-missing">' + esc(nbMissingText(st)) + '</span>' +
               '<span class="nb-bis-pos">0%</span>' +
+              dayCntBit +
             '</div>' +
             '<div class="bis-track"><div class="bis-fill" style="width:0%"></div></div>' +
             '</div>';
@@ -13913,6 +13925,7 @@
             '<span class="nb-bis-pos">' + bus.stopNum + '/' + bus.total + ' · ' + bus.pct + '%</span>' +
             (bus.low ? '<span class="bis-tag is-low">저상</span>' : '') +
             paceBit +
+            dayCntBit +
             meta +
           '</div>' +
           '<div class="bis-track"><div class="bis-fill" style="width:' + bus.pct + '%"></div></div>' +
@@ -14210,6 +14223,7 @@
           return;
         }
 
+        if (basis.isToday && typeof admEnsureTodayBucket === 'function') admEnsureTodayBucket(); /* 오늘 버킷 없으면 1회만 조용히 받아 온다(관리자 현황판 로더 공유) */
         var dayRows = nbDayRows(basis.date, basis.isToday);
         var basisDateLbl = kDateShort(basis.date);
         /* 오늘 운행 중이면 배차 행의 첫 출발(06:00)이 아니라 지금 시각 기준 진행 중/다음 편도로 앞뒤를 찾는다 */
@@ -14683,6 +14697,107 @@
       var EARLY_API = 'https://mysim-api.vercel.app/api/early';
       var EARLY_SCAN_API = 'https://mysim-api.vercel.app/api/early-scan';
       var EARLY_SERVER_STALE_MS = 100000;
+      /* ── 오늘(당일) 도착·시간준수 횟수 — 이미 받아 둔 오늘 /api/early 버킷만 사용(추가 BIS 호출 0) ──
+         도착 횟수 = 종점 부근(phase near) 도착 판정이 난 서로 다른 회차 수.
+           items(arrive 8~45분 · late ≤-15분) · ontimeMap · punctualMap 키에서 type 토큰을 뗀
+           [day,route,trip,round,dir,car4] 를 하나의 Set 으로 합쳐 중복 회차를 제거한다(earlyCommitLog 키 규격 그대로).
+           기사는 items[].driver · punctualMap[k].driver 로 붙이고(ontimeMap 값에는 기사가 없어 같은 회차 키로 찾는다),
+           끝내 못 찾은 회차는 기사 귀속에서 뺀다. 47번 제외.
+         시간준수 횟수 = punctualDayView(bucket,'all').items 기사별 건수
+           (#ontime 탭과 같은 규칙 — 그날 조기도착 기록이 있는 기사는 그날 시간준수 전부 제외, 47번 제외). */
+      var EARLY_DAY_COUNTS_CACHE = { bucket: null, out: null };
+      function earlyArrivalRoundKeyOf(key, day, it) {
+        var p = String(key || '').split('|');
+        if (p.length >= 7) return p[0] + '|' + p.slice(2).join('|');
+        if (key) return '';
+        if (!it) return '';
+        return [day, it.route, it.trip, it.round, it.dir, it.car4].join('|');
+      }
+      function earlyArrivalCounts(bucket) {
+        if (!bucket) return { ready: false, arrive: {}, punct: {}, totalArr: 0, totalP: 0, rounds: {} };
+        if (EARLY_DAY_COUNTS_CACHE.bucket === bucket && EARLY_DAY_COUNTS_CACHE.out) return EARLY_DAY_COUNTS_CACHE.out;
+        var day = String(bucket.day || earlyOpDay());
+        var arrive = {}, punct = {}, rounds = {}, driverOf = {}, totalArr = 0, totalP = 0;
+        var dayView = punctualDayView(bucket, 'all');
+        (dayView.items || []).forEach(function (it) {
+          var k = earlyDriverMatchKey(it.driver);
+          if (!k) return;
+          punct[k] = (punct[k] || 0) + 1; totalP++;
+        });
+        (bucket.items || []).forEach(function (it) {
+          if (!it || it.error) return;
+          if (String(it.route) === '47') return;
+          if (it.type !== 'arrive' && it.type !== 'late') return;
+          var d = Number(it.diffMin);
+          if (!isFinite(d)) return;
+          if (it.type === 'arrive' && (d < EARLY_EARLY_MIN || d > EARLY_MAX_MIN)) return;
+          if (it.type === 'late' && d > EARLY_LATE_MIN) return;
+          var rk = earlyArrivalRoundKeyOf(it.key, day, it);
+          if (!rk) return;
+          rounds[rk] = true;
+          var k = earlyDriverMatchKey(it.driver);
+          if (k && !driverOf[rk]) driverOf[rk] = k;
+        });
+        var pmap = bucket.punctualMap || {};
+        Object.keys(pmap).forEach(function (key) {
+          var it = pmap[key];
+          if (!it || !punctualStoredOk(it)) return;
+          if (String(it.route) === '47') return;
+          var rk = earlyArrivalRoundKeyOf(key, day, null) || earlyArrivalRoundKeyOf(it.key, day, it);
+          if (!rk) return;
+          rounds[rk] = true;
+          var k = earlyDriverMatchKey(it.driver);
+          if (k && !driverOf[rk]) driverOf[rk] = k;
+        });
+        var omap = bucket.ontimeMap || {};
+        Object.keys(omap).forEach(function (key) {
+          var p = String(key || '').split('|');
+          if (p.length >= 7 && String(p[2]) === '47') return;
+          var rk = earlyArrivalRoundKeyOf(key, day, null);
+          if (rk) rounds[rk] = true;
+        });
+        Object.keys(rounds).forEach(function (rk) {
+          totalArr++;
+          var k = driverOf[rk];
+          if (!k) return;
+          arrive[k] = (arrive[k] || 0) + 1;
+        });
+        var out = { ready: true, arrive: arrive, punct: punct, totalArr: totalArr, totalP: totalP, rounds: rounds };
+        EARLY_DAY_COUNTS_CACHE = { bucket: bucket, out: out };
+        return out;
+      }
+      function earlyDayCountsText(arr, punct, ready) {
+        if (!ready) return '오늘 도착 – · 시간준수 –';
+        return '오늘 도착 ' + (Number(arr) || 0) + '회 · 시간준수 ' + (Number(punct) || 0) + '회';
+      }
+      /* 기사 한 명의 오늘 도착·시간준수 뱃지 — 이름이 없거나 '기사 미상'/'미정'이면 표시하지 않는다.
+         bucket 인자를 주지 않으면 이미 받아 둔 오늘 버킷(earlyServer.byDay[earlyOpDay()])을 쓰고,
+         아직 못 받았으면 숫자 자리를 '–' 로 둔다(가짜 0·추정 금지). */
+      function earlyDayCountsBadgeHtml(name, bucket) {
+        var key = earlyDriverMatchKey(name);
+        if (!key) return '';
+        var b = (bucket === undefined) ? (earlyServer.byDay[earlyOpDay()] || null) : bucket;
+        var arr = 0, punct = 0, ready = !!b;
+        if (ready) {
+          var c = earlyArrivalCounts(b);
+          arr = c.arrive[key] || 0;
+          punct = c.punct[key] || 0;
+        }
+        return '<span class="adm-day-counts' + (ready ? '' : ' is-pending') + '" data-day-counts="' + esc(key) + '" title="' +
+          esc('오늘 종점 부근 도착 판정 서로 다른 회차 · 시간준수(7분 빠름~15분 늦음, 조기도착 기사 제외)') + '">' +
+          esc(earlyDayCountsText(arr, punct, ready)) + '</span>';
+      }
+      /* 오늘 버킷을 막 받은 뒤(관리자 현황판 로더 공유) 그 화면을 다시 그린다 — 홈(개인)은 앞차·뒷차, 실시간위치는 위치 카드 */
+      function earlyRedrawCardsAfterBucket() {
+        if (typeof currentId !== 'function') return;
+        var id = currentId();
+        if (id === 'home') {
+          if (!(typeof isFleetHomeMode === 'function' && isFleetHomeMode()) && typeof renderNeighbors === 'function') renderNeighbors();
+        } else if (id === 'live') {
+          if (typeof renderLiveContent === 'function') renderLiveContent();
+        }
+      }
+
       var earlyServer = { checked: false, ok: false, loading: false, days: [], byDay: {}, error: '', lastTry: 0 };
 
       /* ── 과거(이미 끝난) 날짜 버킷 localStorage 캐시 ──
