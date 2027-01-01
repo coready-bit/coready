@@ -11121,7 +11121,10 @@
         locations: {},
         routeCache: {},
         lastUpdate: null,
-        error: ''
+        error: '',
+        homeBisBusy: false,
+        homeBisPending: false,
+        homeBisKey: ''
       };
       var liveState = {
         lineKey: null,
@@ -14384,11 +14387,42 @@
         box.innerHTML = html;
       }
 
+      /* 앞차·뒷차 BIS 조회 키 — 오늘 내 배차 날짜 + 노선 목록 */
+      function homeBisKey() {
+        var mine = findSelfRows();
+        if (!mine.length) return '';
+        var routes = [];
+        mine.forEach(function (m) { if (routes.indexOf(m.route) < 0) routes.push(m.route); });
+        return DISPATCH.date + '|' + routes.join(',');
+      }
+      /* 배차 서버 동기화로 오늘 노선·날짜가 바뀌었거나 그 노선 BIS 자료가 아직 없으면 즉시 한 번 더 조회한다.
+         같은 노선·같은 날짜로 이미 받아 뒀으면 30초 자동 갱신에 맡기고 중복 호출하지 않는다. */
+      function refreshHomeBisIfChanged() {
+        if (!appInited || currentId() !== 'home') return;
+        if (typeof isFleetHomeMode === 'function' && isFleetHomeMode()) return;
+        var mine = findSelfRows();
+        if (!mine.length || !selfTodayRunning()) return;
+        var key = homeBisKey();
+        var missing = false;
+        mine.forEach(function (m) { if (!bisState.routeCache[m.route]) missing = true; });
+        if (!missing && bisState.homeBisKey === key) return;
+        if (bisState.homeBisBusy && bisState.homeBisKey === key) return;
+        refreshHomeBis();
+      }
       function refreshHomeBis() {
         var mine = findSelfRows();
         if (!mine.length || !selfTodayRunning()) { renderNeighbors(); return; }
         var routes = [];
         mine.forEach(function (m) { if (routes.indexOf(m.route) < 0) routes.push(m.route); });
+        var key = homeBisKey();
+        /* 이미 조회 중이면 겹쳐 부르지 않는다 — 노선이 바뀌었을 때만 끝난 뒤 한 번 더 돈다 */
+        if (bisState.homeBisBusy) {
+          if (bisState.homeBisKey !== key) bisState.homeBisPending = true;
+          return;
+        }
+        bisState.homeBisBusy = true;
+        bisState.homeBisKey = key;
+        bisState.homeBisPending = false;
         bisState.error = '';
         Promise.all(routes.map(function (rt) {
           return bisFetchRoute(rt).then(function (buses) {
@@ -14397,8 +14431,13 @@
             bisState.error = bisErrText(e);
           });
         })).then(function () {
+          bisState.homeBisBusy = false;
           bisState.lastUpdate = new Date();
           if (currentId() === 'home') { renderNeighbors(); renderTodayCard(); }
+          if (bisState.homeBisPending) {
+            bisState.homeBisPending = false;
+            refreshHomeBis();
+          }
         });
       }
 
@@ -22055,6 +22094,8 @@
             renderLeadsCard();
             renderNeighbors();
             renderBrandSummary();
+            /* 오늘 배차가 서버 이력으로 바뀌었으면 새 노선 BIS를 30초 기다리지 않고 바로 조회 */
+            refreshHomeBisIfChanged();
             /* 이력 파일이 새로 병합됐으므로(구노선 6/1~10/30 포함) 달력 캐시를 비우고 관련 화면을 다시 그린다 */
             wcMapsCache = null;
             if (typeof refreshDaemuNow === 'function') refreshDaemuNow();
@@ -22112,6 +22153,8 @@
             renderLeadsCard();
             renderNeighbors();
             renderBrandSummary();
+            /* 오늘 배차가 서버 dispatch.json으로 바뀌었으면 새 노선 BIS를 바로 조회 */
+            refreshHomeBisIfChanged();
             if (lpInited && !lpTouched) lpResetForDriver();
           })
           .catch(function () { /* 오프라인·파일 없음이면 박힌 HISTORY로 그대로 쓴다 */ });
@@ -22127,6 +22170,7 @@
         renderLeadsCard();
         renderNeighbors();
         renderBrandSummary();
+        refreshHomeBisIfChanged();
         if (currentId() === 'dispatch' && dState.date === prevDate) applyDispatchDate(dispatchDefaultIso());
         if (currentId() === 'live' && typeof renderLiveTab === 'function') renderLiveTab();
         if (currentId() === 'records' && typeof renderRecJournal === 'function') renderRecJournal();
