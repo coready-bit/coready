@@ -4456,6 +4456,32 @@
     .early-drv-meta.is-score span { font-size: 10.5px; font-weight: 700; }
     .early-drv-meta.is-max b { font-size: 15px; letter-spacing: -0.03em; }
     .early-drv-meta .ontime-caret { font-style: normal; font-size: 8.5px; line-height: 1; margin-left: 1px; }
+    /* ⚖️ 평균순 · 최대순 전환 토글 (2027-01-02) */
+    .early-sec-tools { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .early-sort-toggle {
+      display: inline-flex; align-items: center; padding: 2px; border-radius: 9px;
+      background: var(--row-alt); border: 1px solid var(--line); gap: 1px;
+    }
+    .early-sort-toggle button {
+      border: 0; background: transparent; color: var(--sub); font-family: inherit;
+      font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2;
+      padding: 4px 6px; border-radius: 7px; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    }
+    .early-sort-toggle button.is-active { background: var(--early); color: #fff; }
+    .early-fair-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 9px 0; }
+    .ef-pill {
+      display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px;
+      background: var(--row-alt); border: 1px solid var(--line); color: var(--sub);
+      font-size: 10.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ef-pill.is-max { color: var(--early); background: var(--early-soft); border-color: rgba(220, 38, 38, .26); }
+    .early-rank-no {
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+      background: var(--early); color: #fff; font-size: 10px; font-weight: 900; line-height: 1;
+    }
+    .early-drv-meta.is-fair b { font-size: 14px; letter-spacing: -0.03em; }
     .early-drv-group .early-list { padding: 8px; gap: 6px; }
     .early-drv-group .early-card { padding: 9px 10px; border-radius: 12px; }
     .early-drv-group .early-card-title { font-size: 13.5px; }
@@ -9848,6 +9874,18 @@
       /* 체감 강도(최종) = 시간표 점수 60% + 노선 난이도 40% (routeDifficulty 10점 만점 × 10)
          원본 hard.total 은 그대로 보존하고, finalHard 를 순위·대무누적 공통 점수로 쓴다. */
       var DM_FINAL_W = (TIMETABLE_RANK.method && TIMETABLE_RANK.method.finalHardWeights) || { timetable: 0.6, route: 0.4 };
+      var DM_HOLIDAY_ROUTE_FACTOR = 0.85;   /* 노선 난이도: 평일 ×1.0 · 공휴일 ×0.85 (출퇴근 정체 완화) */
+      var DM_BAYES_M = 3;                    /* 베이지안 보정 m=3 — 시간준수·조착지수와 같은 철학 */
+      function dmFinalHard(tt, rd, day) {
+        if (tt == null) return null;
+        var factor = (day === 'holiday') ? DM_HOLIDAY_ROUTE_FACTOR : 1;
+        var raw = DM_FINAL_W.timetable * tt + (rd == null ? 0 : DM_FINAL_W.route * (rd * factor) * 10);
+        return Math.max(0, Math.min(100, Math.round(raw * 10) / 10));
+      }
+      function dmBayesScore(sum, n, globalAvg) {
+        if (!n) return null;
+        return (sum + DM_BAYES_M * globalAvg) / (n + DM_BAYES_M);
+      }
       var DM_SCORE = { weekday: {}, holiday: {} };
       var DM_TT_SCORE = { weekday: {}, holiday: {} };
       var DM_ROUTE_DIFF = { weekday: {}, holiday: {} };
@@ -9856,8 +9894,7 @@
           var key = it.route + '|' + dmTripNo(it.label);
           var tt = it.hard.total;
           var rd = (typeof it.routeDifficulty === 'number') ? it.routeDifficulty : null;
-          var fh = (typeof it.finalHard === 'number') ? it.finalHard
-            : (rd == null ? tt : Math.round((DM_FINAL_W.timetable * tt + DM_FINAL_W.route * rd * 10) * 10) / 10);
+          var fh = dmFinalHard(tt, rd, day);   /* 평일 1.0 · 공휴일 0.85 노선 난이도 반영 공식 */
           DM_SCORE[day][key] = fh;
           DM_TT_SCORE[day][key] = tt;
           DM_ROUTE_DIFF[day][key] = rd;
@@ -9876,11 +9913,16 @@
         var r = Math.round(v * 10) / 10;
         return (Math.abs(r - Math.round(r)) < 1e-9) ? String(Math.round(r)) : r.toFixed(1);
       }
+      function dmRouteDiffEff(route, trip, day) {
+        var rd = dmRouteDiffScore(route, trip, day);
+        if (rd == null) return null;
+        return (day === 'holiday') ? Math.round(rd * DM_HOLIDAY_ROUTE_FACTOR * 100) / 100 : rd;
+      }
       function dmBreakText(route, trip, day) {
         var tt = dmTtScore(route, trip, day);
         if (tt == null) tt = dmTtScore(route, trip, 'weekday');
-        var rd = dmRouteDiffScore(route, trip, day);
-        if (rd == null) rd = dmRouteDiffScore(route, trip, 'weekday');
+        var rd = dmRouteDiffEff(route, trip, day);
+        if (rd == null) rd = dmRouteDiffEff(route, trip, 'weekday');
         var parts = [];
         if (tt != null) parts.push('시간표 ' + tt.toFixed(1) + '점');
         if (rd != null) parts.push('노선 ' + dmFmtRouteDiff(rd) + '점');
@@ -9941,7 +9983,7 @@
       var DM_HONEY_LABELS = ['금꿀통', '은꿀통', '동꿀통'];
       function dmMedalMap() {
         var stats = dmDriverHardStats();
-        var ranked = stats.filter(function (st) { return st.avg != null; });
+        var ranked = stats.filter(function (st) { return st.score != null; });
         var map = {};
         for (var i = 0; i < ranked.length && i < 3; i++) {
           map[ranked[i].d.n] = { icon: DM_MEDALS[i], kind: 'top', rank: i + 1 };
@@ -10065,8 +10107,8 @@
             var tt = dmTtScore(a.route, a.trip, a.day);
             if (tt == null) tt = dmTtScore(a.route, a.trip, 'weekday');
             if (tt != null) { ttSum += tt; ttN += 1; }
-            var rd = dmRouteDiffScore(a.route, a.trip, a.day);
-            if (rd == null) rd = dmRouteDiffScore(a.route, a.trip, 'weekday');
+            var rd = dmRouteDiffEff(a.route, a.trip, a.day);
+            if (rd == null) rd = dmRouteDiffEff(a.route, a.trip, 'weekday');
             if (rd != null) { diffSum += rd; diffN += 1; }
           });
           sum = Math.round(sum * 10) / 10;
@@ -10087,11 +10129,23 @@
             diffSum: diffSum, diffN: diffN, diffAvg: diffN ? diffSum / diffN : null
           };
         });
+        /* 베이지안 보정 평균(m=3): 전체 대상 기사 가중 평균(globalAvg = sumAll ÷ nAll) 기준
+           score = (sum + m × globalAvg) ÷ (n + m) — 0편 기사는 score null */
+        var allSum = 0, allN = 0;
+        list.forEach(function (st) { if (st.n > 0) { allSum += st.sum; allN += st.n; } });
+        var globalAvg = allN > 0 ? allSum / allN : 0;
+        list.forEach(function (st) {
+          st.globalAvg = globalAvg;
+          st.score = dmBayesScore(st.sum, st.n, globalAvg);
+        });
         list.sort(function (a, b) {
-          if (a.avg == null && b.avg == null) return Number(a.d.no) - Number(b.d.no);
-          if (a.avg == null) return 1;
-          if (b.avg == null) return -1;
+          if (a.score == null && b.score == null) return Number(a.d.no) - Number(b.d.no);
+          if (a.score == null) return 1;
+          if (b.score == null) return -1;
+          var sa = Math.round(a.score * 1000), sb = Math.round(b.score * 1000);
+          if (sb !== sa) return sb - sa;
           if (b.avg !== a.avg) return b.avg - a.avg;
+          if (b.n !== a.n) return b.n - a.n;
           if (b.total !== a.total) return b.total - a.total;
           if (b.d.total !== a.d.total) return b.d.total - a.d.total;
           return Number(a.d.no) - Number(b.d.no);
@@ -10230,15 +10284,16 @@
           var d = st.d;
           var isSelf = d.n === activeDriver();
           var avg = st.avg;
-          var pct = avg == null ? 0 : dmRankPct(rank, N);
-          var band = avg == null ? null : dmBand(pct);
+          var bscore = st.score;
+          var pct = bscore == null ? 0 : dmRankPct(rank, N);
+          var band = bscore == null ? null : dmBand(pct);
           var scoreColor = dmTierTextColor(band);
-          var mainScore = avg == null ? '—' : '평균 ' + avg.toFixed(1) + '점';
+          var mainScore = bscore == null ? '—' : '보정 ' + bscore.toFixed(1) + '점';
           var info;
-          if (avg == null) {
+          if (bscore == null) {
             info = '대무 운행 기록 없음 · 총 0편' + (d.note ? ' (' + esc(d.note) + ')' : '');
           } else {
-            info = '누적 총 ' + dmScoreSum(st.total) + '점 · 총 ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
+            info = '원평균 ' + avg.toFixed(1) + ' · ' + st.n + '편' + (st.fb ? ' · 평일 대체 ' + st.fb + '편' : '');
           }
           var partsHtml = '';
           if (avg != null) {
@@ -10266,9 +10321,9 @@
         var dmRangeEl = $('dmIntRange');
         if (dmRangeEl) dmRangeEl.innerHTML = dmDoneNoteHtml();
         var topSt = null;
-        for (var t = 0; t < stats.length; t++) { if (stats[t].avg != null) { topSt = stats[t]; break; } }
+        for (var t = 0; t < stats.length; t++) { if (stats[t].score != null) { topSt = stats[t]; break; } }
         $('dmIntSummaryRight').innerHTML = topSt
-          ? dmMedalHtml(medals[topSt.d.n]) + '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.avg.toFixed(1) + '점</b>'
+          ? dmMedalHtml(medals[topSt.d.n]) + '1위 <b>' + esc(topSt.d.n) + ' ' + topSt.score.toFixed(1) + '점</b>'
           : '';
       }
 
@@ -14390,7 +14445,8 @@
         lastLines: {},
         cooldownUntil: 0,
         showRunning: true,
-        showEarlyDep: true   /* 🚦 조발(조기출발) 감지 섹션 펼침 여부 */
+        showEarlyDep: true,  /* 🚦 조발(조기출발) 감지 섹션 펼침 여부 */
+        sortMode: 'fair'     /* ⚖️ 조기도착 정렬: 'fair' 평균순(기본) | 'max' 최대순 */
       };
 
       /* =========================================================
@@ -14467,7 +14523,7 @@
           if (!k) return;
           arrive[k] = (arrive[k] || 0) + 1;
         });
-        var out = { ready: true, arrive: arrive, punct: punct, totalArr: totalArr, totalP: totalP, rounds: rounds };
+        var out = { ready: true, arrive: arrive, punct: punct, totalArr: totalArr, totalP: totalP, rounds: rounds, driverOf: driverOf };
         EARLY_DAY_COUNTS_CACHE = { bucket: bucket, out: out };
         return out;
       }
@@ -15360,6 +15416,30 @@
         items.forEach(function (it) {
           if (it.error) return;
           if (String(it.route) === '47') return;
+          /* 2027-01-02~: 같은 회차의 최종 판정이 바뀌면(조착↔정착↔지연) 옛 판정 삭제 — 서버 earlyCommitInto 와 같은 규칙 */
+          if (String(day) >= '2027-01-02') {
+            var nNear = (it.phase === 'near' && it.diffMin != null && it.diffMin !== '' && isFinite(Number(it.diffMin)) && Number(it.diffMin) <= EARLY_MAX_MIN);
+            var nD = nNear ? Number(it.diffMin) : null;
+            var nArr = [day, 'arrive', it.route, it.trip, it.round, it.dir, it.car4].join('|');
+            var nLate = [day, 'late', it.route, it.trip, it.round, it.dir, it.car4].join('|');
+            var nOnt = [day, 'ontime', it.route, it.trip, it.round, it.dir, it.car4].join('|');
+            var nPun = [day, 'punctual', it.route, it.trip, it.round, it.dir, it.car4].join('|');
+            if (nNear && it.verdict === 'early' && nD >= EARLY_EARLY_MIN) {
+              if (map[nOnt]) { delete map[nOnt]; changed = true; }
+              if (map[nLate]) { delete map[nLate]; changed = true; }
+              if (log.ontimeMap[nOnt]) { delete log.ontimeMap[nOnt]; changed = true; }
+              if (log.lateMap[nLate]) { delete log.lateMap[nLate]; changed = true; }
+              if (log.punctualMap[nPun]) { delete log.punctualMap[nPun]; changed = true; }
+            } else if (nNear && it.verdict === 'late' && nD <= EARLY_LATE_MIN) {
+              if (map[nArr]) { delete map[nArr]; changed = true; }
+              if (log.ontimeMap[nOnt]) { delete log.ontimeMap[nOnt]; changed = true; }
+              if (log.punctualMap[nPun]) { delete log.punctualMap[nPun]; changed = true; }
+            } else if (nNear && it.verdict === 'ontime') {
+              if (map[nArr]) { delete map[nArr]; changed = true; }
+              if (map[nLate]) { delete map[nLate]; changed = true; }
+              if (log.lateMap[nLate]) { delete log.lateMap[nLate]; changed = true; }
+            }
+          }
           if (it.phase === 'near' && it.verdict === 'early' && it.diffMin != null && it.diffMin >= EARLY_EARLY_MIN && it.diffMin <= EARLY_MAX_MIN) {
             var akey = [day, 'arrive', it.route, it.trip, it.round, it.dir, it.car4].join('|');
             map[akey] = {
@@ -15574,7 +15654,7 @@
           var name = earlyLogDriverName(it);
           var g = map[name];
           if (!g) {
-            g = map[name] = { name: name, items: [], count: 0, peakDiffMin: late ? Infinity : -Infinity, sumDiffMin: 0, lastTs: 0, daemuYes: 0, daemuNo: 0, daemu: false };
+            g = map[name] = { name: name, items: [], count: 0, peakDiffMin: late ? Infinity : -Infinity, sumDiffMin: 0, excessSum: 0, lastTs: 0, daemuYes: 0, daemuNo: 0, daemu: false };
             order.push(name);
           }
           g.items.push(it);
@@ -15582,6 +15662,7 @@
           if (late) { if (d < g.peakDiffMin) g.peakDiffMin = d; }
           else if (d > g.peakDiffMin) g.peakDiffMin = d;
           g.sumDiffMin += d;
+          g.excessSum += Math.max(0, d - 7);   /* 공정 조착지수: 건별 초과분 = max(0, diffMin − 7) */
           daySum += d;
           if ((it.ts || 0) > g.lastTs) g.lastTs = it.ts || 0;
           if (earlyItemDaemu(it)) g.daemuYes++; else g.daemuNo++;
@@ -15619,18 +15700,83 @@
         });
         return groups;
       }
-      function earlyLogGroupsHtml(items, mode, medalTotals) {
+      /* 공정 조착지수(2027-01-02) — 회차별 확정 전체 횟수(totalTrips)를 기사별로 (오늘 도착 집계 dedupe 재사용) */
+      function earlyFairTripCounts(bucket, filter) {
+        var ct = earlyArrivalCounts(bucket);
+        var byDriver = {};
+        var rounds = ct.rounds || {};
+        var driverOf = ct.driverOf || {};
+        Object.keys(rounds).forEach(function (rk) {
+          var p = String(rk).split('|');
+          if (filter && filter !== 'all' && String(p[1]) !== String(filter)) return;
+          var drv = driverOf[rk];
+          if (!drv) return;
+          byDriver[drv] = (byDriver[drv] || 0) + 1;
+        });
+        return byDriver;
+      }
+      function earlyFairExcess(diffMin) { return Math.max(0, (Number(diffMin) || 0) - PUNCTUAL_FAST_LIMIT); }
+      var EARLY_FAIR_M = 3;
+      function earlyLogGroupsHtml(items, mode, medalTotals, opts) {
         var late = (mode === 'late');
+        var fairM = (typeof EARLY_FAIR_M === 'number') ? EARLY_FAIR_M : 3;
+        var fair = (!late && opts && opts.fair);
         var tone = late ? 'is-late' : 'is-arr';
         var groups = earlyLogDriverGroups(items, mode);
-        var medalRank = 0;
-        return '<div class="early-drv-list">' + groups.map(function (g) {
-          var medal = '';
-          /* 메달은 조기도착 1~3위 기사에만 — 지연도착은 가장 많이 늦은 순으로만 보여 준다 */
-          if (!late && g.name !== EARLY_LOG_UNKNOWN && medalRank < EARLY_LOG_MEDALS.length) {
-            medalRank++;
-            medal = '<span class="early-medal" aria-label="' + medalRank + '위" title="조기도착 ' + medalRank + '위 기사">' + EARLY_LOG_MEDALS[medalRank - 1] + '</span>';
+        var medalByName = {};
+        if (!late) {
+          /* 메달은 기존 최대 조착분 순 공식 그대로 (표시 순서만 바뀐다) */
+          var maxOrdered = groups.slice().sort(function (a, b) {
+            if (a.peakDiffMin !== b.peakDiffMin) return b.peakDiffMin - a.peakDiffMin;
+            if (b.count !== a.count) return b.count - a.count;
+            if (a.avgDiffMin !== b.avgDiffMin) return a.avgDiffMin - b.avgDiffMin;
+            if (b.lastTs !== a.lastTs) return b.lastTs - a.lastTs;
+            return String(a.name).localeCompare(String(b.name), 'ko');
+          });
+          var mr = 0;
+          for (var mi = 0; mi < maxOrdered.length && mr < EARLY_LOG_MEDALS.length; mi++) {
+            if (maxOrdered[mi].name === EARLY_LOG_UNKNOWN) continue;
+            medalByName[maxOrdered[mi].name] = mr + 1; mr++;
           }
+          /* 공정 조착지수 = (초과합 + m × 전체 평균 초과부담) ÷ (totalTrips + m), m = 3 */
+          var tripsByDriver = (opts && opts.tripsByDriver) || {};
+          groups.forEach(function (g) {
+            var trips = (g.name === EARLY_LOG_UNKNOWN) ? 0 : (Number(tripsByDriver[g.name]) || 0);
+            if (trips < g.count) trips = g.count;
+            g.totalTrips = trips;
+            g.earlyCount = g.count;
+            g.earlyRate = trips > 0 ? g.count / trips : 0;
+            g.rawIdx = trips > 0 ? (g.excessSum || 0) / trips : 0;
+          });
+          var sumEx = 0, sumTrips = 0;
+          groups.forEach(function (g) {
+            if (g.name === EARLY_LOG_UNKNOWN) return;
+            sumEx += g.excessSum || 0; sumTrips += g.totalTrips || 0;
+          });
+          var globalAvg = sumTrips > 0 ? sumEx / sumTrips : 0;
+          groups.forEach(function (g) {
+            g.globalAvg = globalAvg;
+            g.fairIdx = (g.totalTrips + fairM) > 0 ? ((g.excessSum || 0) + fairM * globalAvg) / (g.totalTrips + fairM) : 0;
+          });
+          if (fair) {
+            groups.sort(function (a, b) {
+              if (a.name === EARLY_LOG_UNKNOWN && b.name !== EARLY_LOG_UNKNOWN) return 1;
+              if (b.name === EARLY_LOG_UNKNOWN && a.name !== EARLY_LOG_UNKNOWN) return -1;
+              var fa = Math.round(a.fairIdx * 1000), fb = Math.round(b.fairIdx * 1000);
+              if (fb !== fa) return fb - fa;
+              var ra = Math.round(a.earlyRate * 10000), rb = Math.round(b.earlyRate * 10000);
+              if (rb !== ra) return rb - ra;
+              if (b.avgDiffMin !== a.avgDiffMin) return b.avgDiffMin - a.avgDiffMin;
+              if (b.peakDiffMin !== a.peakDiffMin) return b.peakDiffMin - a.peakDiffMin;
+              return String(a.name).localeCompare(String(b.name), 'ko');
+            });
+          }
+        }
+        return '<div class="early-drv-list">' + groups.map(function (g, gi) {
+          var medalRank = (!late && medalByName[g.name]) ? medalByName[g.name] : 0;
+          var medal = medalRank
+            ? '<span class="early-medal" aria-label="' + medalRank + '위" title="조기도착 ' + medalRank + '위 기사">' + EARLY_LOG_MEDALS[medalRank - 1] + '</span>'
+            : '';
           /* 정시 기준 100점 감산 점수 — 조기도착 묶음에만(그날 최대 조착분 g.score = g.maxDiffMin), 기사 미상 제외 */
           var ptsBadge = '';
           if (!late && g.name !== EARLY_LOG_UNKNOWN) {
@@ -15643,14 +15789,30 @@
           var avgTxt = (Math.round(g.avgDiffMin * 10) / 10).toFixed(1);
           var maxTxt = String(Math.round(g.peakDiffMin * 10) / 10);
           var sumTxt = (Math.round(g.sumDiffMin * 10) / 10).toFixed(1);
-          var meta = late
-            ? '<div class="early-drv-meta" title="지연 합계 ' + (-g.sumDiffMin) + '분 · 최대 ' + Math.abs(g.peakDiffMin) + '분 늦음">평균 <b>' + avgTxt + '</b>분 · ' + g.count + '건</div>'
-            : '<div class="early-drv-meta is-score is-max" title="그날 최대 조착분 순 · 최대 ' + maxTxt + '분 (평균 ' + avgTxt + '분 · ' + g.count + '건 · 합계 ' + sumTxt + '분)"><b>최대 ' + maxTxt + '분</b><span>평균 ' + avgTxt + '분·' + g.count + '건</span></div>';
+          var rankNo = (fair && g.name !== EARLY_LOG_UNKNOWN) ? '<span class="early-rank-no">' + (gi + 1) + '</span>' : '';
+          var meta, fairRow = '';
+          if (late) {
+            meta = '<div class="early-drv-meta" title="지연 합계 ' + (-g.sumDiffMin) + '분 · 최대 ' + Math.abs(g.peakDiffMin) + '분 늦음">평균 <b>' + avgTxt + '</b>분 · ' + g.count + '건</div>';
+          } else if (fair) {
+            var fairTxt = (Math.round(g.fairIdx * 10) / 10).toFixed(1);
+            var rateTxt = String(Math.round(g.earlyRate * 100));
+            var excessTxt = String(Math.round((g.excessSum || 0) * 10) / 10);
+            meta = '<div class="early-drv-meta is-score is-fair" title="공정 조착지수 = (초과합 ' + excessTxt + ' + ' + fairM + ' × 전체 평균 ' + (Math.round(g.globalAvg * 100) / 100) + ') ÷ (' + g.totalTrips + '회 + ' + EARLY_FAIR_M + ') = ' + fairTxt + ' · 건별 초과분 max(0, 조착분 − 7)"><b>조착지수 ' + fairTxt + '</b></div>';
+            fairRow = '<div class="early-fair-row">' +
+              '<span class="ef-pill">초과 ' + excessTxt + ' ÷ ' + g.totalTrips + '회</span>' +
+              '<span class="ef-pill">조착률 ' + rateTxt + '%</span>' +
+              '<span class="ef-pill">평균 ' + avgTxt + '분</span>' +
+              '<span class="ef-pill is-max">최대 ' + maxTxt + '분</span>' +
+            '</div>';
+          } else {
+            meta = '<div class="early-drv-meta is-score is-max" title="그날 최대 조착분 순 · 최대 ' + maxTxt + '분 (평균 ' + avgTxt + '분 · ' + g.count + '건 · 합계 ' + sumTxt + '분)"><b>최대 ' + maxTxt + '분</b><span>평균 ' + avgTxt + '분·' + g.count + '건</span></div>';
+          }
           return '<div class="early-drv-group ' + tone + '">' +
             '<div class="early-drv-head ' + tone + '">' +
-              '<div class="early-drv-name">' + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + ptsBadge + '</div>' +
+              '<div class="early-drv-name">' + rankNo + medal + '<b>' + esc(g.name) + '</b>' + badge + tally + ptsBadge + '</div>' +
               meta +
             '</div>' +
+            fairRow +
             '<div class="early-list early-drv-cards">' + g.items.map(function (it) { return earlyLogCardHtml(it, mode); }).join('') + '</div>' +
           '</div>';
         }).join('') + '</div>';
@@ -15724,6 +15886,8 @@
         var stampText = liveScanAt ? earlyStamp(liveScanAt) + ' 기준' : '실시간 확인 중';
         var badgeText = isToday ? ('오늘 누적 ' + logCardCount + '건') : (viewDay + ' 누적 ' + logCardCount + '건');
         var medalBoard = earlyMedalBoard('early', todayDay, days);
+        var fairSort = (earlyState.sortMode !== 'max');
+        var fairTrips = earlyFairTripCounts(log, earlyState.filter);
         var html = '';
 
         /* 날짜 선택 바 — 기본은 오늘, 과거 날짜를 고르면 그 날짜에 저장된 누적 기록을 본다 */
@@ -15747,7 +15911,7 @@
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : EARLY_SEC + '초 간격 자동 확인')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
           '<div class="early-sub is-medal-line">' + esc(medalBoard.line) + '</div>' +
-          '<div class="early-sub is-early-crit">순위 · 그날 최대 조착분 순 · 점수 · 정시 100점 (1분당 −5점)</div>' +
+          '<div class="early-sub is-early-crit">순위 · ' + (fairSort ? '평균순' : '그날 최대 조착분 순') + ' · 점수 · 정시 100점 (1분당 −5점)</div>' +
           '<div class="early-counts">' +
             '<div class="early-count is-early"><span>누적 조기도착</span><b>' + logArr.length + '<small>건</small></b></div>' +
             '<div class="early-count is-ontime"><span>누적 정착</span><b>' + logOntimeCount + '<small>건</small></b></div>' +
@@ -15784,7 +15948,7 @@
             '<span class="early-dep-open-go">열기 ›</span>' +
           '</a>';
         if (earlyState.showEarlyDep) {
-          html += '<div class="early-dep-note">기점 출발 후 2~8번째 정류장 · 정시 출발보다 1~15분 빠름 · 종점 GPS 2.5km 검증</div>';
+          html += '<div class="early-dep-note">기점 출발 후 2~8번째 정류장 · 정시 출발보다 3~15분 빠름 · 2회 연속 확인 · 종점 GPS 2.5km 검증</div>';
           if (depList.length) html += '<div class="early-list early-dep-list">' + depList.map(function (d) { return earlyDepCardHtml(d); }).join('') + '</div>';
           else html += '<div class="early-log-none">' + (isToday ? '오늘 감지된 조발 내역이 없습니다' : '이 날짜에 감지된 조발 내역이 없습니다') + '</div>';
         }
@@ -15792,10 +15956,16 @@
 
         /* 섹션 1 — 날짜별 누적 기록 (조기도착 기사별 묶음 · 그날 최대 조착분 순 정렬 · 기사 1~3위 메달, 이어서 지연도착 기사별 묶음 · 평균 지연순) */
         html += '<section class="early-sec" aria-label="' + esc(dayShort) + ' 누적 조기도착·지연도착 기록">' +
-          '<div class="early-sec-head"><h3 class="early-sec-title">' + esc(dayShort) + ' 누적 기록</h3><span class="early-sec-meta">총 ' + logCardCount + '건 · 최대 조착분 순</span></div>';
+          '<div class="early-sec-head"><h3 class="early-sec-title">' + esc(dayShort) + ' 누적 기록</h3>' +
+            '<div class="early-sec-tools"><span class="early-sec-meta">총 ' + logCardCount + '건</span>' +
+              '<div class="early-sort-toggle" role="group" aria-label="조기도착 정렬">' +
+                '<button type="button" data-early-sort="fair" class="' + (fairSort ? 'is-active' : '') + '" aria-pressed="' + (fairSort ? 'true' : 'false') + '">평균순</button>' +
+                '<button type="button" data-early-sort="max" class="' + (!fairSort ? 'is-active' : '') + '" aria-pressed="' + (!fairSort ? 'true' : 'false') + '">최대순</button>' +
+              '</div>' +
+            '</div></div>';
         html += '<div class="early-log-group" data-early-log="arrive">' +
-          '<div class="early-log-subhead is-arr">조기도착 <b>(' + logArr.length + '건)</b> · 최대 조착분 순</div>';
-        if (logArr.length) html += earlyLogGroupsHtml(logArr, 'arr', medalBoard.totals);
+          '<div class="early-log-subhead is-arr">조기도착 <b>(' + logArr.length + '건)</b> · ' + (fairSort ? '평균순' : '최대 조착분 순') + '</div>';
+        if (logArr.length) html += earlyLogGroupsHtml(logArr, 'arr', medalBoard.totals, { fair: fairSort, tripsByDriver: fairTrips });
         else html += '<div class="early-log-none">기록 없음</div>';
         html += '</div>';
         html += '<div class="early-log-group" data-early-log="late">' +
@@ -16249,7 +16419,7 @@
             '<span class="early-badge is-dep' + (depList.length ? '' : ' is-zero') + '">' + (isToday ? '오늘 ' : '') + esc(badgeText) + '</span>' +
           '</div>' +
           '<div class="early-sub">' + (isToday ? (esc(stampText) + ' · ' + (serverModeToday ? '서버 자동 수집' : 'BIS 자동 감지')) : (esc(earlyDayFull(viewDay, todayDay)) + ' 저장 기록 · 최근 ' + EARLY_KEEP_DAYS + '일 보관')) + '</div>' +
-          '<div class="early-sub is-early-crit">기점 출발 후 2~8번째 정류장 · 정시 출발보다 1~15분 빠름 · 종점 GPS 2.5km 검증</div>' +
+          '<div class="early-sub is-early-crit">기점 출발 후 2~8번째 정류장 · 정시 출발보다 3~15분 빠름 · 2회 연속 확인 · 종점 GPS 2.5km 검증</div>' +
           '<div class="early-sub is-dep-crit">조착레이더·시간준수 순위·점수·메달과 별도 집계 (BETA)</div>' +
           '<button type="button" class="early-refresh-btn is-dep" data-earlydep-refresh' + (scanning ? ' disabled' : '') + '>' + (scanning ? '<span class="early-spin" aria-hidden="true"></span>확인 중…' : '지금 다시 확인') + '</button>' +
           (earlyDepState.error ? '<div class="early-err">' + esc(earlyDepState.error) + '</div>' : '') +
@@ -16350,6 +16520,12 @@
           var chip = t.closest('[data-early-filter]');
           if (chip) {
             earlyState.filter = chip.getAttribute('data-early-filter') || 'all';
+            renderEarly();
+            return;
+          }
+          var sortBtn = t.closest('[data-early-sort]');
+          if (sortBtn) {
+            earlyState.sortMode = (sortBtn.getAttribute('data-early-sort') === 'max') ? 'max' : 'fair';
             renderEarly();
             return;
           }
