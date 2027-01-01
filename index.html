@@ -16709,6 +16709,8 @@
       var earlyHofStarsCache = null;
       var earlyHofTeamMap = null;
       var earlyHofDayTeamMap = null;
+      var earlyHofDataRev = 0;
+      var earlyHofTeamRev = -1;
 
       /* 반짝이는 별 SVG — 금(연간)·은(분기)·동(월간) 3종. 그라디언트 id 는 요소마다 고유(재렌더로 사라진 defs 를 참조하지 않게) */
       function hofStarSvg(kind, mini) {
@@ -16766,7 +16768,7 @@
       /* ── 기사 소속 조 — 정식 명단(DAEMU.drivers 의 g 'A조 대무'/'B조 대무' → A조 rosterA) 우선,
          명단 밖 고정 기사는 그 기록이 나온 날의 근무조(HISTORY dates[].team). 둘 다 없으면 '' (기타) ── */
       function earlyHofBuildTeamMaps() {
-        if (earlyHofTeamMap) return;
+        if (earlyHofTeamMap && earlyHofTeamRev === earlyHofDataRev) return;
         var map = {}, dt = {};
         try {
           var list = (typeof DAEMU !== 'undefined' && DAEMU && DAEMU.drivers) ? DAEMU.drivers : [];
@@ -16801,6 +16803,21 @@
         } catch (e3) {}
         earlyHofTeamMap = map;
         earlyHofDayTeamMap = dt;
+        earlyHofTeamRev = earlyHofDataRev;
+      }
+      /* HISTORY·DISPATCH 서버 동기화로 조 판별 근거가 바뀌면 캐시를 비우고, 열린 화면이 있으면 다시 그린다.
+         첫 진입 직후 dispatch-history.json 이 늦게 도착해도 '기타'가 영구 캐시되지 않게 한다. */
+      function earlyHofResetTeamCache() {
+        earlyHofDataRev++;
+        earlyHofTeamMap = null;
+        earlyHofDayTeamMap = null;
+        earlyHofTeamRev = -1;
+      }
+      function earlyHofRefreshAfterData() {
+        earlyHofResetTeamCache();
+        if (typeof currentId !== 'function') return;
+        if (currentId() === 'hof' && typeof renderHof === 'function') renderHof();
+        else if (currentId() === 'ontime' && typeof renderOnTime === 'function') renderOnTime();
       }
       function earlyHofDriverTeam(name, day) {
         earlyHofBuildTeamMaps();
@@ -22196,6 +22213,8 @@
             if (!HISTORY.rosterA || !HISTORY.rosterA.length) {
               if (j.rosterA && j.rosterA.length) HISTORY.rosterA = j.rosterA;
             }
+            /* 명예의 전당 조 판별 캐시 무효화 — 늦게 합쳐진 dates[].team 을 반영하고 #hof 가 열려 있으면 다시 그린다 */
+            earlyHofRefreshAfterData();
             if (!appInited) return;
             /* 오늘 배차 행이 이력 파일에만 있었다면 홈 카드 기준(DISPATCH)도 오늘로 맞춘다.
                오늘 항목이 당직만 있는 빈 행이면 기존 DISPATCH를 건드리지 않는다. */
@@ -22260,6 +22279,8 @@
               dRoutes = [];
               dRows.forEach(function (r) { if (dRoutes.indexOf(r.route) < 0) dRoutes.push(r.route); });
             }
+            /* DISPATCH·HISTORY 조 판별 근거가 갱신됐으므로 명예의 전당 캐시를 비우고 열린 화면을 다시 그린다 */
+            earlyHofRefreshAfterData();
             if (!appInited) { dispatchServerLoaded = true; return; }
             var prevDate = dState.date;
             initDispatch();
@@ -22283,6 +22304,7 @@
         if (!appInited) return false;
         var prevDate = DISPATCH.date;
         if (!applyTodayDispatch(nowMs, { keepOnMissing: true })) return false;
+        earlyHofRefreshAfterData();
         renderTodayCard();
         renderLeadsCard();
         renderNeighbors();
