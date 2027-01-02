@@ -6780,7 +6780,7 @@
           <span class="guide-ico" aria-hidden="true">⏱️</span>
           <div class="guide-body">
             <h3 class="guide-name">조착레이더</h3>
-            <p class="guide-desc">종점 부근 <span class="gw">조기도착(8~45분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 최대 조착분 순 조회, 점수 정시 100점 기준 <span class="gw">1분당 −5점</span></p>
+            <p class="guide-desc">종점 부근 <span class="gw">조기도착(8~40분)</span>·<span class="gw">지연도착(15분 이상)</span> 감지, <span class="gw">정착</span> 포함 60일 누적, 서버 자동 수집·기사별 최대 조착분 순 조회, 점수 정시 100점 기준 <span class="gw">1분당 −5점</span></p>
           </div>
         </article>
         <article class="guide-card" data-accent="emerald">
@@ -12809,7 +12809,7 @@
         return out;
       }
 
-      /* 오늘 기사별 시간준수(punctualMap, 조착 기사 제외 규칙 그대로) · 조착(items arrive 8~45분) 건수 */
+      /* 오늘 기사별 시간준수(punctualMap, 조착 기사 제외 규칙 그대로) · 조착(items arrive 8~40분) 건수 */
       function admEarlyCounts(bucket) {
         var punct = {}, early = {}, totalP = 0, totalE = 0;
         var dayView = punctualDayView(bucket || earlyEmptyDay(), 'all');
@@ -13059,7 +13059,7 @@
       /* ── 운행중 카드 빠름·정상·지연 — BIS 실위치 진행률(prog) vs 시간표 경과 추정만 비교(추가 BIS/네트워크 호출 없음) ── */
       var ADM_PACE_FAST_MIN = 3;   /* +3분 이상 빠름(조기) */
       var ADM_PACE_LATE_MIN = -3;  /* -3분 이하 늦음(지연) — 시간준수 '3분 늦음까지 정시'와 같은 결 */
-      var ADM_PACE_MAX_MIN = 45;   /* |편차| 45분 초과는 이상치 → 숫자 대신 '확인 필요' */
+      var ADM_PACE_MAX_MIN = 40;   /* |편차| 40분 초과는 이상치 → 숫자 대신 '확인 필요' */
 
       /* BIS live 매칭(source==='live' && prog!=null)된 운행중일 때만 값을 낸다.
          시간표 추정(source==='sched')·운행대기·운행 전·휴게는 null → 카드에 뱃지를 붙이지 않는다(가짜 정상 금지). */
@@ -13075,6 +13075,11 @@
         if (arrMin <= depMin) arrMin += 1440;  /* 자정 넘김 편도 */
         var dur = arrMin - depMin;
         if (!(dur >= 5) || dur > 240) return null;  /* 편도 소요 5~240분만 유효 */
+        /* 출발 직후 오탐 방어 — 서버 earlyTooSoon(dur, prog, elapsedMin) 과 같은 기준(EARLY_MIN_ELAPSED_RATIO=0.5):
+           경과 시간이 (소요시간 × 진행률 × 0.5) 보다 짧으면 출발 직후 BIS가 반대편 종점(prog≈1)을 돌려준 가짜 진행률이다.
+           예: 31번 1편 2회차 09:10 출발 직후 회차 정류장(prog 1) → 10:05 기준 43분 빠름 오탐 → null */
+        var elapsedMin = nowMin - depMin;
+        if (earlyTooSoon(dur, prog, elapsedMin)) return null;
         var schedProg = (nowMin - depMin) / dur;  /* 시간표상 지금쯤 진행률 */
         var deltaMin = Math.round((prog - schedProg) * dur);  /* + 빠름 · - 늦음 */
         if (!isFinite(deltaMin)) return null;
@@ -14374,7 +14379,7 @@
       var EARLY_NEAR_PROG = 0.85;
       var EARLY_NEAR_STOPS = 5;
       var EARLY_EARLY_MIN = 8;     /* 종점 부근 조착 기준: 8분 이상 빠름 */
-      var EARLY_MAX_MIN = 45;      /* 조기도착 최대 상한: 45분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
+      var EARLY_MAX_MIN = 40;      /* 조기도착 최대 상한: 40분 초과는 비정상(차고지 대기·단말기 미갱신 등)으로 판정 제외 */
       var EARLY_LATE_MIN = -15;    /* 종점 부근 지연도착 기준: 15분 이상 늦음(diffMin <= -15) */
       var EARLY_BAYES_M = 3;       /* 베이지안 보정 평균(IMDb Top 250 방식, m=3): 적은 건수 기사의 평균을 그날 전체 평균 쪽으로 m건만큼 당겨 건수 거품을 걷어 낸다 — 시간준수(#ontime) 전용 */
       /* 베이지안 보정값 — (그날 전체 평균 × m + 기사 합계) ÷ (m + 기사 건수)
@@ -14490,7 +14495,7 @@
       var EARLY_SERVER_STALE_MS = 100000;
       /* ── 오늘(당일) 도착·시간준수 횟수 — 이미 받아 둔 오늘 /api/early 버킷만 사용(추가 BIS 호출 0) ──
          도착 횟수 = 종점 부근(phase near) 도착 판정이 난 서로 다른 회차 수.
-           items(arrive 8~45분 · late ≤-15분) · ontimeMap · punctualMap 키에서 type 토큰을 뗀
+           items(arrive 8~40분 · late ≤-15분) · ontimeMap · punctualMap 키에서 type 토큰을 뗀
            [day,route,trip,round,dir,car4] 를 하나의 Set 으로 합쳐 중복 회차를 제거한다(earlyCommitLog 키 규격 그대로).
            기사는 items[].driver · punctualMap[k].driver 로 붙이고(ontimeMap 값에는 기사가 없어 같은 회차 키로 찾는다),
            끝내 못 찾은 회차는 기사 귀속에서 뺀다. 47번 제외.
@@ -14794,7 +14799,7 @@
       function earlyMedalEmptyTally() { return { g: 0, s: 0, b: 0 }; }
       /* 그 날짜 버킷의 기사별 묶음 — 기존 탭과 같은 기준
          · 시간준수: 조기도착 기사 제외(punctualDayView) 후 punctualDriverGroups 정렬
-         · 조착레이더: 유효한 조기도착(type arrive, 8~45분)만 earlyLogDriverGroups('arr') 정렬 */
+         · 조착레이더: 유효한 조기도착(type arrive, 8~40분)만 earlyLogDriverGroups('arr') 정렬 */
       function earlyMedalDayGroups(kind, log) {
         if (!log) return [];
         if (kind === 'ontime') return punctualDriverGroups(punctualDayView(log, 'all').items);
@@ -15125,7 +15130,7 @@
             if (!it) { purged = true; continue; }
             if (String(it.route) === '47') { purged = true; continue; }
             if (it.type === 'depart') { purged = true; continue; }   /* 조기출발 기능 삭제: 저장된 조기출발 기록 자동 삭제 */
-            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) { purged = true; continue; }   /* 45분 초과·8분 미만·값 없는 조기도착 기록 자동 삭제 */
+            if (it.type === 'arrive' && (it.diffMin == null || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_MAX_MIN || Number(it.diffMin) < EARLY_EARLY_MIN)) { purged = true; continue; }   /* 40분 초과·8분 미만·값 없는 조기도착 기록 자동 삭제 */
             if (it.type === 'late' && (it.diffMin == null || it.diffMin === '' || !isFinite(Number(it.diffMin)) || Number(it.diffMin) > EARLY_LATE_MIN)) { purged = true; continue; }   /* 값 없음·15분 미만 늦음 같은 잘못된 지연도착 기록 자동 삭제 */
             kept.push(it);
           }
@@ -15403,7 +15408,7 @@
                   rec.verdict = 'run';
                   rec.note = '출발 직후 위치 확인';
                 } else if (near && rec.diffMin > EARLY_MAX_MIN) {
-                  /* 45분 초과는 차고지 대기·단말기 미갱신·회차 경계 등 비정상 값 — 조기도착·정착·지연도착 어디에도 넣지 않는다 */
+                  /* 40분 초과는 차고지 대기·단말기 미갱신·회차 경계 등 비정상 값 — 조기도착·정착·지연도착 어디에도 넣지 않는다 */
                   rec.phase = 'course';
                   rec.verdict = 'run';
                   rec.note = '차고지·단말기 확인';
@@ -16832,7 +16837,7 @@
           if (key > todayKey) return;
           var sum = earlyMedalSum('ontime', byKey[key], todayDay);
           if (!sum.days.length) return;
-          /* 조착 메달 — 같은 기간 완료 날짜의 조착레이더 메달 합산(8~45분 · 47번·미상 제외 필터 그대로) */
+          /* 조착 메달 — 같은 기간 완료 날짜의 조착레이더 메달 합산(8~40분 · 47번·미상 제외 필터 그대로) */
           var earlySum = earlyMedalSum('early', byKey[key], todayDay);
           var list = earlyHofSortTallies(sum.totals, earlySum.totals);
           /* 조 판별 — 정식 명단 우선, 명단 밖이면 그 기사가 메달을 받은 날의 근무조 */
