@@ -6781,7 +6781,7 @@
           </div>
         </div>
         <div class="lp-auto-note" id="lpAutoNote"></div>
-        <button type="button" class="lp-print-btn" id="lpPrint" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+        <button type="button" class="lp-print-btn" id="lpPrint">🖨️ 인쇄 / PDF 저장</button>
         <div class="lp-batch-area" id="lpBatchArea" hidden>
           <div class="lp-batch-title">📚 전체 일지 일괄 출력</div>
           <div class="lp-batch-btns">
@@ -19375,17 +19375,22 @@
         var tt = (lpState && lpState.withTt) ? ' · 하단 시간표 포함' : '';
         return iso + ' (' + wd + ') · ' + lpPaperLabel() + ' 용지' + tt;
       }
+      /* 📄 인쇄용 1장 마크업 — 일괄 출력(lpBatchHtml)과 단일 파란 버튼(lpSinglePrint)이 같은 함수를 쓴다.
+         화면 미리보기(#osStage/#osPaper)와 달리 인라인 transform·height 없이 최상위 #lpBatchPrint 안에 놓인다. */
+      function lpPaperHtml(it, idx) {
+        var sh = lpSheetHtml({ date: it.date, route: it.route, trip: it.trip, car: it.car, name: it.name, withTt: it.withTt });
+        var hasTt = sh.indexOf('os-ttbottom') >= 0;
+        var a4 = lpPaper === 'a4';
+        return '<div class="os-paper lp-batch-paper' + (a4 ? ' is-a4' : '') + '" data-lp-batch-idx="' + idx + '" data-route="' + esc(it.route) + '" data-trip="' + it.trip + '" data-name="' + esc(it.name) + '">' +
+          '<div class="os-sheet' + (hasTt ? ' with-tt' : '') + '">' + sh + '</div></div>';
+      }
       function lpBatchHtml(iso, mode) {
         var list = lpBatchTargets(iso, mode);
         var withTt = !!(lpState && lpState.withTt);
-        var a4 = lpPaper === 'a4';
         var html = '';
         for (var i = 0; i < list.length; i++) {
           var it = list[i];
-          var sh = lpSheetHtml({ date: iso, route: it.route, trip: it.trip, car: it.car, name: it.name, withTt: withTt });
-          var hasTt = sh.indexOf('os-ttbottom') >= 0;
-          html += '<div class="os-paper lp-batch-paper' + (a4 ? ' is-a4' : '') + '" data-lp-batch-idx="' + i + '" data-route="' + esc(it.route) + '" data-trip="' + it.trip + '" data-name="' + esc(it.name) + '">' +
-            '<div class="os-sheet' + (hasTt ? ' with-tt' : '') + '">' + sh + '</div></div>';
+          html += lpPaperHtml({ date: iso, route: it.route, trip: it.trip, car: it.car, name: it.name, withTt: withTt }, i);
         }
         return html;
       }
@@ -19544,6 +19549,31 @@
         window.print();
         return true;
       }
+      /* 🖨️ 파란 '인쇄 / PDF 저장' 버튼(단일 1장)도 노선·전체 일괄 출력(lpBatchPreviewPrint)과 완전히 같은 인쇄 경로를 탄다.
+         (2027-01-02) 아이폰 Safari AirPrint A4 에서 파란 버튼만 맨 아래 '합자회사  을로운수' 한 줄이 2/2페이지로 밀렸다.
+         단일은 화면 미리보기 DOM(#osStage > #osPaper: 인라인 transform·height + @media print page-break-after: avoid)을
+         그대로 찍었고 일괄 출력은 1장에 꽉 차게 정상 → 같은 #lpBatchPrint > .os-paper.lp-batch-paper 1장(lpPaperHtml) +
+         body.is-lp-batch 로 찍어 두 경로의 인쇄 DOM·CSS 를 일치시킨다. */
+      function lpSinglePrint() {
+        if (!lpState) { window.print(); return false; }
+        lpApplyPaper();
+        var box = $('lpBatchPrint');
+        if (!box) { window.print(); return false; }
+        box.innerHTML = lpPaperHtml({
+          date: lpState.date || lpRealToday(),
+          route: lpState.route,
+          trip: Number(lpState.trip) || 1,
+          car: lpState.car || '',
+          name: lpState.name || '',
+          withTt: !!lpState.withTt
+        }, 0);
+        document.body.classList.add('is-lp-batch');
+        if (lpBatchTimer) clearTimeout(lpBatchTimer);
+        /* afterprint 가 정리 · afterprint 가 오지 않는 브라우저용 안전 타이머(30초) */
+        lpBatchTimer = setTimeout(lpBatchCleanup, 30000);
+        window.print();
+        return true;
+      }
       if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('afterprint', lpBatchCleanup);
       if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', function () { if (lpBatchPreview) lpBatchPreviewFit(); });
       if (typeof document !== 'undefined' && document.addEventListener) {
@@ -19570,6 +19600,12 @@
         if (printBtn && !printBtn.getAttribute('data-lp-bound')) {
           printBtn.setAttribute('data-lp-bound', '1');
           printBtn.addEventListener('click', lpBatchPreviewPrint);
+        }
+        /* 파란 인쇄 버튼(단일 1장) → 일괄 출력과 같은 인쇄 경로(lpSinglePrint) */
+        var singleBtn = $('lpPrint');
+        if (singleBtn && !singleBtn.getAttribute('data-lp-bound')) {
+          singleBtn.setAttribute('data-lp-bound', '1');
+          singleBtn.addEventListener('click', lpSinglePrint);
         }
       }
       lpBatchBind();
