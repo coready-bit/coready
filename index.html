@@ -13201,6 +13201,14 @@
         return i < 0 ? 99 : i;
       }
 
+      /* 조착 큰 순 정렬 값 — 현재 페이스 deltaMin(+ 빠름 · - 지연). 미측정(null) · 이상치(kind 'check' = 확인 필요, |deltaMin| > ADM_PACE_MAX_MIN)는 null → 맨 아래 */
+      function admPaceSortVal(state) {
+        var p = state && state.pace;
+        if (!p || p.kind === 'check') return null;
+        var d = Number(p.deltaMin);
+        return isFinite(d) ? d : null;
+      }
+
       function admCardHtml(g, info) {
         var r0 = g.rows[0];
         var extra = g.rows.length - 1;
@@ -13352,6 +13360,14 @@
           return true;
         });
         list.sort(function (a, b) {
+          /* 조착 큰 순 — 현재 페이스 deltaMin(+ 빠름) 내림차순: +15분 빠름 → +2분 → 0 → -5분 지연 → 미측정·확인 필요·대기 맨 아래.
+             페이스가 없는 쪽은 기존 순서(운행중 → 노선 → 편수 → 이름) 유지, 동점도 기존 순서 */
+          var va = admPaceSortVal(a.state), vb = admPaceSortVal(b.state);
+          if (va != null || vb != null) {
+            if (va == null) return 1;
+            if (vb == null) return -1;
+            if (vb !== va) return vb - va;
+          }
           var ar = a.state.status === 'run', br = b.state.status === 'run';
           if (ar !== br) return ar ? -1 : 1;
           var ra = admRouteOrder(a.route), rb = admRouteOrder(b.route);
