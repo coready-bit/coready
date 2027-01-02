@@ -5492,9 +5492,12 @@
     .os-ttbottom.is-dense .os-b-dep { font-size: 1.84mm; }
     .os-ttbottom.is-dense .os-b-arr { font-size: 1.4mm; }
     .os-ttbottom.is-dense .os-b-none { font-size: 1.75mm; }
-    /* A4(210×297mm · 여백 10mm) 선택 시 — 원본 좌표(190×276.5mm) 그대로 */
-    .os-paper.is-a4 { width: 210mm; height: 297mm; padding: 10mm; }
-    .os-paper.is-a4 .os-sheet { width: 190mm; height: 276.5mm; }
+    /* A4 선택 시(2027-01-02): 인쇄 @page 는 210×297mm · 여백 10mm 그대로지만, 화면 미리보기 카드는
+       인쇄 시트 높이 267.5mm 에 B5 와 같은 하단 여백 비율로 쫀쫀하게 보여 준다.
+       B5 = 카드 182×257 · 시트 166×240 · 푸터 잉크 하단 239.74mm → 아래 여백 9.26mm(카드 높이의 3.60%).
+       A4 = 카드 210×286.75 · 시트 190×267.5 · 위 10mm · 아래 9.25mm → 잉크 하단 266.42 + 9.25 = 10.33mm(3.60%). */
+    .os-paper.is-a4 { width: 210mm; height: 286.75mm; padding: 10mm 10mm 9.25mm; }
+    .os-paper.is-a4 .os-sheet { width: 190mm; height: 267.5mm; }
     .os-paper.is-a4 .os-ttbottom { width: 188mm; margin: 1.4mm auto 0; }
     .os-paper.is-a4 .os-ttb-head { gap: 4mm; padding: 0 1mm 0.4mm; }
     .os-paper.is-a4 .os-ttb-title { font-size: 3.4mm; }
@@ -5523,7 +5526,7 @@
         -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important;
       }
       .os-sheet * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
-      /* 📱 A4 인쇄 시트: 아이폰 AirPrint 머리글·바닥글·여백에서도 1페이지 — 잉크 하단 266.4mm 아래 1.1mm 여유까지 최대 채움 (화면 미리보기 종이 276.5mm 는 그대로) */
+      /* 📱 A4 인쇄 시트: 아이폰 AirPrint 머리글·바닥글·여백에서도 1페이지 — 잉크 하단 266.4mm 아래 1.1mm 여유까지 최대 채움 (화면 미리보기 카드도 같은 267.5mm 시트 · 하단 여백 9.25mm) */
       .os-paper.is-a4 .os-sheet { height: 267.5mm; }
     }
 
@@ -19244,7 +19247,7 @@
         if (!stage || !paper) return;
         paper.style.transform = 'none';
         var w = paper.offsetWidth || 794;
-        var h = paper.offsetHeight || 1123;
+        var h = paper.offsetHeight || (lpPaper === 'a4' ? 1084 : 971);
         var avail = stage.clientWidth || w;
         var s = avail >= w ? 1 : avail / w;
         paper.style.transform = s === 1 ? 'none' : 'scale(' + s + ')';
@@ -19430,7 +19433,7 @@
           if (!paper || !frame) continue;
           paper.style.transform = 'none';
           var w = paper.offsetWidth || (lpPaper === 'a4' ? 794 : 688);
-          var h = paper.offsetHeight || (lpPaper === 'a4' ? 1123 : 971);
+          var h = paper.offsetHeight || (lpPaper === 'a4' ? 1084 : 971);
           var s = avail >= w ? 1 : avail / w;
           paper.style.transform = s === 1 ? 'none' : 'scale(' + s + ')';
           var fw = Math.max(1, Math.floor(w * s));
