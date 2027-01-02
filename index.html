@@ -17910,7 +17910,44 @@
           var vend = (v.end && v.end >= v.start) ? v.end : v.start;
           if (iso >= v.start && iso <= vend) return v;
         }
+        /* 배차표 휴가자(vacationers) 자동 연동 — 수동 해제(vacReleased) 우선, 실제 배차(rows)가 있으면 근무 우선 */
+        if (typeof wcDispatchVacEntry === 'function') {
+          var dv = wcDispatchVacEntry(iso, who);
+          if (dv && !wcIsVacationReleased(iso)) return { from: iso, to: iso, label: '배차표 휴가', auto: true, dispatchDate: dv.date };
+        }
         return null;
+      }
+      /* 배차표(entry.vacationers)에 기사 이름이 있으면 그 entry를 돌려준다.
+         · am·pm 문자열에서 빈 값 제외 · normDriverName(뒤 #·공백 제거) 후 정확 일치
+         · 그 날 entry.rows에 실제 배차가 있으면 null (근무 우선)
+         · 구노선(2026-10-30 이하·era '구노선') 배차표는 달력 자동 판정에서 제외 */
+      function wcDispatchVacEntry(iso, who) {
+        who = normDriverName(who != null ? who : viewDriverName());
+        if (!who || !iso) return null;
+        var dates = (typeof HISTORY !== 'undefined' && HISTORY && HISTORY.dates) ? HISTORY.dates : [];
+        var entry = null;
+        for (var i = 0; i < dates.length; i++) {
+          if (dates[i] && dates[i].date === iso) { entry = dates[i]; break; }
+        }
+        if (!entry) return null;
+        if (entry.era === '구노선' || entry.date <= '2026-10-30') return null;
+        var list = entry.vacationers || [];
+        var hit = false;
+        for (var a = 0; a < list.length && !hit; a++) {
+          var v = list[a];
+          if (!v) continue;
+          var am = normDriverName(v.am), pm = normDriverName(v.pm);
+          if ((am && am === who) || (pm && pm === who)) hit = true;
+        }
+        if (!hit) return null;
+        var rows = dMapRows(entry.rows || []);
+        for (var r = 0; r < rows.length; r++) {
+          if (rows[r].driver === who) return null;
+        }
+        return entry;
+      }
+      function wcIsDispatchVacation(iso) {
+        return !wcIsVacationReleased(iso) && !!wcDispatchVacEntry(iso, viewDriverName());
       }
       function wcIsVacationReleased(iso) {
         return !!(wcStore && wcStore.vacReleased && wcStore.vacReleased[iso]);
@@ -18670,6 +18707,11 @@
         if (kind === 'off') {
           if (vac) {
             var vr = wcVacationRange(iso) || {};
+            if (vr.auto) {
+              html += '<p class="wc-detail-note"><b>배차표 휴가</b> · 배차표 휴가자 명단에 있어 자동으로 휴가로 표시됩니다. 예상 근무에서 빠집니다. 해제 버튼을 누르면 이 날짜의 휴가 표시가 지워집니다.</p>' +
+                '<div class="wc-detail-actions"><button type="button" class="wc-act is-off-on" data-wc-action="off" data-wc-date="' + iso + '">휴무 해제</button></div>';
+              return html;
+            }
             var vacLabel;
             if (vr.label) vacLabel = vr.label;
             else if (vr.from) vacLabel = vr.from + '~' + String(vr.to || '').slice(5);
@@ -18679,7 +18721,8 @@
               else if (String(vr.start).slice(0, 7) === String(vrEnd).slice(0, 7)) vacLabel = vr.start + '~' + String(vrEnd).slice(8, 10);
               else vacLabel = vr.start + '~' + String(vrEnd).slice(5, 10);
             } else vacLabel = '';
-            html += '<p class="wc-detail-note"><b>등록된 휴가 · ' + esc(vacLabel) + '</b> · 예상 근무에서 빠집니다. 해제 버튼을 누르면 휴가 표시가 지워집니다.</p>' +
+            var vacBoth = (typeof wcDispatchVacEntry === 'function' && wcDispatchVacEntry(iso, viewDriverName())) ? ' · 배차표 휴가 명단에도 있습니다.' : '';
+            html += '<p class="wc-detail-note"><b>등록된 휴가 · ' + esc(vacLabel) + '</b> · 예상 근무에서 빠집니다. 해제 버튼을 누르면 휴가 표시가 지워집니다.' + vacBoth + '</p>' +
               '<div class="wc-detail-actions"><button type="button" class="wc-act is-off-on" data-wc-action="off" data-wc-date="' + iso + '">휴무 해제</button></div>';
             return html;
           }
