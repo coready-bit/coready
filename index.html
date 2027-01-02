@@ -4312,7 +4312,6 @@
     #lpSheet .lp-kmrow, #lpSheet td.lp-boxl, #lpSheet th.lp-boxl { border-left: 2px solid #000 !important; }
     #lpSheet table.lp-bp td { white-space: nowrap; }
     @media print {
-      @page { size: 182mm 257mm; margin: 8mm; }
       .lp-sheet { width: 196mm !important; }
     }
 
@@ -5396,7 +5395,6 @@
          인쇄 영역 = 190mm × 277mm(718px × 1047px). .lp-sheet 폭을 190mm 로 고정해 브라우저 인쇄 여백에 따라 배율이 흔들리지 않게 한다.
        - with-tt(하단 노선 시간표 포함) 공통 규칙 = 1.15배, no-tt(기본·시간표 없음) = 1.18배 → 제목~푸터가 1장(약 268mm)에 들어온다.
        - iOS 의 글자 자동 확대(-webkit-text-size-adjust)를 막고, transform: scale() 대신 실제 height/폰트/패딩을 키운다. */
-    @page { size: 182mm 257mm; margin: 8mm; }
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
