@@ -4036,7 +4036,7 @@
       padding-top: 9px; border-top: 1px dashed var(--line);
     }
     .lp-batch-title { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
-    .lp-batch-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .lp-batch-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .lp-batch-btn {
       touch-action: manipulation; min-height: 46px; padding: 6px 4px;
       border: 1px solid var(--line); border-radius: 13px; cursor: pointer;
@@ -6723,7 +6723,6 @@
           <div class="lp-batch-title">📚 전체 일지 일괄 출력</div>
           <div class="lp-batch-btns">
             <button type="button" class="lp-batch-btn" id="lpBatchRouteBtn">노선 출력 (0장)</button>
-            <button type="button" class="lp-batch-btn" id="lpBatchTripBtn">편수순 출력 (0장)</button>
             <button type="button" class="lp-batch-btn" id="lpBatchAllBtn">전체 출력 (0장)</button>
           </div>
           <div class="lp-batch-note" id="lpBatchNote" hidden></div>
@@ -19166,10 +19165,9 @@
         if (typeof lpBatchUpdateBtn === 'function') lpBatchUpdateBtn();
       }
 
-      /* ── 📚 관리자 전용 전체 일지 일괄 출력 3종 (2027-01-02) ──
+      /* ── 📚 관리자 전용 전체 일지 일괄 출력 2종 (2027-01-02) ──
          이대연·김경주(isOwnerAccount) 와 최진용 만. 일반 기사에게는 영역을 숨긴다(hidden).
          · route : 지금 선택된 노선의 그날 배차 전체 (편수순)
-         · trip  : 그날 전체 배차 — 편수 오름차순 → 노선 오름차순 (1편 전부 → 2편 전부 → …)
          · all   : 그날 전체 배차 — 노선 오름차순(13→31→…→177) → 편수 오름차순
          배차 행마다 .os-paper 한 장을 #lpBatchPrint 에 만들고, @media print 에서 body.is-lp-batch 일 때만
          #osPaper 대신 #lpBatchPrint 를 인쇄한다. 운전원 성명의 '#'(대무 표시)은 빼고 적는다. */
@@ -19193,9 +19191,9 @@
         if (a.time !== b.time) return a.time < b.time ? -1 : 1;
         return a.idx - b.idx;
       }
-      /* mode: 'route' | 'trip' | 'all' — 운행일지 양식(시간표)이 있는 노선만 대상 */
+      /* mode: 'route' | 'all' — 운행일지 양식(시간표)이 있는 노선만 대상 */
       function lpBatchTargets(iso, mode) {
-        var m = (mode === 'route' || mode === 'trip') ? mode : 'all';
+        var m = mode === 'route' ? 'route' : 'all';
         var entry = findHistoryEntry(iso);
         var rows = (entry && entry.rows) ? entry.rows : [];
         var dayType = schDayType(iso);
@@ -19213,11 +19211,6 @@
           out.push({ route: route, trip: trip, car: String(r.car || '').trim(), name: lpStripHash(r.driver), time: String(r.time || ''), idx: i });
         }
         out.sort(function (a, b) {
-          if (m === 'trip') {
-            if (a.trip !== b.trip) return a.trip - b.trip;
-            var cr = lpBatchCmpRoute(a, b);
-            return cr !== 0 ? cr : lpBatchCmpTime(a, b);
-          }
           /* route · all : 노선순 → 편수순 → 출발시각 */
           var c1 = lpBatchCmpRoute(a, b);
           if (c1 !== 0) return c1;
@@ -19229,7 +19222,6 @@
       function lpPaperLabel() { return lpPaper === 'a4' ? 'A4' : 'B5'; }
       function lpBatchScopeLabel(mode, n) {
         if (mode === 'route') return String((lpState && lpState.route) || '') + '번 노선 ' + n + '장';
-        if (mode === 'trip') return '편수순 전체 ' + n + '장';
         return '전체 ' + n + '장';
       }
       function lpBatchConfirmMsg(iso, mode, n) {
@@ -19261,8 +19253,8 @@
       }
       function lpBatchUpdateBtn() {
         var area = $('lpBatchArea'), note = $('lpBatchNote');
-        var bR = $('lpBatchRouteBtn'), bT = $('lpBatchTripBtn'), bA = $('lpBatchAllBtn');
-        if (!area || !bR || !bT || !bA) return;
+        var bR = $('lpBatchRouteBtn'), bA = $('lpBatchAllBtn');
+        if (!area || !bR || !bA) return;
         var show = (typeof canBatchPrintLogs === 'function' && canBatchPrintLogs());
         area.hidden = !show;
         if (note) note.hidden = true;
@@ -19271,9 +19263,8 @@
         var nRoute = lpBatchTargets(iso, 'route').length;
         var nAll = lpBatchTargets(iso, 'all').length;
         bR.textContent = '노선 출력 (' + nRoute + '장)';
-        bT.textContent = '편수순 출력 (' + nAll + '장)';
         bA.textContent = '전체 출력 (' + nAll + '장)';
-        [bR, bT, bA].forEach(function (b, i) {
+        [bR, bA].forEach(function (b, i) {
           var n = i === 0 ? nRoute : nAll;
           b.disabled = n === 0;
           b.setAttribute('aria-disabled', n === 0 ? 'true' : 'false');
@@ -19289,7 +19280,7 @@
       function lpBatchPrintAll(mode) {
         if (!(typeof canBatchPrintLogs === 'function' && canBatchPrintLogs())) return false;
         if (!lpState) return false;
-        var m = (mode === 'route' || mode === 'trip') ? mode : 'all';
+        var m = mode === 'route' ? 'route' : 'all';
         lpApplyPaper();
         var iso = lpState.date || lpRealToday();
         var list = lpBatchTargets(iso, m);
@@ -19309,7 +19300,7 @@
       if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('afterprint', lpBatchCleanup);
       /* 인라인 onclick 은 이 스크립트가 (function(){ 'use strict'; … })() 안이라 닿지 않으므로 여기서 직접 연결 */
       function lpBatchBind() {
-        var map = { lpBatchRouteBtn: 'route', lpBatchTripBtn: 'trip', lpBatchAllBtn: 'all' };
+        var map = { lpBatchRouteBtn: 'route', lpBatchAllBtn: 'all' };
         Object.keys(map).forEach(function (id) {
           var b = $(id);
           if (b && !b.getAttribute('data-lp-bound')) {
