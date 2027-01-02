@@ -4016,6 +4016,8 @@
     .lp-switch-row { padding-top: 1px; }
     .lp-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .lp-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .lp-paper-seg { width: 132px; max-width: 100%; }
+    .lp-paper-seg .seg-btn { font-size: 13px; padding: 7px 4px; }
     .lp-auto-note { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
     .lp-print-btn {
       position: relative; z-index: 2; pointer-events: auto; touch-action: manipulation;
@@ -5401,6 +5403,23 @@
     .os-ttbottom.is-dense .os-b-dep { font-size: 1.84mm; }
     .os-ttbottom.is-dense .os-b-arr { font-size: 1.4mm; }
     .os-ttbottom.is-dense .os-b-none { font-size: 1.75mm; }
+    /* A4(210×297mm · 여백 10mm) 선택 시 — 원본 좌표(190×276.5mm) 그대로 */
+    .os-paper.is-a4 { width: 210mm; height: 297mm; padding: 10mm; }
+    .os-paper.is-a4 .os-sheet { width: 190mm; height: 276.5mm; }
+    .os-paper.is-a4 .os-ttbottom { width: 188mm; margin: 1.4mm auto 0; }
+    .os-paper.is-a4 .os-ttb-head { gap: 4mm; padding: 0 1mm 0.4mm; }
+    .os-paper.is-a4 .os-ttb-title { font-size: 3.4mm; }
+    .os-paper.is-a4 .os-ttb-note { font-size: 2.2mm; }
+    .os-paper.is-a4 table.os-ttb th, .os-paper.is-a4 table.os-ttb td { border: 0.25mm solid #111; padding: 0 0.3mm; }
+    .os-paper.is-a4 table.os-ttb th { font-size: 2.3mm; height: 4.4mm; }
+    .os-paper.is-a4 table.os-ttb td { height: 4.5mm; font-size: 2.5mm; }
+    .os-paper.is-a4 .os-b-dep { font-size: 2.5mm; }
+    .os-paper.is-a4 .os-b-arr { font-size: 1.9mm; }
+    .os-paper.is-a4 .os-ttbottom.is-dense table.os-ttb th { font-size: 2.0mm; height: 4.0mm; }
+    .os-paper.is-a4 .os-ttbottom.is-dense table.os-ttb td { height: 4.2mm; }
+    .os-paper.is-a4 .os-ttbottom.is-dense .os-b-dep { font-size: 2.1mm; }
+    .os-paper.is-a4 .os-ttbottom.is-dense .os-b-arr { font-size: 1.6mm; }
+    .os-paper.is-a4 .os-ttbottom.is-dense .os-b-none { font-size: 2.0mm; }
     @media print {
       .os-stage { overflow: visible !important; height: auto !important; width: auto !important; }
       /* 인쇄 때는 @page margin: 8mm 이 종이 여백을 맡는다 — 화면용 종이 패딩·그림자·배율을 모두 해제 */
@@ -5633,6 +5652,7 @@
       /* ── 일지출력: B5 미리보기 실제 크기(688px)로 중앙 배치 ── */
       #logprint .lp-controls { max-width: 860px; margin-left: auto; margin-right: auto; }
       #logprint .os-stage { max-width: 688px; margin-left: auto; margin-right: auto; }
+      #logprint .os-stage.is-a4 { max-width: 794px; }
     }
 
     /* ── 넓은 데스크탑(≥1280px): 홈 2단 그리드 (오늘의 배차 | 앞차·뒷차) ── */
@@ -5896,6 +5916,7 @@
       #home.is-fleet-home > #admFleetBoard { order: 2; }
     }
   </style>
+  <style id="logprintPageStyle">@page { size: 182mm 257mm; margin: 8mm; }</style>
 </head>
 <body>
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -6648,6 +6669,15 @@
           <div class="lp-ctl-body">
             <input type="text" id="lpCar" class="lp-input" inputmode="numeric" maxlength="8" placeholder="차량번호" aria-label="차량번호">
             <input type="text" id="lpName" class="lp-input" maxlength="12" placeholder="운전원 성명" aria-label="운전원 성명">
+          </div>
+        </div>
+        <div class="lp-ctl-row">
+          <span class="lp-ctl-label">용지</span>
+          <div class="lp-ctl-body">
+            <div class="seg lp-paper-seg" id="lpPaperSeg" role="group" aria-label="인쇄 용지 선택">
+              <button type="button" class="seg-btn is-active" data-lp-paper="b5" aria-pressed="true">B5</button>
+              <button type="button" class="seg-btn" data-lp-paper="a4" aria-pressed="false">A4</button>
+            </div>
           </div>
         </div>
         <div class="lp-ctl-row lp-switch-row">
@@ -18750,6 +18780,47 @@
       var lpState = null;
       var lpTouched = false; /* 사용자가 직접 고른 뒤에는 자동 다음 배차로 되돌리지 않는다 */
 
+      /* 인쇄 용지(B5 기본 · A4 선택) — 마지막 선택은 localStorage(mysim:logprintPaper)에 저장 */
+      var LP_PAPER_KEY = 'mysim:logprintPaper';
+      var LP_PAPERS = {
+        b5: { size: '182mm 257mm', margin: '8mm', sx: 166 / 190, sy: 240 / 276.5 },
+        a4: { size: '210mm 297mm', margin: '10mm', sx: 1, sy: 1 }
+      };
+      var lpPaper = 'b5';
+      function lpPaperDef() { return LP_PAPERS[lpPaper] || LP_PAPERS.b5; }
+      function lpLoadPaper() {
+        try {
+          var v = localStorage.getItem(LP_PAPER_KEY);
+          lpPaper = (v === 'a4' || v === 'b5') ? v : 'b5';
+        } catch (e) { lpPaper = 'b5'; }
+      }
+      function lpSavePaper(v) { try { localStorage.setItem(LP_PAPER_KEY, v); } catch (e) {} }
+      function lpApplyPaper() {
+        var p = lpPaperDef();
+        OS_SX = p.sx; OS_SY = p.sy;
+        var st = $('logprintPageStyle');
+        if (!st) { st = document.createElement('style'); st.id = 'logprintPageStyle'; document.head.appendChild(st); }
+        st.textContent = '@page { size: ' + p.size + '; margin: ' + p.margin + '; }';
+        var paper = $('osPaper'), stage = $('osStage');
+        if (paper) paper.classList.toggle('is-a4', lpPaper === 'a4');
+        if (stage) stage.classList.toggle('is-a4', lpPaper === 'a4');
+        var seg = $('lpPaperSeg');
+        if (seg) {
+          var btns = seg.querySelectorAll('.seg-btn');
+          for (var i = 0; i < btns.length; i++) {
+            var on = btns[i].getAttribute('data-lp-paper') === lpPaper;
+            btns[i].classList.toggle('is-active', on);
+            btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+          }
+        }
+      }
+      function lpSetPaper(v) {
+        if (v !== 'a4' && v !== 'b5') v = 'b5';
+        lpPaper = v;
+        lpSavePaper(v);
+        lpApplyPaper();
+        lpRenderSheet();
+      }
       function lpPad2(n) { return (n < 10 ? '0' : '') + n; }
       function lpIsoOf(dt) { return dt.getFullYear() + '-' + lpPad2(dt.getMonth() + 1) + '-' + lpPad2(dt.getDate()); }
       function lpRealToday() { return lpIsoOf(new Date()); }
@@ -19132,6 +19203,7 @@
       function renderLogPrint() {
         if (!lpInited) initLogPrint();
         if (!lpState) return;
+        lpApplyPaper();
         var admLp = (typeof canSelectAnyDriver === 'function' && canSelectAnyDriver());
         if (admLp) syncAdmDriverBars();
         var admLpGuide = $('admLpGuide');
@@ -19154,6 +19226,8 @@
       function initLogPrint() {
         if (lpInited) return;
         lpInited = true;
+        lpLoadPaper();
+        lpApplyPaper();
         var routes = lpRoutes();
         var startIso = lpStartIso();
         lpState = { date: startIso, route: routes[0] || '', trip: 1, car: '', name: viewDriverName(), withTt: false };
@@ -19196,6 +19270,13 @@
         if (withEl) withEl.addEventListener('change', function () {
           lpState.withTt = !!withEl.checked;
           lpRenderSheet();
+        });
+        var paperSeg = $('lpPaperSeg');
+        if (paperSeg) paperSeg.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('.seg-btn') : null;
+          if (!btn) return;
+          var v = btn.getAttribute('data-lp-paper');
+          if (v && v !== lpPaper) lpSetPaper(v);
         });
         /* 인쇄 버튼은 HTML onclick="window.print()"로 직접 연결 (초기화 실패 시에도 동작) */
         window.addEventListener('resize', function () {
