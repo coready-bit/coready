@@ -5647,6 +5647,23 @@
       background: var(--rl-soft); color: var(--rl); font-size: 12.5px; font-weight: 800;
       font-variant-numeric: tabular-nums; letter-spacing: .01em; line-height: 1.15;
     }
+    /* 👀 이대연 전용 — 날짜 줄 오른쪽 '읽음 N명' 버튼 + 펼친 읽은 사람 이름 칩 */
+    .rl-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rl-reads-btn {
+      flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--card); color: var(--sub); font-family: inherit; font-size: 12px; font-weight: 800;
+      font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1; cursor: pointer; touch-action: manipulation;
+    }
+    .rl-reads-btn:active { transform: scale(.97); }
+    .rl-reads-btn[aria-expanded="true"] { border-color: var(--rl); background: var(--rl-soft); color: var(--rl); }
+    .rl-readers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .rl-reader-chip {
+      display: inline-flex; align-items: center; max-width: 100%; padding: 4px 9px; border-radius: 999px;
+      background: var(--row-alt); border: 1px solid var(--line); color: var(--text);
+      font-size: 12.5px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere;
+    }
+    .rl-readers-empty { font-size: 12.5px; font-weight: 700; color: var(--sub); }
     .rl-card-title {
       margin: 9px 0 7px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35;
       overflow-wrap: anywhere;
@@ -19895,10 +19912,15 @@
       var RELEASE_API = 'https://mysim-api.vercel.app/api/releases';
       var releaseState = {
         items: [], loading: false, loaded: false, error: '', busy: false,
-        formOpen: false, editId: '', confirmId: '', formErr: '', draft: null
+        formOpen: false, editId: '', confirmId: '', formErr: '', draft: null,
+        reads: {}, readsOpen: {}
       };
 
       function canManageReleases() { return normDriverName(SELF_NAME) === OWNER_NAME || (typeof isCoOwnerAccount === 'function' && isCoOwnerAccount()); }
+
+      /* 👀 읽음 배지·읽은 사람 목록은 이대연(OWNER_NAME) 본인 계정에만 보인다.
+         김경주 공동소유자·관리자 계정·일반 기사·게스트 화면에는 배지도 이름 목록도 전혀 나오지 않는다. */
+      function canSeeReleaseReads() { return normDriverName(SELF_NAME) === OWNER_NAME; }
 
       function releaseJsonFetch(url, opts) {
         return fetch(url, opts).then(function (r) {
@@ -19946,25 +19968,67 @@
         releaseState.confirmId = '';
         releaseState.formErr = '';
         releaseState.draft = null;
+        releaseState.reads = {};
+        releaseState.readsOpen = {};
       }
 
       function fetchReleases() {
         if (releaseState.loading) return;
         releaseState.loading = true;
         if (!releaseState.loaded) drawReleases();
-        releaseJsonFetch(RELEASE_API + '?_=' + Date.now(), { method: 'GET', cache: 'no-store' })
+        var opts = { method: 'GET', cache: 'no-store' };
+        /* 관리자 토큰(x-admin-token)은 이대연 본인 계정에서만 보낸다 — 서버가 이에게만 reads(읽은 사람 이름)를 돌려준다 */
+        if (canSeeReleaseReads()) opts.headers = { 'x-admin-token': OWNER_PW_SHA256 };
+        releaseJsonFetch(RELEASE_API + '?_=' + Date.now(), opts)
           .then(function (j) {
             releaseState.items = Array.isArray(j.items) ? j.items : [];
             releaseState.loading = false;
             releaseState.loaded = true;
             releaseState.error = '';
+            if (canSeeReleaseReads() && j.reads && typeof j.reads === 'object') releaseState.reads = j.reads;
             if (currentId() === 'releases') drawReleases();
+            recordReleaseReads();
           })
           .catch(function () {
             releaseState.loading = false;
             releaseState.error = '릴리스 노트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
             if (currentId() === 'releases') drawReleases();
           });
+      }
+
+      /* 읽음 기록 — 로그인한 기사가 #releases 탭에 들어왔을 때 화면에 있는 릴리스 id 를 한 번에 보낸다.
+         이미 보낸 id 는 사람별로 기억해 두고 다시 보내지 않는다(세션당 1회 · 폴링 없음). admin/adin 은 기록하지 않는다. */
+      var releaseReadSentBy = {};
+      function releaseReaderName() {
+        var n = normDriverName(SELF_NAME);
+        if (!n) return '';
+        var low = n.toLowerCase();
+        if (low === 'admin' || low === 'adin') return '';
+        return n;
+      }
+      function recordReleaseReads() {
+        if (currentId() !== 'releases') return;
+        var reader = releaseReaderName();
+        if (!reader) return;
+        var sent = releaseReadSentBy[reader] || (releaseReadSentBy[reader] = {});
+        var ids = [];
+        var items = releaseState.items || [];
+        for (var i = 0; i < items.length; i++) {
+          var id = items[i] && items[i].id ? String(items[i].id) : '';
+          if (id && !sent[id]) ids.push(id);
+        }
+        if (!ids.length) return;
+        for (var k = 0; k < ids.length; k++) sent[ids[k]] = true;
+        fetch(RELEASE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'read', reader: reader, ids: ids })
+        }).then(function (r) { return r.json().catch(function () { return null; }); })
+          .then(function (j) {
+            /* 이대연 본인 화면이면 방금 기록된 내 이름까지 배지에 바로 반영한다 */
+            if (j && j.ok && j.updated > 0 && canSeeReleaseReads() && currentId() === 'releases') fetchReleases();
+          })
+          .catch(function () {});
       }
 
       /* 탭을 열 때마다 서버에서 새로 읽는다(폴링 없음) */
@@ -19977,7 +20041,23 @@
         var id = String(it.id || '');
         var owner = canManageReleases();
         var html = '<article class="rl-card" data-rl-card="' + esc(id) + '">';
-        html += '<span class="rl-date-pill">' + esc(it.date || '') + '</span>';
+        if (canSeeReleaseReads()) {
+          var readers = (releaseState.reads && releaseState.reads[id]) || [];
+          var open = !!releaseState.readsOpen[id];
+          html += '<div class="rl-card-top"><span class="rl-date-pill">' + esc(it.date || '') + '</span>' +
+            '<button type="button" class="rl-reads-btn" data-rl-act="reads" data-rl-id="' + esc(id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">읽음 ' + readers.length + '명</button></div>';
+          if (open) {
+            html += '<div class="rl-readers" data-rl-readers="' + esc(id) + '">';
+            if (readers.length) {
+              for (var ri = 0; ri < readers.length; ri++) html += '<span class="rl-reader-chip">' + esc(readers[ri]) + '</span>';
+            } else {
+              html += '<span class="rl-readers-empty">아직 읽은 사람 없음</span>';
+            }
+            html += '</div>';
+          }
+        } else {
+          html += '<span class="rl-date-pill">' + esc(it.date || '') + '</span>';
+        }
         html += '<h3 class="rl-card-title">' + esc(it.title || '') + '</h3>';
         html += '<div class="rl-card-body">' + esc(it.body || '') + '</div>';
         if (owner) {
@@ -20122,6 +20202,13 @@
         var act = btn.getAttribute('data-rl-act') || '';
         var id = btn.getAttribute('data-rl-id') || '';
         if (act === 'retry') { releaseState.error = ''; fetchReleases(); return; }
+        if (act === 'reads') {
+          /* 읽은 사람 목록 펼침/접힘 — 이대연 본인 계정에만 있는 버튼 */
+          if (!canSeeReleaseReads()) return;
+          releaseState.readsOpen[id] = !releaseState.readsOpen[id];
+          drawReleases();
+          return;
+        }
         if (!canManageReleases()) return;
         if (releaseState.busy) return;
         if (act === 'new') {
