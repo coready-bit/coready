@@ -4719,6 +4719,66 @@
       .cr-name { font-size: 20px; }
     }
 
+    /* 접속 현황 카드(#visitCard) — 이대연·김경주 전용 · 담백한 화이트 카드 */
+    .vs-card {
+      max-width: 560px; margin: 12px auto 0; padding: 4px 18px 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .vs-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 0 11px; border-bottom: 1px solid var(--line);
+      font-size: 12.5px; font-weight: 800; color: var(--sub); letter-spacing: -.01em;
+    }
+    .vs-refresh {
+      margin: 0; padding: 4px 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--row-alt);
+      font: inherit; font-size: 11.5px; font-weight: 700; color: var(--sub);
+      letter-spacing: -.01em; cursor: pointer; touch-action: manipulation;
+    }
+    .vs-refresh:active { opacity: .65; }
+    .vs-refresh[disabled] { opacity: .5; cursor: default; }
+    .vs-summary {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 11px 0 6px; font-size: 12.5px; font-weight: 700; color: var(--sub);
+      letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+    }
+    .vs-sum-live {
+      padding: 1px 8px; border-radius: 999px;
+      background: rgba(16, 185, 129, .13); color: #047857;
+      font-size: 11.5px; font-weight: 800;
+    }
+    .vs-list { margin: 0; padding: 0; }
+    .vs-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 0; min-height: 42px;
+    }
+    .vs-row + .vs-row { border-top: 1px solid var(--line); }
+    .vs-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .vs-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+    .vs-dot.is-on { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .16); }
+    .vs-dot.is-today { background: #3b82f6; }
+    .vs-name {
+      font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -.01em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .vs-now { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #047857; letter-spacing: -.01em; }
+    .vs-right { display: flex; align-items: baseline; gap: 8px; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+    .vs-time { font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+    .vs-count { min-width: 44px; text-align: right; font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .vs-msg { padding: 18px 0 14px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--sub); }
+    .vs-retry {
+      margin: 10px 0 2px; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--row-alt);
+      font: inherit; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .vs-retry:active { opacity: .65; }
+    @media (prefers-color-scheme: dark) {
+      .vs-dot { background: #475569; }
+      .vs-sum-live { background: rgba(16, 185, 129, .2); color: #34d399; }
+      .vs-now { color: #34d399; }
+    }
+
 
     /* ══ 시간준수 (#ontime) ══ */
     .early-summary.is-ontime-sum::before { background: linear-gradient(90deg, var(--ontime), #34d399); }
@@ -6585,6 +6645,15 @@
           <div class="cr-row"><span class="cr-org">현대교통</span><strong class="cr-name">김경주</strong></div>
         </div>
         <div class="cr-foot">마이심복 VER 2.2</div>
+      </div>
+      <div class="vs-card" id="visitCard" hidden>
+        <div class="vs-head">
+          <span>접속 현황</span>
+          <button type="button" class="vs-refresh" id="visitRefresh" data-vs-refresh>새로고침</button>
+        </div>
+        <div class="vs-summary" id="visitSummary" hidden></div>
+        <div class="vs-list" id="visitList" aria-live="polite"></div>
+        <div class="vs-msg" id="visitMsg" hidden></div>
       </div>
     </section>
 
@@ -9180,6 +9249,7 @@
         showLoginGate('');
         if (typeof syncDmHardRankUi === 'function') syncDmHardRankUi();
         if (typeof resetApprovalsForDriver === 'function') resetApprovalsForDriver();
+        if (typeof resetVisitStatusForDriver === 'function') resetVisitStatusForDriver();
       }
       var storedBlockedGuest = false;
       var SELF_NAME = getStoredDriver();
@@ -9446,6 +9516,7 @@
         if (id === 'notices' && typeof renderNoticesTab === 'function') renderNoticesTab();
         if (id === 'daemuhire' && typeof renderDaemuHireTab === 'function') renderDaemuHireTab();
         if (id === 'releases' && typeof renderReleasesTab === 'function') renderReleasesTab();
+        if (id === 'credits' && typeof renderVisitStatusTab === 'function') renderVisitStatusTab();
         if (id === 'home') { setHomeMenuOpen(false); updateMenuGridBalance(); }
         if (id === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length && !(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) refreshHomeBis();
         if (id === 'home') refreshDriverMsgs();
@@ -20118,6 +20189,165 @@
          - Vercel 서버 /api/visit (Upstash Redis 누적) — 서버·Redis 기존 데이터는 그대로 유지
          ========================================================= */
       var VISIT_API = 'https://mysim-api.vercel.app/api/visit';
+      /* =========================================================
+         접속 현황 카드 (#visitCard — #credits 탭 안 · 이대연·김경주 전용)
+         - 탭에 들어올 때 · 새로고침 버튼을 누를 때만 GET /api/visit 1회 (자동 폴링 없음)
+         - 응답: ok, name, count, all{이름:누적}, lastSeen{이름:epochMs}
+         ========================================================= */
+      var visitStatusState = { loading: false, loaded: false, error: false, data: null };
+      var VISIT_ACTIVE_MS = 5 * 60 * 1000;
+      function visitStatusOwner() {
+        return typeof isOwnerAccount === 'function' && isOwnerAccount();
+      }
+      function visitPad2(n) { return (n < 10 ? '0' : '') + n; }
+      function visitCountLabel(n) {
+        return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+      function visitKstParts(ms) {
+        var k = new Date(Number(ms) + 9 * 60 * 60 * 1000);
+        return {
+          m: k.getUTCMonth() + 1, d: k.getUTCDate(),
+          hh: k.getUTCHours(), mm: k.getUTCMinutes(),
+          iso: visitKstPartsYmd(k)
+        };
+      }
+      function visitKstPartsYmd(k) {
+        var m = k.getUTCMonth() + 1, d = k.getUTCDate();
+        return k.getUTCFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+      }
+      function visitDotClass(lastMs, now) {
+        if (!(lastMs > 0)) return 'is-old';
+        if (now - lastMs <= VISIT_ACTIVE_MS) return 'is-on';
+        if (visitKstParts(lastMs).iso === visitKstParts(now).iso) return 'is-today';
+        return 'is-old';
+      }
+      function visitTimeLabel(lastMs, now) {
+        if (!(lastMs > 0)) return '시각 기록 전';
+        var diff = now - lastMs;
+        if (diff < 60 * 1000) return '방금';
+        if (diff < 60 * 60 * 1000) return Math.max(1, Math.floor(diff / 60000)) + '분 전';
+        var p = visitKstParts(lastMs), today = visitKstParts(now);
+        var hm = visitPad2(p.hh) + ':' + visitPad2(p.mm);
+        return p.iso === today.iso ? '오늘 ' + hm : p.m + '/' + p.d + ' ' + hm;
+      }
+      function visitStatusRows(data) {
+        var all = (data && data.all) || {};
+        var ls = (data && data.lastSeen) || {};
+        var rows = Object.keys(all).map(function (name) {
+          return { name: name, count: Number(all[name]) || 0, last: Number(ls[name]) || 0 };
+        });
+        rows.sort(function (a, b) {
+          if (a.last && b.last) return b.last - a.last;
+          if (a.last) return -1;
+          if (b.last) return 1;
+          if (b.count !== a.count) return b.count - a.count;
+          return a.name.localeCompare(b.name, 'ko');
+        });
+        return rows;
+      }
+      function resetVisitStatusForDriver() {
+        visitStatusState = { loading: false, loaded: false, error: false, data: null };
+        var card = $('visitCard'), sum = $('visitSummary'), list = $('visitList'), msg = $('visitMsg');
+        if (card) card.hidden = !visitStatusOwner();
+        if (sum) { sum.hidden = true; sum.innerHTML = ''; }
+        if (list) list.innerHTML = '';
+        if (msg) { msg.hidden = true; msg.innerHTML = ''; }
+      }
+      function drawVisitStatus() {
+        var card = $('visitCard');
+        if (!card) return;
+        var owner = visitStatusOwner();
+        card.hidden = !owner;
+        if (!owner) {
+          if ($('visitSummary')) { $('visitSummary').hidden = true; $('visitSummary').innerHTML = ''; }
+          if ($('visitList')) $('visitList').innerHTML = '';
+          if ($('visitMsg')) { $('visitMsg').hidden = true; $('visitMsg').innerHTML = ''; }
+          return;
+        }
+        var sum = $('visitSummary'), list = $('visitList'), msg = $('visitMsg');
+        var btn = $('visitRefresh');
+        if (btn) btn.disabled = !!visitStatusState.loading;
+        if (visitStatusState.error) {
+          sum.hidden = true; sum.innerHTML = '';
+          list.innerHTML = '';
+          msg.hidden = false;
+          msg.innerHTML = '<div>불러오지 못했어요</div>'
+            + '<button type="button" class="vs-retry" data-vs-refresh>새로고침</button>';
+          return;
+        }
+        msg.hidden = true; msg.innerHTML = '';
+        if (!visitStatusState.data) {
+          sum.hidden = true; sum.innerHTML = '';
+          list.innerHTML = visitStatusState.loading ? '<div class="vs-msg">불러오는 중…</div>' : '';
+          return;
+        }
+        var now = new Date().getTime();
+        var rows = visitStatusRows(visitStatusState.data);
+        var totalCount = 0, liveCount = 0;
+        for (var i = 0; i < rows.length; i++) {
+          totalCount += rows[i].count;
+          if (rows[i].last > 0 && now - rows[i].last <= VISIT_ACTIVE_MS) liveCount++;
+        }
+        sum.innerHTML = '<span>총 ' + rows.length + '명 · ' + visitCountLabel(totalCount) + '회</span>'
+          + (liveCount > 0 ? '<span class="vs-sum-live">최근 5분 ' + liveCount + '명</span>' : '');
+        sum.hidden = false;
+        list.innerHTML = rows.map(function (r) {
+          var dot = visitDotClass(r.last, now);
+          return '<div class="vs-row" data-name="' + esc(r.name) + '">'
+            + '<span class="vs-left"><i class="vs-dot ' + dot + '"></i>'
+            + '<span class="vs-name">' + esc(r.name) + '</span>'
+            + (dot === 'is-on' ? '<span class="vs-now">접속 중</span>' : '') + '</span>'
+            + '<span class="vs-right"><span class="vs-time">' + esc(visitTimeLabel(r.last, now)) + '</span>'
+            + '<span class="vs-count">' + visitCountLabel(r.count) + '회</span></span>'
+            + '</div>';
+        }).join('');
+      }
+      function fetchVisitStatus() {
+        if (!visitStatusOwner()) return;
+        if (visitStatusState.loading) return;
+        visitStatusState.loading = true;
+        visitStatusState.error = false;
+        drawVisitStatus();
+        fetch(VISIT_API + '?_=' + Date.now(), { method: 'GET', cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function (j) {
+            if (!j || j.ok !== true || !j.all || typeof j.all !== 'object') throw new Error('BAD_RESPONSE');
+            visitStatusState.loading = false;
+            visitStatusState.loaded = true;
+            visitStatusState.error = false;
+            visitStatusState.data = {
+              all: j.all,
+              lastSeen: (j.lastSeen && typeof j.lastSeen === 'object') ? j.lastSeen : {}
+            };
+            if (currentId() === 'credits') drawVisitStatus();
+          })
+          .catch(function () {
+            visitStatusState.loading = false;
+            visitStatusState.error = true;
+            if (currentId() === 'credits') drawVisitStatus();
+          });
+      }
+      function renderVisitStatusTab() {
+        var card = $('visitCard');
+        if (!card) return;
+        if (!visitStatusOwner()) {
+          drawVisitStatus();
+          return;
+        }
+        drawVisitStatus();
+        fetchVisitStatus();
+      }
+      (function initVisitStatusUi() {
+        var card = $('visitCard');
+        if (!card) return;
+        card.addEventListener('click', function (e) {
+          var t = e.target && e.target.closest ? e.target.closest('[data-vs-refresh]') : null;
+          if (t) fetchVisitStatus();
+        });
+      })();
       function visitSessionKey(name) { return 'mysim_visit_sent:' + name; }
       function countVisitSilent() {
         var name = SELF_NAME || '';
@@ -21967,6 +22197,7 @@
         resetApprovalsForDriver();
         renderRosterTable();
         resetReleasesForDriver();
+        resetVisitStatusForDriver();
         renderDispatch();
         renderTodayCard();
         renderNeighbors();
@@ -21987,6 +22218,7 @@
         if (currentId() === 'logprint' && typeof renderLogPrint === 'function') renderLogPrint();
         if (currentId() === 'salary' && typeof renderSalaryTab === 'function') renderSalaryTab();
         if (currentId() === 'releases' && typeof renderReleasesTab === 'function') renderReleasesTab();
+        if (currentId() === 'credits' && typeof renderVisitStatusTab === 'function') renderVisitStatusTab();
         if (currentId() === 'home' && typeof refreshHomeBis === 'function' && findSelfRows().length && !(typeof isFleetHomeMode === 'function' && isFleetHomeMode())) refreshHomeBis();
       }
 
